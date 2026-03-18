@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "For premium scroll animations and smooth section transitions"
+  "react-hook-form": "For robust contact form state management"
+  "@hookform/resolvers": "For Zod validation integration with the contact form"
+  "zod": "For contact form schema validation"
+
+images:
+  - path: "artifacts/be-aware/public/images/hero-bg.png"
+    description: "Cybersecurity abstract background, deep navy blue and bright teal accents, glowing digital circuit lines, subtle glowing security shield, dark premium corporate tech style, extremely high quality, 4k"
+    aspect_ratio: "16:9"
+  - path: "artifacts/be-aware/public/images/about-img.png"
+    description: "Professional corporate environment, cybersecurity team analyzing data on glowing modern screens, dark navy aesthetic with blue lighting, high end photography"
+    aspect_ratio: "16:9"
+  - path: "artifacts/be-aware/public/images/article-1.png"
+    description: "Abstract conceptual visualization of cyber maturity and compliance, glowing digital blocks forming a solid foundation, deep blue and teal colors"
+    aspect_ratio: "16:9"
+  - path: "artifacts/be-aware/public/images/article-2.png"
+    description: "Digital transformation concept, a glowing network of connected people icons representing a digitally aware culture, deep space blue background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Assumes language state controls the html 'dir' attribute automatically (RTL/LTR)
+  - Uses Tailwind CSS v4 gap/flex behaviors which natively support RTL without explicit LTR/RTL utility overrides

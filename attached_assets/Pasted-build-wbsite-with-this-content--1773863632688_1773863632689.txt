@@ -1,0 +1,292 @@
+build wbsite with this content محتوى الموقع — كن نبيه للأمن السيبراني
+
+اسم العلامة
+العربية: كن نبيه للأمن السيبراني
+الإنجليزية: Be Aware Cybersecurity
+وصف مختصر للعلامة
+العربية:
+منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في مجال الحوكمة والمخاطر والامتثال، مع محتوى توعوي واختبارات واستبيانات تفاعلية
+English:
+A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services, offering awareness content, interactive quizzes, and surveys
+الهدف من الموقع
+العربية:
+الموقع يهدف إلى عرض خدمات كن نبيه للأمن السيبراني، نشر المحتوى التوعوي، تقديم اختبارات واستبيانات قصيرة، واستقبال الاستفسارات وطلبات الخدمات من العملاء والجهات المهتمة
+English:
+The website aims to showcase Be Aware Cybersecurity services, publish awareness content, provide short quizzes and surveys, and receive inquiries and service requests from clients and interested entities
+الجمهور المستهدف
+العربية:
+• الجهات الحكومية
+• الشركات الخاصة
+• فرق الأمن السيبراني
+• مسؤولو الحوكمة والمخاطر والامتثال
+• الموظفون والأفراد
+• الجهات الباحثة عن التوعية والامتثال السيبراني
+English:
+• Government entities
+• Private companies
+• Cybersecurity teams
+• Governance, Risk, and Compliance professionals
+• Employees and individuals
+• Organizations seeking cybersecurity awareness and compliance support
+الهيكل العام للموقع
+الصفحة الرئيسية
+تتضمن:
+• الشعار
+• اسم العلامة
+• وصف مختصر
+• أزرار تنقل
+• زر تغيير اللغة عربي / English
+• دعوة لاتخاذ إجراء مثل: تواصل معنا / استكشف الخدمات
+القائمة الرئيسية
+العربية:
+• الخدمات
+• المحتوى
+• المركز المعرفي
+• من نحن
+• تواصل
+English:
+• Services
+• Content
+• Knowledge Hub
+• About
+• Contact
+محتوى الهيرو الرئيسي
+العنوان الرئيسي
+العربية:
+كن نبيه للأمن السيبراني
+وعي أقوى لمستقبل أكثر أمانًا
+English:
+Be Aware Cybersecurity
+Stronger awareness for a safer future
+النص التعريفي
+العربية:
+منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في الحوكمة والمخاطر والامتثال مع محتوى توعوي واختبارات واستبيانات تفاعلية
+English:
+A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys
+أزرار الهيرو
+العربية:
+• استكشف الخدمات
+• المحتوى التوعوي
+English:
+• Explore Services
+• Awareness Content
+بطاقات تعريف سريعة في الصفحة الرئيسية
+العربية:
+• خدمات استشارية في الأمن السيبراني و GRC
+• مكتبة محتوى تشمل بوسترات ومقالات وفيديوهات
+• استبيانات واختبارات قصيرة لقياس الوعي
+• نموذج تواصل مباشر لاستقبال الاستفسارات
+English:
+• Cybersecurity and GRC advisory services
+• A content library including posters, articles, and videos
+• Short quizzes and surveys to measure awareness
+• Direct inquiry form to receive requests and questions
+قسم بالأرقام
+العربية:
+العنوان: أثرنا والتزامنا
+الوصف:
+نستعرض مؤشرات تعكس توجه المنصة في نشر المعرفة السيبرانية وتقديم خدمات ومحتوى نوعي للأفراد والجهات
+المؤشرات:
+• 15+ خدمة ومجال توعوي
+• 100+ محتوى ومنشور توعوي
+• 50+ مستفيد وجهة مهتمة
+English:
+Title: Our Impact and Commitment
+Description:
+Indicators that reflect the platform’s direction in spreading cybersecurity knowledge and delivering valuable services and content
+Metrics:
+• 15+ service and awareness areas
+• 100+ awareness posts and content pieces
+• 50+ beneficiaries and interested entities
+قسم الخدمات
+عنوان القسم
+العربية: خدمات سيبرانية متكاملة
+English: Integrated Cybersecurity Services
+وصف القسم
+العربية:
+من التوعية والسياسات إلى الاختبارات والاستبيانات ودعم الامتثال، صممنا خدمات تساعدك على بناء وعي رقمي وبيئة أكثر أمانًا
+English:
+From awareness and policies to quizzes, surveys, and compliance support, we provide services that help build awareness and a safer environment
+بطاقات الخدمات
+التوعية السيبرانية
+العربية:
+تصميم حملات توعوية ومحتوى تثقيفي وبوسترات ورسائل تساعد على رفع مستوى الوعي الأمني داخل الجهات
+English:
+Designing awareness campaigns, educational content, posters, and messages that help raise security awareness within organizations
+الاختبارات والاستبيانات
+العربية:
+إعداد اختبارات قصيرة واستبيانات احترافية لقياس الوعي وتحديد فرص التحسين ومتابعة النتائج
+English:
+Preparing professional short quizzes and surveys to measure awareness, identify improvement areas, and monitor results
+استشارات GRC
+العربية:
+دعم الحوكمة والمخاطر والامتثال وإعداد السياسات والضوابط والمواءمة مع المتطلبات التنظيمية والمعايير
+English:
+Supporting governance, risk, and compliance activities, including policies, controls, and alignment with regulatory requirements and standards
+المحتوى المرئي والتعليمي
+العربية:
+عرض فيديوهات وصور ومواد معرفية مخصصة للتوعية السيبرانية والرسائل التثقيفية الموجهة
+English:
+Providing videos, images, and educational materials tailored for cybersecurity awareness and targeted educational messaging
+قسم المحتوى
+العنوان
+العربية: مكتبة التوعية والاختبارات
+English: Awareness Library and Quizzes
+الوصف
+العربية:
+منصة تجمع المواد التوعوية والاختبارات القصيرة والاستبيانات والمواد المرئية في مكان واحد
+English:
+A platform that brings together awareness materials, short quizzes, surveys, and visual assets in one place
+أمثلة المحتوى
+العربية:
+• بوسترات توعوية في الأمن السيبراني
+• مقالات ورسائل قصيرة للحملات التوعوية
+• فيديوهات تعليمية ومقاطع معرفية
+• محتوى مخصص للامتثال والحوكمة والمخاطر
+English:
+• Cybersecurity awareness posters
+• Articles and short campaign messages
+• Educational videos and informative clips
+• Content related to compliance, governance, and risk
+قسم الاختبار التجريبي
+العنوان
+العربية: اختبار قصير تجريبي
+English: Sample Quick Quiz
+السؤال
+العربية: ما أفضل خطوة عند استلام رسالة بريد مشبوهة
+English: What is the best action when you receive a suspicious email
+الخيارات
+العربية:
+• فتح الرابط مباشرة
+• تحميل المرفق ثم الفحص لاحقًا
+• التحقق من المرسل والرابط قبل التفاعل
+English:
+• Open the link immediately
+• Download the attachment and scan later
+• Verify the sender and link before interacting
+قسم المركز المعرفي
+العنوان
+العربية: مركز المحتوى والتحديثات
+English: Content and Updates Center
+الوصف
+العربية:
+مساحة لعرض أحدث المقالات والرسائل التوعوية والمواضيع المتعلقة بالأمن السيبراني
+English:
+A space to present the latest awareness articles, messages, and cybersecurity topics
+أمثلة عناوين
+العربية:
+• رفع النضج السيبراني دون فقدان التركيز على الامتثال
+• التحول الآمن وبناء ثقافة رقمية واعية داخل الجهات
+English:
+• Raising Cyber Maturity Without Losing Sight of Compliance
+• Safe Transformation and Building a Digitally Aware Culture
+قسم من نحن / الفريق
+العنوان
+العربية: منصة تنمو بخبرة ورؤية
+English: A Platform Growing with Expertise and Vision
+الوصف
+العربية:
+نسعى لبناء حضور مؤثر في التوعية السيبرانية والخدمات الاستشارية مع تركيز على الجودة والمحتوى الهادف
+English:
+We aim to build a strong presence in cybersecurity awareness and advisory services with a focus on quality and meaningful content
+قسم التواصل
+العنوان
+العربية: تواصل معنا
+English: Contact Us
+الوصف
+العربية:
+يسعدنا استقبال استفساراتك وطلباتك عبر النموذج التالي
+English:
+We are happy to receive your questions and requests through the form below
+الحقول المطلوبة
+العربية:
+• الاسم الأول
+• الاسم الأخير
+• البريد الإلكتروني
+• رقم الجوال
+• نوع الطلب
+• التفاصيل
+English:
+• First name
+• Last name
+• Email
+• Phone number
+• Inquiry type
+• Details
+أنواع الطلب
+العربية:
+• استشارة
+• تصميم محتوى أو بوستر
+• استبيان أو اختبار
+• خدمة أخرى
+English:
+• Consultation
+• Poster or content design
+• Survey or quiz
+• Other service
+معلومات التواصل الجانبية
+العربية:
+يمكن تخصيص هذا القسم لإضافة:
+• البريد الإلكتروني
+• لينكدإن
+• X
+• واتساب
+• المدينة / الدولة
+English:
+This section can be customized to include:
+• Email address
+• LinkedIn
+• X
+• WhatsApp
+• City / Country
+الفوتر
+الجزء الأول
+العربية: اشترك للتحديثات
+English: Subscribe for Updates
+العربية: استقبل أحدث الرسائل التوعوية والمحتوى والخدمات الجديدة
+English: Receive the latest awareness messages, content, and new services
+الجزء الثاني
+العربية: روابط سريعة
+English: Quick Links
+الجزء الثالث
+العربية: تواصل
+English: Contact
+الألوان المعتمدة
+Primary: #0F4C81
+Secondary: #2E86C1
+Background: #F4F8FB
+Text: #1B2631
+ملاحظات تصميمية للمصمم
+العربية:
+• التصميم مطلوب أن يكون حديث واحترافي بطابع أمني سيبراني
+• يدعم اللغتين العربية والإنجليزية
+• يدعم RTL و LTR
+• مناسب للجوال والتابلت والكمبيوتر
+• يحتوي على بطاقات وخلفيات ناعمة وظلال خفيفة
+• يمكن إضافة حركة بسيطة واحترافية
+• يفضل إبراز الشعار في الهيدر
+• يفضل وجود زر واضح لتبديل اللغة
+English:
+• The design should be modern, professional, and cybersecurity-themed
+• Must support both Arabic and English
+• Must support RTL and LTR
+• Responsive for mobile, tablet, and desktop
+• Use clean cards, soft backgrounds, and subtle shadows
+• Light professional animations are preferred
+• The logo should be clearly visible in the header
+• A visible language switch button is preferred
+ملاحظات تقنية للمطور
+العربية:
+• الموقع عبارة عن Landing Page / Corporate Website
+• يفضل أن يكون سريع وخفيف
+• يفضل ربط نموذج التواصل بالبريد الإلكتروني
+• يمكن إضافة لوحة إدارة لاحقًا لإدارة المقالات والمحتوى
+• يمكن إضافة صفحة منفصلة للخدمات مستقبلاً
+• يمكن إضافة قسم مكتبة فيديوهات أو استبيانات حقيقية لاحقًا
+English:
+• The website is intended as a landing page / corporate website
+• It should be lightweight and fast
+• The contact form should be connected to email
+• A CMS or admin panel can be added later for managing articles and content
+• A separate services page may be added in the future
+• A video library or real survey system can be added later
