@@ -1,0 +1,283 @@
+Cybersecurity Fundamentals – 40 Questions (English + Arabic Answers + English Explanation)
+جاهز 100% للنسخ إلى Word
+1. What is cybersecurity?
+1.	Protection of systems, networks, and data from cyber threats / حماية الأنظمة والشبكات والبيانات من التهديدات السيبرانية
+2.	Monitoring internet speed / مراقبة سرعة الإنترنت
+3.	Installing printers / تثبيت الطابعات
+4.	Deleting old files / حذف الملفات القديمة
+Correct answer: A
+Explanation: Cybersecurity focuses on protecting digital systems and data from attacks.
+2. What does the CIA Triad represent?
+1.	Control, Inspection, and Access / التحكم، التفتيش، والوصول
+2.	Confidentiality, Integrity, and Availability / السرية، سلامة البيانات، والتوافر
+3.	Cyber, Internet, and Access / السيبراني، الإنترنت، والوصول
+4.	Confidentiality, Identity, and Authentication / السرية، الهوية، والمصادقة
+Correct answer: B
+Explanation: The CIA Triad defines the three core pillars of information security.
+3. What is confidentiality in cybersecurity?
+1.	Ensuring systems are always available / ضمان توفر الأنظمة دائماً
+2.	Ensuring information is accessible only to authorized users / ضمان وصول المعلومات للمصرح لهم فقط
+3.	Ensuring data is accurate / ضمان دقة البيانات
+4.	Ensuring systems are fast / ضمان سرعة الأنظمة
+Correct answer: B
+Explanation: Confidentiality ensures only authorized users can access sensitive information.
+4. What is integrity in cybersecurity?
+1.	Ensuring data is accurate and not altered / ضمان صحة البيانات وعدم تعديلها
+2.	Ensuring systems are available / ضمان توفر الأنظمة
+3.	Ensuring users are authenticated / ضمان التحقق من المستخدم
+4.	Ensuring network speed / ضمان سرعة الشبكة
+Correct answer: A
+Explanation: Integrity ensures data remains accurate and unchanged.
+5. What is availability in cybersecurity?
+1.	Encrypting all data / تشفير جميع البيانات
+2.	Ensuring systems and data are accessible when needed / ضمان توفر الأنظمة والبيانات عند الحاجة
+3.	Deleting unused accounts / حذف الحسابات غير المستخدمة
+4.	Monitoring employees / مراقبة الموظفين
+Correct answer: B
+Explanation: Availability ensures systems and data are accessible to authorized users.
+6. What is a cybersecurity threat?
+1.	A firewall configuration / إعداد جدار ناري
+2.	A potential cause of an unwanted incident / سبب محتمل لحدوث حادث أمني
+3.	A backup system / نظام نسخ احتياطي
+4.	A monitoring dashboard / لوحة مراقبة
+Correct answer: B
+Explanation: A threat is anything that can exploit a vulnerability.
+7. What is a vulnerability?
+1.	A secure configuration / إعداد آمن
+2.	A weakness that can be exploited by attackers / نقطة ضعف يمكن استغلالها
+3.	A network protocol / بروتوكول شبكة
+4.	A monitoring tool / أداة مراقبة
+Correct answer: B
+Explanation: Vulnerabilities are weaknesses that attackers can exploit.
+8. What is malware?
+1.	Security monitoring software / برنامج مراقبة أمني
+2.	Data backup software / برنامج نسخ احتياطي
+3.	Malicious software designed to damage or disrupt systems / برمجيات خبيثة مصممة لإلحاق الضرر بالأنظمة
+4.	Network monitoring tool / أداة مراقبة الشبكة
+Correct answer: C
+Explanation: Malware is harmful software created to damage or disrupt systems.
+9. What is phishing?
+1.	A type of firewall / نوع من الجدار الناري
+2.	A social engineering attack used to steal sensitive information / هجوم هندسة اجتماعية لسرقة المعلومات الحساسة
+3.	A backup process / عملية نسخ احتياطي
+4.	A network upgrade / ترقية الشبكة
+Correct answer: B
+Explanation: Phishing tricks users into revealing sensitive information.
+10. What is Multi-Factor Authentication (MFA)?
+1.	Using multiple verification methods to access systems / استخدام أكثر من طريقة تحقق للوصول للنظام
+2.	Using a longer password / استخدام كلمة مرور أطول
+3.	Disabling user accounts / تعطيل الحسابات
+4.	Encrypting databases / تشفير قواعد البيانات
+Correct answer: A
+Explanation: MFA adds extra layers of identity verification.
+11. What is a firewall?
+1.	A backup storage system / نظام تخزين نسخ احتياطي
+2.	A network security device that monitors and controls traffic / جهاز أمني يراقب ويتحكم في حركة الشبكة
+3.	A password management tool / أداة إدارة كلمات المرور
+4.	A software development tool / أداة تطوير برمجيات
+Correct answer: B
+Explanation: Firewalls filter and control network traffic.
+12. What is ransomware?
+1.	A network monitoring tool / أداة مراقبة الشبكة
+2.	Malware that encrypts data and demands payment / برمجية خبيثة تقوم بتشفير البيانات وتطلب فدية
+3.	A security policy / سياسة أمنية
+4.	A database system / نظام قاعدة بيانات
+Correct answer: B
+Explanation: Ransomware locks data and demands payment to restore access.
+13. What is antivirus software?
+1.	A firewall system / نظام جدار ناري
+2.	A password manager / مدير كلمات مرور
+3.	Software designed to detect and remove malware / برنامج لاكتشاف وإزالة البرمجيات الخبيثة
+4.	A data storage system / نظام تخزين بيانات
+Correct answer: C
+Explanation: Antivirus tools detect and remove malicious software.
+14. What is a security policy?
+1.	A document that defines security rules and requirements / وثيقة تحدد القواعد والمتطلبات الأمنية
+2.	A hardware security device / جهاز أمني
+3.	A network monitoring system / نظام مراقبة الشبكة
+4.	A type of encryption / نوع من التشفير
+Correct answer: A
+Explanation: Security policies guide how organizations protect their assets.
+15. What is data encryption?
+1.	Deleting sensitive information / حذف البيانات الحساسة
+2.	Converting data into a secure unreadable format / تحويل البيانات إلى صيغة غير مقروءة
+3.	Compressing files / ضغط الملفات
+4.	Monitoring network traffic / مراقبة الشبكة
+Correct answer: B
+Explanation: Encryption protects data by making it unreadable without a key.
+16. What is Defense in Depth?
+1.	Using multiple layers of security controls / استخدام عدة طبقات من الضوابط الأمنية
+2.	Using only one security system / استخدام نظام أمني واحد
+3.	Disabling external network access / تعطيل الشبكة الخارجية
+4.	Monitoring employees / مراقبة الموظفين
+Correct answer: A
+Explanation: Defense in Depth uses layered security to reduce risk.
+17. What is network segmentation?
+1.	Dividing a network into smaller secure segments / تقسيم الشبكة إلى أجزاء أصغر أكثر أمانًا
+2.	Increasing network speed / زيادة سرعة الشبكة
+3.	Encrypting network traffic / تشفير حركة الشبكة
+4.	Deleting unused devices / حذف الأجهزة غير المستخدمة
+Correct answer: A
+Explanation: Segmentation limits attacker movement inside networks.
+18. What is the principle of least privilege?
+1.	Users receive only the access necessary for their role / منح المستخدم الحد الأدنى من الصلاحيات
+2.	Users receive full access / منح المستخدم كل الصلاحيات
+3.	All users share accounts / مشاركة الحسابات
+4.	Disabling authentication / تعطيل المصادقة
+Correct answer: A
+Explanation: Least privilege minimizes risk by limiting access rights.
+19. What is authentication?
+1.	Verifying a user's identity / التحقق من هوية المستخدم
+2.	Granting system permissions / منح الصلاحيات
+3.	Encrypting data / تشفير البيانات
+4.	Monitoring network traffic / مراقبة الشبكة
+Correct answer: A
+Explanation: Authentication confirms a user’s identity.
+20. What is authorization?
+1.	Granting permissions to access resources / منح الصلاحيات للوصول إلى الموارد
+2.	Verifying identity / التحقق من الهوية
+3.	Encrypting files / تشفير الملفات
+4.	Blocking traffic / حظر الشبكة
+Correct answer: A
+Explanation: Authorization determines what a user is allowed to access.
+21. What is security hardening?
+1.	Reducing system vulnerabilities through configuration / تقليل الثغرات عبر إعدادات الأمان
+2.	Deleting system files / حذف ملفات النظام
+3.	Installing printers / تثبيت الطابعات
+4.	Increasing network speed / زيادة سرعة الشبكة
+Correct answer: A
+Explanation: Hardening strengthens systems by reducing attack surfaces.
+22. What is patch management?
+1.	Updating software to fix vulnerabilities / تحديث البرامج لإصلاح الثغرات
+2.	Deleting applications / حذف التطبيقات
+3.	Encrypting databases / تشفير قواعد البيانات
+4.	Monitoring users / مراقبة المستخدمين
+Correct answer: A
+Explanation: Patch management fixes security flaws in software.
+23. What is endpoint security?
+1.	Protecting devices connected to a network / حماية الأجهزة المتصلة بالشبكة
+2.	Increasing internet speed / زيادة سرعة الإنترنت
+3.	Monitoring employees / مراقبة الموظفين
+4.	Deleting logs / حذف السجلات
+Correct answer: A
+Explanation: Endpoint security protects laptops, phones, and other devices.
+24. What is Identity and Access Management (IAM)?
+1.	Managing digital identities and access rights / إدارة الهويات الرقمية وصلاحيات الوصول
+2.	Managing internet speed / إدارة سرعة الإنترنت
+3.	Managing printers / إدارة الطابعات
+4.	Managing backups / إدارة النسخ الاحتياطية
+Correct answer: A
+Explanation: IAM ensures the right users have the right access.
+25. What is data classification?
+1.	Categorizing data based on sensitivity / تصنيف البيانات حسب حساسيتها
+2.	Deleting old data / حذف البيانات القديمة
+3.	Encrypting all data / تشفير كل البيانات
+4.	Monitoring networks / مراقبة الشبكات
+Correct answer: A
+Explanation: Classification helps apply proper security controls.
+26. What is security awareness?
+1.	Training users about cybersecurity risks / توعية المستخدمين بالمخاطر السيبرانية
+2.	Installing firewalls / تثبيت الجدران النارية
+3.	Deleting files / حذف الملفات
+4.	Increasing internet speed / زيادة سرعة الإنترنت
+Correct answer: A
+Explanation: Awareness training reduces human-related security incidents.
+27. What is a brute-force attack?
+1.	Attempting many password combinations / محاولة تخمين كلمات المرور
+2.	Encrypting files / تشفير الملفات
+3.	Updating systems / تحديث الأنظمة
+4.	Monitoring networks / مراقبة الشبكة
+Correct answer: A
+Explanation: Brute-force attacks try many password combinations to gain access.
+28. What is a security control?
+1.	A safeguard used to reduce risk / إجراء أمني لتقليل المخاطر
+2.	A network device / جهاز شبكة
+3.	A database system / نظام قاعدة بيانات
+4.	A backup process / عملية نسخ احتياطي
+Correct answer: A
+Explanation: Security controls protect systems from threats.
+29. What is a digital certificate?
+1.	A credential used to verify identity online / شهادة رقمية للتحقق من الهوية
+2.	A firewall configuration / إعداد الجدار الناري
+3.	A database record / سجل قاعدة بيانات
+4.	A monitoring tool / أداة مراقبة
+Correct answer: A
+Explanation: Digital certificates authenticate users and systems online.
+30. What is a security baseline?
+1.	Minimum security configuration standards / الحد الأدنى من إعدادات الأمان
+2.	Network monitoring system / نظام مراقبة الشبكة
+3.	Data backup system / نظام نسخ احتياطي
+4.	Password policy / سياسة كلمات المرور
+Correct answer: A
+Explanation: Baselines define the minimum acceptable security level.
+31. What is Zero Trust Architecture?
+1.	A security model that verifies every access request / نموذج أمني يتحقق من كل طلب وصول
+2.	A firewall configuration / إعداد جدار ناري
+3.	A network upgrade / ترقية الشبكة
+4.	A backup process / عملية نسخ احتياطي
+Correct answer: A
+Explanation: Zero Trust assumes no user or device is trusted by default.
+32. What is threat modeling?
+1.	Identifying potential threats during system design / تحديد التهديدات المحتملة أثناء تصميم النظام
+2.	Monitoring network traffic / مراقبة الشبكة
+3.	Encrypting databases / تشفير قواعد البيانات
+4.	Deleting files / حذف الملفات
+Correct answer: A
+Explanation: Threat modeling identifies risks early in system development.
+33. What is attack surface?
+1.	Total number of possible entry points for attackers / جميع نقاط الدخول المحتملة للمهاجمين
+2.	Firewall configuration / إعداد الجدار الناري
+3.	Backup storage / تخزين النسخ الاحتياطية
+4.	Password policy / سياسة كلمات المرور
+Correct answer: A
+Explanation: A larger attack surface increases risk.
+34. What is security architecture?
+1.	Design of security controls in IT systems / تصميم الضوابط الأمنية في الأنظمة
+2.	Network speed management / إدارة سرعة الشبكة
+3.	Database storage / تخزين قواعد البيانات
+4.	Monitoring users / مراقبة المستخدمين
+Correct answer: A
+Explanation: Security architecture defines how controls are structured.
+35. What is cryptographic key management?
+1.	Managing encryption keys securely / إدارة مفاتيح التشفير بشكل آمن
+2.	Monitoring network traffic / مراقبة الشبكة
+3.	Deleting logs / حذف السجلات
+4.	Installing firewalls / تثبيت الجدران النارية
+Correct answer: A
+Explanation: Key management ensures encryption keys remain protected.
+36. What is DevSecOps?
+1.	Integrating security into DevOps processes / دمج الأمن في عمليات التطوير
+2.	Network monitoring / مراقبة الشبكة
+3.	Firewall configuration / إعداد الجدار الناري
+4.	Backup management / إدارة النسخ الاحتياطية
+Correct answer: A
+Explanation: DevSecOps embeds security throughout the development lifecycle.
+37. What is a risk-based security approach?
+1.	Prioritizing security based on risk impact / ترتيب الأمن حسب تأثير المخاطر
+2.	Encrypting all data / تشفير كل البيانات
+3.	Deleting logs / حذف السجلات
+4.	Monitoring employees / مراقبة الموظفين
+Correct answer: A
+Explanation: Risk-based approaches focus resources on the highest risks.
+38. What is a security maturity model?
+1.	A framework to measure security capability / إطار لقياس نضج الأمن السيبراني
+2.	Network monitoring system / نظام مراقبة الشبكة
+3.	Data storage system / نظام تخزين البيانات
+4.	Backup process / عملية نسخ احتياطي
+Correct answer: A
+Explanation: Maturity models assess how advanced an organization’s security is.
+39. What is attack detection?
+1.	Identifying malicious activity in systems / اكتشاف الأنشطة الخبيثة
+2.	Deleting files / حذف الملفات
+3.	Installing software / تثبيت البرامج
+4.	Updating printers / تحديث الطابعات
+Correct answer: A
+Explanation: Attack detection identifies suspicious or harmful activity.
+40. What is security monitoring?
+1.	Continuous observation of systems to detect threats / مراقبة الأنظمة بشكل مستمر لاكتشاف التهديدات
+2.	Deleting logs / حذف السجلات
+3.	Increasing internet speed / زيادة سرعة الإنترنت
+4.	Installing printers / تثبيت الطابعات
+Correct answer: A
+Explanation: Security monitoring helps detect threats early.
+

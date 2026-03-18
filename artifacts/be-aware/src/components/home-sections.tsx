@@ -9,10 +9,18 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   ShieldCheck, FileText, ListChecks, MessageSquare, 
   Target, BarChart, Briefcase, MonitorPlay, 
-  Image as ImageIcon, Newspaper, Video, CheckCircle, Shield
+  Image as ImageIcon, Newspaper, Video, CheckCircle, Shield,
+  Clock, ArrowLeft, X
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -350,11 +358,13 @@ export function QuizSection() {
 }
 
 export function KnowledgeHub() {
-  const { t } = useLanguage();
-  const articles = [
-    { title: t.hub.a1, img: "article-1.png", tag: "Compliance" },
-    { title: t.hub.a2, img: "article-2.png", tag: "Culture" },
-  ];
+  const { t, isRtl } = useLanguage();
+  const [openArticle, setOpenArticle] = useState<number | null>(null);
+
+  const cardImages = ["article-1.png", "article-2.png"];
+  const cardTitles = [t.hub.a1, t.hub.a2];
+  const articles = t.hub.articles;
+  const openData = openArticle !== null ? articles[openArticle] : null;
 
   return (
     <section id="hub" className="py-24 bg-muted/30">
@@ -365,25 +375,33 @@ export function KnowledgeHub() {
         </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8">
-          {articles.map((a, i) => (
+          {cardTitles.map((title, i) => (
             <motion.div key={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-              <Card className="overflow-hidden border-border shadow-md hover:shadow-xl transition-all duration-300 group">
+              <Card className="overflow-hidden border-border shadow-md hover:shadow-xl transition-all duration-300 group cursor-pointer" onClick={() => setOpenArticle(i)}>
                 <div className="h-64 overflow-hidden relative">
                   <img 
-                    src={`${import.meta.env.BASE_URL}images/${a.img}`} 
-                    alt={a.title}
+                    src={`${import.meta.env.BASE_URL}images/${cardImages[i]}`} 
+                    alt={title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-4 start-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-primary">
-                    {a.tag}
+                    {articles[i]?.tag}
+                  </div>
+                  <div className="absolute top-4 end-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-muted-foreground flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    <span>{articles[i]?.readTime} {t.hub.minRead}</span>
                   </div>
                 </div>
                 <CardContent className="p-8">
-                  <h3 className="text-2xl font-bold font-display mb-6 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
-                    {a.title}
+                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2 leading-relaxed">
+                    {articles[i]?.excerpt}
+                  </p>
+                  <h3 className="text-xl font-bold font-display mb-6 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                    {title}
                   </h3>
                   <Button variant="link" className="px-0 text-primary font-bold hover:no-underline flex items-center gap-2">
                     {t.hub.readMore}
+                    <ArrowLeft className={`w-4 h-4 transition-transform ${isRtl ? "group-hover:-translate-x-1" : "group-hover:translate-x-1 rotate-180"}`} />
                   </Button>
                 </CardContent>
               </Card>
@@ -391,6 +409,83 @@ export function KnowledgeHub() {
           ))}
         </div>
       </div>
+
+      {/* Article Reader Dialog */}
+      <Dialog open={openArticle !== null} onOpenChange={(open) => !open && setOpenArticle(null)}>
+        <DialogContent className="max-w-3xl w-full p-0 overflow-hidden max-h-[90vh] flex flex-col">
+          {openData && openArticle !== null && (
+            <>
+              {/* Hero image */}
+              <div className="h-56 relative shrink-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}images/${cardImages[openArticle]}`}
+                  alt={cardTitles[openArticle]}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                <div className="absolute bottom-4 start-6 flex items-center gap-3">
+                  <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">{openData.tag}</span>
+                  <span className="text-xs text-white/80 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {openData.readTime} {t.hub.minRead}
+                  </span>
+                </div>
+              </div>
+
+              <ScrollArea className="flex-1 overflow-auto">
+                <div className="p-8 space-y-8">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl md:text-3xl font-bold font-display leading-tight text-start">
+                      {cardTitles[openArticle]}
+                    </DialogTitle>
+                  </DialogHeader>
+
+                  {/* Intro */}
+                  <p className="text-lg text-muted-foreground leading-relaxed border-s-4 border-primary ps-5 italic">
+                    {openData.intro}
+                  </p>
+
+                  {/* Sections */}
+                  <div className="space-y-8">
+                    {openData.sections.map((section, si) => (
+                      <div key={si} className="space-y-3">
+                        <h3 className="text-xl font-bold text-foreground font-display flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">
+                            {si + 1}
+                          </span>
+                          {section.heading}
+                        </h3>
+                        <div className="text-muted-foreground leading-relaxed space-y-3 ps-11">
+                          {section.body.split("\n\n").map((para, pi) => (
+                            <p key={pi}>{para}</p>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Conclusion */}
+                  <div className="bg-primary/5 border border-primary/15 rounded-2xl p-6">
+                    <div className="flex items-start gap-3">
+                      <Shield className="w-6 h-6 text-primary mt-0.5 shrink-0" />
+                      <p className="text-foreground font-medium leading-relaxed">{openData.conclusion}</p>
+                    </div>
+                  </div>
+
+                  <div className="pb-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setOpenArticle(null)}
+                      className="rounded-full"
+                    >
+                      {t.hub.close}
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
