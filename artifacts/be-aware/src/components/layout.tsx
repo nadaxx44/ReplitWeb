@@ -60,18 +60,18 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-background/90 backdrop-blur-lg border-b border-border/50 shadow-sm py-3"
-          : "bg-transparent py-5"
+          ? "bg-[#061520]/95 backdrop-blur-lg border-b border-slate-700/50 shadow-md py-3"
+          : "bg-[#061520]/80 backdrop-blur-sm border-b border-slate-700/30 py-4"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="bg-primary p-2 rounded-xl text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+            <div className="bg-gradient-to-br from-[#0F4C81] to-[#2E86C1] p-2 rounded-xl text-white shadow-lg shadow-[#0F4C81]/30 group-hover:scale-105 transition-transform">
               <Shield className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold text-foreground font-display tracking-tight">
+            <span className="text-xl font-bold text-white font-display tracking-tight">
               {language === 'ar' ? 'كن نبيه' : 'Be Aware'}
             </span>
           </Link>
@@ -82,7 +82,7 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                  className="text-sm font-medium text-slate-300 hover:text-cyan-400 transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -91,7 +91,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleHashClick(e, link.href)}
-                  className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                  className="text-sm font-medium text-slate-300 hover:text-cyan-400 transition-colors"
                 >
                   {link.label}
                 </a>
@@ -104,18 +104,18 @@ export function Navbar() {
               variant="ghost"
               size="sm"
               onClick={toggleLang}
-              className="font-bold flex items-center gap-2 text-primary"
+              className="font-bold flex items-center gap-2 text-cyan-400 hover:text-cyan-300 hover:bg-white/5"
             >
               <Globe className="w-4 h-4" />
               {t.nav.toggleLang}
             </Button>
-            <Button className="bg-primary hover:bg-primary/90 text-white rounded-full px-6">
+            <Button className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-6 shadow-lg shadow-[#0F4C81]/30">
               {t.nav.contact}
             </Button>
           </div>
 
           <button
-            className="md:hidden p-2 text-foreground"
+            className="md:hidden p-2 text-slate-300"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X /> : <Menu />}

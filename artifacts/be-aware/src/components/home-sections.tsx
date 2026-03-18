@@ -21,7 +21,7 @@ import {
   ShieldCheck, FileText, ListChecks, MessageSquare, 
   Target, BarChart, Briefcase, MonitorPlay, 
   Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
-  Clock, X, Play, BookOpen
+  Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -34,59 +34,200 @@ const staggerContainer = {
   visible: { opacity: 1, transition: { staggerChildren: 0.15 } }
 };
 
+function ThreatTicker() {
+  const { t } = useLanguage();
+  const [current, setCurrent] = useState(0);
+  const ticker = t.hero.ticker as string[];
+
+  useEffect(() => {
+    const id = setInterval(() => setCurrent(c => (c + 1) % ticker.length), 4000);
+    return () => clearInterval(id);
+  }, [ticker.length]);
+
+  return (
+    <div className="bg-[#0a1929] border-b border-cyan-500/20 text-cyan-400 text-xs py-2 overflow-hidden relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+        <span className="flex items-center gap-1.5 shrink-0 font-bold uppercase tracking-widest text-[10px] text-cyan-500">
+          <Radio className="w-3 h-3 animate-pulse" />
+          LIVE
+        </span>
+        <div className="h-3 w-px bg-cyan-500/30 shrink-0" />
+        <motion.span
+          key={current}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.4 }}
+          className="font-medium"
+        >
+          {ticker[current]}
+        </motion.span>
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   const { t } = useLanguage();
-  return (
-    <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
-      {/* Background: gradient + SVG circuit pattern */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-[#F4F8FB] via-[#e8f1f9] to-[#daeaf7]">
-        <svg className="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-          <g stroke="#0F4C81" strokeWidth="1" fill="none">
-            <line x1="100" y1="0" x2="100" y2="800"/><line x1="300" y1="0" x2="300" y2="800"/><line x1="500" y1="0" x2="500" y2="800"/><line x1="700" y1="0" x2="700" y2="800"/><line x1="900" y1="0" x2="900" y2="800"/><line x1="1100" y1="0" x2="1100" y2="800"/>
-            <line x1="0" y1="100" x2="1200" y2="100"/><line x1="0" y1="300" x2="1200" y2="300"/><line x1="0" y1="500" x2="1200" y2="500"/><line x1="0" y1="700" x2="1200" y2="700"/>
-            <circle cx="100" cy="100" r="5" fill="#0F4C81"/><circle cx="300" cy="300" r="5" fill="#0F4C81"/><circle cx="500" cy="100" r="5" fill="#0F4C81"/><circle cx="700" cy="300" r="5" fill="#0F4C81"/><circle cx="900" cy="100" r="5" fill="#0F4C81"/><circle cx="100" cy="500" r="5" fill="#0F4C81"/><circle cx="500" cy="500" r="5" fill="#0F4C81"/><circle cx="900" cy="700" r="5" fill="#0F4C81"/><circle cx="1100" cy="300" r="5" fill="#0F4C81"/>
-            <polyline points="100,100 200,100 200,300 300,300"/><polyline points="500,100 600,100 600,300 700,300"/><polyline points="900,100 1000,100 1000,300 1100,300"/><polyline points="100,500 200,500 200,700 300,700"/><polyline points="500,500 600,500 600,700 700,700"/>
-          </g>
-          <g fill="#2E86C1" opacity="0.15">
-            <path d="M600,80 L630,110 L620,150 L600,160 L580,150 L570,110 Z"/>
-            <path d="M950,200 L975,220 L968,250 L950,258 L932,250 L925,220 Z"/>
-            <path d="M250,400 L275,420 L268,450 L250,458 L232,450 L225,420 Z"/>
-          </g>
-        </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F4F8FB]/98 via-[#F4F8FB]/85 to-[#F4F8FB]/40"></div>
-      </div>
+  const threats = t.hero.threats as { label: string; value: string; trend: string }[];
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-12 items-center w-full">
-        <motion.div 
-          initial="hidden" 
-          animate="visible" 
-          variants={staggerContainer}
-          className="max-w-2xl space-y-8"
-        >
-          <motion.div variants={fadeUpVariant} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold text-sm">
-            <Shield className="w-4 h-4" />
-            <span>{t.hero.subtitle}</span>
+  return (
+    <>
+      {/* Spacer for fixed navbar height */}
+      <div className="h-[65px] bg-[#061520]" />
+      <ThreatTicker />
+      <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#061520]">
+        {/* Dark layered background */}
+        <div className="absolute inset-0 z-0">
+          {/* Base gradient */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/40 via-[#061520] to-[#010d17]" />
+          {/* Radial glow top-left */}
+          <div className="absolute -top-32 -start-32 w-[600px] h-[600px] bg-[#0F4C81]/20 rounded-full blur-[120px]" />
+          {/* Radial glow bottom-right */}
+          <div className="absolute -bottom-20 -end-20 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[100px]" />
+          {/* Circuit board SVG */}
+          <svg className="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+            <g stroke="#38bdf8" strokeWidth="0.8" fill="none">
+              <line x1="0" y1="200" x2="1200" y2="200"/><line x1="0" y1="400" x2="1200" y2="400"/><line x1="0" y1="600" x2="1200" y2="600"/>
+              <line x1="150" y1="0" x2="150" y2="800"/><line x1="400" y1="0" x2="400" y2="800"/><line x1="650" y1="0" x2="650" y2="800"/><line x1="900" y1="0" x2="900" y2="800"/><line x1="1100" y1="0" x2="1100" y2="800"/>
+              <circle cx="150" cy="200" r="4" fill="#38bdf8"/><circle cx="400" cy="400" r="4" fill="#38bdf8"/><circle cx="650" cy="200" r="4" fill="#38bdf8"/><circle cx="900" cy="600" r="4" fill="#38bdf8"/><circle cx="1100" cy="400" r="4" fill="#38bdf8"/>
+              <polyline points="150,200 250,200 250,400 400,400"/><polyline points="650,200 750,200 750,600 900,600"/><polyline points="900,400 1000,400 1000,200 1100,200"/>
+              <circle cx="150" cy="200" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/><circle cx="900" cy="600" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/>
+            </g>
+          </svg>
+          {/* Scan line animation */}
+          <motion.div
+            className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"
+            initial={{ top: "0%" }}
+            animate={{ top: "100%" }}
+            transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+          />
+          {/* Bottom gradient fade to light background */}
+          <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-b from-transparent to-[#F4F8FB]" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-16 items-center w-full py-20">
+          {/* Left: Text content */}
+          <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="space-y-8">
+            <motion.div variants={fadeUpVariant}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-semibold text-sm">
+              <Shield className="w-4 h-4" />
+              <span>{t.hero.subtitle}</span>
+            </motion.div>
+
+            <motion.h1 variants={fadeUpVariant} className="text-5xl lg:text-6xl xl:text-7xl font-bold text-white font-display leading-[1.08]">
+              {t.hero.title}
+            </motion.h1>
+
+            <motion.p variants={fadeUpVariant} className="text-base lg:text-lg text-slate-400 leading-relaxed max-w-lg">
+              {t.hero.desc}
+            </motion.p>
+
+            <motion.div variants={fadeUpVariant} className="flex flex-wrap gap-4 pt-2">
+              <Button size="lg"
+                className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-8 h-13 text-base font-bold shadow-lg shadow-[#0F4C81]/40 border border-[#2E86C1]/30">
+                {t.hero.ctaServices}
+                <ChevronRight className="w-4 h-4 ms-1" />
+              </Button>
+              <Button size="lg" variant="outline"
+                className="rounded-full px-8 h-13 text-base font-semibold border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 backdrop-blur-sm">
+                {t.hero.ctaContent}
+              </Button>
+            </motion.div>
+
+            {/* Trust badges */}
+            <motion.div variants={fadeUpVariant} className="flex flex-wrap items-center gap-5 pt-2">
+              {[
+                { icon: ShieldCheck, label: "NCA ECC Aligned" },
+                { icon: CheckCircle, label: "ISO 27001 Ready" },
+                { icon: Zap, label: "Bilingual AR/EN" },
+              ].map((badge, i) => (
+                <div key={i} className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
+                  <badge.icon className="w-3.5 h-3.5 text-cyan-500" />
+                  {badge.label}
+                </div>
+              ))}
+            </motion.div>
           </motion.div>
-          
-          <motion.h1 variants={fadeUpVariant} className="text-5xl lg:text-7xl font-bold text-foreground font-display leading-[1.1]">
-            {t.hero.title}
-          </motion.h1>
-          
-          <motion.p variants={fadeUpVariant} className="text-lg lg:text-xl text-muted-foreground leading-relaxed">
-            {t.hero.desc}
-          </motion.p>
-          
-          <motion.div variants={fadeUpVariant} className="flex flex-wrap gap-4 pt-4">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-full px-8 h-14 text-lg shadow-lg shadow-primary/25">
-              {t.hero.ctaServices}
-            </Button>
-            <Button size="lg" variant="outline" className="rounded-full px-8 h-14 text-lg border-2 border-primary/20 hover:bg-primary/5 text-foreground">
-              {t.hero.ctaContent}
-            </Button>
+
+          {/* Right: Threat Intelligence Panel */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="relative"
+          >
+            {/* Glow behind panel */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/30 to-cyan-500/10 rounded-3xl blur-2xl scale-110" />
+
+            <div className="relative bg-slate-900/80 border border-slate-700/60 rounded-3xl p-6 backdrop-blur-md shadow-2xl">
+              {/* Panel header */}
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-white font-bold font-display text-base">{t.hero.threatTitle}</h3>
+                  <p className="text-cyan-400 text-xs mt-0.5 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                    {t.hero.threatSub}
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-xl bg-[#0F4C81]/30 border border-[#0F4C81]/50 flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-cyan-400" />
+                </div>
+              </div>
+
+              {/* Threat stats grid */}
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                {threats.map((item, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5 + i * 0.1 }}
+                    className="bg-slate-800/70 border border-slate-700/50 rounded-2xl p-4 group hover:border-cyan-500/30 hover:bg-slate-800 transition-all"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <TrendingUp className="w-4 h-4 text-red-400" />
+                      <span className="text-[10px] font-bold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded-full">↑ HIGH</span>
+                    </div>
+                    <div className="text-2xl font-black text-white font-display">{item.value}</div>
+                    <div className="text-slate-400 text-xs mt-1 leading-tight">{item.label}</div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Featured content card */}
+              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0F4C81] to-[#0a2e4e] border border-[#2E86C1]/30 p-5">
+                <div className="absolute top-2 end-2">
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/poster-phishing.png`}
+                    alt=""
+                    className="w-20 h-20 object-cover rounded-xl opacity-40"
+                  />
+                </div>
+                <span className="inline-flex items-center gap-1 text-cyan-300 text-[10px] font-bold uppercase tracking-widest mb-3">
+                  <Zap className="w-3 h-3" />
+                  {t.hero.featuredLabel}
+                </span>
+                <h4 className="text-white font-bold font-display text-base mb-2 me-16">{t.hero.featuredTitle}</h4>
+                <p className="text-slate-400 text-xs leading-relaxed mb-4 me-16">{t.hero.featuredDesc}</p>
+                <button className="flex items-center gap-1.5 text-cyan-400 text-xs font-bold hover:text-cyan-300 transition-colors group">
+                  {t.hero.featuredCta}
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+              </div>
+
+              {/* Alert bar */}
+              <div className="mt-4 flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                <p className="text-amber-300/80 text-xs leading-tight">
+                  {t.hero.ticker[0]}
+                </p>
+              </div>
+            </div>
           </motion.div>
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }
 
