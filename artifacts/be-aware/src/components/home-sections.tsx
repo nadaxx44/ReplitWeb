@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -229,40 +229,214 @@ export function Services() {
   );
 }
 
+type LibraryTab = "posters" | "articles" | "videos" | "compliance";
+
 export function AwarenessLibrary() {
   const { t } = useLanguage();
-  const items = [
-    { icon: ImageIcon, label: t.library.t1, color: "text-blue-500", bg: "bg-blue-500/10" },
-    { icon: Newspaper, label: t.library.t2, color: "text-indigo-500", bg: "bg-indigo-500/10" },
-    { icon: Video, label: t.library.t3, color: "text-teal-500", bg: "bg-teal-500/10" },
-    { icon: ShieldCheck, label: t.library.t4, color: "text-cyan-600", bg: "bg-cyan-600/10" },
+  const [activeTab, setActiveTab] = useState<LibraryTab>("posters");
+  const [openItem, setOpenItem] = useState<{ type: LibraryTab; index: number } | null>(null);
+
+  const tabs: { key: LibraryTab; label: string; icon: React.ElementType; color: string; bg: string }[] = [
+    { key: "posters", label: t.library.t1, icon: ImageIcon, color: "text-blue-500", bg: "bg-blue-500/10 border-blue-500/20 hover:border-blue-500/50" },
+    { key: "articles", label: t.library.t2, icon: Newspaper, color: "text-indigo-500", bg: "bg-indigo-500/10 border-indigo-500/20 hover:border-indigo-500/50" },
+    { key: "videos", label: t.library.t3, icon: Video, color: "text-teal-500", bg: "bg-teal-500/10 border-teal-500/20 hover:border-teal-500/50" },
+    { key: "compliance", label: t.library.t4, icon: ShieldCheck, color: "text-cyan-600", bg: "bg-cyan-600/10 border-cyan-600/20 hover:border-cyan-600/50" },
   ];
+
+  const activeTabMeta = tabs.find(t => t.key === activeTab)!;
+  const openData = openItem ? (t.library[openItem.type] as any[])[openItem.index] : null;
 
   return (
     <section id="content" className="py-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-            <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">{t.library.title}</h2>
-            <div className="w-24 h-1 bg-primary rounded-full"></div>
-          </motion.div>
-        </div>
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">{t.library.title}</h2>
+          <div className="w-24 h-1 bg-primary rounded-full"></div>
+        </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-          {items.map((item, i) => (
-            <motion.div 
-              key={i}
-              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
-              className="group cursor-pointer"
+        {/* Tab Bar */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="flex flex-wrap gap-3 mb-10">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-bold transition-all duration-200
+                ${activeTab === tab.key
+                  ? `${tab.bg} ${tab.color} shadow-sm scale-105`
+                  : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"}`}
             >
-              <div className={`aspect-square rounded-3xl ${item.bg} border border-border flex flex-col items-center justify-center p-6 gap-4 group-hover:scale-105 transition-transform duration-300`}>
-                <item.icon className={`w-12 h-12 md:w-16 md:h-16 ${item.color} group-hover:scale-110 transition-transform`} />
-                <span className="font-bold text-center font-display text-foreground leading-tight">{item.label}</span>
-              </div>
-            </motion.div>
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
           ))}
-        </div>
+        </motion.div>
+
+        {/* Content Grid */}
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {activeTab === "posters" && t.library.posters.map((item, i) => (
+            <div key={i} onClick={() => setOpenItem({ type: "posters", index: i })}
+              className="group cursor-pointer rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card">
+              <div className="h-48 overflow-hidden relative">
+                <img src={`${import.meta.env.BASE_URL}images/${item.img}`} alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                <div className="absolute bottom-3 start-3 flex flex-wrap gap-1">
+                  {item.tags.slice(0,1).map((tag, ti) => (
+                    <span key={ti} className="bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{tag}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="p-4 space-y-2">
+                <h3 className="font-bold text-sm leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
+                <p className="text-xs text-muted-foreground line-clamp-2">{item.desc}</p>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-500 mt-1">{t.library.viewPoster} →</span>
+              </div>
+            </div>
+          ))}
+
+          {activeTab === "articles" && t.library.articles.map((item, i) => (
+            <div key={i} onClick={() => setOpenItem({ type: "articles", index: i })}
+              className="group cursor-pointer rounded-2xl border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card p-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                {item.tags.slice(0,1).map((tag, ti) => (
+                  <span key={ti} className="bg-indigo-500/10 text-indigo-600 text-xs font-bold px-2 py-0.5 rounded-full border border-indigo-500/20">{tag}</span>
+                ))}
+                <span className="text-xs text-muted-foreground flex items-center gap-1 ms-auto">
+                  <Clock className="w-3 h-3" /> {item.readTime} {t.library.minutes}
+                </span>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 shrink-0">
+                <Newspaper className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-sm leading-tight group-hover:text-primary transition-colors flex-1">{item.title}</h3>
+              <p className="text-xs text-muted-foreground line-clamp-3">{item.excerpt}</p>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-500 mt-auto">{t.library.readArticle} →</span>
+            </div>
+          ))}
+
+          {activeTab === "videos" && t.library.videos.map((item, i) => (
+            <div key={i} onClick={() => setOpenItem({ type: "videos", index: i })}
+              className="group cursor-pointer rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card">
+              <div className="h-44 overflow-hidden relative">
+                <img src={`${import.meta.env.BASE_URL}images/${item.img}`} alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                    <Video className="w-5 h-5 text-teal-600 ms-0.5" />
+                  </div>
+                </div>
+                <div className="absolute bottom-2 end-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded font-mono">{item.duration}</div>
+              </div>
+              <div className="p-4 space-y-2">
+                <div className="flex flex-wrap gap-1">
+                  {item.tags.slice(0,1).map((tag, ti) => (
+                    <span key={ti} className="bg-teal-500/10 text-teal-600 text-xs font-bold px-2 py-0.5 rounded-full border border-teal-500/20">{tag}</span>
+                  ))}
+                </div>
+                <h3 className="font-bold text-sm leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-500">{t.library.watchVideo} →</span>
+              </div>
+            </div>
+          ))}
+
+          {activeTab === "compliance" && t.library.compliance.map((item, i) => (
+            <div key={i} onClick={() => setOpenItem({ type: "compliance", index: i })}
+              className="group cursor-pointer rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card">
+              <div className="h-44 overflow-hidden relative">
+                <img src={`${import.meta.env.BASE_URL}images/${item.img}`} alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              </div>
+              <div className="p-4 space-y-2">
+                <div className="flex flex-wrap gap-1">
+                  {item.tags.slice(0,1).map((tag, ti) => (
+                    <span key={ti} className="bg-cyan-600/10 text-cyan-700 text-xs font-bold px-2 py-0.5 rounded-full border border-cyan-600/20">{tag}</span>
+                  ))}
+                </div>
+                <h3 className="font-bold text-sm leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
+                <p className="text-xs text-muted-foreground line-clamp-2">{item.excerpt}</p>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-cyan-600">{t.library.download} →</span>
+              </div>
+            </div>
+          ))}
+        </motion.div>
       </div>
+
+      {/* Detail Dialog */}
+      <Dialog open={openItem !== null} onOpenChange={(open) => !open && setOpenItem(null)}>
+        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden max-h-[88vh] flex flex-col">
+          {openData && openItem && (
+            <>
+              <div className="h-52 relative shrink-0">
+                <img src={`${import.meta.env.BASE_URL}images/${openData.img}`} alt={openData.title}
+                  className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                <div className="absolute bottom-4 start-6 flex items-center gap-2 flex-wrap">
+                  {openData.tags?.map((tag: string, ti: number) => (
+                    <span key={ti} className={`text-xs font-bold px-3 py-1 rounded-full ${activeTabMeta.bg} ${activeTabMeta.color} border`}>{tag}</span>
+                  ))}
+                  {openData.duration && (
+                    <span className="bg-black/70 text-white text-xs font-mono px-2 py-1 rounded">{openData.duration}</span>
+                  )}
+                  {openData.readTime && (
+                    <span className="bg-background/90 text-muted-foreground text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {openData.readTime} {t.library.minutes}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <ScrollArea className="flex-1">
+                <div className="p-8 space-y-5">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl md:text-2xl font-bold font-display leading-tight text-start">
+                      {openData.title}
+                    </DialogTitle>
+                  </DialogHeader>
+
+                  {openData.desc && (
+                    <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">
+                      {openData.desc || openData.excerpt}
+                    </p>
+                  )}
+
+                  {(openData.content || openData.excerpt) && (
+                    <div className="space-y-4">
+                      {(openData.content || openData.excerpt).split("\n\n").map((para: string, pi: number) => (
+                        <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">{para}</p>
+                      ))}
+                    </div>
+                  )}
+
+                  {openItem.type === "videos" && (
+                    <div className="bg-muted/50 rounded-2xl p-6 text-center space-y-3">
+                      <div className="w-16 h-16 rounded-full bg-teal-500/10 flex items-center justify-center mx-auto">
+                        <Video className="w-8 h-8 text-teal-500" />
+                      </div>
+                      <p className="text-muted-foreground text-sm">{openData.desc}</p>
+                      <Button className="bg-primary text-white rounded-full px-8" disabled>
+                        {t.library.watchVideo} — {t.library.close}
+                      </Button>
+                    </div>
+                  )}
+
+                  <div className="pt-2">
+                    <Button variant="outline" onClick={() => setOpenItem(null)} className="rounded-full">
+                      {t.library.close}
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
