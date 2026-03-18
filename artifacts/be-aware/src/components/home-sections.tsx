@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,8 +20,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   ShieldCheck, FileText, ListChecks, MessageSquare, 
   Target, BarChart, Briefcase, MonitorPlay, 
-  Image as ImageIcon, Newspaper, Video, CheckCircle, Shield,
-  Clock, ArrowLeft, X
+  Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
+  Clock, X, Play, BookOpen
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -441,8 +442,52 @@ export function AwarenessLibrary() {
   );
 }
 
-export function QuizSection() {
+export function AwarenessVideo() {
   const { t } = useLanguage();
+
+  return (
+    <section className="py-24 bg-gradient-to-b from-background to-muted/30">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+            <Play className="w-4 h-4" />
+            {t.video.title}
+          </div>
+          <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">{t.video.title}</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">{t.video.subtitle}</p>
+          <div className="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
+        </motion.div>
+
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/20 border border-border"
+        >
+          <div className="aspect-video">
+            <iframe
+              className="w-full h-full"
+              src="https://www.youtube.com/embed/inWWhr5tnEA"
+              title="Cybersecurity Awareness Video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </motion.div>
+
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mt-8 text-center">
+          <div className="inline-flex items-center gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> CIA Triad</span>
+            <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> Threats & Attacks</span>
+            <span className="flex items-center gap-2"><BookOpen className="w-4 h-4 text-primary" /> Best Practices</span>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export function QuizSection() {
+  const { t, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
   const [selected, setSelected] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -460,7 +505,7 @@ export function QuizSection() {
   };
 
   const options = [t.quiz.opt1, t.quiz.opt2, t.quiz.opt3];
-  const correctIndex = 2; // opt3 is correct
+  const correctIndex = 2;
 
   return (
     <section className="py-24 bg-gradient-to-br from-primary to-secondary text-primary-foreground relative">
@@ -470,7 +515,12 @@ export function QuizSection() {
           className="bg-background text-foreground rounded-3xl p-8 md:p-12 shadow-2xl shadow-black/20"
         >
           <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-bold font-display text-primary mb-4">{t.quiz.title}</h2>
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-xs font-semibold mb-4 uppercase tracking-wider">
+              <ListChecks className="w-3.5 h-3.5" />
+              {t.quiz.sampleLabel}
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold font-display text-primary mb-2">{t.quiz.title}</h2>
+            <p className="text-muted-foreground text-sm mb-6">{t.quiz.subtitle}</p>
             <p className="text-xl font-medium">{t.quiz.question}</p>
           </div>
 
@@ -520,10 +570,28 @@ export function QuizSection() {
                   {selected === correctIndex ? t.quiz.correctMsg : t.quiz.wrongMsg}
                 </div>
                 <Button onClick={resetQuiz} variant="outline" className="w-full md:w-auto mx-auto block rounded-full">
-                  Try Again
+                  {t.quiz.tryAgain}
                 </Button>
               </div>
             )}
+
+            <div className="w-full border-t border-border pt-6 mt-2">
+              <div className="bg-primary/5 rounded-2xl p-6 text-center border border-primary/10">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <ShieldCheck className="w-5 h-5 text-primary" />
+                  <span className="font-bold text-primary text-sm">{t.quiz.questionCount}</span>
+                </div>
+                <p className="text-muted-foreground text-sm mb-5">{t.quiz.examCta}</p>
+                <Button
+                  onClick={() => setLocation("/exam")}
+                  size="lg"
+                  className="rounded-full px-10 h-13 text-base bg-primary hover:bg-primary/90 text-white flex items-center gap-2 mx-auto"
+                >
+                  {t.quiz.startExam}
+                  {isRtl ? null : <ArrowRight className="w-4 h-4" />}
+                </Button>
+              </div>
+            </div>
           </div>
         </motion.div>
       </div>
@@ -534,6 +602,7 @@ export function QuizSection() {
 export function KnowledgeHub() {
   const { t, isRtl } = useLanguage();
   const [openArticle, setOpenArticle] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
 
   const cardImages = ["article-1.png", "article-2.png"];
   const cardTitles = [t.hub.a1, t.hub.a2];
@@ -582,6 +651,17 @@ export function KnowledgeHub() {
             </motion.div>
           ))}
         </div>
+
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mt-12">
+          <Button
+            onClick={() => setLocation("/knowledge-hub")}
+            size="lg"
+            className="rounded-full px-10 bg-primary hover:bg-primary/90 text-white flex items-center gap-2 mx-auto"
+          >
+            {t.hub.viewAll}
+            {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+          </Button>
+        </motion.div>
       </div>
 
       {/* Article Reader Dialog */}

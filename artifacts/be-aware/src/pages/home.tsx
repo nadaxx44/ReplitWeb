@@ -5,6 +5,7 @@ import {
   Stats,
   Services,
   AwarenessLibrary,
+  AwarenessVideo,
   QuizSection,
   KnowledgeHub,
   About,
@@ -19,6 +20,7 @@ export default function Home() {
       <Stats />
       <Services />
       <AwarenessLibrary />
+      <AwarenessVideo />
       <QuizSection />
       <KnowledgeHub />
       <About />
