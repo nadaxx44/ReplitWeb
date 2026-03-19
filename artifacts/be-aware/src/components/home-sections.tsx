@@ -70,7 +70,15 @@ function ThreatTicker() {
 
 export function Hero() {
   const { t } = useLanguage();
-  const threats = t.hero.threats as { label: string; value: string; trend: string }[];
+  const [guideOpen, setGuideOpen] = useState(false);
+  const fc = (t.hero as any).featuredContent as {
+    intro: string;
+    section1Title: string; section1: string;
+    section2Title: string; section2Items: string[];
+    section3Title: string; section3: string;
+    section4Title: string; section4Items: string[];
+    closingTitle: string; closing: string;
+  };
 
   return (
     <>
@@ -80,13 +88,9 @@ export function Hero() {
       <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#061520]">
         {/* Dark layered background */}
         <div className="absolute inset-0 z-0">
-          {/* Base gradient */}
           <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/40 via-[#061520] to-[#010d17]" />
-          {/* Radial glow top-left */}
           <div className="absolute -top-32 -start-32 w-[600px] h-[600px] bg-[#0F4C81]/20 rounded-full blur-[120px]" />
-          {/* Radial glow bottom-right */}
           <div className="absolute -bottom-20 -end-20 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[100px]" />
-          {/* Circuit board SVG */}
           <svg className="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
             <g stroke="#38bdf8" strokeWidth="0.8" fill="none">
               <line x1="0" y1="200" x2="1200" y2="200"/><line x1="0" y1="400" x2="1200" y2="400"/><line x1="0" y1="600" x2="1200" y2="600"/>
@@ -96,14 +100,12 @@ export function Hero() {
               <circle cx="150" cy="200" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/><circle cx="900" cy="600" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/>
             </g>
           </svg>
-          {/* Scan line animation */}
           <motion.div
             className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"
             initial={{ top: "0%" }}
             animate={{ top: "100%" }}
             transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
           />
-          {/* Bottom gradient fade to light background */}
           <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-b from-transparent to-[#F4F8FB]" />
         </div>
 
@@ -135,99 +137,158 @@ export function Hero() {
                 {t.hero.ctaContent}
               </Button>
             </motion.div>
-
-            {/* Trust badges */}
-            <motion.div variants={fadeUpVariant} className="flex flex-wrap items-center gap-5 pt-2">
-              {[
-                { icon: ShieldCheck, label: "NCA ECC Aligned" },
-                { icon: CheckCircle, label: "ISO 27001 Ready" },
-                { icon: Zap, label: "Bilingual AR/EN" },
-              ].map((badge, i) => (
-                <div key={i} className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-                  <badge.icon className="w-3.5 h-3.5 text-cyan-500" />
-                  {badge.label}
-                </div>
-              ))}
-            </motion.div>
           </motion.div>
 
-          {/* Right: Threat Intelligence Panel */}
+          {/* Right: Featured This Week card */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative"
+            className="relative flex flex-col gap-4"
           >
-            {/* Glow behind panel */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/30 to-cyan-500/10 rounded-3xl blur-2xl scale-110" />
+            {/* Glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/30 to-cyan-500/10 rounded-3xl blur-2xl scale-110 pointer-events-none" />
 
-            <div className="relative bg-slate-900/80 border border-slate-700/60 rounded-3xl p-6 backdrop-blur-md shadow-2xl">
-              {/* Panel header */}
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-white font-bold font-display text-base">{t.hero.threatTitle}</h3>
-                  <p className="text-cyan-400 text-xs mt-0.5 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                    {t.hero.threatSub}
-                  </p>
-                </div>
-                <div className="w-9 h-9 rounded-xl bg-[#0F4C81]/30 border border-[#0F4C81]/50 flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-cyan-400" />
-                </div>
-              </div>
-
-              {/* Threat stats grid */}
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                {threats.map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 + i * 0.1 }}
-                    className="bg-slate-800/70 border border-slate-700/50 rounded-2xl p-4 group hover:border-cyan-500/30 hover:bg-slate-800 transition-all"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <TrendingUp className="w-4 h-4 text-red-400" />
-                      <span className="text-[10px] font-bold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded-full">↑ HIGH</span>
-                    </div>
-                    <div className="text-2xl font-black text-white font-display">{item.value}</div>
-                    <div className="text-slate-400 text-xs mt-1 leading-tight">{item.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Featured content card */}
-              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0F4C81] to-[#0a2e4e] border border-[#2E86C1]/30 p-5">
-                <div className="absolute top-2 end-2">
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/poster-phishing.png`}
-                    alt=""
-                    className="w-20 h-20 object-cover rounded-xl opacity-40"
-                  />
-                </div>
-                <span className="inline-flex items-center gap-1 text-cyan-300 text-[10px] font-bold uppercase tracking-widest mb-3">
-                  <Zap className="w-3 h-3" />
+            {/* Featured content card */}
+            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0a1f35] to-[#061520] border border-[#2E86C1]/40 p-6 backdrop-blur-md shadow-2xl">
+              {/* Header row */}
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex items-center gap-1.5 text-cyan-300 text-[11px] font-bold uppercase tracking-widest">
+                  <Zap className="w-3.5 h-3.5" />
                   {t.hero.featuredLabel}
                 </span>
-                <h4 className="text-white font-bold font-display text-base mb-2 me-16">{t.hero.featuredTitle}</h4>
-                <p className="text-slate-400 text-xs leading-relaxed mb-4 me-16">{t.hero.featuredDesc}</p>
-                <button className="flex items-center gap-1.5 text-cyan-400 text-xs font-bold hover:text-cyan-300 transition-colors group">
-                  {t.hero.featuredCta}
-                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-800 px-2 py-1 rounded-full">
+                    {(t.hero as any).featuredTag}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-800 px-2 py-1 rounded-full flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {(t.hero as any).featuredReadTime}
+                  </span>
+                </div>
               </div>
 
-              {/* Alert bar */}
-              <div className="mt-4 flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                <p className="text-amber-300/80 text-xs leading-tight">
-                  {t.hero.ticker[0]}
-                </p>
-              </div>
+              <h4 className="text-white font-bold font-display text-xl mb-3">{t.hero.featuredTitle}</h4>
+              <p className="text-slate-400 text-sm leading-relaxed mb-6">{t.hero.featuredDesc}</p>
+
+              <button
+                onClick={() => setGuideOpen(true)}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all shadow-lg shadow-[#0F4C81]/30 group"
+              >
+                <BookOpen className="w-4 h-4" />
+                {t.hero.featuredCta}
+                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+            </div>
+
+            {/* Alert bar */}
+            <div className="relative flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 backdrop-blur-sm">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <p className="text-amber-300/80 text-xs leading-tight">
+                {t.hero.ticker[0]}
+              </p>
             </div>
           </motion.div>
         </div>
       </section>
+
+      {/* Read the Guide Dialog */}
+      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
+        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden bg-white border border-slate-200 shadow-2xl rounded-2xl">
+          {/* Dialog hero banner */}
+          <div className="bg-gradient-to-br from-[#0F4C81] to-[#061520] px-8 py-7">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1 text-cyan-300 text-[11px] font-bold uppercase tracking-widest">
+                <Zap className="w-3 h-3" />
+                {t.hero.featuredLabel}
+              </span>
+            </div>
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-white font-display leading-tight">
+                {t.hero.featuredTitle}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex items-center gap-3 mt-3">
+              <span className="text-[11px] font-semibold text-slate-400 bg-white/10 px-2.5 py-1 rounded-full">
+                {(t.hero as any).featuredTag}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-400 bg-white/10 px-2.5 py-1 rounded-full flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {(t.hero as any).featuredReadTime}
+              </span>
+            </div>
+          </div>
+
+          <ScrollArea className="max-h-[60vh] px-8 py-6">
+            <div className="space-y-6 text-slate-700 text-sm leading-relaxed">
+              {/* Intro */}
+              <p className="text-base text-slate-600 leading-relaxed border-s-4 border-[#2E86C1] ps-4 bg-blue-50 py-3 pe-4 rounded-e-xl">
+                {fc?.intro}
+              </p>
+
+              {/* Section 1 */}
+              <div>
+                <h3 className="font-bold text-[#0F4C81] text-base mb-2 flex items-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  {fc?.section1Title}
+                </h3>
+                <p>{fc?.section1}</p>
+              </div>
+
+              {/* Section 2 */}
+              <div>
+                <h3 className="font-bold text-[#0F4C81] text-base mb-3 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  {fc?.section2Title}
+                </h3>
+                <ul className="space-y-2">
+                  {fc?.section2Items?.map((item: string, i: number) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="mt-1 w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Section 3 */}
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                <h3 className="font-bold text-amber-800 text-base mb-2 flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-amber-600" />
+                  {fc?.section3Title}
+                </h3>
+                <p className="text-amber-900/80">{fc?.section3}</p>
+              </div>
+
+              {/* Section 4 */}
+              <div>
+                <h3 className="font-bold text-[#0F4C81] text-base mb-3 flex items-center gap-2">
+                  <ListChecks className="w-4 h-4" />
+                  {fc?.section4Title}
+                </h3>
+                <ol className="space-y-2 counter-reset-list">
+                  {fc?.section4Items?.map((item: string, i: number) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <span className="shrink-0 w-6 h-6 rounded-full bg-[#0F4C81] text-white text-[11px] font-bold flex items-center justify-center">
+                        {i + 1}
+                      </span>
+                      <span className="pt-0.5">{item}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Closing */}
+              <div className="bg-gradient-to-br from-[#0F4C81]/8 to-[#2E86C1]/8 border border-[#2E86C1]/20 rounded-xl p-5">
+                <h3 className="font-bold text-[#0F4C81] text-base mb-2">
+                  {fc?.closingTitle}
+                </h3>
+                <p>{fc?.closing}</p>
+              </div>
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

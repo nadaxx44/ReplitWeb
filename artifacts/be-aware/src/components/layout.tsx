@@ -71,9 +71,14 @@ export function Navbar() {
             <div className="bg-gradient-to-br from-[#0F4C81] to-[#2E86C1] p-2 rounded-xl text-white shadow-lg shadow-[#0F4C81]/30 group-hover:scale-105 transition-transform">
               <Shield className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold text-white font-display tracking-tight">
-              {language === 'ar' ? 'كن نبيه' : 'Be Aware'}
-            </span>
+            <div className="flex flex-col leading-tight">
+              <span className="text-xl font-bold text-white font-display tracking-tight">
+                {language === 'ar' ? 'نبيه' : 'Nabeeh'}
+              </span>
+              <span className="text-[10px] font-medium text-cyan-400/80 tracking-widest uppercase">
+                {language === 'ar' ? 'للأمن السيبراني' : 'Cybersecurity'}
+              </span>
+            </div>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8">
