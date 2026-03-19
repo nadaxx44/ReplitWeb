@@ -1111,6 +1111,137 @@ const contactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactSchema>;
 
+type RegulatoryBody = {
+  flag: string; name: string; nameAr: string; abbr: string;
+  desc: string; frameworks: string[];
+  color: string; border: string; badge: string; icon: string;
+};
+
+export function RegulatoryReferences() {
+  const { t, language } = useLanguage();
+  const reg = (t as any).regulatory as {
+    title: string; subtitle: string;
+    tabSaudi: string; tabGlobal: string;
+    frameworksLabel: string;
+    saudi: RegulatoryBody[]; global: RegulatoryBody[];
+  };
+  const [activeTab, setActiveTab] = useState<"saudi" | "global">("saudi");
+  const bodies = activeTab === "saudi" ? reg.saudi : reg.global;
+
+  return (
+    <section className="py-24 bg-[#F4F8FB] relative overflow-hidden">
+      {/* subtle background grid */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{ backgroundImage: "radial-gradient(circle, #0F4C81 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+        {/* Header */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}
+          variants={staggerContainer} className="text-center mb-12">
+          <motion.div variants={fadeUpVariant}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold text-sm mb-5">
+            <ShieldCheck className="w-4 h-4" />
+            <span>{language === "ar" ? "المراجع والأطر" : "Frameworks & References"}</span>
+          </motion.div>
+          <motion.h2 variants={fadeUpVariant} className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">
+            {reg.title}
+          </motion.h2>
+          <motion.p variants={fadeUpVariant} className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {reg.subtitle}
+          </motion.p>
+        </motion.div>
+
+        {/* Tab toggle */}
+        <div className="flex justify-center mb-10">
+          <div className="inline-flex bg-white border border-border rounded-2xl p-1.5 shadow-sm gap-1">
+            <button
+              onClick={() => setActiveTab("saudi")}
+              className={`px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                activeTab === "saudi"
+                  ? "bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] text-white shadow-md shadow-[#0F4C81]/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              }`}
+            >
+              {reg.tabSaudi}
+            </button>
+            <button
+              onClick={() => setActiveTab("global")}
+              className={`px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                activeTab === "global"
+                  ? "bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] text-white shadow-md shadow-[#0F4C81]/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              }`}
+            >
+              {reg.tabGlobal}
+            </button>
+          </div>
+        </div>
+
+        {/* Cards grid */}
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid sm:grid-cols-2 lg:grid-cols-2 gap-6"
+        >
+          {bodies.map((body, i) => (
+            <motion.div
+              key={body.abbr}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.07 }}
+              className={`bg-gradient-to-br ${body.color} border ${body.border} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 group`}
+            >
+              {/* Card header */}
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl leading-none">{body.flag}</span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs font-black tracking-widest uppercase px-2 py-0.5 rounded-md bg-white/70 border ${body.border} ${body.icon}`}>
+                        {body.abbr}
+                      </span>
+                    </div>
+                    <p className={`font-bold text-sm mt-1 ${body.icon}`}>
+                      {language === "ar" ? body.nameAr : body.name}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Arabic name (EN mode) or EN name (AR mode) as subtitle */}
+              <p className="text-xs text-muted-foreground mb-3 font-medium">
+                {language === "ar" ? body.name : body.nameAr}
+              </p>
+
+              {/* Description */}
+              <p className="text-sm text-slate-600 leading-relaxed mb-5">
+                {body.desc}
+              </p>
+
+              {/* Frameworks */}
+              <div>
+                <p className={`text-[11px] font-bold uppercase tracking-widest mb-2.5 ${body.icon}`}>
+                  {reg.frameworksLabel}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {body.frameworks.map((fw) => (
+                    <span key={fw} className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge}`}>
+                      {fw}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 export function ContactSection() {
   const { t } = useLanguage();
   const { toast } = useToast();

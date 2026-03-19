@@ -7,6 +7,7 @@ import {
   AwarenessLibrary,
   KnowledgeHub,
   About,
+  RegulatoryReferences,
   ContactSection
 } from "@/components/home-sections";
 
@@ -20,6 +21,7 @@ export default function Home() {
       <AwarenessLibrary />
       <KnowledgeHub />
       <About />
+      <RegulatoryReferences />
       <ContactSection />
     </Layout>
   );
