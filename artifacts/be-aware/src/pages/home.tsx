@@ -1,7 +1,6 @@
 import { Layout } from "@/components/layout";
 import {
   Hero,
-  QuickFeatures,
   Stats,
   Services,
   AwarenessLibrary,
@@ -15,7 +14,6 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
-      <QuickFeatures />
       <Stats />
       <Services />
       <AwarenessLibrary />

@@ -1113,7 +1113,7 @@ type ContactFormValues = z.infer<typeof contactSchema>;
 
 type RegulatoryBody = {
   flag: string; name: string; nameAr: string; abbr: string;
-  desc: string; frameworks: string[];
+  desc: string; frameworks: string[]; url: string;
   color: string; border: string; badge: string; icon: string;
 };
 
@@ -1122,7 +1122,7 @@ export function RegulatoryReferences() {
   const reg = (t as any).regulatory as {
     title: string; subtitle: string;
     tabSaudi: string; tabGlobal: string;
-    frameworksLabel: string;
+    frameworksLabel: string; visitSite: string;
     saudi: RegulatoryBody[]; global: RegulatoryBody[];
   };
   const [activeTab, setActiveTab] = useState<"saudi" | "global">("saudi");
@@ -1222,7 +1222,7 @@ export function RegulatoryReferences() {
               </p>
 
               {/* Frameworks */}
-              <div>
+              <div className="mb-5">
                 <p className={`text-[11px] font-bold uppercase tracking-widest mb-2.5 ${body.icon}`}>
                   {reg.frameworksLabel}
                 </p>
@@ -1234,6 +1234,17 @@ export function RegulatoryReferences() {
                   ))}
                 </div>
               </div>
+
+              {/* Official website link */}
+              <a
+                href={body.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2 text-xs font-bold border rounded-full px-4 py-2 transition-all hover:shadow-md bg-white/70 hover:bg-white ${body.border} ${body.icon}`}
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+                {reg.visitSite}
+              </a>
             </motion.div>
           ))}
         </motion.div>
