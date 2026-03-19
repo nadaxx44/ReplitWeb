@@ -21,7 +21,8 @@ import {
   ShieldCheck, FileText, ListChecks, MessageSquare, 
   Target, BarChart, Briefcase, MonitorPlay, 
   Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
-  Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap
+  Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
+  UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -326,45 +327,90 @@ export function Stats() {
   );
 }
 
+const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, MonitorPlay, Layers];
+const SERVICE_COLORS = [
+  { bg: "bg-blue-50 border-blue-100", icon: "text-blue-600", accent: "bg-blue-600", hover: "group-hover:border-blue-300 group-hover:shadow-blue-100" },
+  { bg: "bg-indigo-50 border-indigo-100", icon: "text-indigo-600", accent: "bg-indigo-600", hover: "group-hover:border-indigo-300 group-hover:shadow-indigo-100" },
+  { bg: "bg-red-50 border-red-100", icon: "text-red-600", accent: "bg-red-600", hover: "group-hover:border-red-200 group-hover:shadow-red-100" },
+  { bg: "bg-teal-50 border-teal-100", icon: "text-teal-600", accent: "bg-teal-600", hover: "group-hover:border-teal-300 group-hover:shadow-teal-100" },
+  { bg: "bg-violet-50 border-violet-100", icon: "text-violet-600", accent: "bg-violet-600", hover: "group-hover:border-violet-300 group-hover:shadow-violet-100" },
+  { bg: "bg-cyan-50 border-cyan-100", icon: "text-cyan-700", accent: "bg-cyan-700", hover: "group-hover:border-cyan-300 group-hover:shadow-cyan-100" },
+  { bg: "bg-amber-50 border-amber-100", icon: "text-amber-600", accent: "bg-amber-600", hover: "group-hover:border-amber-300 group-hover:shadow-amber-100" },
+];
+
 export function Services() {
-  const { t } = useLanguage();
-  const services = [
-    { icon: Target, title: t.services.s1.title, desc: t.services.s1.desc },
-    { icon: BarChart, title: t.services.s2.title, desc: t.services.s2.desc },
-    { icon: Briefcase, title: t.services.s3.title, desc: t.services.s3.desc },
-    { icon: MonitorPlay, title: t.services.s4.title, desc: t.services.s4.desc },
-  ];
+  const { t, isRtl } = useLanguage();
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <section id="services" className="py-24 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
+        <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
           className="text-center mb-16 space-y-4"
         >
           <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">{t.services.title}</h2>
           <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t.services.subtitle}</p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
-          className="grid md:grid-cols-2 gap-8"
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {services.map((s, i) => (
-            <motion.div key={i} variants={fadeUpVariant}>
-              <Card className="h-full border-border/40 hover:border-primary/30 shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 overflow-hidden group">
-                <CardContent className="p-8 flex items-start gap-6 h-full">
-                  <div className="shrink-0 w-16 h-16 rounded-2xl bg-background border border-border shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                    <s.icon className="w-8 h-8" />
-                  </div>
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-bold font-display">{s.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{s.desc}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+          {services.map((s, i) => {
+            const IconComp = SERVICE_ICONS[i];
+            const colors = SERVICE_COLORS[i];
+            const isOpen = expanded === i;
+            return (
+              <motion.div key={i} variants={fadeUpVariant} className={i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}>
+                <Card
+                  className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
+                  onClick={() => setExpanded(isOpen ? null : i)}
+                >
+                  <CardContent className="p-6 flex flex-col gap-4 h-full">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
+                        <IconComp className={`w-6 h-6 ${colors.icon}`} />
+                      </div>
+                      <div className={`mt-1 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
+                        <ChevronRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
+                    </div>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-3 pt-3 border-t border-black/5"
+                      >
+                        <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+                        <ul className="space-y-1.5">
+                          {s.points.map((pt, j) => (
+                            <li key={j} className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <CheckCircle className={`w-4 h-4 shrink-0 ${colors.icon}`} />
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                    <div className={`flex items-center gap-1 text-xs font-semibold ${colors.icon} mt-auto`}>
+                      <span>{isOpen ? "−" : t.services.learnMore}</span>
+                      {!isOpen && <ArrowIcon className="w-3 h-3" />}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>
@@ -887,39 +933,107 @@ export function KnowledgeHub() {
 
 export function About() {
   const { t } = useLanguage();
+  const about = t.about as any;
+  const valueIcons = [Zap, Eye, Heart];
+
   return (
     <section id="about" className="py-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="space-y-6">
-            <h2 className="text-3xl md:text-4xl font-bold font-display leading-tight">{t.about.title}</h2>
-            <div className="w-24 h-1 bg-secondary rounded-full"></div>
-            <p className="text-lg text-muted-foreground leading-relaxed pt-4">
-              {t.about.desc}
-            </p>
-            <ul className="space-y-4 pt-4">
-              {[t.features.f1.title, t.features.f2.title, t.features.f3.title].map((item, i) => (
-                <li key={i} className="flex items-center gap-3 text-foreground font-medium">
-                  <CheckCircle className="w-6 h-6 text-secondary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+        {/* Header */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="text-center mb-16 space-y-4"
+        >
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-4">
+            <Shield className="w-4 h-4" />
+            {about.companyName}
+          </div>
+          <h2 className="text-3xl md:text-4xl font-bold font-display">{about.title}</h2>
+          <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
+          <p className="text-muted-foreground max-w-3xl mx-auto text-lg leading-relaxed">{about.desc}</p>
+        </motion.div>
+
+        {/* Vision & Mission */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
+          className="grid md:grid-cols-2 gap-6 mb-10"
+        >
+          {[about.vision, about.mission].map((item: any, i: number) => (
+            <motion.div key={i} variants={fadeUpVariant}>
+              <Card className={`h-full border-0 shadow-lg ${i === 0 ? "bg-primary text-white" : "bg-[#061520] text-white"}`}>
+                <CardContent className="p-8 space-y-4">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${i === 0 ? "bg-white/20" : "bg-white/10"}`}>
+                    {i === 0 ? <TrendingUp className="w-5 h-5" /> : <Target className="w-5 h-5" />}
+                  </div>
+                  <h3 className="text-xl font-bold font-display">{item.label}</h3>
+                  <p className="leading-relaxed opacity-90">{item.text}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Approach + Target Audience */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
+          className="grid md:grid-cols-2 gap-6 mb-10"
+        >
+          <motion.div variants={fadeUpVariant}>
+            <Card className="h-full border border-border/40 shadow-sm bg-muted/30">
+              <CardContent className="p-8 space-y-4">
+                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-secondary" />
+                </div>
+                <h3 className="text-xl font-bold font-display">{about.approach.label}</h3>
+                <p className="text-muted-foreground leading-relaxed">{about.approach.text}</p>
+              </CardContent>
+            </Card>
           </motion.div>
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="relative">
-            <div className="aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl">
-              <img 
-                src={`${import.meta.env.BASE_URL}images/about-img.png`} 
-                alt="About us" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-8 -start-8 bg-primary text-white p-8 rounded-3xl shadow-xl max-w-xs hidden md:block">
-              <Shield className="w-12 h-12 mb-4" />
-              <div className="text-xl font-bold">{t.hero.title}</div>
-            </div>
+          <motion.div variants={fadeUpVariant}>
+            <Card className="h-full border border-border/40 shadow-sm bg-muted/30">
+              <CardContent className="p-8 space-y-4">
+                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-secondary" />
+                </div>
+                <h3 className="text-xl font-bold font-display">{about.audience.label}</h3>
+                <ul className="space-y-2 mt-2">
+                  {(about.audience.items as string[]).map((item: string, i: number) => (
+                    <li key={i} className="flex items-center gap-3 text-foreground">
+                      <CheckCircle className="w-5 h-5 text-secondary shrink-0" />
+                      <span className="font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           </motion.div>
-        </div>
+        </motion.div>
+
+        {/* Core Values */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
+          <h3 className="text-2xl font-bold font-display text-center mb-8">{about.values.label}</h3>
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
+            className="grid sm:grid-cols-3 gap-6"
+          >
+            {(about.values.items as Array<{ title: string; desc: string }>).map((v, i) => {
+              const ValIcon = valueIcons[i];
+              return (
+                <motion.div key={i} variants={fadeUpVariant}>
+                  <Card className="h-full border border-border/40 shadow-sm text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300">
+                    <CardContent className="p-8 space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                        <ValIcon className="w-7 h-7 text-primary group-hover:text-white transition-colors" />
+                      </div>
+                      <h4 className="text-lg font-bold font-display">{v.title}</h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">{v.desc}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

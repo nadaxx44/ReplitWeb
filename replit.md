@@ -91,6 +91,29 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/be-aware` (`@workspace/be-aware`)
+
+Bilingual (Arabic/English) cybersecurity awareness website for **Nabeeh Cybersecurity** ("نبيه للأمن السيبراني") with the campaign brand "Be Aware" / كن نبيه.
+
+**Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router.
+
+**Key files**:
+- `src/lib/i18n.tsx` — all bilingual content (EN + AR), language context with RTL/LTR toggle
+- `src/components/home-sections.tsx` — all homepage section components (Hero, Services, AwarenessLibrary, About, etc.)
+- `src/pages/home.tsx` — homepage layout (Hero → Features → Stats → Services → Library → KnowledgeHub → About → Contact)
+- `src/pages/exam.tsx` — dedicated Interactive Quiz page
+- `src/pages/knowledge-hub.tsx` — Knowledge Hub page
+- `src/components/layout.tsx` — site layout with Navbar and Footer
+- `public/images/` — cybersecurity images
+
+**Design**: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Roboto Condensed + Cairo/Tajawal fonts.
+
+**Services (7)**: Cybersecurity Consulting, vCISO, Penetration Testing, Awareness & Training, Assessments & Surveys, Visual Content, Framework Awareness — expandable cards.
+
+**About section**: Full company profile — Vision, Mission, Target Audience, Approach, Core Values (3 cards).
+
+**Removed from main page**: QuizSection and AwarenessVideo (live on /exam and future /videos pages).
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

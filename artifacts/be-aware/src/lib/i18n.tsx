@@ -52,10 +52,52 @@ const translations = {
     },
     services: {
       title: "Our Services",
-      s1: { title: "Cybersecurity Awareness", desc: "Campaigns, posters, and comprehensive educational content." },
-      s2: { title: "Quizzes & Surveys", desc: "Measure awareness and identify critical improvement areas." },
-      s3: { title: "GRC Consulting", desc: "Governance, risk, compliance, and structured security policies." },
-      s4: { title: "Visual Content", desc: "High-quality educational videos and tailored design materials." },
+      subtitle: "Comprehensive cybersecurity expertise tailored to your needs",
+      learnMore: "Learn More",
+      services: [
+        {
+          title: "Cybersecurity Consulting",
+          short: "Building secure and compliant environments aligned with NCA, SAMA, and ISO.",
+          desc: "We help organizations build an integrated security framework aligned with local and international standards such as NCA, SAMA, and ISO 27001 — ensuring compliance and reducing risk.",
+          points: ["Governance, Risk & Compliance (GRC)", "Policy & procedure development", "Gap Assessment", "Risk Management"],
+        },
+        {
+          title: "Virtual CISO (vCISO)",
+          short: "Strategic cybersecurity leadership without full-time hiring.",
+          desc: "We provide professional cybersecurity leadership to manage the entire security program without the need for permanent hiring, with continuous strategic and operational support.",
+          points: ["Compliance management", "Risk oversight", "Executive reporting", "Security strategy development"],
+        },
+        {
+          title: "Penetration Testing & Vulnerability Assessment",
+          short: "Identify vulnerabilities through real-world attack simulations.",
+          desc: "We conduct real-world attack simulations to discover and remediate security vulnerabilities before they are exploited, strengthening protection across systems and applications.",
+          points: ["Web & mobile application testing", "Network testing", "Internal & external assessments", "Vulnerability Scanning"],
+        },
+        {
+          title: "Cybersecurity Awareness & Training",
+          short: "Enhancing employee awareness to reduce human-related risks.",
+          desc: "We elevate employee awareness and reduce human risk through interactive awareness and training programs designed for the organization's specific needs.",
+          points: ["Custom workshops", "Training programs", "Awareness campaigns (#BeAware)", "Phishing Simulation"],
+        },
+        {
+          title: "Assessments & Surveys",
+          short: "Measuring security maturity and identifying gaps.",
+          desc: "We measure the level of security awareness and compliance within an organization through professional assessment tools that identify gaps and improvement opportunities.",
+          points: ["Employee assessments", "Security maturity evaluation", "Compliance surveys", "Analytical reports & recommendations"],
+        },
+        {
+          title: "Visual & Educational Content",
+          short: "Engaging visual content to strengthen security culture.",
+          desc: "We produce professional content that strengthens security culture within organizations and supports awareness programs in a visually engaging and easy-to-understand style.",
+          points: ["Awareness videos", "Infographics", "Posters", "Social media content"],
+        },
+        {
+          title: "Cybersecurity Framework Awareness",
+          short: "Simplifying cybersecurity frameworks into practical understanding.",
+          desc: "We transform complex cybersecurity frameworks such as NCA, SAMA, and ISO 27001 into simplified, practical content that helps organizations understand and apply them without complexity.",
+          points: ["Simplified framework explanations", "Controls & requirements clarification", "Framework-to-practice mapping", "Concise learning materials"],
+        },
+      ],
     },
     library: {
       title: "Awareness Library",
@@ -335,8 +377,34 @@ const translations = {
       a2Desc: "Building a digitally aware culture within organizations for safe digital transformation",
     },
     about: {
-      title: "A Platform Growing with Expertise and Vision",
-      desc: "We are committed to building a strong presence in cybersecurity awareness and professional advisory services. Our vision is to ensure robust digital environments for organizations through continuous education, strategic compliance, and risk mitigation.",
+      title: "Nabeeh Cybersecurity",
+      companyName: "Nabeeh Cybersecurity",
+      desc: "Nabeeh Cybersecurity is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower organizations and individuals to make informed cybersecurity decisions aligned with local and international standards.",
+      model: "Our model integrates cybersecurity awareness and consulting services to create a sustainable impact across individuals and organizations.",
+      vision: {
+        label: "Vision",
+        text: "To become a leading company in cybersecurity awareness and culture, empowering organizations and individuals to make informed security decisions.",
+      },
+      mission: {
+        label: "Mission",
+        text: "To deliver specialized awareness and consulting services that enhance cybersecurity understanding, promote best practices, and link daily behavior to cyber risks.",
+      },
+      audience: {
+        label: "Target Audience",
+        items: ["Cybersecurity professionals", "Government & private entities", "General public"],
+      },
+      approach: {
+        label: "Our Approach",
+        text: "We enable organizations to build sustainable cybersecurity awareness by linking daily behavior with cyber risks while balancing security, business continuity, and compliance.",
+      },
+      values: {
+        label: "Core Values",
+        items: [
+          { title: "Simplicity & Clarity", desc: "Effective cybersecurity starts with clear understanding." },
+          { title: "Awareness First", desc: "Human awareness is the first line of defense." },
+          { title: "Knowledge & Responsibility", desc: "We deliver expertise with professional accountability." },
+        ],
+      },
     },
     contact: {
       title: "Get in Touch",
@@ -362,7 +430,7 @@ const translations = {
       newsletterSub: "Subscribe",
       linksTitle: "Quick Links",
       contactTitle: "Connect With Us",
-      rights: "© 2024 Be Aware Cybersecurity. All rights reserved.",
+      rights: "© 2025 Nabeeh Cybersecurity. All rights reserved.",
     },
   },
   ar: {
@@ -414,10 +482,52 @@ const translations = {
     },
     services: {
       title: "خدماتنا",
-      s1: { title: "التوعية بالأمن السيبراني", desc: "حملات، بوسترات، ومحتوى تعليمي شامل." },
-      s2: { title: "الاختبارات والاستبيانات", desc: "قياس الوعي وتحديد مجالات التحسين." },
-      s3: { title: "استشارات الحوكمة والمخاطر", desc: "الحوكمة، المخاطر، الامتثال، والسياسات." },
-      s4: { title: "المحتوى المرئي", desc: "فيديوهات تعليمية ومواد تصميم احترافية." },
+      subtitle: "خبرة سيبرانية شاملة مصممة وفق احتياجاتك",
+      learnMore: "اعرف أكثر",
+      services: [
+        {
+          title: "الاستشارات السيبرانية",
+          short: "بناء بيئات آمنة ومتوافقة مع NCA وSAMA وISO.",
+          desc: "نساعد الجهات على بناء إطار أمني متكامل ومتوافق مع المعايير المحلية والعالمية مثل NCA وSAMA وISO 27001، لضمان الامتثال وتقليل المخاطر.",
+          points: ["الحوكمة والمخاطر والالتزام (GRC)", "إعداد السياسات والإجراءات", "تقييم الفجوات (Gap Assessment)", "إدارة المخاطر"],
+        },
+        {
+          title: "مدير الأمن السيبراني الافتراضي (vCISO)",
+          short: "قيادة أمنية استراتيجية دون توظيف دائم.",
+          desc: "نوفر قيادة أمن سيبراني احترافية لإدارة البرنامج الأمني بالكامل دون الحاجة لتوظيف دائم، مع دعم استراتيجي وتشغيلي مستمر.",
+          points: ["إدارة الامتثال", "الإشراف على المخاطر", "إعداد التقارير للإدارة العليا", "تطوير الاستراتيجية الأمنية"],
+        },
+        {
+          title: "اختبار الاختراق وتقييم الثغرات",
+          short: "اكتشف الثغرات من خلال محاكاة هجمات واقعية.",
+          desc: "نقوم بمحاكاة هجمات واقعية لاكتشاف الثغرات الأمنية ومعالجتها قبل أن يتم استغلالها، مما يعزز مستوى الحماية في الأنظمة والتطبيقات.",
+          points: ["اختبار تطبيقات الويب والموبايل", "اختبار الشبكات", "الاختبارات الداخلية والخارجية", "فحص الثغرات"],
+        },
+        {
+          title: "التوعية والتدريب الأمني",
+          short: "رفع وعي الموظفين للحد من المخاطر البشرية.",
+          desc: "نرفع مستوى وعي الموظفين ونقلل المخاطر البشرية من خلال برامج توعوية وتدريبية تفاعلية مصممة حسب احتياج الجهة.",
+          points: ["ورش عمل مخصصة", "برامج تدريبية", "حملات توعوية (#كن_نبيه)", "محاكاة التصيد الإلكتروني"],
+        },
+        {
+          title: "الاختبارات والاستبيانات",
+          short: "قياس نضج الأمن السيبراني وتحديد الفجوات.",
+          desc: "نقيس مستوى الوعي والامتثال الأمني داخل الجهة من خلال أدوات تقييم احترافية تساعد على تحديد الفجوات وفرص التحسين.",
+          points: ["اختبارات الموظفين", "تقييم النضج الأمني", "استبيانات الامتثال", "تقارير تحليلية وتوصيات"],
+        },
+        {
+          title: "المحتوى المرئي والتوعوي",
+          short: "محتوى بصري جذاب يعزز الثقافة الأمنية.",
+          desc: "ننتج محتوى احترافي يعزز الثقافة الأمنية داخل الجهات ويدعم برامج التوعية بأسلوب بصري جذاب وسهل الفهم.",
+          points: ["فيديوهات توعوية", "إنفوجرافيك", "بوسترات", "محتوى سوشيال ميديا"],
+        },
+        {
+          title: "التوعية بالأطر السيبرانية",
+          short: "تبسيط الأطر السيبرانية إلى فهم عملي.",
+          desc: "نحوّل الأطر السيبرانية المعقدة مثل NCA وSAMA وISO 27001 إلى محتوى مبسط وعملي يساعد الجهات على الفهم السريع والتطبيق الفعلي.",
+          points: ["شرح مبسط للأطر السيبرانية", "تبسيط الضوابط والمتطلبات", "ربط الأطر بالتطبيق العملي", "مواد تعليمية مختصرة"],
+        },
+      ],
     },
     library: {
       title: "المكتبة التوعوية",
@@ -697,8 +807,34 @@ const translations = {
       a2Desc: "بناء ثقافة رقمية واعية داخل المؤسسات لتحقيق تحول رقمي آمن",
     },
     about: {
-      title: "منصة تنمو بخبرة ورؤية",
-      desc: "نحن ملتزمون ببناء حضور قوي في التوعية بالأمن السيبراني والخدمات الاستشارية الاحترافية. رؤيتنا هي ضمان بيئات رقمية آمنة للمنظمات من خلال التعليم المستمر، والامتثال الاستراتيجي، والتخفيف من المخاطر.",
+      title: "نبيه للأمن السيبراني",
+      companyName: "نبيه للأمن السيبراني",
+      desc: "نبيه للأمن السيبراني شركة متخصصة في تقديم خدمات التوعية والاستشارات السيبرانية، تهدف إلى رفع مستوى الوعي الأمني وتعزيز ممارسات الأمن السيبراني لدى الأفراد والمؤسسات وفق المعايير المحلية والعالمية.",
+      model: "نموذجنا يدمج التوعية بالأمن السيبراني مع الاستشارات المتخصصة لتحقيق أثر مستدام على المستويين الفردي والمؤسسي.",
+      vision: {
+        label: "الرؤية",
+        text: "أن نكون شركة رائدة في مجال الوعي والثقافة السيبرانية، نُمكّن المؤسسات والأفراد من اتخاذ قرارات أمنية واعية.",
+      },
+      mission: {
+        label: "الرسالة",
+        text: "تقديم خدمات توعوية واستشارية متخصصة ترفع من مستوى الفهم السيبراني وتعزز الممارسات الأمنية الصحيحة وتربط السلوك اليومي بالمخاطر الإلكترونية.",
+      },
+      audience: {
+        label: "الفئة المستهدفة",
+        items: ["المتخصصون في الأمن السيبراني", "الجهات الحكومية والخاصة", "عموم الأفراد"],
+      },
+      approach: {
+        label: "توجهنا",
+        text: "نمكّن المؤسسات من بناء وعي سيبراني مستدام من خلال ربط السلوك اليومي بالمخاطر الإلكترونية، مع التوازن بين الأمن واستمرارية الأعمال والامتثال.",
+      },
+      values: {
+        label: "القيم",
+        items: [
+          { title: "البساطة والوضوح", desc: "الأمن الفعّال يبدأ بالفهم الواضح." },
+          { title: "الوعي أولاً", desc: "الوعي البشري هو خط الدفاع الأول." },
+          { title: "المعرفة والمسؤولية", desc: "نقدم الخبرة مع المساءلة المهنية." },
+        ],
+      },
     },
     contact: {
       title: "تواصل معنا",
@@ -724,7 +860,7 @@ const translations = {
       newsletterSub: "اشتراك",
       linksTitle: "روابط سريعة",
       contactTitle: "تواصل معنا",
-      rights: "© 2024 كن نبيه للأمن السيبراني. جميع الحقوق محفوظة.",
+      rights: "© 2025 نبيه للأمن السيبراني. جميع الحقوق محفوظة.",
     },
   },
 };
