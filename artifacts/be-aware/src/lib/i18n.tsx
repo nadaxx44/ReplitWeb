@@ -464,6 +464,7 @@ const translations = {
       saudi: [
         {
           flag: "🛡️",
+          logo: "/images/logos/nca.png",
           name: "National Cybersecurity Authority",
           nameAr: "الهيئة الوطنية للأمن السيبراني",
           abbr: "NCA",
@@ -477,6 +478,7 @@ const translations = {
         },
         {
           flag: "🏦",
+          logo: "/images/logos/sama.png",
           name: "Saudi Central Bank",
           nameAr: "البنك المركزي السعودي (ساما)",
           abbr: "SAMA",
@@ -490,6 +492,7 @@ const translations = {
         },
         {
           flag: "🧠",
+          logo: "/images/logos/sdaia.png",
           name: "SDAIA",
           nameAr: "الهيئة السعودية للبيانات والذكاء الاصطناعي",
           abbr: "SDAIA",
@@ -503,6 +506,7 @@ const translations = {
         },
         {
           flag: "📡",
+          logo: "/images/logos/cst.png",
           name: "Communications, Space & Technology Commission",
           nameAr: "هيئة الاتصالات والفضاء والتقنية",
           abbr: "CST",
@@ -518,6 +522,7 @@ const translations = {
       global: [
         {
           flag: "🌐",
+          logo: "/images/logos/iso.png",
           name: "International Organization for Standardization",
           nameAr: "المنظمة الدولية للتقييس",
           abbr: "ISO",
@@ -531,6 +536,7 @@ const translations = {
         },
         {
           flag: "🇺🇸",
+          logo: "/images/logos/nist.png",
           name: "National Institute of Standards and Technology",
           nameAr: "المعهد الوطني للمعايير والتقنية",
           abbr: "NIST",
@@ -544,6 +550,7 @@ const translations = {
         },
         {
           flag: "🧩",
+          logo: "/images/logos/cis.png",
           name: "Center for Internet Security",
           nameAr: "مركز أمن الإنترنت",
           abbr: "CIS",
@@ -1026,6 +1033,7 @@ const translations = {
       saudi: [
         {
           flag: "🛡️",
+          logo: "/images/logos/nca.png",
           name: "National Cybersecurity Authority",
           nameAr: "الهيئة الوطنية للأمن السيبراني",
           abbr: "NCA",
@@ -1039,6 +1047,7 @@ const translations = {
         },
         {
           flag: "🏦",
+          logo: "/images/logos/sama.png",
           name: "Saudi Central Bank",
           nameAr: "البنك المركزي السعودي (ساما)",
           abbr: "SAMA",
@@ -1052,6 +1061,7 @@ const translations = {
         },
         {
           flag: "🧠",
+          logo: "/images/logos/sdaia.png",
           name: "SDAIA",
           nameAr: "الهيئة السعودية للبيانات والذكاء الاصطناعي",
           abbr: "SDAIA",
@@ -1065,6 +1075,7 @@ const translations = {
         },
         {
           flag: "📡",
+          logo: "/images/logos/cst.png",
           name: "Communications, Space & Technology Commission",
           nameAr: "هيئة الاتصالات والفضاء والتقنية",
           abbr: "CST",
@@ -1080,6 +1091,7 @@ const translations = {
       global: [
         {
           flag: "🌐",
+          logo: "/images/logos/iso.png",
           name: "International Organization for Standardization",
           nameAr: "المنظمة الدولية للتقييس",
           abbr: "ISO",
@@ -1093,6 +1105,7 @@ const translations = {
         },
         {
           flag: "🇺🇸",
+          logo: "/images/logos/nist.png",
           name: "National Institute of Standards and Technology",
           nameAr: "المعهد الوطني للمعايير والتقنية",
           abbr: "NIST",
@@ -1106,6 +1119,7 @@ const translations = {
         },
         {
           flag: "🧩",
+          logo: "/images/logos/cis.png",
           name: "Center for Internet Security",
           nameAr: "مركز أمن الإنترنت",
           abbr: "CIS",

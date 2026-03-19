@@ -1112,7 +1112,7 @@ const contactSchema = z.object({
 type ContactFormValues = z.infer<typeof contactSchema>;
 
 type RegulatoryBody = {
-  flag: string; name: string; nameAr: string; abbr: string;
+  flag: string; logo?: string; name: string; nameAr: string; abbr: string;
   desc: string; frameworks: string[]; url: string;
   color: string; border: string; badge: string; icon: string;
 };
@@ -1197,7 +1197,18 @@ export function RegulatoryReferences() {
               {/* Card header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl leading-none">{body.flag}</span>
+                  {body.logo ? (
+                    <div className="w-14 h-14 flex items-center justify-center bg-white rounded-xl border border-slate-200 shadow-sm p-2 shrink-0 overflow-hidden">
+                      <img
+                        src={body.logo}
+                        alt={body.abbr}
+                        className="max-w-full max-h-full object-contain"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                      />
+                    </div>
+                  ) : (
+                    <span className="text-3xl leading-none">{body.flag}</span>
+                  )}
                   <div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs font-black tracking-widest uppercase px-2 py-0.5 rounded-md bg-white/70 border ${body.border} ${body.icon}`}>
