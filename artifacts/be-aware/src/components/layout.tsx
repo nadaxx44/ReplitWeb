@@ -68,9 +68,11 @@ export function Navbar() {
         <div className="flex items-center justify-between">
           
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="bg-gradient-to-br from-[#0F4C81] to-[#2E86C1] p-2 rounded-xl text-white shadow-lg shadow-[#0F4C81]/30 group-hover:scale-105 transition-transform">
-              <Shield className="w-6 h-6" />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}images/logo.png`}
+              alt="Nabeeh Cybersecurity Logo"
+              className="w-10 h-10 object-contain group-hover:scale-105 transition-transform drop-shadow-lg"
+            />
             <div className="flex flex-col leading-tight">
               <span className="text-xl font-bold text-white font-display tracking-tight">
                 {language === 'ar' ? 'نبيه' : 'Nabeeh'}
@@ -195,9 +197,11 @@ export function Footer() {
           
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <div className="bg-primary p-2 rounded-xl text-white">
-                <Shield className="w-6 h-6" />
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}images/logo.png`}
+                alt="Nabeeh Cybersecurity Logo"
+                className="w-10 h-10 object-contain brightness-0 invert"
+              />
               <span className="text-2xl font-bold font-display tracking-tight">
                 {t.hero.title}
               </span>
