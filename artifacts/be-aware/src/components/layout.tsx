@@ -73,7 +73,7 @@ export function Navbar() {
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-xl font-bold text-white font-display tracking-tight">
-                {language === 'ar' ? 'نبيه' : 'Nabeeh'}
+                {language === 'ar' ? 'كن نبيه' : 'BeAware'}
               </span>
               <span className="text-[10px] font-medium text-cyan-400/80 tracking-widest uppercase">
                 {language === 'ar' ? 'للأمن السيبراني' : 'Cybersecurity'}
