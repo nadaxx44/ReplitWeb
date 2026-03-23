@@ -5,11 +5,13 @@ export type Language = "en" | "ar";
 const translations = {
   en: {
     nav: {
+      explore: "Explore",
       services: "Services",
-      content: "Interactive Quiz",
+      content: "Awareness Content",
       hub: "Knowledge Hub",
       about: "About",
       contact: "Contact",
+      quiz: "Take the Quiz",
       toggleLang: "عربي",
     },
     hero: {
@@ -574,11 +576,13 @@ const translations = {
   },
   ar: {
     nav: {
+      explore: "استكشف",
       services: "الخدمات",
-      content: "الاختبار التفاعلي",
+      content: "محتوى الوعي",
       hub: "مركز المعرفة",
       about: "من نحن",
       contact: "اتصل بنا",
+      quiz: "ابدأ الاختبار",
       toggleLang: "EN",
     },
     hero: {

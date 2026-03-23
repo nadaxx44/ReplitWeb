@@ -198,7 +198,7 @@ export default function KnowledgeHubPage() {
               <ShieldCheck className="w-14 h-14 text-white/80 mx-auto mb-6" />
               <h2 className="text-2xl md:text-3xl font-bold text-white font-display mb-4">{kh.ctaTitle}</h2>
               <p className="text-white/80 mb-8 text-lg">{kh.ctaDesc}</p>
-              <div className={`flex flex-col sm:flex-row gap-4 justify-center ${isRtl ? "sm:flex-row-reverse" : ""}`}>
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
                 <Button
                   onClick={() => setLocation("/exam")}
                   size="lg"
@@ -206,6 +206,18 @@ export default function KnowledgeHubPage() {
                 >
                   {kh.ctaBtn}
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setLocation("/");
+                    setTimeout(() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }), 150);
+                  }}
+                  variant="outline"
+                  size="lg"
+                  className="rounded-full px-10 border-white/30 text-white hover:bg-white/10 flex items-center gap-2"
+                >
+                  <Shield className="w-4 h-4" />
+                  {isRtl ? "استكشف خدماتنا" : "Explore Services"}
                 </Button>
                 <Button
                   onClick={() => setLocation("/")}

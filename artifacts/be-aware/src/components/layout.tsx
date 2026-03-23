@@ -30,23 +30,31 @@ export function Navbar() {
   };
 
   const navLinks: NavLink[] = [
+    { href: "#explore", label: t.nav.explore },
     { href: "#services", label: t.nav.services },
+    { href: "#content", label: t.nav.content },
     { href: "/knowledge-hub", label: t.nav.hub, isRoute: true },
-    { href: "/exam", label: t.nav.content, isRoute: true },
     { href: "#about", label: t.nav.about },
     { href: "#contact", label: t.nav.contact },
   ];
 
-  const handleHashClick = (e: React.MouseEvent, hash: string) => {
+  const scrollToSection = (hash: string) => {
     const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "");
     if (currentPath !== "/" && currentPath !== "") {
-      e.preventDefault();
       setLocation("/");
       setTimeout(() => {
         const el = document.querySelector(hash);
         if (el) el.scrollIntoView({ behavior: "smooth" });
-      }, 100);
+      }, 150);
+    } else {
+      const el = document.querySelector(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  const handleHashClick = (e: React.MouseEvent, hash: string) => {
+    e.preventDefault();
+    scrollToSection(hash);
   };
 
   const handleNavClick = (link: NavLink) => {
@@ -114,8 +122,11 @@ export function Navbar() {
               <Globe className="w-4 h-4" />
               {t.nav.toggleLang}
             </Button>
-            <Button className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-6 shadow-lg shadow-[#0F4C81]/30">
-              {t.nav.contact}
+            <Button
+              onClick={() => setLocation("/exam")}
+              className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-6 shadow-lg shadow-[#0F4C81]/30"
+            >
+              {t.nav.quiz}
             </Button>
           </div>
 
@@ -156,7 +167,7 @@ export function Navbar() {
               <Globe className="w-4 h-4" />
               {t.nav.toggleLang}
             </Button>
-            <Button className="bg-primary text-white">{t.nav.contact}</Button>
+            <Button className="bg-primary text-white" onClick={() => { setMobileMenuOpen(false); setLocation("/exam"); }}>{t.nav.quiz}</Button>
           </div>
         </div>
       )}
@@ -169,11 +180,13 @@ export function Footer() {
   const [, setLocation] = useLocation();
 
   const footerLinks: { key: string; label: string; href: string; isRoute?: boolean }[] = [
+    { key: "explore", label: t.nav.explore, href: "#explore" },
     { key: "services", label: t.nav.services, href: "#services" },
-    { key: "content", label: t.nav.content, href: "/exam", isRoute: true },
+    { key: "content", label: t.nav.content, href: "#content" },
     { key: "hub", label: t.nav.hub, href: "/knowledge-hub", isRoute: true },
     { key: "about", label: t.nav.about, href: "#about" },
     { key: "contact", label: t.nav.contact, href: "#contact" },
+    { key: "quiz", label: t.nav.quiz, href: "/exam", isRoute: true },
   ];
 
   const handleFooterHashClick = (e: React.MouseEvent, hash: string) => {

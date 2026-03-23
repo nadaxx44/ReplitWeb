@@ -85,7 +85,7 @@ export function Hero() {
       {/* Spacer for fixed navbar height */}
       <div className="h-[65px] bg-[#061520]" />
       <ThreatTicker />
-      <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#061520]">
+      <section id="explore" className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#061520]">
         {/* Dark layered background */}
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/40 via-[#061520] to-[#010d17]" />
@@ -128,11 +128,13 @@ export function Hero() {
 
             <motion.div variants={fadeUpVariant} className="flex flex-wrap gap-4 pt-2">
               <Button size="lg"
+                onClick={() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' })}
                 className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-8 h-13 text-base font-bold shadow-lg shadow-[#0F4C81]/40 border border-[#2E86C1]/30">
                 {t.hero.ctaServices}
                 <ChevronRight className="w-4 h-4 ms-1" />
               </Button>
               <Button size="lg" variant="outline"
+                onClick={() => document.querySelector('#content')?.scrollIntoView({ behavior: 'smooth' })}
                 className="rounded-full px-8 h-13 text-base font-semibold border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 backdrop-blur-sm">
                 {t.hero.ctaContent}
               </Button>
@@ -400,7 +402,8 @@ const SERVICE_COLORS = [
 ];
 
 export function Services() {
-  const { t, isRtl } = useLanguage();
+  const { t, language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
   const [expanded, setExpanded] = useState<number | null>(null);
   const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
@@ -473,6 +476,33 @@ export function Services() {
             );
           })}
         </motion.div>
+
+        {/* Bridge CTA → Knowledge Hub */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="mt-16 flex justify-center"
+        >
+          <div className="flex flex-col sm:flex-row items-center gap-5 bg-gradient-to-r from-primary/8 to-secondary/8 border border-primary/20 rounded-2xl px-8 py-5 shadow-sm w-full max-w-2xl">
+            <div className={`flex-1 ${isRtl ? "text-right" : "text-left"}`}>
+              <p className="text-sm font-bold text-foreground">
+                {language === "ar" ? "هل تريد التعمق أكثر؟" : "Want to go deeper?"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {language === "ar"
+                  ? "استكشف مقاطع الفيديو والممارسات الفضلى والمفاهيم الأساسية في مركز المعرفة"
+                  : "Explore videos, best practices, and core concepts in our Knowledge Hub"}
+              </p>
+            </div>
+            <Button
+              onClick={() => setLocation("/knowledge-hub")}
+              className="rounded-full bg-primary text-white hover:bg-primary/90 flex items-center gap-2 shrink-0 shadow-md"
+            >
+              {t.nav.hub}
+              {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+            </Button>
+          </div>
+        </motion.div>
+
       </div>
     </section>
   );
@@ -481,7 +511,7 @@ export function Services() {
 type LibraryTab = "posters" | "articles" | "videos" | "compliance";
 
 export function AwarenessLibrary() {
-  const { t } = useLanguage();
+  const { t, language, isRtl } = useLanguage();
   const [activeTab, setActiveTab] = useState<LibraryTab>("posters");
   const [openItem, setOpenItem] = useState<{ type: LibraryTab; index: number } | null>(null);
 
@@ -842,13 +872,40 @@ export function QuizSection() {
             </div>
           </div>
         </motion.div>
+
+        {/* Bridge CTA → Services */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="mt-16 rounded-2xl bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] p-px shadow-lg shadow-primary/20"
+        >
+          <div className={`rounded-2xl bg-white/95 px-8 py-6 flex flex-col sm:flex-row items-center gap-5 ${isRtl ? "text-right" : "text-left"}`}>
+            <div className="flex-1">
+              <p className="text-base font-bold text-foreground">
+                {language === "ar" ? "هل أنت مستعد لحماية مؤسستك؟" : "Ready to strengthen your organization's security posture?"}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {language === "ar"
+                  ? "اكتشف خدماتنا المتخصصة في الاستشارات والحوكمة والتوعية"
+                  : "Discover our specialized consulting, governance, and awareness services"}
+              </p>
+            </div>
+            <Button
+              onClick={() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' })}
+              className="rounded-full bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] text-white hover:opacity-90 flex items-center gap-2 shrink-0 shadow-md px-6"
+            >
+              {language === "ar" ? "استكشف خدماتنا" : "Explore Our Services"}
+              {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+            </Button>
+          </div>
+        </motion.div>
+
       </div>
     </section>
   );
 }
 
 export function KnowledgeHub() {
-  const { t, isRtl } = useLanguage();
+  const { t, language, isRtl } = useLanguage();
   const [openArticle, setOpenArticle] = useState<number | null>(null);
   const [, setLocation] = useLocation();
 
@@ -900,7 +957,7 @@ export function KnowledgeHub() {
           ))}
         </div>
 
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mt-12">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mt-12 space-y-5">
           <Button
             onClick={() => setLocation("/knowledge-hub")}
             size="lg"
@@ -909,6 +966,12 @@ export function KnowledgeHub() {
             {t.hub.viewAll}
             {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
           </Button>
+          <button
+            onClick={() => document.querySelector('#explore')?.scrollIntoView({ behavior: 'smooth' })}
+            className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1 mx-auto"
+          >
+            ↑ {language === "ar" ? "العودة إلى الأعلى" : "Back to top"}
+          </button>
         </motion.div>
       </div>
 
