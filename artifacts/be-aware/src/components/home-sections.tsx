@@ -50,7 +50,7 @@ function ThreatTicker() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
         <span className="flex items-center gap-1.5 shrink-0 font-bold uppercase tracking-widest text-[10px] text-[#0F4C81] bg-blue-100 px-2 py-0.5 rounded-full">
           <Radio className="w-3 h-3 animate-pulse" />
-          LIVE
+          STATS
         </span>
         <div className="h-3 w-px bg-blue-200 shrink-0" />
         <motion.span
