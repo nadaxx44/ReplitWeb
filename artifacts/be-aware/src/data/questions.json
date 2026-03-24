@@ -1,0 +1,4352 @@
+[
+  {
+    "id": 1,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is cybersecurity?",
+    "options": {
+      "A": "Protection of systems, networks, and data from cyber threats / حماية الأنظمة والشبكات والبيانات من التهديدات السيبرانية",
+      "B": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "C": "Installing printers / تثبيت الطابعات",
+      "D": "Deleting old files / حذف الملفات القديمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 2,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What does the CIA Triad represent?",
+    "options": {
+      "A": "Confidentiality, Integrity, and Availability / السرية، سلامة البيانات، والتوافر",
+      "B": "Control, Inspection, and Access / التحكم، التفتيش، والوصول",
+      "C": "Cyber, Internet, and Access / السيبراني، الإنترنت، والوصول",
+      "D": "Confidentiality, Identity, and Authentication / السرية، الهوية، والمصادقة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 3,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is confidentiality in cybersecurity?",
+    "options": {
+      "A": "Ensuring information is accessible only to authorized users / ضمان وصول المعلومات للمصرح لهم فقط",
+      "B": "Ensuring systems are always available / ضمان توفر الأنظمة دائماً",
+      "C": "Ensuring data is accurate / ضمان دقة البيانات",
+      "D": "Ensuring systems are fast / ضمان سرعة الأنظمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 4,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is integrity in cybersecurity?",
+    "options": {
+      "A": "Ensuring data is accurate and not altered / ضمان صحة البيانات وعدم تعديلها",
+      "B": "Ensuring systems are available / ضمان توفر الأنظمة",
+      "C": "Ensuring users are authenticated / ضمان التحقق من المستخدم",
+      "D": "Ensuring network speed / ضمان سرعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 5,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is availability in cybersecurity?",
+    "options": {
+      "A": "Ensuring systems and data are accessible when needed / ضمان توفر الأنظمة والبيانات عند الحاجة",
+      "B": "Encrypting all data / تشفير جميع البيانات",
+      "C": "Deleting unused accounts / حذف الحسابات غير المستخدمة",
+      "D": "Monitoring employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 6,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a cybersecurity threat?",
+    "options": {
+      "A": "A potential cause of an unwanted incident / سبب محتمل لحدوث حادث أمني",
+      "B": "A firewall configuration / إعداد جدار ناري",
+      "C": "A backup system / نظام نسخ احتياطي",
+      "D": "A monitoring dashboard / لوحة مراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 7,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a vulnerability?",
+    "options": {
+      "A": "A weakness that can be exploited by attackers / نقطة ضعف يمكن استغلالها من المهاجمين",
+      "B": "A secure configuration / إعداد آمن",
+      "C": "A network protocol / بروتوكول شبكة",
+      "D": "A monitoring tool / أداة مراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 8,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is malware?",
+    "options": {
+      "A": "Malicious software designed to damage or disrupt systems / برمجيات خبيثة مصممة لإلحاق الضرر بالأنظمة",
+      "B": "Security monitoring software / برنامج مراقبة أمني",
+      "C": "Data backup software / برنامج نسخ احتياطي",
+      "D": "Network monitoring tool / أداة مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 9,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is phishing?",
+    "options": {
+      "A": "A social engineering attack used to steal sensitive information / هجوم هندسة اجتماعية لسرقة المعلومات الحساسة",
+      "B": "A type of firewall / نوع من الجدار الناري",
+      "C": "A backup process / عملية نسخ احتياطي",
+      "D": "A network upgrade / ترقية الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 10,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is Multi-Factor Authentication (MFA)?",
+    "options": {
+      "A": "Using multiple verification methods to access systems / استخدام أكثر من طريقة تحقق للوصول للنظام",
+      "B": "Using a longer password / استخدام كلمة مرور أطول",
+      "C": "Disabling user accounts / تعطيل الحسابات",
+      "D": "Encrypting databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 11,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a firewall?",
+    "options": {
+      "A": "A network security device that monitors and controls traffic / جهاز أمني يراقب ويتحكم في حركة الشبكة",
+      "B": "A backup storage system / نظام تخزين نسخ احتياطي",
+      "C": "A password management tool / أداة إدارة كلمات المرور",
+      "D": "A software development tool / أداة تطوير برمجيات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 12,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is ransomware?",
+    "options": {
+      "A": "Malware that encrypts data and demands payment / برمجية خبيثة تقوم بتشفير البيانات وتطلب فدية",
+      "B": "A network monitoring tool / أداة مراقبة الشبكة",
+      "C": "A security policy / سياسة أمنية",
+      "D": "A database system / نظام قاعدة بيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 13,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is antivirus software?",
+    "options": {
+      "A": "Software designed to detect and remove malware / برنامج لاكتشاف وإزالة البرمجيات الخبيثة",
+      "B": "A firewall system / نظام جدار ناري",
+      "C": "A password manager / مدير كلمات مرور",
+      "D": "A data storage system / نظام تخزين بيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 14,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a security policy?",
+    "options": {
+      "A": "A document that defines security rules and requirements / وثيقة تحدد القواعد والمتطلبات الأمنية",
+      "B": "A hardware security device / جهاز أمني",
+      "C": "A network monitoring system / نظام مراقبة الشبكة",
+      "D": "A type of encryption / نوع من التشفير"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 15,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is data encryption?",
+    "options": {
+      "A": "Converting data into a secure unreadable format / تحويل البيانات إلى صيغة غير مقروءة لحمايتها",
+      "B": "Deleting sensitive information / حذف البيانات الحساسة",
+      "C": "Compressing files / ضغط الملفات",
+      "D": "Monitoring network traffic / مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 16,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is Defense in Depth?",
+    "options": {
+      "A": "Using multiple layers of security controls / استخدام عدة طبقات من الضوابط الأمنية",
+      "B": "Using only one security system / استخدام نظام أمني واحد",
+      "C": "Disabling external network access / تعطيل الشبكة الخارجية",
+      "D": "Monitoring employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 17,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is network segmentation?",
+    "options": {
+      "A": "Dividing a network into smaller secure segments / تقسيم الشبكة إلى أجزاء أصغر أكثر أمانًا",
+      "B": "Increasing network speed / زيادة سرعة الشبكة",
+      "C": "Encrypting network traffic / تشفير حركة الشبكة",
+      "D": "Deleting unused devices / حذف الأجهزة غير المستخدمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 18,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is the principle of least privilege?",
+    "options": {
+      "A": "Users receive only the access necessary for their role / منح المستخدم الحد الأدنى من الصلاحيات",
+      "B": "Users receive full access / منح المستخدم كل الصلاحيات",
+      "C": "All users share accounts / مشاركة الحسابات",
+      "D": "Disabling authentication / تعطيل المصادقة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 19,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is authentication?",
+    "options": {
+      "A": "Verifying a user's identity / التحقق من هوية المستخدم",
+      "B": "Granting system permissions / منح الصلاحيات",
+      "C": "Encrypting data / تشفير البيانات",
+      "D": "Monitoring network traffic / مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 20,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is authorization?",
+    "options": {
+      "A": "Granting permissions to access resources / منح الصلاحيات للوصول إلى الموارد",
+      "B": "Verifying identity / التحقق من الهوية",
+      "C": "Encrypting files / تشفير الملفات",
+      "D": "Blocking traffic / حظر الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 21,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is security hardening?",
+    "options": {
+      "A": "Reducing system vulnerabilities through configuration / تقليل الثغرات عبر إعدادات الأمان",
+      "B": "Deleting system files / حذف ملفات النظام",
+      "C": "Installing printers / تثبيت الطابعات",
+      "D": "Increasing network speed / زيادة سرعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 22,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is patch management?",
+    "options": {
+      "A": "Updating software to fix vulnerabilities / تحديث البرامج لإصلاح الثغرات",
+      "B": "Deleting applications / حذف التطبيقات",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Monitoring users / مراقبة المستخدمين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 23,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is endpoint security?",
+    "options": {
+      "A": "Protecting devices connected to a network / حماية الأجهزة المتصلة بالشبكة",
+      "B": "Increasing internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitoring employees / مراقبة الموظفين",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 24,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is Identity and Access Management (IAM)?",
+    "options": {
+      "A": "Managing digital identities and access rights / إدارة الهويات الرقمية وصلاحيات الوصول",
+      "B": "Managing internet speed / إدارة سرعة الإنترنت",
+      "C": "Managing printers / إدارة الطابعات",
+      "D": "Managing backups / إدارة النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 25,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is data classification?",
+    "options": {
+      "A": "Categorizing data based on sensitivity / تصنيف البيانات حسب حساسيتها",
+      "B": "Deleting old data / حذف البيانات القديمة",
+      "C": "Encrypting all data / تشفير كل البيانات",
+      "D": "Monitoring networks / مراقبة الشبكات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 26,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is security awareness?",
+    "options": {
+      "A": "Training users about cybersecurity risks / توعية المستخدمين بالمخاطر السيبرانية",
+      "B": "Installing firewalls / تثبيت الجدران النارية",
+      "C": "Deleting files / حذف الملفات",
+      "D": "Increasing internet speed / زيادة سرعة الإنترنت"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 27,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a brute-force attack?",
+    "options": {
+      "A": "Attempting many password combinations / محاولة تخمين كلمات المرور",
+      "B": "Encrypting files / تشفير الملفات",
+      "C": "Updating systems / تحديث الأنظمة",
+      "D": "Monitoring networks / مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 28,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a security control?",
+    "options": {
+      "A": "A safeguard used to reduce risk / إجراء أمني لتقليل المخاطر",
+      "B": "A network device / جهاز شبكة",
+      "C": "A database system / نظام قاعدة بيانات",
+      "D": "A backup process / عملية نسخ احتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 29,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a digital certificate?",
+    "options": {
+      "A": "A credential used to verify identity online / شهادة رقمية للتحقق من الهوية",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A database record / سجل قاعدة بيانات",
+      "D": "A monitoring tool / أداة مراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 30,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a security baseline?",
+    "options": {
+      "A": "Minimum security configuration standards / الحد الأدنى من إعدادات الأمان",
+      "B": "Network monitoring system / نظام مراقبة الشبكة",
+      "C": "Data backup system / نظام نسخ احتياطي",
+      "D": "Password policy / سياسة كلمات المرور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 31,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is Zero Trust Architecture?",
+    "options": {
+      "A": "A security model that verifies every access request / نموذج أمني يتحقق من كل طلب وصول",
+      "B": "A firewall configuration / إعداد جدار ناري",
+      "C": "A network upgrade / ترقية الشبكة",
+      "D": "A backup process / عملية نسخ احتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 32,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is threat modeling?",
+    "options": {
+      "A": "Identifying potential threats during system design / تحديد التهديدات المحتملة أثناء تصميم النظام",
+      "B": "Monitoring network traffic / مراقبة الشبكة",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting files / حذف الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 33,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is attack surface?",
+    "options": {
+      "A": "Total number of possible entry points for attackers / جميع نقاط الدخول المحتملة للمهاجمين",
+      "B": "Firewall configuration / إعداد الجدار الناري",
+      "C": "Backup storage / تخزين النسخ الاحتياطية",
+      "D": "Password policy / سياسة كلمات المرور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 34,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is security architecture?",
+    "options": {
+      "A": "Design of security controls in IT systems / تصميم الضوابط الأمنية في الأنظمة",
+      "B": "Network speed management / إدارة سرعة الشبكة",
+      "C": "Database storage / تخزين قواعد البيانات",
+      "D": "Monitoring users / مراقبة المستخدمين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 35,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is cryptographic key management?",
+    "options": {
+      "A": "Managing encryption keys securely / إدارة مفاتيح التشفير بشكل آمن",
+      "B": "Monitoring network traffic / مراقبة الشبكة",
+      "C": "Deleting logs / حذف السجلات",
+      "D": "Installing firewalls / تثبيت الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 36,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is DevSecOps?",
+    "options": {
+      "A": "Integrating security into DevOps processes / دمج الأمن في عمليات التطوير",
+      "B": "Network monitoring / مراقبة الشبكة",
+      "C": "Firewall configuration / إعداد الجدار الناري",
+      "D": "Backup management / إدارة النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 37,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a risk-based security approach?",
+    "options": {
+      "A": "Prioritizing security based on risk impact / ترتيب الأمن حسب تأثير المخاطر",
+      "B": "Encrypting all data / تشفير كل البيانات",
+      "C": "Deleting logs / حذف السجلات",
+      "D": "Monitoring employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 38,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is a security maturity model?",
+    "options": {
+      "A": "A framework to measure security capability / إطار لقياس نضج الأمن السيبراني",
+      "B": "Network monitoring system / نظام مراقبة الشبكة",
+      "C": "Data storage system / نظام تخزين البيانات",
+      "D": "Backup process / عملية نسخ احتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 39,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is attack detection?",
+    "options": {
+      "A": "Identifying malicious activity in systems / اكتشاف الأنشطة الخبيثة",
+      "B": "Deleting files / حذف الملفات",
+      "C": "Installing software / تثبيت البرامج",
+      "D": "Updating printers / تحديث الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 40,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Fundamentals",
+    "category": "Cybersecurity Fundamentals",
+    "question": "What is security monitoring?",
+    "options": {
+      "A": "Continuous observation of systems to detect threats / مراقبة الأنظمة بشكل مستمر لاكتشاف التهديدات",
+      "B": "Deleting logs / حذف السجلات",
+      "C": "Increasing internet speed / زيادة سرعة الإنترنت",
+      "D": "Installing printers / تثبيت الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 41,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What does GRC stand for?",
+    "options": {
+      "A": "Governance, Risk, and Compliance / الحوكمة والمخاطر والامتثال",
+      "B": "Governance, Regulation, and Control / الحوكمة والتنظيم والتحكم",
+      "C": "Global Risk Control / التحكم العالمي بالمخاطر",
+      "D": "General Regulatory Compliance / الامتثال التنظيمي العام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 42,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the primary objective of Governance in cybersecurity?",
+    "options": {
+      "A": "Ensure cybersecurity aligns with organizational objectives / ضمان توافق الأمن السيبراني مع أهداف المؤسسة",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Install security tools / تثبيت أدوات الأمن"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 43,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Management?",
+    "options": {
+      "A": "Identifying, assessing, and mitigating risks / تحديد وتقييم ومعالجة المخاطر",
+      "B": "Deleting security logs / حذف السجلات الأمنية",
+      "C": "Monitoring employees / مراقبة الموظفين",
+      "D": "Installing firewalls / تثبيت الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 44,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Compliance?",
+    "options": {
+      "A": "Adhering to laws, regulations, and standards / الالتزام بالقوانين واللوائح والمعايير",
+      "B": "Monitoring internet traffic / مراقبة الإنترنت",
+      "C": "Installing antivirus / تثبيت برنامج حماية",
+      "D": "Encrypting databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 45,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a Risk Register?",
+    "options": {
+      "A": "A document that records identified risks and mitigation plans / سجل يوثق المخاطر وخطط معالجتها",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A network log / سجل الشبكة",
+      "D": "A monitoring system / نظام مراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 46,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Appetite?",
+    "options": {
+      "A": "The level of risk an organization is willing to accept / مستوى المخاطر الذي تقبله المؤسسة",
+      "B": "The number of security incidents / عدد الحوادث الأمنية",
+      "C": "The number of users in a system / عدد المستخدمين",
+      "D": "The network bandwidth / سعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 47,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Treatment?",
+    "options": {
+      "A": "Actions taken to reduce or manage risks / الإجراءات المتخذة لمعالجة المخاطر",
+      "B": "Deleting risk records / حذف سجلات المخاطر",
+      "C": "Ignoring risks / تجاهل المخاطر",
+      "D": "Monitoring employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 48,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a security policy?",
+    "options": {
+      "A": "A high-level document defining security requirements / وثيقة عالية المستوى تحدد متطلبات الأمن",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A log monitoring tool / أداة مراقبة السجلات",
+      "D": "A backup system / نظام النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 49,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of internal audit in GRC?",
+    "options": {
+      "A": "Evaluate effectiveness of controls and compliance / تقييم فعالية الضوابط والامتثال",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Install antivirus / تثبيت برنامج حماية",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 50,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Third-Party Risk Management?",
+    "options": {
+      "A": "Managing risks associated with vendors and suppliers / إدارة المخاطر المرتبطة بالموردين",
+      "B": "Managing employee access / إدارة صلاحيات الموظفين",
+      "C": "Monitoring network traffic / مراقبة الشبكة",
+      "D": "Installing firewalls / تثبيت الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 51,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of a Risk Matrix?",
+    "options": {
+      "A": "Evaluate risk based on likelihood and impact / تقييم المخاطر بناءً على الاحتمالية والتأثير",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Encrypt network traffic / تشفير الشبكة",
+      "D": "Monitor employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 52,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Mitigation?",
+    "options": {
+      "A": "Reducing the likelihood or impact of risks / تقليل احتمال أو تأثير المخاطر",
+      "B": "Ignoring risks / تجاهل المخاطر",
+      "C": "Deleting risk records / حذف سجلات المخاطر",
+      "D": "Increasing system speed / زيادة سرعة النظام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 53,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Transfer?",
+    "options": {
+      "A": "Shifting risk to a third party such as insurance / نقل المخاطر إلى طرف ثالث مثل التأمين",
+      "B": "Deleting risk logs / حذف السجلات",
+      "C": "Increasing risk tolerance / زيادة تقبل المخاطر",
+      "D": "Monitoring users / مراقبة المستخدمين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 54,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Acceptance?",
+    "options": {
+      "A": "Accepting a risk without additional mitigation / قبول المخاطر دون معالجتها",
+      "B": "Deleting the risk / حذف المخاطر",
+      "C": "Transferring the risk / نقل المخاطر",
+      "D": "Encrypting risk reports / تشفير تقارير المخاطر"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 55,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of Key Risk Indicators (KRIs)?",
+    "options": {
+      "A": "Measure potential risks affecting the organization / قياس المخاطر المحتملة على المؤسسة",
+      "B": "Monitor employee attendance / مراقبة حضور الموظفين",
+      "C": "Monitor internet usage / مراقبة الإنترنت",
+      "D": "Monitor hardware inventory / مراقبة الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 56,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of Key Performance Indicators (KPIs)?",
+    "options": {
+      "A": "Measure organizational performance against objectives / قياس أداء المؤسسة مقابل الأهداف",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Encrypt network traffic / تشفير الشبكة",
+      "D": "Monitor system logs / مراقبة السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 57,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Control Effectiveness?",
+    "options": {
+      "A": "The ability of a control to mitigate risk / قدرة الضابط على تقليل المخاطر",
+      "B": "The number of controls implemented / عدد الضوابط",
+      "C": "The number of users / عدد المستخدمين",
+      "D": "The system speed / سرعة النظام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 58,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Compliance Monitoring?",
+    "options": {
+      "A": "Continuous review of compliance with regulations and policies / مراجعة مستمرة للامتثال",
+      "B": "Monitoring employee attendance / مراقبة الموظفين",
+      "C": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 59,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the role of senior management in cybersecurity governance?",
+    "options": {
+      "A": "Provide oversight and strategic direction / توفير الإشراف والتوجيه الاستراتيجي",
+      "B": "Monitor system logs / مراقبة السجلات",
+      "C": "Install security software / تثبيت برامج الأمن",
+      "D": "Delete backups / حذف النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 60,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of cybersecurity policies?",
+    "options": {
+      "A": "Define rules and expectations for security practices / تحديد القواعد والمتطلبات الأمنية",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Increase network speed / زيادة سرعة الشبكة",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 61,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Enterprise Risk Management (ERM)?",
+    "options": {
+      "A": "A framework for managing risks across the organization / إطار لإدارة المخاطر على مستوى المؤسسة",
+      "B": "A network monitoring tool / أداة مراقبة الشبكة",
+      "C": "A backup system / نظام النسخ الاحتياطي",
+      "D": "A firewall configuration / إعداد الجدار الناري"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 62,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Control Assessment?",
+    "options": {
+      "A": "Evaluating whether security controls operate effectively / تقييم فعالية الضوابط الأمنية",
+      "B": "Monitoring internet speed / مراقبة الإنترنت",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 63,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a Compliance Gap?",
+    "options": {
+      "A": "A difference between current practices and regulatory requirements / فجوة بين الوضع الحالي والمتطلبات التنظيمية",
+      "B": "A network failure / فشل الشبكة",
+      "C": "A system upgrade / ترقية النظام",
+      "D": "A database error / خطأ قاعدة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 64,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of a compliance audit?",
+    "options": {
+      "A": "Evaluate adherence to regulatory requirements / تقييم الالتزام بالمتطلبات التنظيمية",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 65,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Vendor Risk Assessment?",
+    "options": {
+      "A": "Evaluating security risks of third-party vendors / تقييم المخاطر الأمنية للموردين",
+      "B": "Monitoring internet traffic / مراقبة الإنترنت",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 66,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a Control Framework?",
+    "options": {
+      "A": "A structured set of security controls and practices / مجموعة منظمة من الضوابط الأمنية",
+      "B": "A monitoring system / نظام مراقبة",
+      "C": "A network configuration / إعداد الشبكة",
+      "D": "A backup system / نظام النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 67,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Policy Compliance?",
+    "options": {
+      "A": "Adherence to organizational security policies / الالتزام بسياسات الأمن",
+      "B": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting files / حذف الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 68,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Identification?",
+    "options": {
+      "A": "The process of discovering potential risks / عملية تحديد المخاطر المحتملة",
+      "B": "Deleting risk records / حذف السجلات",
+      "C": "Monitoring employees / مراقبة الموظفين",
+      "D": "Encrypting databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 69,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Risk Analysis?",
+    "options": {
+      "A": "Evaluating likelihood and impact of risks / تحليل احتمال وتأثير المخاطر",
+      "B": "Deleting logs / حذف السجلات",
+      "C": "Encrypting files / تشفير الملفات",
+      "D": "Monitoring internet traffic / مراقبة الإنترنت"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 70,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of a Risk Treatment Plan?",
+    "options": {
+      "A": "Define actions to mitigate identified risks / تحديد إجراءات معالجة المخاطر",
+      "B": "Delete risk records / حذف السجلات",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Increase system speed / زيادة سرعة النظام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 71,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the role of the Board of Directors in cybersecurity governance?",
+    "options": {
+      "A": "Provide strategic oversight of cybersecurity risks / الإشراف الاستراتيجي على المخاطر السيبرانية",
+      "B": "Monitor system logs / مراقبة السجلات",
+      "C": "Install security software / تثبيت البرامج",
+      "D": "Manage firewalls / إدارة الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 72,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a Cybersecurity Strategy?",
+    "options": {
+      "A": "A long-term plan to manage cybersecurity risks and objectives / خطة طويلة المدى لإدارة مخاطر الأمن السيبراني",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A password policy / سياسة كلمات المرور",
+      "D": "A log review process / مراجعة السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 73,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of a cybersecurity governance framework?",
+    "options": {
+      "A": "Define roles responsibilities and decision-making processes / تحديد الأدوار والمسؤوليات وآليات اتخاذ القرار",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Increase network speed / زيادة سرعة الشبكة",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 74,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of risk reporting to senior management?",
+    "options": {
+      "A": "Provide visibility of cybersecurity risks and mitigation status / توفير رؤية واضحة للمخاطر السيبرانية",
+      "B": "Monitor employees / مراقبة الموظفين",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Encrypt databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 75,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a cybersecurity roadmap?",
+    "options": {
+      "A": "A structured plan for improving cybersecurity capabilities / خطة منظمة لتحسين قدرات الأمن السيبراني",
+      "B": "A network monitoring tool / أداة مراقبة",
+      "C": "A password policy / سياسة كلمات المرور",
+      "D": "A log monitoring system / نظام مراقبة السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 76,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of security control testing?",
+    "options": {
+      "A": "Validate effectiveness of implemented security controls / التحقق من فعالية الضوابط الأمنية",
+      "B": "Monitor attendance / مراقبة الحضور",
+      "C": "Increase internet speed / زيادة سرعة الإنترنت",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 77,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is a cybersecurity maturity model used for?",
+    "options": {
+      "A": "Assess maturity level of cybersecurity capabilities / تقييم مستوى نضج الأمن السيبراني",
+      "B": "Monitor network traffic / مراقبة الشبكة",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Encrypt files / تشفير الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 78,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the purpose of regulatory compliance frameworks?",
+    "options": {
+      "A": "Ensure organizations meet legal and regulatory requirements / ضمان الالتزام بالمتطلبات القانونية والتنظيمية",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete backups / حذف النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 79,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is Third-Party Cyber Risk Management?",
+    "options": {
+      "A": "Managing cybersecurity risks introduced by vendors / إدارة المخاطر السيبرانية الناتجة عن الموردين",
+      "B": "Managing internal employees / إدارة الموظفين",
+      "C": "Monitoring internet traffic / مراقبة الإنترنت",
+      "D": "Deleting system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 80,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the role of compliance monitoring tools?",
+    "options": {
+      "A": "Track adherence to policies and regulations / متابعة الالتزام بالسياسات واللوائح",
+      "B": "Monitor network speed / مراقبة سرعة الشبكة",
+      "C": "Delete logs / حذف السجلات",
+      "D": "Encrypt databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 81,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is cybersecurity program management?",
+    "options": {
+      "A": "Coordinating cybersecurity initiatives across the organization / تنسيق مبادرات الأمن السيبراني",
+      "B": "Monitoring employees / مراقبة الموظفين",
+      "C": "Installing firewalls / تثبيت الجدران النارية",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 82,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is risk prioritization?",
+    "options": {
+      "A": "Ranking risks based on severity and impact / ترتيب المخاطر حسب الشدة والتأثير",
+      "B": "Deleting risk records / حذف السجلات",
+      "C": "Monitoring network traffic / مراقبة الشبكة",
+      "D": "Encrypting databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 83,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is policy lifecycle management?",
+    "options": {
+      "A": "Creating reviewing approving and updating policies / إدارة دورة حياة السياسات",
+      "B": "Monitoring employees / مراقبة الموظفين",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 84,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is risk ownership?",
+    "options": {
+      "A": "Assigning responsibility for managing a specific risk / تحديد المسؤول عن إدارة المخاطر",
+      "B": "Deleting risk records / حذف السجلات",
+      "C": "Monitoring employees / مراقبة الموظفين",
+      "D": "Encrypting data / تشفير البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 85,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the role of internal audit in cybersecurity governance?",
+    "options": {
+      "A": "Provide independent assurance on control effectiveness / تقديم ضمان مستقل لفعالية الضوابط",
+      "B": "Monitor network speed / مراقبة سرعة الشبكة",
+      "C": "Delete logs / حذف السجلات",
+      "D": "Install security tools / تثبيت أدوات الحماية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 86,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is compliance risk?",
+    "options": {
+      "A": "Risk of legal penalties due to non-compliance / مخاطر العقوبات القانونية نتيجة عدم الامتثال",
+      "B": "Network performance risk / مخاطر أداء الشبكة",
+      "C": "Hardware failure risk / مخاطر فشل الأجهزة",
+      "D": "System upgrade risk / مخاطر التحديث"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 87,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is control gap analysis?",
+    "options": {
+      "A": "Identifying missing or ineffective controls / تحديد الضوابط المفقودة أو غير الفعالة",
+      "B": "Deleting logs / حذف السجلات",
+      "C": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "D": "Encrypting files / تشفير الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 88,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is security governance reporting?",
+    "options": {
+      "A": "Reporting cybersecurity metrics to senior leadership / رفع تقارير الأمن السيبراني للإدارة العليا",
+      "B": "Monitoring employee attendance / مراقبة الموظفين",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 89,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is cyber risk appetite?",
+    "options": {
+      "A": "The acceptable level of cyber risk for an organization / مستوى المخاطر السيبرانية المقبول",
+      "B": "The number of users / عدد المستخدمين",
+      "C": "Network bandwidth / سعة الشبكة",
+      "D": "Number of firewalls / عدد الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 90,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "GRC",
+    "category": "GRC",
+    "question": "What is the objective of cybersecurity governance maturity assessments?",
+    "options": {
+      "A": "Measure effectiveness and improvement of cybersecurity governance / قياس فعالية وتطور حوكمة الأمن السيبراني",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Monitor employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 91,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is ISO/IEC 27001?",
+    "options": {
+      "A": "An international standard for Information Security Management Systems (ISMS) / معيار دولي لنظام إدارة أمن المعلومات",
+      "B": "A network monitoring tool / أداة مراقبة الشبكة",
+      "C": "A firewall configuration guide / دليل إعداد الجدار الناري",
+      "D": "A database management system / نظام إدارة قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 92,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What does ISMS stand for?",
+    "options": {
+      "A": "Information Security Management System / نظام إدارة أمن المعلومات",
+      "B": "Internet Security Monitoring System / نظام مراقبة أمن الإنترنت",
+      "C": "Integrated Security Monitoring Service / خدمة المراقبة الأمنية",
+      "D": "Information Service Management Solution / حل إدارة خدمات المعلومات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 93,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the primary objective of an ISMS?",
+    "options": {
+      "A": "Protect confidentiality integrity and availability of information / حماية السرية والسلامة والتوافر",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 94,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the Statement of Applicability (SoA)?",
+    "options": {
+      "A": "A document listing applicable security controls / وثيقة تحدد الضوابط الأمنية المطبقة",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A network monitoring system / نظام مراقبة الشبكة",
+      "D": "A backup plan / خطة النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 95,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of risk assessment in ISO 27001?",
+    "options": {
+      "A": "Identify and evaluate information security risks / تحديد وتقييم مخاطر أمن المعلومات",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 96,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is a Risk Treatment Plan?",
+    "options": {
+      "A": "A plan to mitigate identified risks / خطة لمعالجة المخاطر",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A log monitoring system / نظام مراقبة السجلات",
+      "D": "A password policy / سياسة كلمات المرور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 97,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of Annex A in ISO 27001?",
+    "options": {
+      "A": "Provide a list of security controls / تقديم قائمة بالضوابط الأمنية",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 98,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is an Information Asset?",
+    "options": {
+      "A": "Any data or system that has value to the organization / أي بيانات أو نظام له قيمة للمؤسسة",
+      "B": "A network device / جهاز شبكة",
+      "C": "A firewall rule / قاعدة جدار ناري",
+      "D": "A monitoring system / نظام مراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 99,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the role of internal audit in ISO 27001?",
+    "options": {
+      "A": "Evaluate effectiveness of the ISMS / تقييم فعالية نظام إدارة أمن المعلومات",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Encrypt databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 100,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is management review in ISO 27001?",
+    "options": {
+      "A": "Periodic evaluation of ISMS performance by leadership / مراجعة دورية لأداء النظام",
+      "B": "Monitoring employee attendance / مراقبة الموظفين",
+      "C": "Encrypting databases / تشفير قواعد البيانات",
+      "D": "Deleting logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 101,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is continual improvement in ISO 27001?",
+    "options": {
+      "A": "Ongoing enhancement of the ISMS / التحسين المستمر لنظام أمن المعلومات",
+      "B": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "C": "Deleting logs / حذف السجلات",
+      "D": "Installing firewalls / تثبيت الجدران النارية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 102,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is certification audit?",
+    "options": {
+      "A": "An external audit to certify ISO 27001 compliance / تدقيق خارجي للحصول على الشهادة",
+      "B": "A firewall configuration / إعداد الجدار الناري",
+      "C": "A log monitoring system / نظام مراقبة السجلات",
+      "D": "A network monitoring tool / أداة مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 103,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is surveillance audit?",
+    "options": {
+      "A": "Periodic audit to maintain ISO certification / تدقيق دوري للحفاظ على الشهادة",
+      "B": "Monitoring internet traffic / مراقبة الإنترنت",
+      "C": "Deleting system logs / حذف السجلات",
+      "D": "Encrypting databases / تشفير قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 104,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is scope in ISO 27001?",
+    "options": {
+      "A": "Defined boundaries of the ISMS / نطاق تطبيق نظام إدارة أمن المعلومات",
+      "B": "Network configuration / إعداد الشبكة",
+      "C": "Firewall configuration / إعداد الجدار الناري",
+      "D": "Password policy / سياسة كلمات المرور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 105,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is a security control in ISO 27001?",
+    "options": {
+      "A": "A measure to mitigate information security risks / إجراء لتقليل مخاطر أمن المعلومات",
+      "B": "A network monitoring tool / أداة مراقبة الشبكة",
+      "C": "A database system / نظام قاعدة بيانات",
+      "D": "A backup device / جهاز نسخ احتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 106,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "Which clause in ISO 27001 focuses on organizational context?",
+    "options": {
+      "A": "Clause 4 – Context of the Organization / البند 4 سياق المؤسسة",
+      "B": "Clause 6 – Planning / البند 6 التخطيط",
+      "C": "Clause 8 – Operation / البند 8 التشغيل",
+      "D": "Clause 10 – Improvement / البند 10 التحسين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 107,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What does Clause 5 address in ISO 27001?",
+    "options": {
+      "A": "Leadership and commitment to ISMS / القيادة والالتزام",
+      "B": "Risk assessment process / عملية تقييم المخاطر",
+      "C": "Asset inventory / جرد الأصول",
+      "D": "Network security / أمن الشبكات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 108,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "Which clause focuses on planning actions to address risks and opportunities?",
+    "options": {
+      "A": "Clause 6 / البند 6",
+      "B": "Clause 4 / البند 4",
+      "C": "Clause 8 / البند 8",
+      "D": "Clause 10 / البند 10"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 109,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the focus of Clause 7 in ISO 27001?",
+    "options": {
+      "A": "Support resources competence and awareness / الدعم والموارد والكفاءة والتوعية",
+      "B": "Risk treatment / معالجة المخاطر",
+      "C": "Internal audit / التدقيق الداخلي",
+      "D": "Network monitoring / مراقبة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 110,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What does Clause 8 address in ISO 27001?",
+    "options": {
+      "A": "Operation of the ISMS / تشغيل نظام إدارة أمن المعلومات",
+      "B": "Organizational governance / حوكمة المؤسسة",
+      "C": "Network security / أمن الشبكات",
+      "D": "Access management / إدارة الوصول"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 111,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of Clause 9?",
+    "options": {
+      "A": "Performance evaluation of the ISMS / تقييم أداء النظام",
+      "B": "Network configuration / إعداد الشبكة",
+      "C": "Encryption standards / معايير التشفير",
+      "D": "Backup management / إدارة النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 112,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "Which clause addresses improvement actions?",
+    "options": {
+      "A": "Clause 10 / البند 10",
+      "B": "Clause 6 / البند 6",
+      "C": "Clause 4 / البند 4",
+      "D": "Clause 8 / البند 8"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 113,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the objective of internal audits in ISO 27001?",
+    "options": {
+      "A": "Ensure the ISMS conforms to the standard / التأكد من توافق النظام مع المعيار",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 114,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of risk treatment options?",
+    "options": {
+      "A": "Reduce transfer avoid or accept risks / تقليل أو نقل أو تجنب أو قبول المخاطر",
+      "B": "Delete risk records / حذف سجلات المخاطر",
+      "C": "Increase internet speed / زيادة سرعة الإنترنت",
+      "D": "Monitor employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 115,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the objective of information asset inventory?",
+    "options": {
+      "A": "Identify and manage organizational information assets / تحديد وإدارة أصول المعلومات",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Delete logs / حذف السجلات",
+      "D": "Encrypt files / تشفير الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 116,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of risk acceptance criteria?",
+    "options": {
+      "A": "Define acceptable levels of information security risk / تحديد مستوى المخاطر المقبولة",
+      "B": "Monitor employees / مراقبة الموظفين",
+      "C": "Increase internet speed / زيادة سرعة الإنترنت",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 117,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of security awareness training?",
+    "options": {
+      "A": "Ensure employees understand security responsibilities / توعية الموظفين بمسؤوليات الأمن",
+      "B": "Monitor employee attendance / مراقبة الموظفين",
+      "C": "Delete logs / حذف السجلات",
+      "D": "Increase network speed / زيادة سرعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 118,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the role of documented information in ISO 27001?",
+    "options": {
+      "A": "Provide evidence of ISMS implementation / دليل على تطبيق النظام",
+      "B": "Increase network speed / زيادة سرعة الشبكة",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 119,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of corrective actions?",
+    "options": {
+      "A": "Eliminate causes of nonconformities / إزالة أسباب عدم المطابقة",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Increase network speed / زيادة سرعة الشبكة",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 120,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of monitoring and measurement in ISMS?",
+    "options": {
+      "A": "Evaluate effectiveness of security controls / تقييم فعالية الضوابط",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 121,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of the Statement of Applicability?",
+    "options": {
+      "A": "Identify applicable security controls and justification / تحديد الضوابط وتبريرها",
+      "B": "Configure network firewalls / إعداد الجدران النارية",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 122,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the relationship between risk assessment and control selection?",
+    "options": {
+      "A": "Controls are selected based on identified risks / اختيار الضوابط بناءً على المخاطر",
+      "B": "Controls are randomly selected / اختيار عشوائي",
+      "C": "Controls selected by IT only / يختارها قسم التقنية",
+      "D": "Controls based on logs / تعتمد على السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 123,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of Annex A controls?",
+    "options": {
+      "A": "Provide a reference set of security controls / مجموعة مرجعية للضوابط",
+      "B": "Monitor internet speed / مراقبة سرعة الإنترنت",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Increase system performance / زيادة الأداء"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 124,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the role of top management in ISO 27001?",
+    "options": {
+      "A": "Provide leadership and ensure ISMS integration / القيادة ودمج النظام في الأعمال",
+      "B": "Install antivirus / تثبيت مضاد الفيروسات",
+      "C": "Monitor employees / مراقبة الموظفين",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 125,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of risk ownership?",
+    "options": {
+      "A": "Assign responsibility for managing risks / تحديد المسؤول عن إدارة المخاطر",
+      "B": "Delete risk records / حذف سجلات المخاطر",
+      "C": "Monitor attendance / مراقبة الحضور",
+      "D": "Increase speed / زيادة السرعة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 126,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of management review meetings?",
+    "options": {
+      "A": "Evaluate ISMS performance / تقييم أداء النظام",
+      "B": "Monitor internet usage / مراقبة الإنترنت",
+      "C": "Install firewalls / تثبيت الجدران النارية",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 127,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the objective of security metrics?",
+    "options": {
+      "A": "Measure effectiveness of security controls / قياس فعالية الضوابط",
+      "B": "Monitor attendance / مراقبة الموظفين",
+      "C": "Increase internet speed / زيادة السرعة",
+      "D": "Delete logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 128,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of corrective action?",
+    "options": {
+      "A": "Address root causes of nonconformities / معالجة الأسباب الجذرية",
+      "B": "Delete system logs / حذف السجلات",
+      "C": "Increase network speed / زيادة السرعة",
+      "D": "Monitor employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 129,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the goal of continual improvement in ISMS?",
+    "options": {
+      "A": "Enhance effectiveness and maturity of processes / تحسين فعالية ونضج العمليات",
+      "B": "Increase internet speed / زيادة السرعة",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Monitor attendance / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 130,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "ISO27001",
+    "category": "ISO 27001",
+    "question": "What is the purpose of certification audits?",
+    "options": {
+      "A": "Verify ISMS meets ISO 27001 requirements / التحقق من توافق النظام مع المعيار",
+      "B": "Monitor internet traffic / مراقبة الإنترنت",
+      "C": "Delete system logs / حذف السجلات",
+      "D": "Increase network speed / زيادة السرعة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 131,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the primary role of a Security Operations Center (SOC)?",
+    "options": {
+      "A": "Monitor detect analyze and respond to cybersecurity incidents / مراقبة واكتشاف وتحليل والاستجابة للحوادث السيبرانية",
+      "B": "Develop software applications / تطوير التطبيقات",
+      "C": "Configure network devices / إعداد أجهزة الشبكة",
+      "D": "Manage data storage systems / إدارة أنظمة تخزين البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 132,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the main function of SOC analysts?",
+    "options": {
+      "A": "Monitor security alerts and investigate incidents / مراقبة التنبيهات الأمنية والتحقيق في الحوادث",
+      "B": "Develop websites / تطوير المواقع",
+      "C": "Manage office networks only / إدارة الشبكات فقط",
+      "D": "Install printers / تثبيت الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 133,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What does SIEM stand for?",
+    "options": {
+      "A": "Security Information and Event Management / إدارة معلومات وأحداث الأمن",
+      "B": "Secure Internet Email Management / إدارة البريد الإلكتروني الآمن",
+      "C": "System Internet Encryption Mechanism / آلية تشفير الإنترنت",
+      "D": "Security Internal Endpoint Monitoring / مراقبة نقاط النهاية الداخلية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 134,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of SIEM in SOC operations?",
+    "options": {
+      "A": "Collect analyze and correlate security logs / جمع وتحليل وربط السجلات الأمنية",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Monitor employee attendance / مراقبة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 135,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a security alert?",
+    "options": {
+      "A": "A notification triggered by suspicious activity / تنبيه يتم إطلاقه عند نشاط مشبوه",
+      "B": "A network upgrade / ترقية الشبكة",
+      "C": "A firewall rule / قاعدة جدار ناري",
+      "D": "A database update / تحديث قاعدة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 136,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is log analysis in SOC?",
+    "options": {
+      "A": "Reviewing system logs to detect security events / مراجعة السجلات لاكتشاف الأحداث الأمنية",
+      "B": "Deleting system logs / حذف السجلات",
+      "C": "Increasing network speed / زيادة سرعة الشبكة",
+      "D": "Monitoring employee attendance / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 137,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What does EDR stand for?",
+    "options": {
+      "A": "Endpoint Detection and Response / كشف واستجابة نقاط النهاية",
+      "B": "Email Detection Response / استجابة البريد الإلكتروني",
+      "C": "External Data Repository / مستودع البيانات الخارجي",
+      "D": "Endpoint Data Reporting / تقارير بيانات الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 138,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the main function of EDR?",
+    "options": {
+      "A": "Detect and respond to threats on endpoints / اكتشاف والاستجابة للتهديدات على الأجهزة",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Manage employee attendance / إدارة حضور الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 139,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is an Indicator of Compromise (IOC)?",
+    "options": {
+      "A": "Evidence that a system may be compromised / مؤشر يدل على احتمال اختراق النظام",
+      "B": "A network configuration / إعداد الشبكة",
+      "C": "A firewall rule / قاعدة جدار ناري",
+      "D": "A database backup / نسخة احتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 140,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is threat intelligence?",
+    "options": {
+      "A": "Information about potential cyber threats and attackers / معلومات عن التهديدات السيبرانية المحتملة",
+      "B": "Network monitoring system / نظام مراقبة الشبكة",
+      "C": "Database encryption / تشفير قواعد البيانات",
+      "D": "Backup management / إدارة النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 141,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is incident response?",
+    "options": {
+      "A": "Process of managing and responding to cybersecurity incidents / عملية إدارة والاستجابة للحوادث السيبرانية",
+      "B": "Network upgrade / ترقية الشبكة",
+      "C": "Database update / تحديث قاعدة البيانات",
+      "D": "System monitoring / مراقبة النظام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 142,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is containment in incident response?",
+    "options": {
+      "A": "Limiting the spread of an attack / الحد من انتشار الهجوم",
+      "B": "Deleting system logs / حذف السجلات",
+      "C": "Increasing network speed / زيادة سرعة الشبكة",
+      "D": "Installing printers / تثبيت الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 143,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is eradication in incident response?",
+    "options": {
+      "A": "Removing the root cause of the attack / إزالة السبب الجذري للهجوم",
+      "B": "Monitoring internet speed / مراقبة الإنترنت",
+      "C": "Deleting logs / حذف السجلات",
+      "D": "Installing software / تثبيت البرامج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 144,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is recovery in incident response?",
+    "options": {
+      "A": "Restoring systems to normal operation / إعادة الأنظمة إلى العمل الطبيعي",
+      "B": "Deleting logs / حذف السجلات",
+      "C": "Increasing network speed / زيادة سرعة الشبكة",
+      "D": "Monitoring employees / مراقبة الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 145,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the role of SOC Tier 1 analysts?",
+    "options": {
+      "A": "Monitor alerts and perform initial investigation / مراقبة التنبيهات والتحقيق الأولي",
+      "B": "Develop software / تطوير البرامج",
+      "C": "Manage servers / إدارة الخوادم",
+      "D": "Install printers / تثبيت الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 146,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the role of SOC Tier 2 analysts?",
+    "options": {
+      "A": "Investigate and analyze security incidents / تحليل والتحقيق في الحوادث الأمنية",
+      "B": "Install software / تثبيت البرامج",
+      "C": "Manage office devices / إدارة أجهزة المكتب",
+      "D": "Monitor attendance / مراقبة الحضور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 147,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the role of SOC Tier 3 analysts?",
+    "options": {
+      "A": "Perform advanced threat hunting and incident response / تنفيذ عمليات البحث عن التهديدات المتقدمة",
+      "B": "Monitor employee attendance / مراقبة الموظفين",
+      "C": "Install printers / تثبيت الطابعات",
+      "D": "Manage office network / إدارة الشبكة المكتبية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 148,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is threat hunting?",
+    "options": {
+      "A": "Proactively searching for hidden threats in the network / البحث الاستباقي عن التهديدات داخل الشبكة",
+      "B": "Monitoring internet speed / مراقبة سرعة الإنترنت",
+      "C": "Deleting system logs / حذف السجلات",
+      "D": "Installing printers / تثبيت الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 149,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a false positive alert?",
+    "options": {
+      "A": "An alert that indicates a threat but is actually harmless / تنبيه يدل على تهديد لكنه غير حقيقي",
+      "B": "A confirmed attack / هجوم مؤكد",
+      "C": "A network configuration / إعداد الشبكة",
+      "D": "A backup error / خطأ في النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 150,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of security monitoring?",
+    "options": {
+      "A": "Detect suspicious activity and security incidents / اكتشاف الأنشطة المشبوهة والحوادث الأمنية",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Manage employees / إدارة الموظفين",
+      "D": "Delete system logs / حذف السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 151,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the MITRE ATT&CK framework used for?",
+    "options": {
+      "A": "Mapping attacker tactics techniques and procedures / تصنيف تكتيكات وتقنيات المهاجمين",
+      "B": "Designing network architectures / تصميم بنية الشبكات",
+      "C": "Managing database backups / إدارة النسخ الاحتياطية لقواعد البيانات",
+      "D": "Developing software applications / تطوير التطبيقات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 152,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What does TTP stand for in cybersecurity?",
+    "options": {
+      "A": "Tactics Techniques and Procedures / التكتيكات والتقنيات والإجراءات",
+      "B": "Trusted Transmission Protocol / بروتوكول نقل موثوق",
+      "C": "Technical Threat Protection / حماية التهديدات التقنية",
+      "D": "Threat Tracking Platform / منصة تتبع التهديدات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 153,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the main purpose of threat intelligence platforms (TIP)?",
+    "options": {
+      "A": "Collect analyze and share threat intelligence data / جمع وتحليل ومشاركة معلومات التهديدات",
+      "B": "Manage firewall configurations / إدارة إعدادات الجدار الناري",
+      "C": "Deploy operating system updates / نشر تحديثات الأنظمة",
+      "D": "Monitor system performance / مراقبة أداء الأنظمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 154,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is log correlation in SIEM?",
+    "options": {
+      "A": "Linking multiple events to detect suspicious patterns / ربط الأحداث المختلفة لاكتشاف الأنماط المشبوهة",
+      "B": "Monitoring CPU usage / مراقبة استخدام المعالج",
+      "C": "Configuring routers / إعداد الموجهات",
+      "D": "Managing user accounts / إدارة حسابات المستخدمين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 155,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What does MTTD stand for?",
+    "options": {
+      "A": "Mean Time To Detect / متوسط الوقت لاكتشاف الهجوم",
+      "B": "Managed Threat Tracking Device / جهاز تتبع التهديدات",
+      "C": "Monitoring Traffic Transfer Data / مراقبة نقل البيانات",
+      "D": "Multi Threat Technology Deployment / نشر تقنيات متعددة للتهديدات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 156,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What does MTTR stand for?",
+    "options": {
+      "A": "Mean Time To Respond / متوسط زمن الاستجابة للحوادث",
+      "B": "Multi Threat Risk Reduction / تقليل مخاطر التهديدات",
+      "C": "Managed Technology Response / إدارة استجابة التقنية",
+      "D": "Monitoring Threat Response / مراقبة الاستجابة للتهديدات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 157,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is SOAR used for?",
+    "options": {
+      "A": "Automating incident response workflows / أتمتة عمليات الاستجابة للحوادث",
+      "B": "Configuring VPN connections / إعداد اتصالات VPN",
+      "C": "Monitoring printer usage / مراقبة استخدام الطابعات",
+      "D": "Managing database storage / إدارة تخزين قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 158,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a playbook in SOC operations?",
+    "options": {
+      "A": "A predefined procedure for handling security incidents / إجراء محدد مسبقًا للتعامل مع الحوادث",
+      "B": "A network monitoring dashboard / لوحة مراقبة الشبكة",
+      "C": "A firewall configuration file / ملف إعداد الجدار الناري",
+      "D": "A software installation guide / دليل تثبيت البرامج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 159,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is threat detection engineering?",
+    "options": {
+      "A": "Designing detection rules for identifying cyber threats / تصميم قواعد كشف التهديدات",
+      "B": "Building server hardware / بناء الخوادم",
+      "C": "Managing internet bandwidth / إدارة سعة الإنترنت",
+      "D": "Developing mobile applications / تطوير تطبيقات الجوال"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 160,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a detection rule in SIEM?",
+    "options": {
+      "A": "A rule used to trigger alerts based on suspicious activity / قاعدة لإطلاق تنبيهات عند النشاط المشبوه",
+      "B": "A firewall configuration template / قالب إعداد الجدار الناري",
+      "C": "A router configuration command / أمر إعداد الموجه",
+      "D": "A database query script / استعلام قاعدة بيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 161,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is lateral movement in cyber attacks?",
+    "options": {
+      "A": "Attackers moving within a network to access more systems / انتقال المهاجم داخل الشبكة للوصول لأنظمة أخرى",
+      "B": "Monitoring network speed / مراقبة سرعة الشبكة",
+      "C": "Updating antivirus signatures / تحديث قاعدة بيانات مضاد الفيروسات",
+      "D": "Managing user passwords / إدارة كلمات المرور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 162,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is privilege escalation?",
+    "options": {
+      "A": "Gaining higher access rights than originally authorized / الحصول على صلاحيات أعلى من المصرح بها",
+      "B": "Updating operating systems / تحديث أنظمة التشغيل",
+      "C": "Monitoring server temperature / مراقبة حرارة الخادم",
+      "D": "Configuring network switches / إعداد المحولات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 163,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is malware analysis?",
+    "options": {
+      "A": "Studying malicious software behavior / تحليل سلوك البرمجيات الخبيثة",
+      "B": "Managing antivirus licenses / إدارة تراخيص مضاد الفيروسات",
+      "C": "Updating system drivers / تحديث تعريفات الأجهزة",
+      "D": "Monitoring CPU usage / مراقبة المعالج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 164,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a sandbox in cybersecurity?",
+    "options": {
+      "A": "An isolated environment to analyze suspicious files / بيئة معزولة لتحليل الملفات المشبوهة",
+      "B": "A network firewall / جدار ناري للشبكة",
+      "C": "A backup storage device / جهاز تخزين النسخ الاحتياطية",
+      "D": "A database management system / نظام إدارة قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 165,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is endpoint telemetry?",
+    "options": {
+      "A": "Security data collected from endpoints for analysis / بيانات أمنية يتم جمعها من الأجهزة للتحليل",
+      "B": "Router configuration logs / سجلات إعداد الموجه",
+      "C": "Printer usage statistics / إحصائيات استخدام الطابعات",
+      "D": "Database performance metrics / مؤشرات أداء قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 166,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is Network Detection and Response (NDR)?",
+    "options": {
+      "A": "A technology that monitors network traffic to detect suspicious behavior / تقنية تراقب حركة الشبكة لاكتشاف الأنشطة المشبوهة",
+      "B": "A tool used for configuring network switches / أداة لإعداد محولات الشبكة",
+      "C": "A system used to manage user authentication / نظام لإدارة مصادقة المستخدمين",
+      "D": "A platform for software development / منصة لتطوير البرمجيات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 167,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is Extended Detection and Response (XDR)?",
+    "options": {
+      "A": "A security platform that integrates detection across endpoints networks and cloud / منصة أمنية توحد الكشف عبر الأجهزة والشبكات والسحابة",
+      "B": "A backup storage solution / حل تخزين النسخ الاحتياطية",
+      "C": "A database management tool / أداة لإدارة قواعد البيانات",
+      "D": "A router configuration platform / منصة لإعداد الموجهات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 168,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of threat hunting in SOC operations?",
+    "options": {
+      "A": "Proactively search for threats not detected by automated systems / البحث الاستباقي عن التهديدات غير المكتشفة",
+      "B": "Update operating systems / تحديث أنظمة التشغيل",
+      "C": "Configure firewall policies / إعداد سياسات الجدار الناري",
+      "D": "Manage network bandwidth / إدارة سعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 169,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the difference between an event and an incident?",
+    "options": {
+      "A": "An event is any observable activity while an incident indicates a security breach / الحدث نشاط ملاحظ بينما الحادث يدل على اختراق أمني",
+      "B": "Both terms mean the same thing / المصطلحان لهما نفس المعنى",
+      "C": "An event is always malicious / الحدث دائمًا خبيث",
+      "D": "An incident is related only to hardware failures / الحادث يتعلق فقط بفشل الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 170,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of log aggregation in SOC?",
+    "options": {
+      "A": "Collect logs from multiple sources for centralized analysis / جمع السجلات من مصادر متعددة للتحليل المركزي",
+      "B": "Increase internet bandwidth / زيادة سرعة الإنترنت",
+      "C": "Configure routers automatically / إعداد الموجهات تلقائيًا",
+      "D": "Deploy operating system updates / نشر تحديثات الأنظمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 171,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a security use case in SIEM?",
+    "options": {
+      "A": "A defined scenario used to detect specific threats / سيناريو محدد لاكتشاف تهديد معين",
+      "B": "A network monitoring dashboard / لوحة مراقبة الشبكة",
+      "C": "A configuration template for routers / قالب إعداد الموجه",
+      "D": "A guide for database optimization / دليل تحسين قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 172,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is data exfiltration?",
+    "options": {
+      "A": "Unauthorized transfer of data from a system / نقل غير مصرح به للبيانات من النظام",
+      "B": "Backup of system data / نسخ احتياطي للبيانات",
+      "C": "Database synchronization / مزامنة قواعد البيانات",
+      "D": "Network traffic optimization / تحسين حركة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 173,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a phishing attack?",
+    "options": {
+      "A": "A social engineering attack used to steal credentials or sensitive data / هجوم هندسة اجتماعية لسرقة بيانات الدخول",
+      "B": "A type of hardware malfunction / نوع من أعطال الأجهزة",
+      "C": "A firewall misconfiguration / خطأ في إعداد الجدار الناري",
+      "D": "A database corruption issue / تلف قاعدة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 174,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a brute force attack?",
+    "options": {
+      "A": "Attempting multiple password combinations to gain access / محاولة العديد من كلمات المرور للوصول للنظام",
+      "B": "Monitoring system resources / مراقبة موارد النظام",
+      "C": "Updating network drivers / تحديث تعريفات الشبكة",
+      "D": "Configuring VPN connections / إعداد اتصالات VPN"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 175,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a command and control (C2) server?",
+    "options": {
+      "A": "A server used by attackers to control compromised systems / خادم يستخدمه المهاجم للتحكم بالأجهزة المخترقة",
+      "B": "A system used to manage database queries / نظام لإدارة استعلامات قواعد البيانات",
+      "C": "A platform for managing internal email systems / منصة لإدارة البريد الداخلي",
+      "D": "A network backup device / جهاز نسخ احتياطي للشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 176,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is purple teaming?",
+    "options": {
+      "A": "Collaboration between red team and blue team to improve detection / تعاون بين فريق الهجوم والدفاع لتحسين الكشف",
+      "B": "A type of firewall configuration / نوع من إعدادات الجدار الناري",
+      "C": "A database monitoring technique / تقنية مراقبة قواعد البيانات",
+      "D": "A cloud backup strategy / استراتيجية النسخ الاحتياطي السحابي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 177,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the role of threat intelligence in detection engineering?",
+    "options": {
+      "A": "Provide indicators and context for building detection rules / توفير مؤشرات وسياق لبناء قواعد الكشف",
+      "B": "Configure network switches / إعداد محولات الشبكة",
+      "C": "Monitor CPU performance / مراقبة أداء المعالج",
+      "D": "Deploy security patches / نشر التحديثات الأمنية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 178,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a detection gap?",
+    "options": {
+      "A": "A security activity that is not monitored by detection tools / نشاط أمني غير مغطى بأدوات الكشف",
+      "B": "A network performance issue / مشكلة أداء الشبكة",
+      "C": "A database synchronization delay / تأخير مزامنة قواعد البيانات",
+      "D": "A hardware failure in servers / عطل في الخوادم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 179,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of threat modeling?",
+    "options": {
+      "A": "Identify potential attack paths and vulnerabilities / تحديد مسارات الهجوم المحتملة",
+      "B": "Configure network devices / إعداد أجهزة الشبكة",
+      "C": "Deploy software patches / نشر التحديثات",
+      "D": "Manage system backups / إدارة النسخ الاحتياطية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 180,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is attacker dwell time?",
+    "options": {
+      "A": "The time attackers remain undetected in a system / المدة التي يبقى فيها المهاجم دون اكتشاف",
+      "B": "Time required to reboot servers / الوقت اللازم لإعادة تشغيل الخوادم",
+      "C": "Time required for software installation / الوقت اللازم لتثبيت البرامج",
+      "D": "Duration of system backups / مدة النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 181,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is detection engineering?",
+    "options": {
+      "A": "Designing detection logic to identify cyber threats / تصميم منطق الكشف لاكتشاف التهديدات",
+      "B": "Developing web applications / تطوير التطبيقات",
+      "C": "Managing database queries / إدارة الاستعلامات",
+      "D": "Configuring wireless networks / إعداد الشبكات اللاسلكية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 182,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of attack simulation?",
+    "options": {
+      "A": "Test detection and response capabilities / اختبار قدرات الكشف والاستجابة",
+      "B": "Increase system speed / زيادة سرعة النظام",
+      "C": "Update server configurations / تحديث إعدادات الخادم",
+      "D": "Monitor disk performance / مراقبة أداء القرص"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 183,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is a threat actor?",
+    "options": {
+      "A": "An individual or group responsible for cyber attacks / فرد أو جهة مسؤولة عن الهجمات السيبرانية",
+      "B": "A network monitoring device / جهاز مراقبة الشبكة",
+      "C": "A firewall policy / سياسة جدار ناري",
+      "D": "A database server / خادم قاعدة بيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 184,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of security baselines?",
+    "options": {
+      "A": "Define secure configurations for systems / تحديد الإعدادات الآمنة للأنظمة",
+      "B": "Improve internet connectivity / تحسين اتصال الإنترنت",
+      "C": "Increase hardware capacity / زيادة سعة الأجهزة",
+      "D": "Manage printer access / إدارة الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 185,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is cyber kill chain analysis?",
+    "options": {
+      "A": "A framework describing stages of cyber attacks / إطار يصف مراحل الهجوم السيبراني",
+      "B": "A firewall monitoring technique / تقنية مراقبة الجدار الناري",
+      "C": "A database encryption method / طريقة تشفير قواعد البيانات",
+      "D": "A network troubleshooting tool / أداة تشخيص الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 186,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of security orchestration in SOC operations?",
+    "options": {
+      "A": "Coordinate multiple security tools to automate incident response / تنسيق أدوات الأمن المختلفة لأتمتة الاستجابة للحوادث",
+      "B": "Configure network switches / إعداد محولات الشبكة",
+      "C": "Optimize database queries / تحسين استعلامات قواعد البيانات",
+      "D": "Manage server storage capacity / إدارة سعة التخزين للخوادم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 187,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is behavioral analytics in cybersecurity?",
+    "options": {
+      "A": "Analyzing user and system behavior to detect anomalies / تحليل سلوك المستخدمين والأنظمة لاكتشاف الأنشطة غير الطبيعية",
+      "B": "Monitoring network hardware performance / مراقبة أداء أجهزة الشبكة",
+      "C": "Configuring email servers / إعداد خوادم البريد الإلكتروني",
+      "D": "Managing cloud storage resources / إدارة موارد التخزين السحابي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 188,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the role of deception technologies in cybersecurity?",
+    "options": {
+      "A": "Create fake assets to detect attacker activity / إنشاء أصول وهمية لاكتشاف نشاط المهاجمين",
+      "B": "Improve database performance / تحسين أداء قواعد البيانات",
+      "C": "Monitor server hardware temperature / مراقبة حرارة الخوادم",
+      "D": "Manage internal documentation systems / إدارة أنظمة التوثيق الداخلية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 189,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is the purpose of attack surface monitoring?",
+    "options": {
+      "A": "Identify and monitor exposed assets that attackers may target / تحديد ومراقبة الأصول المكشوفة التي قد يستهدفها المهاجم",
+      "B": "Configure network printers / إعداد الطابعات",
+      "C": "Manage system backups / إدارة النسخ الاحتياطية",
+      "D": "Optimize application performance / تحسين أداء التطبيقات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 190,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "SOC",
+    "category": "SOC",
+    "question": "What is detection coverage in SOC operations?",
+    "options": {
+      "A": "The extent to which security monitoring detects different attack techniques / مدى قدرة أنظمة المراقبة على كشف تقنيات الهجوم المختلفة",
+      "B": "Network bandwidth capacity / سعة الشبكة",
+      "C": "Server storage utilization / استخدام تخزين الخوادم",
+      "D": "Database response time / زمن استجابة قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 191,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What does IaaS stand for?",
+    "options": {
+      "A": "Infrastructure as a Service / البنية التحتية كخدمة",
+      "B": "Internet as a Service / الإنترنت كخدمة",
+      "C": "Integration as a Service / التكامل كخدمة",
+      "D": "Identity as a Service / الهوية كخدمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 192,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What does PaaS stand for?",
+    "options": {
+      "A": "Platform as a Service / المنصة كخدمة",
+      "B": "Protocol as a Service / البروتوكول كخدمة",
+      "C": "Performance as a Service / الأداء كخدمة",
+      "D": "Processing as a Service / المعالجة كخدمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 193,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What does SaaS stand for?",
+    "options": {
+      "A": "Software as a Service / البرمجيات كخدمة",
+      "B": "Security as a Service / الأمن كخدمة",
+      "C": "System as a Service / النظام كخدمة",
+      "D": "Storage as a Service / التخزين كخدمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 194,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the shared responsibility model in cloud computing?",
+    "options": {
+      "A": "Security responsibilities are shared between cloud provider and customer / تقاسم مسؤوليات الأمن بين المزود والعميل",
+      "B": "Cloud provider manages all security / المزود يدير كل الأمن",
+      "C": "Customer manages all infrastructure / العميل يدير كل البنية التحتية",
+      "D": "Security is not required in cloud / لا حاجة للأمن في السحابة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 195,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the main purpose of cloud encryption?",
+    "options": {
+      "A": "Protect data confidentiality in cloud storage and transmission / حماية سرية البيانات في التخزين والنقل",
+      "B": "Improve cloud performance / تحسين أداء السحابة",
+      "C": "Reduce storage capacity / تقليل سعة التخزين",
+      "D": "Increase network bandwidth / زيادة سرعة الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 196,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is cloud identity and access management (IAM)?",
+    "options": {
+      "A": "System that manages user identities and access permissions / نظام إدارة الهوية وصلاحيات الوصول",
+      "B": "System for monitoring network traffic / نظام مراقبة الشبكة",
+      "C": "Cloud storage management tool / أداة إدارة التخزين",
+      "D": "Network firewall configuration / إعداد الجدار الناري"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 197,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is multi-factor authentication (MFA)?",
+    "options": {
+      "A": "Authentication using two or more verification factors / المصادقة باستخدام أكثر من عامل تحقق",
+      "B": "Single password authentication / المصادقة بكلمة مرور واحدة",
+      "C": "IP-based authentication / المصادقة عبر عنوان IP",
+      "D": "Network-based authentication / المصادقة عبر الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 198,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is cloud data residency?",
+    "options": {
+      "A": "The geographic location where data is stored / الموقع الجغرافي لتخزين البيانات",
+      "B": "The speed of cloud network / سرعة الشبكة السحابية",
+      "C": "Cloud server performance / أداء الخوادم",
+      "D": "Data encryption process / عملية التشفير"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 199,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is a cloud security group?",
+    "options": {
+      "A": "Virtual firewall controlling inbound and outbound traffic / جدار ناري افتراضي للتحكم في حركة المرور",
+      "B": "User management group / مجموعة إدارة المستخدمين",
+      "C": "Backup management system / نظام النسخ الاحتياطي",
+      "D": "Cloud storage cluster / مجموعة التخزين السحابي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 200,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of cloud monitoring?",
+    "options": {
+      "A": "Detect security issues and system anomalies / اكتشاف المشكلات الأمنية والأنشطة غير الطبيعية",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Manage office equipment / إدارة معدات المكتب",
+      "D": "Configure printers / إعداد الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 201,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of cloud security posture management (CSPM)?",
+    "options": {
+      "A": "Identify misconfigurations and compliance risks in cloud environments / اكتشاف أخطاء الإعداد ومخاطر الامتثال",
+      "B": "Improve internet bandwidth / تحسين سرعة الإنترنت",
+      "C": "Manage physical servers in data centers / إدارة الخوادم المادية",
+      "D": "Configure office networks / إعداد شبكات المكاتب"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 202,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is cloud workload protection?",
+    "options": {
+      "A": "Security controls designed to protect cloud workloads such as VMs and containers / ضوابط لحماية الأحمال السحابية",
+      "B": "A system used for database indexing / نظام فهرسة قواعد البيانات",
+      "C": "A cloud billing management tool / أداة إدارة الفواتير",
+      "D": "A network routing protocol / بروتوكول توجيه الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 203,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is a container in cloud computing?",
+    "options": {
+      "A": "A lightweight environment used to run applications / بيئة خفيفة لتشغيل التطبيقات",
+      "B": "A physical storage server / خادم تخزين مادي",
+      "C": "A network firewall appliance / جهاز جدار ناري",
+      "D": "A database engine / محرك قاعدة بيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 204,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is Kubernetes mainly used for?",
+    "options": {
+      "A": "Container orchestration and management / إدارة وتنظيم الحاويات",
+      "B": "Managing physical servers / إدارة الخوادم المادية",
+      "C": "Monitoring internet bandwidth / مراقبة سرعة الإنترنت",
+      "D": "Database administration / إدارة قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 205,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is a cloud API?",
+    "options": {
+      "A": "Interface that allows applications to interact with cloud services / واجهة تتيح للتطبيقات التفاعل مع خدمات السحابة",
+      "B": "A database storage device / جهاز تخزين قواعد البيانات",
+      "C": "A cloud firewall rule / قاعدة جدار ناري سحابية",
+      "D": "A backup management platform / منصة النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 206,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is cloud key management?",
+    "options": {
+      "A": "Managing encryption keys used to protect cloud data / إدارة مفاتيح التشفير لحماية البيانات",
+      "B": "Managing cloud user passwords / إدارة كلمات المرور",
+      "C": "Managing internet connectivity / إدارة الاتصال بالإنترنت",
+      "D": "Managing operating system updates / إدارة تحديثات الأنظمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 207,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of cloud logging?",
+    "options": {
+      "A": "Record system activities and security events in cloud environments / تسجيل الأنشطة والأحداث الأمنية",
+      "B": "Increase system storage capacity / زيادة سعة التخزين",
+      "C": "Improve network performance / تحسين أداء الشبكة",
+      "D": "Manage office devices / إدارة أجهزة المكتب"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 208,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is serverless computing?",
+    "options": {
+      "A": "Cloud execution model where the provider manages infrastructure automatically / نموذج تشغيل تديره السحابة تلقائياً",
+      "B": "A physical data center architecture / بنية مركز بيانات مادي",
+      "C": "A local application hosting model / نموذج استضافة محلي",
+      "D": "A type of network switch / نوع من محولات الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 209,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is a cloud storage bucket?",
+    "options": {
+      "A": "A container used to store data objects in cloud storage / حاوية لتخزين البيانات",
+      "B": "A virtual machine image / صورة خادم افتراضي",
+      "C": "A firewall configuration / إعداد الجدار الناري",
+      "D": "A cloud networking protocol / بروتوكول شبكة سحابية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 210,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of cloud vulnerability scanning?",
+    "options": {
+      "A": "Identify security vulnerabilities in cloud resources / اكتشاف الثغرات في الموارد السحابية",
+      "B": "Increase server performance / زيادة أداء الخوادم",
+      "C": "Manage cloud billing / إدارة الفواتير",
+      "D": "Configure routing protocols / إعداد بروتوكولات التوجيه"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 211,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is data loss prevention (DLP) in cloud security?",
+    "options": {
+      "A": "Technology that prevents sensitive data leakage / تقنية تمنع تسرب البيانات الحساسة",
+      "B": "Database backup strategy / استراتيجية النسخ الاحتياطي",
+      "C": "Network traffic routing method / طريقة توجيه الشبكة",
+      "D": "System maintenance procedure / إجراء صيانة النظام"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 212,
+    "level": "I",
+    "difficulty": "Medium",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is cloud workload isolation?",
+    "options": {
+      "A": "Separating workloads to reduce attack impact / فصل الأحمال لتقليل تأثير الهجمات",
+      "B": "Increasing network speed / زيادة سرعة الشبكة",
+      "C": "Managing cloud billing / إدارة الفواتير",
+      "D": "Installing operating systems / تثبيت الأنظمة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 213,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the primary purpose of a Cloud Access Security Broker (CASB)?",
+    "options": {
+      "A": "Enforce security policies between users and cloud services / تطبيق سياسات الأمن بين المستخدمين والخدمات السحابية",
+      "B": "Manage physical data center hardware / إدارة أجهزة مركز البيانات",
+      "C": "Improve application performance / تحسين أداء التطبيقات",
+      "D": "Provide internet connectivity / توفير اتصال الإنترنت"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 214,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of micro-segmentation in cloud security?",
+    "options": {
+      "A": "Divide cloud networks into smaller isolated segments to limit attacks / تقسيم الشبكة السحابية إلى أجزاء معزولة للحد من الهجمات",
+      "B": "Increase cloud storage capacity / زيادة سعة التخزين",
+      "C": "Manage database indexing / إدارة فهرسة قواعد البيانات",
+      "D": "Configure cloud billing reports / إعداد تقارير الفوترة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 215,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the main purpose of cloud configuration management?",
+    "options": {
+      "A": "Ensure cloud resources are securely configured and compliant / ضمان إعداد الموارد السحابية بشكل آمن ومتوافق",
+      "B": "Improve internet speed / تحسين سرعة الإنترنت",
+      "C": "Manage office workstations / إدارة أجهزة المكتب",
+      "D": "Monitor printer activity / مراقبة الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 216,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is a cloud security misconfiguration?",
+    "options": {
+      "A": "Incorrect security settings that expose cloud resources to risk / إعدادات أمنية غير صحيحة تعرض الموارد للخطر",
+      "B": "A scheduled maintenance task / مهمة صيانة مجدولة",
+      "C": "A system update notification / إشعار تحديث النظام",
+      "D": "A network performance report / تقرير أداء الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 217,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of encryption at rest in cloud environments?",
+    "options": {
+      "A": "Protect stored data from unauthorized access / حماية البيانات المخزنة من الوصول غير المصرح به",
+      "B": "Increase network bandwidth / زيادة سرعة الشبكة",
+      "C": "Improve CPU performance / تحسين أداء المعالج",
+      "D": "Manage cloud billing / إدارة الفواتير"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 218,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is encryption in transit?",
+    "options": {
+      "A": "Protecting data while it is transmitted across networks / حماية البيانات أثناء انتقالها عبر الشبكة",
+      "B": "Compressing data for storage / ضغط البيانات للتخزين",
+      "C": "Organizing files in cloud storage / تنظيم الملفات",
+      "D": "Managing application versions / إدارة إصدارات التطبيقات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 219,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the purpose of cloud audit logs?",
+    "options": {
+      "A": "Record administrative actions and security events in cloud systems / تسجيل العمليات الإدارية والأحداث الأمنية",
+      "B": "Increase database performance / تحسين أداء قاعدة البيانات",
+      "C": "Manage cloud infrastructure capacity / إدارة سعة البنية التحتية",
+      "D": "Improve network latency / تحسين زمن الاستجابة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 220,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "Cloud Security",
+    "category": "Cloud Security",
+    "question": "What is the role of zero trust in cloud security?",
+    "options": {
+      "A": "Verify every access request regardless of network location / التحقق من كل طلب وصول بغض النظر عن موقع الشبكة",
+      "B": "Allow unrestricted internal network access / السماح بالوصول الداخلي بدون قيود",
+      "C": "Disable identity verification / إيقاف التحقق من الهوية",
+      "D": "Simplify firewall rules / تبسيط قواعد الجدار الناري"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 221,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "What is the main objective of NCA ECC framework?",
+    "options": {
+      "A": "Protect national digital assets and improve cybersecurity resilience / حماية الأصول الرقمية وتعزيز المرونة السيبرانية",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Reduce hardware costs / تقليل تكلفة الأجهزة",
+      "D": "Improve software usability / تحسين استخدام البرامج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 222,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which governance element is required in ECC?",
+    "options": {
+      "A": "Defined cybersecurity roles and responsibilities / تحديد الأدوار والمسؤوليات الأمنية",
+      "B": "Unlimited system administrator privileges / صلاحيات غير محدودة",
+      "C": "Unrestricted internet access / وصول مفتوح للإنترنت",
+      "D": "Removal of monitoring tools / إزالة أدوات المراقبة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 223,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which document defines cybersecurity direction for an organization?",
+    "options": {
+      "A": "Cybersecurity strategy / استراتيجية الأمن السيبراني",
+      "B": "Network topology diagram / مخطط الشبكة",
+      "C": "Printer configuration guide / دليل الطابعة",
+      "D": "Server purchase request / طلب شراء خادم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 224,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control ensures all assets are identified and tracked?",
+    "options": {
+      "A": "Asset inventory management / إدارة جرد الأصول",
+      "B": "Email filtering / تصفية البريد",
+      "C": "Printer monitoring / مراقبة الطابعات",
+      "D": "Database compression / ضغط قواعد البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 225,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which process identifies and evaluates cyber threats to the organization?",
+    "options": {
+      "A": "Cybersecurity risk assessment / تقييم المخاطر السيبرانية",
+      "B": "Software installation process / تثبيت البرامج",
+      "C": "Network expansion plan / توسيع الشبكة",
+      "D": "Hardware lifecycle management / إدارة الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 226,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control protects accounts with administrative privileges?",
+    "options": {
+      "A": "Privileged Access Management / إدارة الحسابات المميزة",
+      "B": "Printer monitoring tools / أدوات الطابعات",
+      "C": "Network cable labeling / تسمية الكابلات",
+      "D": "Storage expansion planning / تخطيط التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 227,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which activity helps identify security weaknesses in systems?",
+    "options": {
+      "A": "Vulnerability scanning / فحص الثغرات",
+      "B": "Network cable testing / اختبار الكابلات",
+      "C": "Printer diagnostics / تشخيص الطابعات",
+      "D": "Database indexing / فهرسة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 228,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which process ensures systems receive security updates?",
+    "options": {
+      "A": "Patch management / إدارة التحديثات",
+      "B": "Storage allocation / تخصيص التخزين",
+      "C": "Email formatting / تنسيق البريد",
+      "D": "Printer firmware upgrades / تحديث الطابعة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 229,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which security function analyzes logs to detect threats?",
+    "options": {
+      "A": "Security monitoring and log analysis / مراقبة وتحليل السجلات",
+      "B": "Hardware replacement / استبدال الأجهزة",
+      "C": "Office network expansion / توسيع الشبكة",
+      "D": "Printer management / إدارة الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 230,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control ensures data is categorized based on sensitivity?",
+    "options": {
+      "A": "Data classification policy / سياسة تصنيف البيانات",
+      "B": "Network expansion policy / سياسة الشبكة",
+      "C": "Printer maintenance plan / خطة صيانة الطابعات",
+      "D": "Software upgrade plan / خطة التحديث"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 231,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control protects data from unauthorized access?",
+    "options": {
+      "A": "Access control management / إدارة التحكم في الوصول",
+      "B": "Printer monitoring / مراقبة الطابعات",
+      "C": "Network cable replacement / استبدال الكابلات",
+      "D": "Server cooling system / نظام تبريد الخوادم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 232,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which encryption practice protects stored information?",
+    "options": {
+      "A": "Encryption at rest / تشفير البيانات أثناء التخزين",
+      "B": "Network routing / توجيه الشبكة",
+      "C": "Storage compression / ضغط البيانات",
+      "D": "File renaming / إعادة تسمية الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 233,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which encryption practice protects transmitted data?",
+    "options": {
+      "A": "Encryption in transit / تشفير البيانات أثناء النقل",
+      "B": "Network segmentation / تقسيم الشبكة",
+      "C": "Printer firmware update / تحديث الطابعة",
+      "D": "Database indexing / فهرسة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 234,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which program improves employees' ability to recognize cyber threats?",
+    "options": {
+      "A": "Security awareness training / تدريب التوعية الأمنية",
+      "B": "Network configuration update / تحديث الشبكة",
+      "C": "Printer usage training / تدريب الطابعة",
+      "D": "Database training / تدريب القواعد"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 235,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which function coordinates response during cybersecurity incidents?",
+    "options": {
+      "A": "Incident response management / إدارة الاستجابة للحوادث",
+      "B": "Network bandwidth monitoring / مراقبة الشبكة",
+      "C": "Printer diagnostics / تشخيص الطابعة",
+      "D": "Storage allocation / تخصيص التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 236,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which plan ensures operations continue after cyber disruption?",
+    "options": {
+      "A": "Business Continuity Plan / خطة استمرارية الأعمال",
+      "B": "Network installation plan / خطة تركيب الشبكة",
+      "C": "Printer supply plan / خطة مستلزمات الطابعة",
+      "D": "Database expansion plan / خطة توسيع القاعدة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 237,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which plan restores IT systems after major incidents?",
+    "options": {
+      "A": "Disaster Recovery Plan / خطة التعافي من الكوارث",
+      "B": "Network installation plan / خطة الشبكة",
+      "C": "Printer upgrade plan / خطة الطابعة",
+      "D": "Office expansion plan / خطة التوسعة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 238,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control monitors external vendor security risks?",
+    "options": {
+      "A": "Third-party risk management / إدارة مخاطر الأطراف الخارجية",
+      "B": "Printer vendor management / إدارة الطابعة",
+      "C": "Network cabling vendor / مورّد الكابلات",
+      "D": "Office supply vendor / مورّد الأدوات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 239,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which security architecture principle limits attacker movement?",
+    "options": {
+      "A": "Network segmentation / تقسيم الشبكة",
+      "B": "Printer isolation / عزل الطابعة",
+      "C": "Storage compression / ضغط البيانات",
+      "D": "Software duplication / نسخ البرامج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 240,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which tool aggregates logs from multiple systems?",
+    "options": {
+      "A": "SIEM platform / منصة إدارة معلومات وأحداث الأمن",
+      "B": "Printer dashboard / لوحة الطابعة",
+      "C": "Storage analyzer / محلل التخزين",
+      "D": "Network cable tracker / متتبع الكابلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 241,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control ensures accountability for user activities?",
+    "options": {
+      "A": "User activity logging / تسجيل نشاط المستخدم",
+      "B": "Printer access logs / سجلات الطابعة",
+      "C": "Network cable inventory / جرد الكابلات",
+      "D": "Database indexing / فهرسة البيانات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 242,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice protects systems from malware?",
+    "options": {
+      "A": "Endpoint protection solutions / حلول حماية الأجهزة",
+      "B": "Printer monitoring / مراقبة الطابعة",
+      "C": "Network cable replacement / استبدال الكابلات",
+      "D": "Storage compression / ضغط التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 243,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which program identifies emerging cyber threats?",
+    "options": {
+      "A": "Threat intelligence program / برنامج استخبارات التهديدات",
+      "B": "Printer analysis / تحليل الطابعة",
+      "C": "Network cable inspection / فحص الكابلات",
+      "D": "Storage performance analysis / تحليل التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 244,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which policy ensures employees follow security rules?",
+    "options": {
+      "A": "Information security policy / سياسة أمن المعلومات",
+      "B": "Printer usage policy / سياسة الطابعة",
+      "C": "Network cable policy / سياسة الكابلات",
+      "D": "Server cooling policy / سياسة التبريد"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 245,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which activity checks compliance with security policies?",
+    "options": {
+      "A": "Internal cybersecurity audit / التدقيق الأمني الداخلي",
+      "B": "Printer testing / اختبار الطابعة",
+      "C": "Network cable replacement / استبدال الكابل",
+      "D": "Database tuning / ضبط القاعدة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 246,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which indicator measures response efficiency to incidents?",
+    "options": {
+      "A": "Mean Time to Respond / متوسط زمن الاستجابة",
+      "B": "Number of printers / عدد الطابعات",
+      "C": "Database size growth / نمو القاعدة",
+      "D": "Network cable length / طول الكابل"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 247,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which evidence demonstrates control effectiveness?",
+    "options": {
+      "A": "Security audit reports / تقارير التدقيق الأمني",
+      "B": "Printer manuals / كتيبات الطابعة",
+      "C": "Network diagrams / مخططات الشبكة",
+      "D": "Server purchase invoices / فواتير الخوادم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 248,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which process evaluates vendor cybersecurity posture?",
+    "options": {
+      "A": "Third-party security assessment / تقييم أمن المورد",
+      "B": "Printer vendor selection / اختيار مورد الطابعة",
+      "C": "Network cable vendor review / مراجعة مورد الكابل",
+      "D": "Office furniture vendor review / مراجعة الأثاث"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 249,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which capability detects abnormal user behavior?",
+    "options": {
+      "A": "User behavior analytics / تحليل سلوك المستخدم",
+      "B": "Printer analytics / تحليل الطابعة",
+      "C": "Storage analytics / تحليل التخزين",
+      "D": "Network cable analytics / تحليل الكابلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 250,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which program manages identification and mitigation of cyber risks?",
+    "options": {
+      "A": "Cybersecurity risk management program / برنامج إدارة المخاطر السيبرانية",
+      "B": "Printer risk program / برنامج مخاطر الطابعة",
+      "C": "Network cable program / برنامج الكابلات",
+      "D": "Database tuning program / برنامج ضبط القاعدة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 251,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice ensures systems are securely configured?",
+    "options": {
+      "A": "Secure configuration management / إدارة الإعدادات الآمنة",
+      "B": "Printer firmware monitoring / مراقبة الطابعة",
+      "C": "Network cable mapping / تخطيط الكابلات",
+      "D": "Storage optimization / تحسين التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 252,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which security measure protects administrative sessions?",
+    "options": {
+      "A": "Multi-factor authentication / المصادقة متعددة العوامل",
+      "B": "Printer access codes / رموز الطابعة",
+      "C": "Network cable labeling / تسمية الكابل",
+      "D": "Storage passwords / كلمات التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 253,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice ensures logs remain available for investigations?",
+    "options": {
+      "A": "Log retention policy / سياسة الاحتفاظ بالسجلات",
+      "B": "Printer maintenance logs / سجلات الطابعة",
+      "C": "Network cable inventory / جرد الكابلات",
+      "D": "Database compression policy / سياسة الضغط"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 254,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which activity identifies gaps in cybersecurity posture?",
+    "options": {
+      "A": "Gap assessment / تحليل الفجوات",
+      "B": "Printer diagnostics / تشخيص الطابعة",
+      "C": "Network cable replacement / استبدال الكابل",
+      "D": "Storage performance review / مراجعة الأداء"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 255,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which process ensures corrective actions after audits?",
+    "options": {
+      "A": "Corrective action tracking / متابعة الإجراءات التصحيحية",
+      "B": "Printer upgrade tracking / متابعة الطابعة",
+      "C": "Network cable inventory update / تحديث الكابلات",
+      "D": "Database expansion tracking / متابعة القاعدة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 256,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which capability supports proactive threat detection?",
+    "options": {
+      "A": "Threat hunting / البحث الاستباقي عن التهديدات",
+      "B": "Printer diagnostics / تشخيص الطابعة",
+      "C": "Network cable inspection / فحص الكابل",
+      "D": "Storage monitoring / مراقبة التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 257,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control ensures employees understand security policies?",
+    "options": {
+      "A": "Security awareness program / برنامج التوعية الأمنية",
+      "B": "Printer training program / تدريب الطابعة",
+      "C": "Network cable training / تدريب الكابل",
+      "D": "Database indexing training / تدريب الفهرسة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 258,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which capability correlates security alerts automatically?",
+    "options": {
+      "A": "SIEM correlation rules / قواعد الربط في SIEM",
+      "B": "Printer monitoring rules / قواعد الطابعة",
+      "C": "Network cable monitoring / مراقبة الكابل",
+      "D": "Storage rules / قواعد التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 259,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which function reviews security events to identify incidents?",
+    "options": {
+      "A": "Security operations monitoring / مراقبة العمليات الأمنية",
+      "B": "Printer operations monitoring / مراقبة الطابعة",
+      "C": "Network cable monitoring / مراقبة الكابل",
+      "D": "Storage operations monitoring / مراقبة التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 260,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "What is the ultimate goal of implementing NCA cybersecurity frameworks?",
+    "options": {
+      "A": "Enhance national cybersecurity resilience / تعزيز مرونة الأمن السيبراني",
+      "B": "Increase internet speed / زيادة سرعة الإنترنت",
+      "C": "Reduce hardware purchases / تقليل الأجهزة",
+      "D": "Expand office infrastructure / توسيع المكاتب"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 261,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which evidence best demonstrates effective implementation of cybersecurity governance under ECC?",
+    "options": {
+      "A": "Approved cybersecurity strategy and governance committee meeting records / استراتيجية أمن سيبراني معتمدة ومحاضر لجنة الحوكمة",
+      "B": "Network router configuration backups / نسخ إعدادات أجهزة التوجيه",
+      "C": "Printer usage statistics / إحصائيات استخدام الطابعات",
+      "D": "Software installation manuals / أدلة تثبيت البرامج"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 262,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which metric helps evaluate the effectiveness of vulnerability management?",
+    "options": {
+      "A": "Average time to remediate identified vulnerabilities / متوسط زمن معالجة الثغرات",
+      "B": "Number of installed printers / عدد الطابعات",
+      "C": "Employee training attendance / حضور التدريب",
+      "D": "Database storage growth rate / معدل نمو التخزين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 263,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which document demonstrates compliance with cybersecurity risk management requirements?",
+    "options": {
+      "A": "Cybersecurity risk register / سجل المخاطر السيبرانية",
+      "B": "Hardware procurement list / قائمة شراء الأجهزة",
+      "C": "Employee payroll records / سجلات الرواتب",
+      "D": "Office facility blueprint / مخطط المبنى"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 264,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which activity validates that security controls are functioning as intended?",
+    "options": {
+      "A": "Periodic internal cybersecurity audits / التدقيقات الداخلية الدورية",
+      "B": "Database schema updates / تحديث مخطط قاعدة البيانات",
+      "C": "Network printer replacement / استبدال الطابعات",
+      "D": "Server hardware inventory checks / جرد الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 265,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "What is the primary purpose of cybersecurity KPIs?",
+    "options": {
+      "A": "Measure effectiveness of cybersecurity programs / قياس فعالية برامج الأمن السيبراني",
+      "B": "Increase network throughput / زيادة سرعة الشبكة",
+      "C": "Monitor office energy consumption / مراقبة استهلاك الطاقة",
+      "D": "Track employee attendance / متابعة الحضور"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 266,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice helps maintain visibility over cloud security posture?",
+    "options": {
+      "A": "Cloud Security Posture Management (CSPM) tools / أدوات إدارة الوضع الأمني السحابي",
+      "B": "Printer access monitoring / مراقبة الطابعات",
+      "C": "Database indexing automation / أتمتة الفهرسة",
+      "D": "Network cable testing / اختبار الكابلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 267,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control protects sensitive data during transmission across networks?",
+    "options": {
+      "A": "Data encryption in transit / تشفير البيانات أثناء النقل",
+      "B": "Database indexing / فهرسة قواعد البيانات",
+      "C": "Storage compression / ضغط التخزين",
+      "D": "File synchronization / مزامنة الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 268,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which evidence demonstrates effective incident response capability?",
+    "options": {
+      "A": "Documented incident response procedures and incident logs / إجراءات الاستجابة للحوادث وسجلاتها",
+      "B": "Office security camera recordings / كاميرات المكاتب",
+      "C": "Employee onboarding records / سجلات التوظيف",
+      "D": "Printer maintenance schedules / جداول صيانة الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 269,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which factor most influences cybersecurity maturity within an organization?",
+    "options": {
+      "A": "Leadership commitment and governance structure / التزام القيادة وهيكل الحوكمة",
+      "B": "Number of installed software applications / عدد التطبيقات",
+      "C": "Office infrastructure size / حجم البنية التحتية",
+      "D": "Employee headcount / عدد الموظفين"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 270,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which activity ensures continuous improvement of cybersecurity capabilities?",
+    "options": {
+      "A": "Regular cybersecurity assessments and improvement plans / التقييمات الدورية وخطط التحسين",
+      "B": "Expanding office workspace / توسيع المكاتب",
+      "C": "Increasing internet bandwidth / زيادة سرعة الإنترنت",
+      "D": "Upgrading office furniture / ترقية الأثاث"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 271,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which evidence best demonstrates compliance with asset management controls?",
+    "options": {
+      "A": "Updated asset inventory with owners and classification levels / سجل الأصول مع المالكين والتصنيف",
+      "B": "List of installed office printers / قائمة الطابعات",
+      "C": "Employee attendance logs / سجلات الحضور",
+      "D": "Application user manuals / أدلة المستخدم"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 272,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which indicator suggests weak access control governance?",
+    "options": {
+      "A": "Users maintaining access after changing roles / استمرار الصلاحيات بعد تغيير الوظيفة",
+      "B": "Regular password updates / تحديث كلمات المرور",
+      "C": "Multi-factor authentication deployment / المصادقة متعددة العوامل",
+      "D": "Automated access logging / تسجيل الدخول"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 273,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which process ensures security vulnerabilities are addressed promptly?",
+    "options": {
+      "A": "Structured vulnerability management program / برنامج إدارة الثغرات",
+      "B": "Hardware replacement planning / تخطيط استبدال الأجهزة",
+      "C": "Network bandwidth monitoring / مراقبة الشبكة",
+      "D": "Printer maintenance program / صيانة الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 274,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control reduces risk from unauthorized administrative activities?",
+    "options": {
+      "A": "Privileged Access Management (PAM) / إدارة الحسابات ذات الامتياز",
+      "B": "Cloud resource monitoring / مراقبة الموارد السحابية",
+      "C": "Database compression / ضغط قواعد البيانات",
+      "D": "Printer network isolation / عزل الطابعات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 275,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice improves detection of insider threats?",
+    "options": {
+      "A": "User activity monitoring and log analysis / مراقبة نشاط المستخدم",
+      "B": "Network hardware upgrades / ترقية الأجهزة",
+      "C": "Database indexing optimization / تحسين الفهرسة",
+      "D": "Office security badge printing / بطاقات الدخول"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 276,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which risk should organizations evaluate when selecting a cloud service provider?",
+    "options": {
+      "A": "Provider cybersecurity controls and compliance certifications / شهادات الامتثال الأمنية",
+      "B": "Office building size of the provider / حجم المبنى",
+      "C": "Number of employees / عدد الموظفين",
+      "D": "Provider marketing campaigns / الحملات التسويقية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 277,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which configuration error commonly leads to cloud data breaches?",
+    "options": {
+      "A": "Public exposure of storage services / كشف التخزين للعامة",
+      "B": "Large storage capacity / سعة تخزين كبيرة",
+      "C": "Frequent software updates / كثرة التحديثات",
+      "D": "Multi-region cloud deployment / نشر متعدد المناطق"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 278,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which control ensures sensitive data remains protected when stored?",
+    "options": {
+      "A": "Encryption at rest / تشفير البيانات أثناء التخزين",
+      "B": "Database indexing / فهرسة البيانات",
+      "C": "Storage compression / ضغط البيانات",
+      "D": "File archiving / أرشفة الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 279,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "Which practice protects sensitive information used in testing environments?",
+    "options": {
+      "A": "Data anonymization or masking / إخفاء أو إخفاء هوية البيانات",
+      "B": "Storage compression / ضغط التخزين",
+      "C": "Network routing optimization / تحسين التوجيه",
+      "D": "File synchronization / مزامنة الملفات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 280,
+    "level": "A",
+    "difficulty": "Hard",
+    "domain": "NCA Frameworks",
+    "category": "NCA Frameworks",
+    "question": "What is the main cybersecurity risk in industrial control systems?",
+    "options": {
+      "A": "Legacy systems lacking modern security controls / أنظمة قديمة بدون ضوابط حديثة",
+      "B": "High internet bandwidth consumption / استهلاك الإنترنت",
+      "C": "Large data storage requirements / متطلبات التخزين",
+      "D": "Frequent software updates / التحديثات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 301,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Scenario",
+    "category": "Scenario Questions",
+    "question": "Organization has policies but employees are unaware of them. What control area is weak?",
+    "options": {
+      "A": "Cybersecurity awareness and training program / برنامج التوعية الأمنية",
+      "B": "Network capacity planning / تخطيط الشبكة",
+      "C": "Database tuning / تحسين قواعد البيانات",
+      "D": "Hardware lifecycle management / إدارة الأجهزة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 302,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Scenario",
+    "category": "Scenario Questions",
+    "question": "Organization maintains risk list but no mitigation actions defined. What is missing?",
+    "options": {
+      "A": "Risk treatment planning / خطة معالجة المخاطر",
+      "B": "Incident response plan / خطة الحوادث",
+      "C": "Asset classification policy / سياسة التصنيف",
+      "D": "Cloud governance model / حوكمة السحابة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 303,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Scenario",
+    "category": "Scenario Questions",
+    "question": "Several production servers were missing from asset inventory. What risk exists?",
+    "options": {
+      "A": "Unmanaged assets remaining unprotected / أصول غير محمية",
+      "B": "Reduced network bandwidth / انخفاض الشبكة",
+      "C": "Data redundancy / تكرار البيانات",
+      "D": "Backup delays / تأخر النسخ الاحتياطي"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 304,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Scenario",
+    "category": "Scenario Questions",
+    "question": "Employee transferred departments but retained sensitive system access. What failed?",
+    "options": {
+      "A": "Access lifecycle management / إدارة دورة الصلاحيات",
+      "B": "Network segmentation / تقسيم الشبكة",
+      "C": "Encryption management / إدارة التشفير",
+      "D": "Security monitoring / المراقبة الأمنية"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 305,
+    "level": "B",
+    "difficulty": "Easy",
+    "domain": "Scenario",
+    "category": "Scenario Questions",
+    "question": "Multiple administrators share a root account. What is the main concern?",
+    "options": {
+      "A": "Lack of accountability and traceability / غياب المساءلة",
+      "B": "Reduced performance / انخفاض الأداء",
+      "C": "Data inconsistency / عدم اتساق البيانات",
+      "D": "Network configuration errors / أخطاء الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 321,
+    "level": "C",
+    "difficulty": "Expert",
+    "domain": "Expert Case Study",
+    "category": "Scenario Questions",
+    "question": "Security tools exist but responsibilities are unclear. What is the governance issue?",
+    "options": {
+      "A": "Lack of defined cybersecurity roles and responsibilities / عدم وضوح الأدوار",
+      "B": "Insufficient monitoring tools / نقص الأدوات",
+      "C": "Limited endpoint protection / ضعف الحماية",
+      "D": "Inadequate network security / ضعف الشبكة"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 322,
+    "level": "C",
+    "difficulty": "Expert",
+    "domain": "Expert Case Study",
+    "category": "Scenario Questions",
+    "question": "High-impact risk identified but mitigation too expensive. What should be done?",
+    "options": {
+      "A": "Document formal risk acceptance with management approval / توثيق قبول المخاطر",
+      "B": "Ignore the risk / تجاهل الخطر",
+      "C": "Delay decision indefinitely / تأجيل القرار",
+      "D": "Remove risk from register / إزالة الخطر"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 323,
+    "level": "C",
+    "difficulty": "Expert",
+    "domain": "Expert Case Study",
+    "category": "Scenario Questions",
+    "question": "SIEM produces too many alerts causing analyst fatigue. Best improvement?",
+    "options": {
+      "A": "Implement alert correlation and prioritization / تحليل وترتيب التنبيهات",
+      "B": "Increase alerts generated / زيادة التنبيهات",
+      "C": "Disable all low alerts / تعطيل التنبيهات",
+      "D": "Reduce logging from systems / تقليل السجلات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 324,
+    "level": "C",
+    "difficulty": "Expert",
+    "domain": "Expert Case Study",
+    "category": "Scenario Questions",
+    "question": "Employees accumulated access rights from previous roles. Best control?",
+    "options": {
+      "A": "Periodic access recertification / مراجعة الصلاحيات الدورية",
+      "B": "Deploy more firewalls / إضافة جدران نارية",
+      "C": "Increase password complexity / زيادة التعقيد",
+      "D": "Install antivirus / تثبيت مضاد الفيروسات"
+    },
+    "correct": "A"
+  },
+  {
+    "id": 325,
+    "level": "C",
+    "difficulty": "Expert",
+    "domain": "Expert Case Study",
+    "category": "Scenario Questions",
+    "question": "Multiple cloud providers used without centralized visibility. Best solution?",
+    "options": {
+      "A": "Deploy Cloud Security Posture Management platform / منصة CSPM",
+      "B": "Increase storage capacity / زيادة التخزين",
+      "C": "Migrate to one cloud provider / نقل إلى مزود واحد",
+      "D": "Disable external access / إيقاف الوصول"
+    },
+    "correct": "A"
+  }
+]

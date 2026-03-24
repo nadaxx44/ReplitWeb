@@ -34,6 +34,7 @@ export function Navbar() {
     { href: "#services", label: t.nav.services },
     { href: "#content", label: t.nav.content },
     { href: "/knowledge-hub", label: t.nav.hub, isRoute: true },
+    { href: "/question-bank", label: language === "ar" ? "بنك الأسئلة" : "Question Bank", isRoute: true },
     { href: "#about", label: t.nav.about },
     { href: "#contact", label: t.nav.contact },
   ];
@@ -123,7 +124,7 @@ export function Navbar() {
               {t.nav.toggleLang}
             </Button>
             <Button
-              onClick={() => setLocation("/exam")}
+              onClick={() => setLocation("/question-bank")}
               className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:from-[#0d3d68] hover:to-indigo-700 text-white rounded-full px-6 shadow-md shadow-[#0F4C81]/20 hover:shadow-lg hover:shadow-[#0F4C81]/30 transition-all"
             >
               {t.nav.quiz}
@@ -167,7 +168,7 @@ export function Navbar() {
               <Globe className="w-4 h-4" />
               {t.nav.toggleLang}
             </Button>
-            <Button className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full" onClick={() => { setMobileMenuOpen(false); setLocation("/exam"); }}>{t.nav.quiz}</Button>
+            <Button className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full" onClick={() => { setMobileMenuOpen(false); setLocation("/question-bank"); }}>{t.nav.quiz}</Button>
           </div>
         </div>
       )}
@@ -186,7 +187,7 @@ export function Footer() {
     { key: "hub", label: t.nav.hub, href: "/knowledge-hub", isRoute: true },
     { key: "about", label: t.nav.about, href: "#about" },
     { key: "contact", label: t.nav.contact, href: "#contact" },
-    { key: "quiz", label: t.nav.quiz, href: "/exam", isRoute: true },
+    { key: "quiz", label: t.nav.quiz, href: "/question-bank", isRoute: true },
   ];
 
   const handleFooterHashClick = (e: React.MouseEvent, hash: string) => {

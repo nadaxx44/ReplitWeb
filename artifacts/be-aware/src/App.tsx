@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/lib/i18n";
 import Home from "@/pages/home";
 import ExamPage from "@/pages/exam";
 import KnowledgeHubPage from "@/pages/knowledge-hub";
+import QuestionBankPage from "@/pages/question-bank";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/exam" component={ExamPage} />
       <Route path="/knowledge-hub" component={KnowledgeHubPage} />
+      <Route path="/question-bank" component={QuestionBankPage} />
       <Route component={NotFound} />
     </Switch>
   );

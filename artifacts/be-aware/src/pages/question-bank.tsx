@@ -1,0 +1,656 @@
+import { useState, useMemo, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLocation } from "wouter";
+import { useLanguage } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Layout } from "@/components/layout";
+import {
+  Shield, ShieldCheck, BookOpen, Eye, Cloud, BarChart3,
+  ClipboardList, FileCheck, ChevronRight, ChevronLeft,
+  CheckCircle, XCircle, ArrowLeft, Trophy, AlertCircle,
+  Plus, Minus, RefreshCw, Home, Layers
+} from "lucide-react";
+import questionsRaw from "@/data/questions.json";
+
+type Difficulty = "Easy" | "Medium" | "Hard" | "Expert";
+type Screen = "builder" | "test" | "results";
+
+interface Question {
+  id: number;
+  level: string;
+  difficulty: string;
+  domain: string;
+  category: string;
+  question: string;
+  options: { A: string; B: string; C: string; D: string };
+  correct: string;
+}
+
+const allQuestions = questionsRaw as Question[];
+
+const CATEGORIES = [
+  { key: "Cybersecurity Fundamentals", icon: Shield,      color: "blue",   bg: "bg-blue-50",   border: "border-blue-200",   iconBg: "bg-blue-100",   iconColor: "text-blue-600" },
+  { key: "GRC",                         icon: BarChart3,   color: "indigo", bg: "bg-indigo-50", border: "border-indigo-200", iconBg: "bg-indigo-100", iconColor: "text-indigo-600" },
+  { key: "ISO 27001",                   icon: FileCheck,   color: "violet", bg: "bg-violet-50", border: "border-violet-200", iconBg: "bg-violet-100", iconColor: "text-violet-600" },
+  { key: "SOC",                         icon: Eye,         color: "teal",   bg: "bg-teal-50",   border: "border-teal-200",   iconBg: "bg-teal-100",   iconColor: "text-teal-600" },
+  { key: "Cloud Security",              icon: Cloud,       color: "cyan",   bg: "bg-cyan-50",   border: "border-cyan-200",   iconBg: "bg-cyan-100",   iconColor: "text-cyan-700" },
+  { key: "NCA Frameworks",              icon: ShieldCheck, color: "orange", bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
+  { key: "Scenario Questions",          icon: ClipboardList,color:"green",  bg: "bg-green-50",  border: "border-green-200",  iconBg: "bg-green-100",  iconColor: "text-green-600" },
+];
+
+const DIFFICULTIES: { key: Difficulty; label: string; labelAr: string; color: string; activeBg: string }[] = [
+  { key: "Easy",   label: "Easy",   labelAr: "سهل",   color: "text-green-600",  activeBg: "bg-green-500 text-white" },
+  { key: "Medium", label: "Medium", labelAr: "متوسط", color: "text-amber-600",  activeBg: "bg-amber-500 text-white" },
+  { key: "Hard",   label: "Hard",   labelAr: "صعب",   color: "text-red-600",    activeBg: "bg-red-500 text-white" },
+  { key: "Expert", label: "Expert", labelAr: "خبير",  color: "text-violet-600", activeBg: "bg-violet-600 text-white" },
+];
+
+function getAvailable(category: string, difficulty: Difficulty) {
+  return allQuestions.filter(q => q.category === category && q.difficulty === difficulty);
+}
+
+function shuffleArray<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
+const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
+
+export default function QuestionBankPage() {
+  const { language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
+  const ar = language === "ar";
+
+  const [screen, setScreen] = useState<Screen>("builder");
+  const [testName, setTestName] = useState("");
+  const [difficulty, setDifficulty] = useState<Difficulty>("Easy");
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [testQuestions, setTestQuestions] = useState<Question[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const totalSelected = useMemo(() => Object.values(counts).reduce((s, v) => s + v, 0), [counts]);
+
+  const selectedCategories = useMemo(() =>
+    CATEGORIES.filter(c => (counts[c.key] || 0) > 0), [counts]);
+
+  const handleCount = useCallback((cat: string, delta: number) => {
+    const avail = getAvailable(cat, difficulty).length;
+    setCounts(prev => {
+      const cur = prev[cat] || 0;
+      const next = Math.max(0, Math.min(avail, cur + delta));
+      return { ...prev, [cat]: next };
+    });
+  }, [difficulty]);
+
+  const handleDifficultyChange = (d: Difficulty) => {
+    setDifficulty(d);
+    setCounts({});
+  };
+
+  const buildTest = () => {
+    if (totalSelected === 0) return;
+    const questions: Question[] = [];
+    CATEGORIES.forEach(c => {
+      const n = counts[c.key] || 0;
+      if (n > 0) {
+        const pool = shuffleArray(getAvailable(c.key, difficulty));
+        questions.push(...pool.slice(0, n));
+      }
+    });
+    setTestQuestions(shuffleArray(questions));
+    setCurrentIdx(0);
+    setAnswers({});
+    setSubmitted(false);
+    setScreen("test");
+  };
+
+  const handleAnswer = (qId: number, opt: string) => {
+    if (submitted) return;
+    setAnswers(prev => ({ ...prev, [qId]: opt }));
+  };
+
+  const submitTest = () => setSubmitted(true);
+
+  const score = useMemo(() =>
+    testQuestions.filter(q => answers[q.id] === q.correct).length,
+  [testQuestions, answers]);
+
+  const pct = testQuestions.length > 0 ? Math.round((score / testQuestions.length) * 100) : 0;
+
+  const catBreakdown = useMemo(() => {
+    const map: Record<string, { total: number; correct: number }> = {};
+    testQuestions.forEach(q => {
+      if (!map[q.category]) map[q.category] = { total: 0, correct: 0 };
+      map[q.category].total++;
+      if (answers[q.id] === q.correct) map[q.category].correct++;
+    });
+    return map;
+  }, [testQuestions, answers]);
+
+  return (
+    <Layout>
+      <div className="min-h-screen bg-gradient-to-b from-blue-50/60 to-white pt-6">
+        <AnimatePresence mode="wait">
+          {screen === "builder" && (
+            <BuilderScreen
+              key="builder"
+              ar={ar} isRtl={isRtl}
+              difficulty={difficulty} onDifficultyChange={handleDifficultyChange}
+              counts={counts} onCount={handleCount}
+              testName={testName} onTestName={setTestName}
+              totalSelected={totalSelected}
+              onBuild={buildTest}
+              onBack={() => setLocation("/")}
+            />
+          )}
+          {screen === "test" && (
+            <TestScreen
+              key="test"
+              ar={ar} isRtl={isRtl}
+              testName={testName || (ar ? "اختباري المخصص" : "My Custom Test")}
+              difficulty={difficulty}
+              questions={testQuestions}
+              currentIdx={currentIdx}
+              onIdx={setCurrentIdx}
+              answers={answers}
+              onAnswer={handleAnswer}
+              submitted={submitted}
+              onSubmit={submitTest}
+              onResults={() => setScreen("results")}
+              onBack={() => setScreen("builder")}
+            />
+          )}
+          {screen === "results" && (
+            <ResultsScreen
+              key="results"
+              ar={ar} isRtl={isRtl}
+              testName={testName || (ar ? "اختباري المخصص" : "My Custom Test")}
+              difficulty={difficulty}
+              questions={testQuestions}
+              answers={answers}
+              score={score} pct={pct}
+              catBreakdown={catBreakdown}
+              onRetry={() => { setScreen("test"); setAnswers({}); setSubmitted(false); setCurrentIdx(0); }}
+              onNew={() => { setScreen("builder"); setCounts({}); setTestName(""); }}
+              onHome={() => setLocation("/")}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </Layout>
+  );
+}
+
+/* ── BUILDER SCREEN ── */
+function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCount, testName, onTestName, totalSelected, onBuild, onBack }: {
+  ar: boolean; isRtl: boolean;
+  difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void;
+  counts: Record<string, number>; onCount: (cat: string, delta: number) => void;
+  testName: string; onTestName: (v: string) => void;
+  totalSelected: number; onBuild: () => void; onBack: () => void;
+}) {
+  return (
+    <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}
+      className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+      {/* Header */}
+      <motion.div variants={fadeUp} className="mb-10">
+        <button onClick={onBack} className="flex items-center gap-2 text-slate-500 hover:text-[#0F4C81] text-sm mb-6 transition-colors">
+          {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {ar ? "العودة إلى الرئيسية" : "Back to Home"}
+        </button>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-[#0F4C81] font-semibold text-sm mb-4">
+          <Layers className="w-4 h-4" />
+          {ar ? "بنك الأسئلة" : "Question Bank"}
+        </div>
+        <h1 className="text-4xl md:text-5xl font-bold font-display text-transparent bg-clip-text bg-gradient-to-br from-[#0F4C81] via-[#2E86C1] to-indigo-600 mb-3">
+          {ar ? "أنشئ اختبارك المخصص" : "Build Your Custom Test"}
+        </h1>
+        <p className="text-slate-500 text-lg max-w-2xl">
+          {ar ? "اختر المستوى والفئات وعدد الأسئلة لكل فئة لبناء اختبار مخصص خاص بك"
+               : "Choose difficulty, categories, and how many questions per category to build your personalized test."}
+        </p>
+      </motion.div>
+
+      {/* Test Name */}
+      <motion.div variants={fadeUp} className="mb-8">
+        <label className="block text-sm font-semibold text-slate-700 mb-2">
+          {ar ? "اسم الاختبار (اختياري)" : "Test Name (optional)"}
+        </label>
+        <Input
+          value={testName}
+          onChange={e => onTestName(e.target.value)}
+          placeholder={ar ? "مثال: اختبار أساسيات الأمن السيبراني" : "e.g. Cybersecurity Fundamentals Review"}
+          className="max-w-lg bg-white border-slate-200 rounded-2xl h-12 text-base focus:border-[#0F4C81]"
+        />
+      </motion.div>
+
+      {/* Difficulty */}
+      <motion.div variants={fadeUp} className="mb-10">
+        <h2 className="text-lg font-bold text-slate-800 mb-4">
+          {ar ? "١. مستوى الصعوبة" : "1. Difficulty Level"}
+        </h2>
+        <div className="flex flex-wrap gap-3">
+          {DIFFICULTIES.map(d => (
+            <button
+              key={d.key}
+              onClick={() => onDifficultyChange(d.key)}
+              className={`px-6 py-3 rounded-2xl text-sm font-bold border-2 transition-all duration-200 ${
+                difficulty === d.key
+                  ? d.activeBg + " border-transparent shadow-md scale-105"
+                  : `bg-white ${d.color} border-slate-200 hover:border-slate-300 hover:shadow-sm`
+              }`}
+            >
+              {ar ? d.labelAr : d.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-slate-400 mt-2">
+          {ar ? "* سيتم إعادة ضبط عدد الأسئلة عند تغيير المستوى" : "* Changing difficulty resets selected question counts"}
+        </p>
+      </motion.div>
+
+      {/* Categories */}
+      <motion.div variants={fadeUp} className="mb-10">
+        <h2 className="text-lg font-bold text-slate-800 mb-5">
+          {ar ? "٢. اختر الفئات وعدد الأسئلة" : "2. Select Categories & Question Count"}
+        </h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {CATEGORIES.map(cat => {
+            const available = getAvailable(cat.key, difficulty).length;
+            const count = counts[cat.key] || 0;
+            const unavailable = available === 0;
+            const IconComp = cat.icon;
+            return (
+              <motion.div key={cat.key} variants={fadeUp}>
+                <Card className={`border-2 transition-all duration-300 ${
+                  count > 0
+                    ? `${cat.border} shadow-md`
+                    : unavailable
+                      ? "border-slate-100 opacity-60"
+                      : "border-slate-100 hover:border-slate-200 hover:shadow-sm"
+                } rounded-3xl`}>
+                  <CardContent className="p-5">
+                    <div className="flex items-start gap-3 mb-4">
+                      <div className={`shrink-0 w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center`}>
+                        <IconComp className={`w-5 h-5 ${cat.iconColor}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-slate-800 text-sm leading-tight">{cat.key}</h3>
+                        <p className={`text-xs mt-0.5 font-medium ${unavailable ? "text-red-400" : "text-slate-400"}`}>
+                          {unavailable
+                            ? (ar ? "غير متاح بهذا المستوى" : "Not available at this level")
+                            : `${available} ${ar ? "سؤال متاح" : "questions available"}`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Stepper */}
+                    <div className="flex items-center justify-between">
+                      <button
+                        disabled={count === 0 || unavailable}
+                        onClick={() => onCount(cat.key, -1)}
+                        className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      >
+                        <Minus className="w-4 h-4 text-slate-600" />
+                      </button>
+                      <div className="text-center">
+                        <span className={`text-2xl font-black font-display ${count > 0 ? cat.iconColor : "text-slate-300"}`}>
+                          {count}
+                        </span>
+                        <span className="text-xs text-slate-400 block">{ar ? "سؤال" : "questions"}</span>
+                      </div>
+                      <button
+                        disabled={count >= available || unavailable}
+                        onClick={() => onCount(cat.key, 1)}
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-colors ${
+                          count > 0 ? `${cat.iconBg} ${cat.iconColor} hover:opacity-80` : "bg-slate-100 hover:bg-slate-200"
+                        }`}
+                      >
+                        <Plus className={`w-4 h-4 ${count > 0 ? cat.iconColor : "text-slate-600"}`} />
+                      </button>
+                    </div>
+
+                    {/* Mini progress bar */}
+                    {!unavailable && (
+                      <div className="mt-3 h-1 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${cat.iconBg.replace("bg-", "bg-").replace("-50", "-400")}`}
+                          style={{ width: `${available > 0 ? (count / available) * 100 : 0}%` }}
+                        />
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* Bottom strip */}
+      <motion.div variants={fadeUp}
+        className="sticky bottom-4 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 shadow-xl p-5 flex flex-col sm:flex-row items-center gap-4">
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-slate-700">
+            {totalSelected > 0
+              ? (ar ? `${totalSelected} سؤال محدد` : `${totalSelected} questions selected`)
+              : (ar ? "لم يتم تحديد أسئلة بعد" : "No questions selected yet")}
+          </p>
+          {totalSelected > 0 && (
+            <p className="text-xs text-slate-400 mt-0.5">
+              {ar ? `الوقت التقديري: ${totalSelected * 2} دقيقة` : `Estimated time: ~${totalSelected * 2} min`}
+            </p>
+          )}
+        </div>
+        <Button
+          onClick={onBuild}
+          disabled={totalSelected === 0}
+          className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-12 font-bold shadow-lg disabled:opacity-40 hover:-translate-y-0.5 transition-all"
+        >
+          {ar ? "ابدأ الاختبار" : "Start Test"}
+          {isRtl ? <ChevronLeft className="w-4 h-4 ms-1" /> : <ChevronRight className="w-4 h-4 ms-1" />}
+        </Button>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ── TEST SCREEN ── */
+function TestScreen({ ar, isRtl, testName, difficulty, questions, currentIdx, onIdx, answers, onAnswer, submitted, onSubmit, onResults, onBack }: {
+  ar: boolean; isRtl: boolean; testName: string; difficulty: Difficulty;
+  questions: Question[]; currentIdx: number; onIdx: (i: number) => void;
+  answers: Record<number, string>; onAnswer: (id: number, opt: string) => void;
+  submitted: boolean; onSubmit: () => void; onResults: () => void; onBack: () => void;
+}) {
+  const q = questions[currentIdx];
+  const answeredCount = Object.keys(answers).length;
+  const progress = (answeredCount / questions.length) * 100;
+  const catMeta = CATEGORIES.find(c => c.key === q.category) || CATEGORIES[0];
+  const IconComp = catMeta.icon;
+  const opts = ["A", "B", "C", "D"] as const;
+
+  const diffColor: Record<Difficulty, string> = {
+    Easy: "bg-green-100 text-green-700",
+    Medium: "bg-amber-100 text-amber-700",
+    Hard: "bg-red-100 text-red-700",
+    Expert: "bg-violet-100 text-violet-700",
+  };
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <button onClick={onBack} className="flex items-center gap-2 text-slate-500 hover:text-[#0F4C81] text-sm transition-colors">
+          {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {ar ? "العودة" : "Back"}
+        </button>
+        <div className="text-center">
+          <h1 className="font-bold text-[#0F4C81] text-base">{testName}</h1>
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${diffColor[difficulty]}`}>
+            {ar ? DIFFICULTIES.find(d => d.key === difficulty)?.labelAr : difficulty}
+          </span>
+        </div>
+        <span className="text-sm font-medium text-slate-500">
+          {currentIdx + 1} / {questions.length}
+        </span>
+      </div>
+
+      {/* Progress bar */}
+      <div className="h-2 bg-slate-100 rounded-full mb-8 overflow-hidden">
+        <motion.div
+          className="h-full bg-gradient-to-r from-[#0F4C81] to-indigo-500 rounded-full"
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.4 }}
+        />
+      </div>
+
+      {/* Question card */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={q.id}
+          initial={{ opacity: 0, x: isRtl ? -30 : 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: isRtl ? 30 : -30 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Card className="rounded-3xl border border-slate-100 shadow-lg shadow-blue-900/5 mb-6 overflow-hidden">
+            {/* Category header */}
+            <div className={`${catMeta.bg} px-6 py-4 flex items-center gap-3 border-b ${catMeta.border}`}>
+              <div className={`w-8 h-8 rounded-xl ${catMeta.iconBg} flex items-center justify-center shrink-0`}>
+                <IconComp className={`w-4 h-4 ${catMeta.iconColor}`} />
+              </div>
+              <span className={`text-sm font-bold ${catMeta.iconColor}`}>{q.category}</span>
+              <span className="ms-auto text-xs text-slate-400 font-medium">#{q.id}</span>
+            </div>
+
+            <CardContent className="p-6">
+              <p className="text-base font-semibold text-slate-800 leading-relaxed mb-7">{q.question}</p>
+
+              <div className="space-y-3">
+                {opts.map(opt => {
+                  const selected = answers[q.id] === opt;
+                  const isCorrect = q.correct === opt;
+                  let cls = "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 cursor-pointer";
+                  if (selected && !submitted) cls = `${catMeta.border} ${catMeta.bg} cursor-pointer`;
+                  if (submitted && isCorrect) cls = "border-green-400 bg-green-50 cursor-default";
+                  if (submitted && selected && !isCorrect) cls = "border-red-400 bg-red-50 cursor-default";
+                  if (submitted && !selected && !isCorrect) cls = "border-slate-100 bg-slate-50/50 opacity-60 cursor-default";
+
+                  return (
+                    <button
+                      key={opt}
+                      onClick={() => onAnswer(q.id, opt)}
+                      disabled={submitted}
+                      className={`w-full flex items-start gap-4 p-4 rounded-2xl border-2 transition-all duration-150 text-start ${cls}`}
+                    >
+                      <span className={`shrink-0 w-7 h-7 rounded-full text-xs font-black flex items-center justify-center transition-colors ${
+                        selected && !submitted ? `${catMeta.iconBg} ${catMeta.iconColor}` :
+                        submitted && isCorrect ? "bg-green-500 text-white" :
+                        submitted && selected && !isCorrect ? "bg-red-500 text-white" :
+                        "bg-slate-100 text-slate-500"
+                      }`}>
+                        {opt}
+                      </span>
+                      <span className="text-sm font-medium text-slate-700 leading-relaxed flex-1">{q.options[opt]}</span>
+                      {submitted && isCorrect && <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />}
+                      {submitted && selected && !isCorrect && <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {submitted && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                  className={`mt-4 p-4 rounded-2xl flex items-start gap-3 ${
+                    answers[q.id] === q.correct ? "bg-green-50 border border-green-200" : "bg-red-50 border border-red-200"
+                  }`}
+                >
+                  {answers[q.id] === q.correct
+                    ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                    : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
+                  <div>
+                    <p className={`text-sm font-bold ${answers[q.id] === q.correct ? "text-green-800" : "text-red-700"}`}>
+                      {answers[q.id] === q.correct
+                        ? (ar ? "إجابة صحيحة!" : "Correct!")
+                        : (ar ? "إجابة خاطئة" : "Incorrect")}
+                    </p>
+                    {answers[q.id] !== q.correct && (
+                      <p className="text-xs text-red-600 mt-1">
+                        {ar ? "الإجابة الصحيحة: " : "Correct answer: "}<strong>{q.correct}</strong>
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Navigation */}
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          variant="outline"
+          onClick={() => onIdx(Math.max(0, currentIdx - 1))}
+          disabled={currentIdx === 0}
+          className="rounded-full border-slate-200"
+        >
+          {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {ar ? "السابق" : "Previous"}
+        </Button>
+
+        {/* Question dots (max 12 visible) */}
+        <div className="flex flex-wrap gap-1.5 justify-center max-w-xs">
+          {questions.slice(0, Math.min(12, questions.length)).map((qItem, i) => (
+            <button
+              key={i}
+              onClick={() => onIdx(i)}
+              className={`w-7 h-7 rounded-full text-[11px] font-bold transition-all ${
+                i === currentIdx ? "bg-[#0F4C81] text-white scale-110 shadow-md" :
+                answers[qItem.id] ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"
+              }`}
+            >{i + 1}</button>
+          ))}
+          {questions.length > 12 && (
+            <span className="text-xs text-slate-400 flex items-center">+{questions.length - 12}</span>
+          )}
+        </div>
+
+        {currentIdx < questions.length - 1 ? (
+          <Button
+            onClick={() => onIdx(currentIdx + 1)}
+            className="rounded-full bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white"
+          >
+            {ar ? "التالي" : "Next"}
+            {isRtl ? <ChevronLeft className="w-4 h-4 ms-1" /> : <ChevronRight className="w-4 h-4 ms-1" />}
+          </Button>
+        ) : (
+          <Button
+            onClick={submitted ? onResults : onSubmit}
+            className={`rounded-full font-bold ${submitted ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white" : "bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white"}`}
+          >
+            {submitted ? (ar ? "عرض النتائج" : "View Results") : (ar ? "إنهاء الاختبار" : "Submit Test")}
+          </Button>
+        )}
+      </div>
+
+      {/* Unanswered warning */}
+      {!submitted && answeredCount < questions.length && (
+        <p className="text-center text-xs text-amber-600 mt-4 flex items-center justify-center gap-1">
+          <AlertCircle className="w-3.5 h-3.5" />
+          {ar ? `${questions.length - answeredCount} أسئلة غير مجابة` : `${questions.length - answeredCount} questions unanswered`}
+        </p>
+      )}
+    </motion.div>
+  );
+}
+
+/* ── RESULTS SCREEN ── */
+function ResultsScreen({ ar, isRtl, testName, difficulty, questions, answers, score, pct, catBreakdown, onRetry, onNew, onHome }: {
+  ar: boolean; isRtl: boolean; testName: string; difficulty: Difficulty;
+  questions: Question[]; answers: Record<number, string>;
+  score: number; pct: number;
+  catBreakdown: Record<string, { total: number; correct: number }>;
+  onRetry: () => void; onNew: () => void; onHome: () => void;
+}) {
+  const grade = pct >= 90 ? { label: ar ? "ممتاز" : "Excellent", color: "text-green-600", bg: "bg-green-50 border-green-200", icon: "🏆" }
+    : pct >= 75 ? { label: ar ? "جيد جداً" : "Very Good", color: "text-blue-600", bg: "bg-blue-50 border-blue-200", icon: "🥈" }
+    : pct >= 60 ? { label: ar ? "جيد" : "Good", color: "text-amber-600", bg: "bg-amber-50 border-amber-200", icon: "🥉" }
+    : { label: ar ? "يحتاج مراجعة" : "Needs Improvement", color: "text-red-600", bg: "bg-red-50 border-red-200", icon: "📚" };
+
+  const diffColor: Record<Difficulty, string> = {
+    Easy: "bg-green-100 text-green-700",
+    Medium: "bg-amber-100 text-amber-700",
+    Hard: "bg-red-100 text-red-700",
+    Expert: "bg-violet-100 text-violet-700",
+  };
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+      className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+      {/* Score card */}
+      <Card className="rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/8 overflow-hidden mb-8">
+        <div className="bg-gradient-to-br from-[#0F4C81] to-indigo-700 px-8 py-10 text-center text-white">
+          <div className="text-5xl mb-3">{grade.icon}</div>
+          <h1 className="text-3xl font-black font-display mb-1">{testName}</h1>
+          <span className={`text-xs font-semibold px-3 py-1 rounded-full ${diffColor[difficulty]} mt-2 inline-block`}>
+            {ar ? DIFFICULTIES.find(d => d.key === difficulty)?.labelAr : difficulty}
+          </span>
+          <div className="mt-8 flex items-end justify-center gap-2">
+            <span className="text-7xl font-black">{pct}</span>
+            <span className="text-3xl font-bold mb-3">%</span>
+          </div>
+          <p className="text-white/75 text-base mt-1">
+            {score} / {questions.length} {ar ? "إجابة صحيحة" : "correct answers"}
+          </p>
+        </div>
+        <div className={`px-8 py-5 flex items-center justify-center gap-3 ${grade.bg} border-t`}>
+          <Trophy className={`w-5 h-5 ${grade.color}`} />
+          <span className={`text-base font-bold ${grade.color}`}>{grade.label}</span>
+        </div>
+      </Card>
+
+      {/* Category breakdown */}
+      <h2 className="text-lg font-bold text-slate-800 mb-4">
+        {ar ? "التفصيل حسب الفئة" : "Breakdown by Category"}
+      </h2>
+      <div className="space-y-3 mb-8">
+        {Object.entries(catBreakdown).map(([cat, data]) => {
+          const catMeta = CATEGORIES.find(c => c.key === cat) || CATEGORIES[0];
+          const catPct = Math.round((data.correct / data.total) * 100);
+          const IconComp = catMeta.icon;
+          return (
+            <div key={cat} className={`flex items-center gap-4 p-4 rounded-2xl border ${catMeta.border} ${catMeta.bg}`}>
+              <div className={`shrink-0 w-9 h-9 rounded-xl ${catMeta.iconBg} flex items-center justify-center`}>
+                <IconComp className={`w-4.5 h-4.5 ${catMeta.iconColor}`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-slate-800">{cat}</p>
+                <div className="mt-1.5 h-1.5 bg-white/80 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${catPct >= 75 ? "bg-green-500" : catPct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                    style={{ width: `${catPct}%` }}
+                  />
+                </div>
+              </div>
+              <div className="text-end shrink-0">
+                <span className={`text-sm font-black ${catMeta.iconColor}`}>{catPct}%</span>
+                <p className="text-xs text-slate-500">{data.correct}/{data.total}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex flex-wrap gap-3 justify-center">
+        <Button onClick={onRetry} variant="outline" className="rounded-full border-slate-200 gap-2">
+          <RefreshCw className="w-4 h-4" />
+          {ar ? "إعادة الاختبار" : "Retry Test"}
+        </Button>
+        <Button onClick={onNew} className="rounded-full bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white gap-2">
+          <Layers className="w-4 h-4" />
+          {ar ? "اختبار جديد" : "New Test"}
+        </Button>
+        <Button onClick={onHome} variant="outline" className="rounded-full border-slate-200 gap-2">
+          <Home className="w-4 h-4" />
+          {ar ? "الرئيسية" : "Home"}
+        </Button>
+      </div>
+    </motion.div>
+  );
+}

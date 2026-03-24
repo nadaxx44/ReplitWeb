@@ -852,7 +852,7 @@ export function QuizSection() {
                 </div>
                 <p className="text-muted-foreground text-sm mb-5">{t.quiz.examCta}</p>
                 <Button
-                  onClick={() => setLocation("/exam")}
+                  onClick={() => setLocation("/question-bank")}
                   size="lg"
                   className="rounded-full px-10 h-13 text-base bg-primary hover:bg-primary/90 text-white flex items-center gap-2 mx-auto"
                 >
