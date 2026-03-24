@@ -22,7 +22,7 @@ import {
   Target, BarChart, Briefcase, MonitorPlay, 
   Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
-  UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart
+  UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -69,7 +69,8 @@ function ThreatTicker() {
 }
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [, setLocation] = useLocation();
   const [guideOpen, setGuideOpen] = useState(false);
   const fc = (t.hero as any).featuredContent as {
     intro: string;
@@ -128,6 +129,12 @@ export function Hero() {
               className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-14 text-base font-bold shadow-lg shadow-[#0F4C81]/25 hover:shadow-xl hover:shadow-[#0F4C81]/30 hover:-translate-y-0.5 transition-all">
               {t.hero.ctaServices}
               <ChevronRight className="w-4 h-4 ms-1" />
+            </Button>
+            <Button size="lg"
+              onClick={() => setLocation("/book-a-session")}
+              className="rounded-full px-8 h-14 text-base font-bold border-2 border-[#0F4C81] text-[#0F4C81] bg-white hover:bg-blue-50 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2">
+              <CalendarCheck className="w-5 h-5" />
+              {language === "ar" ? "احجز جلسة" : "Book a Session"}
             </Button>
             <Button size="lg" variant="outline"
               onClick={() => document.querySelector('#content')?.scrollIntoView({ behavior: 'smooth' })}
@@ -468,10 +475,39 @@ export function Services() {
           })}
         </motion.div>
 
+        {/* Book a Session CTA */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="mt-10 flex justify-center"
+        >
+          <div className="w-full max-w-3xl bg-gradient-to-r from-[#0F4C81] to-indigo-700 rounded-3xl px-8 py-8 shadow-xl shadow-[#0F4C81]/20 flex flex-col sm:flex-row items-center gap-6">
+            <div className="shrink-0 w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center">
+              <CalendarCheck className="w-7 h-7 text-white" />
+            </div>
+            <div className={`flex-1 text-white ${isRtl ? "text-right" : "text-left"}`}>
+              <p className="text-lg font-bold mb-1">
+                {language === "ar" ? "هل أنت مستعد للبدء؟" : "Ready to get started?"}
+              </p>
+              <p className="text-white/70 text-sm">
+                {language === "ar"
+                  ? "احجز جلسة استشارية مجانية مع خبرائنا واكتشف الحل المناسب لاحتياجاتك."
+                  : "Book a free consultation with our experts and discover the right solution for your needs."}
+              </p>
+            </div>
+            <Button
+              onClick={() => setLocation("/book-a-session")}
+              className="shrink-0 bg-white text-[#0F4C81] hover:bg-blue-50 rounded-full px-7 h-12 font-bold shadow-lg flex items-center gap-2 transition-all hover:-translate-y-0.5"
+            >
+              {language === "ar" ? "احجز جلسة" : "Book a Session"}
+              {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+            </Button>
+          </div>
+        </motion.div>
+
         {/* Bridge CTA → Knowledge Hub */}
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
-          className="mt-16 flex justify-center"
+          className="mt-6 flex justify-center"
         >
           <div className="flex flex-col sm:flex-row items-center gap-5 bg-gradient-to-r from-primary/8 to-secondary/8 border border-primary/20 rounded-2xl px-8 py-5 shadow-sm w-full max-w-2xl">
             <div className={`flex-1 ${isRtl ? "text-right" : "text-left"}`}>

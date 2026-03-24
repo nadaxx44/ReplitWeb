@@ -124,6 +124,13 @@ export function Navbar() {
               {t.nav.toggleLang}
             </Button>
             <Button
+              variant="outline"
+              onClick={() => setLocation("/book-a-session")}
+              className="rounded-full px-5 border-[#0F4C81] text-[#0F4C81] hover:bg-blue-50 font-semibold transition-all"
+            >
+              {language === "ar" ? "احجز جلسة" : "Book a Session"}
+            </Button>
+            <Button
               onClick={() => setLocation("/question-bank")}
               className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:from-[#0d3d68] hover:to-indigo-700 text-white rounded-full px-6 shadow-md shadow-[#0F4C81]/20 hover:shadow-lg hover:shadow-[#0F4C81]/30 transition-all"
             >
@@ -163,12 +170,21 @@ export function Navbar() {
               </a>
             )
           )}
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-            <Button variant="outline" onClick={toggleLang} className="flex items-center gap-2 border-slate-200 text-slate-600">
-              <Globe className="w-4 h-4" />
-              {t.nav.toggleLang}
+          <div className="flex flex-col gap-2 pt-4 border-t border-slate-100">
+            <Button
+              variant="outline"
+              onClick={() => { setMobileMenuOpen(false); setLocation("/book-a-session"); }}
+              className="w-full rounded-full border-[#0F4C81] text-[#0F4C81] font-semibold"
+            >
+              {language === "ar" ? "احجز جلسة" : "Book a Session"}
             </Button>
-            <Button className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full" onClick={() => { setMobileMenuOpen(false); setLocation("/question-bank"); }}>{t.nav.quiz}</Button>
+            <div className="flex items-center justify-between gap-2">
+              <Button variant="outline" onClick={toggleLang} className="flex items-center gap-2 border-slate-200 text-slate-600 flex-1">
+                <Globe className="w-4 h-4" />
+                {t.nav.toggleLang}
+              </Button>
+              <Button className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full flex-1" onClick={() => { setMobileMenuOpen(false); setLocation("/question-bank"); }}>{t.nav.quiz}</Button>
+            </div>
           </div>
         </div>
       )}
@@ -177,7 +193,7 @@ export function Navbar() {
 }
 
 export function Footer() {
-  const { t, isRtl } = useLanguage();
+  const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
 
   const footerLinks: { key: string; label: string; href: string; isRoute?: boolean }[] = [
@@ -188,6 +204,7 @@ export function Footer() {
     { key: "about", label: t.nav.about, href: "#about" },
     { key: "contact", label: t.nav.contact, href: "#contact" },
     { key: "quiz", label: t.nav.quiz, href: "/question-bank", isRoute: true },
+    { key: "book", label: language === "ar" ? "احجز جلسة" : "Book a Session", href: "/book-a-session", isRoute: true },
   ];
 
   const handleFooterHashClick = (e: React.MouseEvent, hash: string) => {
