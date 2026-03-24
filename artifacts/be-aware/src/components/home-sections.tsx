@@ -46,20 +46,20 @@ function ThreatTicker() {
   }, [ticker.length]);
 
   return (
-    <div className="bg-[#0a1929] border-b border-cyan-500/20 text-cyan-400 text-xs py-2 overflow-hidden relative">
+    <div className="bg-blue-50 border-b border-blue-100 text-blue-700 text-xs py-2 overflow-hidden relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-        <span className="flex items-center gap-1.5 shrink-0 font-bold uppercase tracking-widest text-[10px] text-cyan-500">
+        <span className="flex items-center gap-1.5 shrink-0 font-bold uppercase tracking-widest text-[10px] text-[#0F4C81] bg-blue-100 px-2 py-0.5 rounded-full">
           <Radio className="w-3 h-3 animate-pulse" />
           LIVE
         </span>
-        <div className="h-3 w-px bg-cyan-500/30 shrink-0" />
+        <div className="h-3 w-px bg-blue-200 shrink-0" />
         <motion.span
           key={current}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
-          className="font-medium"
+          className="font-medium text-blue-700"
         >
           {ticker[current]}
         </motion.span>
@@ -83,112 +83,100 @@ export function Hero() {
   return (
     <>
       {/* Spacer for fixed navbar height */}
-      <div className="h-[65px] bg-[#061520]" />
+      <div className="h-[65px]" />
       <ThreatTicker />
-      <section id="explore" className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#061520]">
-        {/* Dark layered background */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/40 via-[#061520] to-[#010d17]" />
-          <div className="absolute -top-32 -start-32 w-[600px] h-[600px] bg-[#0F4C81]/20 rounded-full blur-[120px]" />
-          <div className="absolute -bottom-20 -end-20 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[100px]" />
-          <svg className="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-            <g stroke="#38bdf8" strokeWidth="0.8" fill="none">
-              <line x1="0" y1="200" x2="1200" y2="200"/><line x1="0" y1="400" x2="1200" y2="400"/><line x1="0" y1="600" x2="1200" y2="600"/>
-              <line x1="150" y1="0" x2="150" y2="800"/><line x1="400" y1="0" x2="400" y2="800"/><line x1="650" y1="0" x2="650" y2="800"/><line x1="900" y1="0" x2="900" y2="800"/><line x1="1100" y1="0" x2="1100" y2="800"/>
-              <circle cx="150" cy="200" r="4" fill="#38bdf8"/><circle cx="400" cy="400" r="4" fill="#38bdf8"/><circle cx="650" cy="200" r="4" fill="#38bdf8"/><circle cx="900" cy="600" r="4" fill="#38bdf8"/><circle cx="1100" cy="400" r="4" fill="#38bdf8"/>
-              <polyline points="150,200 250,200 250,400 400,400"/><polyline points="650,200 750,200 750,600 900,600"/><polyline points="900,400 1000,400 1000,200 1100,200"/>
-              <circle cx="150" cy="200" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/><circle cx="900" cy="600" r="8" stroke="#38bdf8" strokeWidth="0.5" fill="none"/>
-            </g>
-          </svg>
+      <section id="explore" className="relative pt-16 pb-24 overflow-hidden">
+        {/* Light gradient background */}
+        <div className="absolute inset-0 -z-0 bg-gradient-to-b from-blue-50 via-indigo-50/60 to-white" />
+        {/* Soft blobs */}
+        <div className="absolute -top-24 -start-24 w-[600px] h-[600px] bg-blue-200/40 rounded-full blur-[100px] -z-0 pointer-events-none" />
+        <div className="absolute top-40 -end-20 w-[500px] h-[500px] bg-violet-200/30 rounded-full blur-[120px] -z-0 pointer-events-none" />
+
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+          {/* Badge */}
           <motion.div
-            className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"
-            initial={{ top: "0%" }}
-            animate={{ top: "100%" }}
-            transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-          />
-          <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-b from-transparent to-[#F4F8FB]" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-16 items-center w-full py-20">
-          {/* Left: Text content */}
-          <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="space-y-8">
-            <motion.div variants={fadeUpVariant}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-semibold text-sm">
-              <Shield className="w-4 h-4" />
-              <span>{t.hero.subtitle}</span>
-            </motion.div>
-
-            <motion.h1 variants={fadeUpVariant} className="text-5xl lg:text-6xl xl:text-7xl font-bold text-white font-display leading-[1.08]">
-              {t.hero.title}
-            </motion.h1>
-
-            <motion.p variants={fadeUpVariant} className="text-base lg:text-lg text-slate-400 leading-relaxed max-w-lg">
-              {t.hero.desc}
-            </motion.p>
-
-            <motion.div variants={fadeUpVariant} className="flex flex-wrap gap-4 pt-2">
-              <Button size="lg"
-                onClick={() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' })}
-                className="bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white rounded-full px-8 h-13 text-base font-bold shadow-lg shadow-[#0F4C81]/40 border border-[#2E86C1]/30">
-                {t.hero.ctaServices}
-                <ChevronRight className="w-4 h-4 ms-1" />
-              </Button>
-              <Button size="lg" variant="outline"
-                onClick={() => document.querySelector('#content')?.scrollIntoView({ behavior: 'smooth' })}
-                className="rounded-full px-8 h-13 text-base font-semibold border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 backdrop-blur-sm">
-                {t.hero.ctaContent}
-              </Button>
-            </motion.div>
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-[#0F4C81] font-semibold text-sm mb-8"
+          >
+            <Shield className="w-4 h-4" />
+            <span>{t.hero.subtitle}</span>
           </motion.div>
 
-          {/* Right: Featured This Week card */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative flex flex-col gap-4"
+          {/* Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-5xl lg:text-7xl font-bold font-display leading-[1.1] mb-6 text-transparent bg-clip-text bg-gradient-to-br from-[#0F4C81] via-[#2E86C1] to-indigo-600"
           >
-            {/* Glow */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81]/30 to-cyan-500/10 rounded-3xl blur-2xl scale-110 pointer-events-none" />
+            {t.hero.title}
+          </motion.h1>
 
-            {/* Featured content card */}
-            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0a1f35] to-[#061520] border border-[#2E86C1]/40 p-6 backdrop-blur-md shadow-2xl">
-              {/* Header row */}
+          {/* Description */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed"
+          >
+            {t.hero.desc}
+          </motion.p>
+
+          {/* CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex flex-wrap gap-4 justify-center mb-16"
+          >
+            <Button size="lg"
+              onClick={() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' })}
+              className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-14 text-base font-bold shadow-lg shadow-[#0F4C81]/25 hover:shadow-xl hover:shadow-[#0F4C81]/30 hover:-translate-y-0.5 transition-all">
+              {t.hero.ctaServices}
+              <ChevronRight className="w-4 h-4 ms-1" />
+            </Button>
+            <Button size="lg" variant="outline"
+              onClick={() => document.querySelector('#content')?.scrollIntoView({ behavior: 'smooth' })}
+              className="rounded-full px-8 h-14 text-base font-semibold border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm">
+              {t.hero.ctaContent}
+            </Button>
+          </motion.div>
+
+          {/* Featured content card — light style */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.45 }}
+            className="max-w-2xl mx-auto"
+          >
+            <div className="bg-white rounded-3xl shadow-xl shadow-blue-900/8 border border-slate-100 p-7 text-start">
               <div className="flex items-center justify-between mb-5">
-                <span className="inline-flex items-center gap-1.5 text-cyan-300 text-[11px] font-bold uppercase tracking-widest">
+                <span className="inline-flex items-center gap-1.5 text-[#0F4C81] text-[11px] font-bold uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                   <Zap className="w-3.5 h-3.5" />
                   {t.hero.featuredLabel}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-800 px-2 py-1 rounded-full">
+                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 px-2 py-1 rounded-full">
                     {(t.hero as any).featuredTag}
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-800 px-2 py-1 rounded-full flex items-center gap-1">
+                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 px-2 py-1 rounded-full flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {(t.hero as any).featuredReadTime}
                   </span>
                 </div>
               </div>
 
-              <h4 className="text-white font-bold font-display text-xl mb-3">{t.hero.featuredTitle}</h4>
-              <p className="text-slate-400 text-sm leading-relaxed mb-6">{t.hero.featuredDesc}</p>
+              <h4 className="text-[#0F4C81] font-bold font-display text-xl mb-3">{t.hero.featuredTitle}</h4>
+              <p className="text-slate-500 text-sm leading-relaxed mb-6">{t.hero.featuredDesc}</p>
 
-              <button
-                onClick={() => setGuideOpen(true)}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-[#0F4C81] to-[#2E86C1] hover:from-[#0d3d68] hover:to-[#2570a0] text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all shadow-lg shadow-[#0F4C81]/30 group"
-              >
-                <BookOpen className="w-4 h-4" />
-                {t.hero.featuredCta}
-                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
-
-            {/* Alert bar */}
-            <div className="relative flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 backdrop-blur-sm">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-              <p className="text-amber-300/80 text-xs leading-tight">
-                {t.hero.ticker[0]}
-              </p>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  onClick={() => setGuideOpen(true)}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:from-[#0d3d68] hover:to-indigo-700 text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all shadow-md shadow-[#0F4C81]/20 group"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  {t.hero.featuredCta}
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+                <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex-1 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                  <p className="text-amber-700 text-xs leading-tight line-clamp-1">{t.hero.ticker[0]}</p>
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -357,33 +345,36 @@ function AnimatedNumber({ end, suffix = "" }: { end: number, suffix?: string }) 
 export function Stats() {
   const { t } = useLanguage();
   return (
-    <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden">
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 mix-blend-overlay"></div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold font-display">{t.stats.title}</h2>
-          <div className="w-24 h-1 bg-secondary mx-auto mt-6 rounded-full"></div>
-        </div>
-        
-        <div className="grid md:grid-cols-3 gap-12 text-center divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-primary-foreground/20">
-          <div className="pt-8 md:pt-0">
-            <div className="text-5xl md:text-6xl font-black font-display text-secondary-foreground mb-2">
+    <section className="py-16 bg-white border-b border-slate-100">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid sm:grid-cols-3 gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0 }}
+            className="text-center p-8 rounded-3xl bg-blue-50 border border-blue-100"
+          >
+            <div className="text-5xl font-black font-display text-[#0F4C81] mb-2">
               <AnimatedNumber end={15} suffix="+" />
             </div>
-            <div className="text-lg font-medium text-primary-foreground/80">{t.stats.s1Label}</div>
-          </div>
-          <div className="pt-8 md:pt-0">
-            <div className="text-5xl md:text-6xl font-black font-display text-secondary-foreground mb-2">
+            <div className="text-sm font-medium text-slate-600">{t.stats.s1Label}</div>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+            className="text-center p-8 rounded-3xl bg-indigo-50 border border-indigo-100"
+          >
+            <div className="text-5xl font-black font-display text-indigo-600 mb-2">
               <AnimatedNumber end={100} suffix="+" />
             </div>
-            <div className="text-lg font-medium text-primary-foreground/80">{t.stats.s2Label}</div>
-          </div>
-          <div className="pt-8 md:pt-0">
-            <div className="text-5xl md:text-6xl font-black font-display text-secondary-foreground mb-2">
+            <div className="text-sm font-medium text-slate-600">{t.stats.s2Label}</div>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
+            className="text-center p-8 rounded-3xl bg-violet-50 border border-violet-100"
+          >
+            <div className="text-5xl font-black font-display text-violet-600 mb-2">
               <AnimatedNumber end={50} suffix="+" />
             </div>
-            <div className="text-lg font-medium text-primary-foreground/80">{t.stats.s3Label}</div>
-          </div>
+            <div className="text-sm font-medium text-slate-600">{t.stats.s3Label}</div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -409,7 +400,7 @@ export function Services() {
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   return (
-    <section id="services" className="py-24 bg-muted/30">
+    <section id="services" className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
@@ -526,7 +517,7 @@ export function AwarenessLibrary() {
   const openData = openItem ? (t.library[openItem.type] as any[])[openItem.index] : null;
 
   return (
-    <section id="content" className="py-24 bg-background">
+    <section id="content" className="py-24 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-12">
           <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">{t.library.title}</h2>
@@ -724,7 +715,7 @@ export function AwarenessVideo() {
   const { t } = useLanguage();
 
   return (
-    <section className="py-24 bg-gradient-to-b from-background to-muted/30">
+    <section className="py-24 bg-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
@@ -786,7 +777,7 @@ export function QuizSection() {
   const correctIndex = 2;
 
   return (
-    <section className="py-24 bg-gradient-to-br from-primary to-secondary text-primary-foreground relative">
+    <section className="py-24 bg-gradient-to-br from-blue-50 to-indigo-50 relative">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div 
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
@@ -915,7 +906,7 @@ export function KnowledgeHub() {
   const openData = openArticle !== null ? articles[openArticle] : null;
 
   return (
-    <section id="hub" className="py-24 bg-muted/30">
+    <section id="hub" className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold font-display">{t.hub.title}</h2>
@@ -1061,20 +1052,20 @@ export function About() {
   const valueIcons = [Zap, Eye, Heart];
 
   return (
-    <section id="about" className="py-24 bg-background">
+    <section id="about" className="py-24 bg-gradient-to-br from-[#0F4C81] to-[#1a2c50] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
           className="text-center mb-16 space-y-4"
         >
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-4">
+          <div className="inline-flex items-center gap-2 bg-white/15 text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 border border-white/20">
             <Shield className="w-4 h-4" />
             {about.companyName}
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold font-display">{about.title}</h2>
-          <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
-          <p className="text-muted-foreground max-w-3xl mx-auto text-lg leading-relaxed">{about.desc}</p>
+          <h2 className="text-3xl md:text-4xl font-bold font-display text-white">{about.title}</h2>
+          <div className="w-24 h-1 bg-white/40 mx-auto rounded-full"></div>
+          <p className="text-white/75 max-w-3xl mx-auto text-lg leading-relaxed">{about.desc}</p>
         </motion.div>
 
         {/* Vision & Mission */}
@@ -1084,13 +1075,13 @@ export function About() {
         >
           {[about.vision, about.mission].map((item: any, i: number) => (
             <motion.div key={i} variants={fadeUpVariant}>
-              <Card className={`h-full border-0 shadow-lg ${i === 0 ? "bg-primary text-white" : "bg-[#061520] text-white"}`}>
+              <Card className="h-full border-0 shadow-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white">
                 <CardContent className="p-8 space-y-4">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${i === 0 ? "bg-white/20" : "bg-white/10"}`}>
-                    {i === 0 ? <TrendingUp className="w-5 h-5" /> : <Target className="w-5 h-5" />}
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/20">
+                    {i === 0 ? <TrendingUp className="w-5 h-5 text-white" /> : <Target className="w-5 h-5 text-white" />}
                   </div>
-                  <h3 className="text-xl font-bold font-display">{item.label}</h3>
-                  <p className="leading-relaxed opacity-90">{item.text}</p>
+                  <h3 className="text-xl font-bold font-display text-white">{item.label}</h3>
+                  <p className="leading-relaxed text-white/80">{item.text}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -1103,27 +1094,27 @@ export function About() {
           className="grid md:grid-cols-2 gap-6 mb-10"
         >
           <motion.div variants={fadeUpVariant}>
-            <Card className="h-full border border-border/40 shadow-sm bg-muted/30">
+            <Card className="h-full border border-white/15 shadow-sm bg-white/8 backdrop-blur-sm">
               <CardContent className="p-8 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-secondary" />
+                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-xl font-bold font-display">{about.approach.label}</h3>
-                <p className="text-muted-foreground leading-relaxed">{about.approach.text}</p>
+                <h3 className="text-xl font-bold font-display text-white">{about.approach.label}</h3>
+                <p className="text-white/70 leading-relaxed">{about.approach.text}</p>
               </CardContent>
             </Card>
           </motion.div>
           <motion.div variants={fadeUpVariant}>
-            <Card className="h-full border border-border/40 shadow-sm bg-muted/30">
+            <Card className="h-full border border-white/15 shadow-sm bg-white/8 backdrop-blur-sm">
               <CardContent className="p-8 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
-                  <Target className="w-5 h-5 text-secondary" />
+                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-xl font-bold font-display">{about.audience.label}</h3>
+                <h3 className="text-xl font-bold font-display text-white">{about.audience.label}</h3>
                 <ul className="space-y-2 mt-2">
                   {(about.audience.items as string[]).map((item: string, i: number) => (
-                    <li key={i} className="flex items-center gap-3 text-foreground">
-                      <CheckCircle className="w-5 h-5 text-secondary shrink-0" />
+                    <li key={i} className="flex items-center gap-3 text-white/80">
+                      <CheckCircle className="w-5 h-5 text-blue-300 shrink-0" />
                       <span className="font-medium">{item}</span>
                     </li>
                   ))}
@@ -1135,7 +1126,7 @@ export function About() {
 
         {/* Core Values */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-          <h3 className="text-2xl font-bold font-display text-center mb-8">{about.values.label}</h3>
+          <h3 className="text-2xl font-bold font-display text-center text-white mb-8">{about.values.label}</h3>
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
             className="grid sm:grid-cols-3 gap-6"
@@ -1144,13 +1135,13 @@ export function About() {
               const ValIcon = valueIcons[i];
               return (
                 <motion.div key={i} variants={fadeUpVariant}>
-                  <Card className="h-full border border-border/40 shadow-sm text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300">
+                  <Card className="h-full border border-white/15 shadow-sm text-center group hover:bg-white/20 transition-all duration-300 bg-white/10 backdrop-blur-sm">
                     <CardContent className="p-8 space-y-4">
-                      <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                        <ValIcon className="w-7 h-7 text-primary group-hover:text-white transition-colors" />
+                      <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mx-auto group-hover:bg-white/30 transition-colors duration-300">
+                        <ValIcon className="w-7 h-7 text-white" />
                       </div>
-                      <h4 className="text-lg font-bold font-display">{v.title}</h4>
-                      <p className="text-muted-foreground text-sm leading-relaxed">{v.desc}</p>
+                      <h4 className="text-lg font-bold font-display text-white">{v.title}</h4>
+                      <p className="text-white/65 text-sm leading-relaxed">{v.desc}</p>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -1192,9 +1183,9 @@ export function RegulatoryReferences() {
   const bodies = activeTab === "saudi" ? reg.saudi : reg.global;
 
   return (
-    <section className="py-24 bg-[#F4F8FB] relative overflow-hidden">
-      {/* subtle background grid */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+    <section className="py-24 bg-white relative overflow-hidden">
+      {/* subtle dot grid */}
+      <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
         style={{ backgroundImage: "radial-gradient(circle, #0F4C81 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -1346,7 +1337,7 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-24 bg-muted/50">
+    <section id="contact" className="py-24 bg-blue-50">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
           <div className="text-center mb-12">
