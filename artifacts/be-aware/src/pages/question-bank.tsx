@@ -210,7 +210,7 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
         </button>
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-[#0F4C81] font-semibold text-sm mb-4">
           <Layers className="w-4 h-4" />
-          {ar ? "بنك الأسئلة" : "Question Bank"}
+          {ar ? "مركز التقييم" : "Assessment Hub"}
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-display text-transparent bg-clip-text bg-gradient-to-br from-[#0F4C81] via-[#2E86C1] to-indigo-600 mb-3">
           {ar ? "أنشئ اختبارك المخصص" : "Build Your Custom Test"}

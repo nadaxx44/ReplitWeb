@@ -34,7 +34,7 @@ export function Navbar() {
     { href: "#services", label: t.nav.services },
     { href: "#content", label: t.nav.content },
     { href: "/knowledge-hub", label: t.nav.hub, isRoute: true },
-    { href: "/question-bank", label: language === "ar" ? "بنك الأسئلة" : "Question Bank", isRoute: true },
+    { href: "/question-bank", label: language === "ar" ? "مركز التقييم" : "Assessment Hub", isRoute: true },
     { href: "#about", label: t.nav.about },
     { href: "#contact", label: t.nav.contact },
   ];
