@@ -462,6 +462,27 @@ export function Services() {
                             </li>
                           ))}
                         </ul>
+                        {i === 4 && (
+                          <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
+                            <Button
+                              size="sm"
+                              className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                              onClick={() => setLocation("/question-bank")}
+                            >
+                              <ListChecks className="w-3.5 h-3.5" />
+                              {language === "ar" ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
+                              onClick={() => setLocation("/survey")}
+                            >
+                              <BarChart className="w-3.5 h-3.5" />
+                              {language === "ar" ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
+                            </Button>
+                          </div>
+                        )}
                       </motion.div>
                     )}
                     <div className={`flex items-center gap-1 text-xs font-semibold ${colors.icon} mt-auto`}>

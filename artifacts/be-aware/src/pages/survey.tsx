@@ -1,0 +1,565 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "@/lib/i18n";
+import { Layout } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  ChevronRight, ChevronLeft, CheckCircle2, CalendarCheck,
+  BarChart3, ShieldCheck, Users, AlertTriangle, FileText, Target,
+  ArrowLeft, ArrowRight,
+} from "lucide-react";
+
+const CATEGORY_ICONS = [ShieldCheck, Target, AlertTriangle, Users, FileText];
+
+const CATEGORY_COLORS = [
+  { bg: "bg-blue-50", border: "border-blue-200", icon: "text-blue-600", bar: "bg-blue-500", badge: "bg-blue-100 text-blue-700" },
+  { bg: "bg-indigo-50", border: "border-indigo-200", icon: "text-indigo-600", bar: "bg-indigo-500", badge: "bg-indigo-100 text-indigo-700" },
+  { bg: "bg-amber-50", border: "border-amber-200", icon: "text-amber-600", bar: "bg-amber-500", badge: "bg-amber-100 text-amber-700" },
+  { bg: "bg-green-50", border: "border-green-200", icon: "text-green-600", bar: "bg-green-500", badge: "bg-green-100 text-green-700" },
+  { bg: "bg-purple-50", border: "border-purple-200", icon: "text-purple-600", bar: "bg-purple-500", badge: "bg-purple-100 text-purple-700" },
+];
+
+const SCALE_EN = ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"];
+const SCALE_AR = ["لا يطبَّق أبداً", "نادراً / مخطط جزئياً", "أحياناً / قيد التنفيذ", "غالباً / مطبَّق بشكل جيد", "دائماً / مُحسَّن بالكامل"];
+
+const MATURITY_EN = [
+  { label: "Initial", desc: "Cybersecurity practices are largely ad-hoc. Immediate attention is recommended.", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
+  { label: "Developing", desc: "Some controls exist but are inconsistent. A structured approach is needed.", color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
+  { label: "Defined", desc: "Documented policies and processes are in place. Focus on consistency and enforcement.", color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
+  { label: "Managed", desc: "Controls are well-implemented and monitored. Continue to refine and measure.", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-200" },
+  { label: "Optimized", desc: "Industry-leading security posture. Maintain continuous improvement.", color: "text-green-700", bg: "bg-green-50", border: "border-green-200" },
+];
+
+const MATURITY_AR = [
+  { label: "أولي", desc: "الممارسات الأمنية غير منهجية إلى حد بعيد. يوصى بمعالجة فورية.", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
+  { label: "في طور النشوء", desc: "بعض الضوابط موجودة لكنها غير متسقة. يُنصح ببناء نهج منظم.", color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
+  { label: "محدَّد", desc: "السياسات والإجراءات موثقة. ركّز على الاتساق والتطبيق الفعلي.", color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
+  { label: "مُدار", desc: "الضوابط مطبقة ومراقبة بشكل جيد. استمر في التحسين والقياس.", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-200" },
+  { label: "مُحسَّن", desc: "مستوى أمني متقدم ورائد في الصناعة. حافظ على التحسين المستمر.", color: "text-green-700", bg: "bg-green-50", border: "border-green-200" },
+];
+
+const SURVEY_EN = {
+  title: "Cybersecurity Maturity Survey",
+  subtitle: "Assess your organization's cybersecurity posture across five key domains in under 5 minutes.",
+  start: "Start Assessment",
+  next: "Next",
+  back: "Back",
+  submit: "View My Results",
+  retake: "Retake Survey",
+  bookCta: "Book a Consultation Session",
+  bookDesc: "Get expert guidance to improve your cybersecurity maturity based on your results.",
+  resultsTitle: "Your Maturity Assessment Results",
+  overallScore: "Overall Score",
+  maturityLevel: "Maturity Level",
+  categoryBreakdown: "Category Breakdown",
+  outOf: "out of 5",
+  progress: "Question",
+  of: "of",
+  step: "Step",
+  domain: "Domain",
+  selectAnswer: "Please select an answer for all questions before continuing.",
+  categories: [
+    {
+      title: "Security Governance & Policies",
+      short: "Policy & Leadership",
+      questions: [
+        "Does your organization have a documented cybersecurity policy?",
+        "Are security roles and responsibilities formally defined across teams?",
+        "Is the cybersecurity policy reviewed and updated at least annually?",
+        "Does leadership actively support and fund cybersecurity initiatives?",
+      ],
+    },
+    {
+      title: "Access Control & Identity Management",
+      short: "Access & Identity",
+      questions: [
+        "Are access controls applied based on the least privilege principle?",
+        "Is multi-factor authentication (MFA) enforced for critical systems?",
+        "Are user accounts reviewed and deprovisioned when employees leave?",
+        "Are privileged accounts separately monitored and restricted?",
+      ],
+    },
+    {
+      title: "Incident Response & Recovery",
+      short: "Incident Response",
+      questions: [
+        "Does your organization have a documented incident response plan?",
+        "Is the incident response plan tested regularly (e.g., drills, tabletops)?",
+        "Are security incidents formally logged, tracked, and escalated?",
+        "Does your organization have a business continuity and disaster recovery plan?",
+      ],
+    },
+    {
+      title: "Employee Awareness & Training",
+      short: "Awareness & Training",
+      questions: [
+        "Do employees receive regular cybersecurity awareness training?",
+        "Are employees trained to recognize phishing and social engineering attacks?",
+        "Is security training updated to reflect current threats and trends?",
+        "Are phishing simulations or awareness campaigns regularly conducted?",
+      ],
+    },
+    {
+      title: "Compliance & Risk Management",
+      short: "Compliance & Risk",
+      questions: [
+        "Does your organization conduct formal cybersecurity risk assessments?",
+        "Are controls mapped to compliance frameworks (e.g., NCA, SAMA, ISO 27001)?",
+        "Is there a formal process to track and remediate audit findings?",
+        "Does your organization assess third-party and vendor cybersecurity risks?",
+      ],
+    },
+  ],
+};
+
+const SURVEY_AR = {
+  title: "استبيان نضج الأمن السيبراني",
+  subtitle: "قيّم وضع منظمتك الأمني عبر خمسة محاور رئيسية في أقل من 5 دقائق.",
+  start: "ابدأ التقييم",
+  next: "التالي",
+  back: "السابق",
+  submit: "عرض نتائجي",
+  retake: "إعادة الاستبيان",
+  bookCta: "احجز جلسة استشارية",
+  bookDesc: "احصل على إرشادات خبراء لتحسين نضجك الأمني بناءً على نتائجك.",
+  resultsTitle: "نتائج تقييم نضجك الأمني",
+  overallScore: "النتيجة الإجمالية",
+  maturityLevel: "مستوى النضج",
+  categoryBreakdown: "التفصيل حسب المحور",
+  outOf: "من 5",
+  progress: "سؤال",
+  of: "من",
+  step: "خطوة",
+  domain: "المحور",
+  selectAnswer: "يرجى الإجابة على جميع الأسئلة قبل المتابعة.",
+  categories: [
+    {
+      title: "الحوكمة الأمنية والسياسات",
+      short: "السياسات والقيادة",
+      questions: [
+        "هل تمتلك منظمتك سياسة أمن سيبراني موثقة؟",
+        "هل تم تحديد الأدوار والمسؤوليات الأمنية رسمياً عبر الفرق؟",
+        "هل تُراجع سياسة الأمن السيبراني وتُحدَّث مرة على الأقل سنوياً؟",
+        "هل تدعم القيادة العليا مبادرات الأمن السيبراني وتموّلها بفاعلية؟",
+      ],
+    },
+    {
+      title: "التحكم في الوصول وإدارة الهوية",
+      short: "الوصول والهوية",
+      questions: [
+        "هل تُطبَّق ضوابط الوصول وفق مبدأ الحد الأدنى من الصلاحيات؟",
+        "هل يُفرض التحقق متعدد العوامل (MFA) على الأنظمة الحساسة؟",
+        "هل تُراجع حسابات المستخدمين وتُلغى عند انتهاء خدمة الموظفين؟",
+        "هل تُراقَب الحسابات ذات الصلاحيات العليا وتُقيَّد بشكل منفصل؟",
+      ],
+    },
+    {
+      title: "الاستجابة للحوادث والتعافي",
+      short: "الاستجابة للحوادث",
+      questions: [
+        "هل تمتلك منظمتك خطة استجابة موثقة للحوادث الأمنية؟",
+        "هل تُختبر خطة الاستجابة للحوادث بانتظام (تمارين محاكاة، جلسات طاولة)؟",
+        "هل يتم توثيق الحوادث الأمنية وتتبعها والتصعيد بها رسمياً؟",
+        "هل تمتلك منظمتك خطة استمرارية الأعمال والتعافي من الكوارث؟",
+      ],
+    },
+    {
+      title: "التوعية والتدريب الأمني للموظفين",
+      short: "التوعية والتدريب",
+      questions: [
+        "هل يتلقى الموظفون تدريباً منتظماً على الوعي بالأمن السيبراني؟",
+        "هل يُدرَّب الموظفون على التعرف على هجمات التصيّد والهندسة الاجتماعية؟",
+        "هل يُحدَّث محتوى التدريب الأمني ليعكس التهديدات والاتجاهات الحديثة؟",
+        "هل تُنفَّذ عمليات محاكاة التصيّد أو حملات التوعية بصورة منتظمة؟",
+      ],
+    },
+    {
+      title: "الامتثال وإدارة المخاطر",
+      short: "الامتثال والمخاطر",
+      questions: [
+        "هل تُجري منظمتك تقييمات رسمية لمخاطر الأمن السيبراني؟",
+        "هل تُربط الضوابط الأمنية بأطر الامتثال (مثل NCA وSAMA وISO 27001)؟",
+        "هل توجد عملية رسمية لتتبع نتائج التدقيق ومعالجتها؟",
+        "هل تُقيِّم منظمتك مخاطر الأمن السيبراني لدى الجهات الخارجية والموردين؟",
+      ],
+    },
+  ],
+};
+
+type Answers = Record<string, number>;
+
+function getMaturityIndex(score: number): number {
+  if (score < 2) return 0;
+  if (score < 3) return 1;
+  if (score < 4) return 2;
+  if (score < 4.5) return 3;
+  return 4;
+}
+
+function ScoreRing({ score }: { score: number }) {
+  const pct = ((score - 1) / 4) * 100;
+  const r = 48;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  return (
+    <div className="relative w-36 h-36 mx-auto">
+      <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#e2e8f0" strokeWidth="10" />
+        <motion.circle
+          cx="60" cy="60" r={r} fill="none"
+          stroke="url(#scoreGrad)" strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${circ}`}
+          initial={{ strokeDashoffset: circ }}
+          animate={{ strokeDashoffset: circ - dash }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
+        />
+        <defs>
+          <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#6366f1" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-3xl font-bold text-foreground">{score.toFixed(1)}</span>
+        <span className="text-xs text-muted-foreground">/ 5.0</span>
+      </div>
+    </div>
+  );
+}
+
+export default function SurveyPage() {
+  const { language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
+  const ar = language === "ar";
+  const s = ar ? SURVEY_AR : SURVEY_EN;
+  const scale = ar ? SCALE_AR : SCALE_EN;
+  const maturityLevels = ar ? MATURITY_AR : MATURITY_EN;
+
+  const [phase, setPhase] = useState<"intro" | "survey" | "results">("intro");
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [showWarning, setShowWarning] = useState(false);
+
+  useEffect(() => {
+    setPhase("intro");
+    setStep(0);
+    setAnswers({});
+    setShowWarning(false);
+  }, []);
+
+  const totalCategories = s.categories.length;
+  const currentCategory = s.categories[step];
+  const ArrowNext = isRtl ? ChevronLeft : ChevronRight;
+  const ArrowPrev = isRtl ? ChevronRight : ChevronLeft;
+  const ArrowIconNav = isRtl ? ArrowLeft : ArrowRight;
+
+  function answerKey(catIdx: number, qIdx: number) {
+    return `${catIdx}-${qIdx}`;
+  }
+
+  function allAnsweredInStep() {
+    return currentCategory.questions.every((_, qi) => answers[answerKey(step, qi)] !== undefined);
+  }
+
+  function handleSelect(qIdx: number, val: number) {
+    setAnswers(prev => ({ ...prev, [answerKey(step, qIdx)]: val }));
+    setShowWarning(false);
+  }
+
+  function handleNext() {
+    if (!allAnsweredInStep()) { setShowWarning(true); return; }
+    setShowWarning(false);
+    if (step < totalCategories - 1) {
+      setStep(s => s + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setPhase("results");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function handleBack() {
+    if (step > 0) { setStep(s => s - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else setPhase("intro");
+  }
+
+  function handleRetake() {
+    setPhase("intro");
+    setStep(0);
+    setAnswers({});
+    setShowWarning(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function getCategoryScore(catIdx: number) {
+    const qs = s.categories[catIdx].questions;
+    const vals = qs.map((_, qi) => answers[answerKey(catIdx, qi)] ?? 0).filter(v => v > 0);
+    if (vals.length === 0) return 0;
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+
+  function getOverallScore() {
+    const catScores = s.categories.map((_, i) => getCategoryScore(i)).filter(v => v > 0);
+    if (catScores.length === 0) return 0;
+    return catScores.reduce((a, b) => a + b, 0) / catScores.length;
+  }
+
+  const overallScore = getOverallScore();
+  const maturityIdx = getMaturityIndex(overallScore);
+  const maturity = maturityLevels[maturityIdx];
+
+  return (
+    <Layout>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 py-10 px-4">
+        <div className="max-w-3xl mx-auto">
+
+          {/* INTRO */}
+          {phase === "intro" && (
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+              <div className="text-center space-y-4 pt-8">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
+                  <BarChart3 className="w-4 h-4" />
+                  {ar ? "استبيان النضج الأمني" : "Security Maturity Survey"}
+                </div>
+                <h1 className="text-3xl md:text-4xl font-bold font-display bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                  {s.title}
+                </h1>
+                <p className="text-muted-foreground text-lg max-w-xl mx-auto">{s.subtitle}</p>
+              </div>
+
+              <Card className="border border-blue-100 shadow-lg rounded-3xl overflow-hidden">
+                <CardContent className="p-8 space-y-6">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    {s.categories.map((cat, i) => {
+                      const Icon = CATEGORY_ICONS[i];
+                      const col = CATEGORY_COLORS[i];
+                      return (
+                        <div key={i} className={`flex flex-col items-center gap-2 p-3 rounded-2xl ${col.bg} border ${col.border} text-center`}>
+                          <Icon className={`w-5 h-5 ${col.icon}`} />
+                          <span className="text-[11px] font-semibold text-foreground leading-tight">{cat.short}</span>
+                          <span className="text-[10px] text-muted-foreground">{cat.questions.length} {ar ? "أسئلة" : "Qs"}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3 justify-center pt-2">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      {ar ? "20 سؤالاً • 5 محاور • أقل من 5 دقائق" : "20 questions • 5 domains • Under 5 min"}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <Button
+                      onClick={() => { setPhase("survey"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-10 py-3 rounded-2xl text-base font-semibold gap-2"
+                    >
+                      {s.start}
+                      <ArrowIconNav className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* SURVEY */}
+          {phase === "survey" && (
+            <motion.div key={step} initial={{ opacity: 0, x: isRtl ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
+              {/* Progress */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <span>{s.step} {step + 1} {s.of} {totalCategories}</span>
+                  <span>{Math.round(((step) / totalCategories) * 100)}% {ar ? "مكتمل" : "complete"}</span>
+                </div>
+                <div className="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full"
+                    initial={{ width: `${(step / totalCategories) * 100}%` }}
+                    animate={{ width: `${((step + 1) / totalCategories) * 100}%` }}
+                    transition={{ duration: 0.4 }}
+                  />
+                </div>
+                <div className="flex gap-1.5">
+                  {s.categories.map((_, i) => {
+                    const col = CATEGORY_COLORS[i];
+                    return (
+                      <div key={i} className={`h-1 flex-1 rounded-full transition-all duration-300 ${i <= step ? col.bar : "bg-slate-200"}`} />
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Category header */}
+              <div className={`flex items-center gap-3 p-4 rounded-2xl ${CATEGORY_COLORS[step].bg} border ${CATEGORY_COLORS[step].border}`}>
+                {(() => { const Icon = CATEGORY_ICONS[step]; return <Icon className={`w-6 h-6 ${CATEGORY_COLORS[step].icon}`} />; })()}
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{s.domain} {step + 1}</p>
+                  <h2 className="text-lg font-bold font-display text-foreground">{currentCategory.title}</h2>
+                </div>
+              </div>
+
+              {/* Questions */}
+              <div className="space-y-5">
+                {currentCategory.questions.map((q, qi) => {
+                  const selected = answers[answerKey(step, qi)];
+                  const col = CATEGORY_COLORS[step];
+                  return (
+                    <Card key={qi} className={`border ${selected !== undefined ? col.border : "border-slate-200"} rounded-2xl transition-all shadow-sm`}>
+                      <CardContent className="p-5 space-y-4">
+                        <p className="font-semibold text-sm text-foreground leading-relaxed">
+                          <span className={`inline-block w-6 h-6 rounded-full text-xs font-bold ${col.badge} text-center leading-6 ${isRtl ? "ml-2" : "mr-2"}`}>{qi + 1}</span>
+                          {q}
+                        </p>
+                        <div className="grid gap-2">
+                          {scale.map((label, val) => {
+                            const v = val + 1;
+                            const isSelected = selected === v;
+                            return (
+                              <button
+                                key={v}
+                                onClick={() => handleSelect(qi, v)}
+                                className={`w-full text-start px-4 py-2.5 rounded-xl border text-sm font-medium transition-all duration-200 ${
+                                  isSelected
+                                    ? `${col.bg} ${col.border} ${col.icon} border-2 shadow-sm`
+                                    : "border-slate-200 text-muted-foreground hover:border-slate-300 hover:bg-slate-50"
+                                }`}
+                              >
+                                <span className={`font-bold ${isRtl ? "ml-2" : "mr-2"}`}>{v}.</span>
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {showWarning && (
+                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-red-500 text-sm font-medium text-center">
+                  {s.selectAnswer}
+                </motion.p>
+              )}
+
+              {/* Navigation */}
+              <div className={`flex ${isRtl ? "flex-row-reverse" : "flex-row"} justify-between gap-3 pt-2`}>
+                <Button variant="outline" onClick={handleBack} className="rounded-2xl gap-2 border-slate-200">
+                  <ArrowPrev className="w-4 h-4" />
+                  {s.back}
+                </Button>
+                <Button onClick={handleNext} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl gap-2">
+                  {step === totalCategories - 1 ? s.submit : s.next}
+                  <ArrowNext className="w-4 h-4" />
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* RESULTS */}
+          {phase === "results" && (
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="text-center space-y-2 pt-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {ar ? "اكتمل التقييم" : "Assessment Complete"}
+                </div>
+                <h1 className="text-2xl md:text-3xl font-bold font-display text-foreground">{s.resultsTitle}</h1>
+              </div>
+
+              {/* Overall score card */}
+              <Card className={`border ${maturity.border} ${maturity.bg} rounded-3xl shadow-lg`}>
+                <CardContent className="p-8">
+                  <div className="flex flex-col md:flex-row items-center gap-8">
+                    <div className="flex flex-col items-center gap-3">
+                      <ScoreRing score={overallScore} />
+                      <span className="text-sm text-muted-foreground">{s.overallScore}</span>
+                    </div>
+                    <div className="flex-1 text-center md:text-start space-y-3">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">{s.maturityLevel}</p>
+                        <p className={`text-3xl font-bold font-display ${maturity.color}`}>{maturity.label}</p>
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed">{maturity.desc}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Category breakdown */}
+              <Card className="border border-slate-200 rounded-3xl shadow-sm">
+                <CardContent className="p-6 space-y-5">
+                  <h3 className="font-bold font-display text-foreground">{s.categoryBreakdown}</h3>
+                  {s.categories.map((cat, i) => {
+                    const catScore = getCategoryScore(i);
+                    const pct = ((catScore - 1) / 4) * 100;
+                    const col = CATEGORY_COLORS[i];
+                    const Icon = CATEGORY_ICONS[i];
+                    const mIdx = getMaturityIndex(catScore);
+                    const mLabel = maturityLevels[mIdx].label;
+                    return (
+                      <div key={i} className="space-y-2">
+                        <div className={`flex items-center justify-between gap-2`}>
+                          <div className="flex items-center gap-2">
+                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${col.bg} border ${col.border}`}>
+                              <Icon className={`w-4 h-4 ${col.icon}`} />
+                            </div>
+                            <span className="text-sm font-semibold text-foreground">{cat.short}</span>
+                          </div>
+                          <div className={`flex items-center gap-2`}>
+                            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${col.badge}`}>{mLabel}</span>
+                            <span className="text-sm font-bold text-foreground w-10 text-end">{catScore.toFixed(1)}/5</span>
+                          </div>
+                        </div>
+                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <motion.div
+                            className={`h-full rounded-full ${col.bar}`}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.max(pct, 2)}%` }}
+                            transition={{ duration: 0.8, delay: i * 0.1 }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+
+              {/* Book a session CTA */}
+              <Card className="border border-blue-200 bg-gradient-to-r from-[#0F4C81] to-indigo-700 rounded-3xl shadow-lg text-white overflow-hidden">
+                <CardContent className="p-8 flex flex-col md:flex-row items-center gap-6">
+                  <CalendarCheck className="w-10 h-10 opacity-80 shrink-0" />
+                  <div className="flex-1 text-center md:text-start space-y-2">
+                    <h3 className="text-xl font-bold font-display">{s.bookCta}</h3>
+                    <p className="text-blue-100 text-sm">{s.bookDesc}</p>
+                  </div>
+                  <Button
+                    onClick={() => setLocation("/book-a-session")}
+                    className="bg-white text-[#0F4C81] hover:bg-blue-50 rounded-2xl font-semibold gap-2 px-6 shrink-0"
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                    {ar ? "احجز الآن" : "Book Now"}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Retake */}
+              <div className="flex justify-center pb-8">
+                <Button variant="outline" onClick={handleRetake} className="rounded-2xl border-slate-200 text-muted-foreground gap-2">
+                  <BarChart3 className="w-4 h-4" />
+                  {s.retake}
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </div>
+      </div>
+    </Layout>
+  );
+}
