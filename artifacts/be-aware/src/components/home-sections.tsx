@@ -403,8 +403,8 @@ export function Services() {
         {/* Organizations */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
           <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[0, 1, 2, 7].map(i => (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[0, 1, 2].map(i => (
               <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
             ))}
           </motion.div>
@@ -413,8 +413,8 @@ export function Services() {
         {/* Individuals */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
           <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[3, 4, 5].map(i => (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[3, 4, 7, 5].map(i => (
               <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} comingSoon={i === 5} /></motion.div>
             ))}
           </motion.div>
