@@ -433,42 +433,6 @@ export function Services() {
   );
 }
 
-export function BookingCTA() {
-  const { language, isRtl } = useLanguage();
-  const [, setLocation] = useLocation();
-  return (
-    <section className="py-6 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-center">
-        <motion.div
-          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
-          className="w-full max-w-3xl bg-gradient-to-r from-[#0F4C81] to-indigo-700 rounded-3xl px-8 py-8 shadow-xl shadow-[#0F4C81]/20 flex flex-col sm:flex-row items-center gap-6"
-        >
-          <div className="shrink-0 w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center">
-            <CalendarCheck className="w-7 h-7 text-white" />
-          </div>
-          <div className={`flex-1 text-white ${isRtl ? "text-right" : "text-left"}`}>
-            <p className="text-lg font-bold mb-1">
-              {language === "ar" ? "هل أنت مستعد للبدء؟" : "Ready to get started?"}
-            </p>
-            <p className="text-white/70 text-sm">
-              {language === "ar"
-                ? "احجز جلسة استشارية مجانية مع خبرائنا واكتشف الحل المناسب لاحتياجاتك."
-                : "Book a free consultation with our experts and discover the right solution for your needs."}
-            </p>
-          </div>
-          <Button
-            onClick={() => setLocation("/book-a-session")}
-            className="shrink-0 bg-white text-[#0F4C81] hover:bg-blue-50 rounded-full px-7 h-12 font-bold shadow-lg flex items-center gap-2 transition-all hover:-translate-y-0.5"
-          >
-            {language === "ar" ? "احجز جلسة" : "Book a Session"}
-            {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-          </Button>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
 type LibraryTab = "posters" | "articles" | "videos" | "compliance";
 
 export function UnifiedHub() {
