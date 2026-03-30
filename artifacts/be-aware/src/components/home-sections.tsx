@@ -234,8 +234,8 @@ export function Stats() {
   );
 }
 
-// [0] Consulting, [1] Management, [2] PenTest, [3] Awareness, [4] Assessments, [5] Roadmap, [6] Visual Content
-const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, Map, MonitorPlay];
+// [0] Consulting, [1] Management, [2] PenTest, [3] Awareness, [4] Assessments, [5] Roadmap, [6] Visual Content, [7] Framework Awareness
+const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, Map, MonitorPlay, FileText];
 const SERVICE_COLORS = [
   { bg: "bg-blue-50 border-blue-100", icon: "text-blue-600", accent: "bg-blue-600", hover: "group-hover:border-blue-300 group-hover:shadow-blue-100" },
   { bg: "bg-indigo-50 border-indigo-100", icon: "text-indigo-600", accent: "bg-indigo-600", hover: "group-hover:border-indigo-300 group-hover:shadow-indigo-100" },
@@ -244,6 +244,7 @@ const SERVICE_COLORS = [
   { bg: "bg-violet-50 border-violet-100", icon: "text-violet-600", accent: "bg-violet-600", hover: "group-hover:border-violet-300 group-hover:shadow-violet-100" },
   { bg: "bg-amber-50 border-amber-100", icon: "text-amber-600", accent: "bg-amber-600", hover: "group-hover:border-amber-300 group-hover:shadow-amber-100" },
   { bg: "bg-cyan-50 border-cyan-100", icon: "text-cyan-700", accent: "bg-cyan-700", hover: "group-hover:border-cyan-300 group-hover:shadow-cyan-100" },
+  { bg: "bg-emerald-50 border-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", hover: "group-hover:border-emerald-300 group-hover:shadow-emerald-100" },
 ];
 
 export function Services() {
@@ -327,7 +328,7 @@ export function Services() {
                   </li>
                 ))}
               </ul>
-              {(idx === 0 || idx === 1) && (
+              {(idx === 0 || idx === 1 || idx === 7) && (
                 <div className="pt-2" onClick={e => e.stopPropagation()}>
                   <Button
                     size="sm"
@@ -402,8 +403,8 @@ export function Services() {
         {/* Organizations */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
           <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[0, 1, 2].map(i => (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[0, 1, 2, 7].map(i => (
               <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
             ))}
           </motion.div>

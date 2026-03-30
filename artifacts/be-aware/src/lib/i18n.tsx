@@ -132,6 +132,12 @@ const translations = {
           desc: "We produce high-quality visual and educational content — from infographics and posters to awareness videos and social campaigns — designed for both organizations and individuals.",
           points: ["Awareness videos & infographics", "Posters & campaign material", "Social media content", "Tailored for organizations and individuals"],
         },
+        {
+          title: "Cybersecurity Framework Awareness",
+          short: "Simplifying NCA, SAMA, and ISO frameworks into practical organizational understanding.",
+          desc: "We translate complex cybersecurity frameworks such as NCA ECC, SAMA CSF, and ISO 27001 into simplified, actionable content — helping organizations understand requirements and apply them effectively.",
+          points: ["Simplified framework explanations", "Controls & requirements clarification", "Framework-to-practice mapping", "Tailored training for compliance teams"],
+        },
       ],
     },
     library: {
@@ -706,6 +712,12 @@ const translations = {
           short: "محتوى احترافي يجعل الأمن السيبراني في متناول الجميع.",
           desc: "ننتج محتوى بصرياً وتعليمياً عالي الجودة — من الإنفوجرافيك والبوسترات إلى فيديوهات التوعية وحملات السوشيال ميديا — مصمماً للمؤسسات والأفراد على حد سواء.",
           points: ["فيديوهات توعوية وإنفوجرافيك", "بوسترات ومواد الحملات", "محتوى سوشيال ميديا", "محتوى مخصص للمؤسسات والأفراد"],
+        },
+        {
+          title: "التوعية بالأطر السيبرانية",
+          short: "تبسيط أطر NCA وSAMA وISO إلى فهم عملي للمؤسسات.",
+          desc: "نترجم الأطر السيبرانية المعقدة كـ NCA ECC وSAMA CSF وISO 27001 إلى محتوى مبسط وقابل للتطبيق — يساعد المؤسسات على فهم المتطلبات والتطبيق الفعلي.",
+          points: ["شرح مبسط للأطر السيبرانية", "تبسيط الضوابط والمتطلبات", "ربط الأطر بالتطبيق العملي", "تدريب مخصص لفرق الامتثال"],
         },
       ],
     },
