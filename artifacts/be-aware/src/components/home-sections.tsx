@@ -344,7 +344,11 @@ export function Services() {
                   <Button
                     size="sm"
                     className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => { window.location.href = "/#library"; }}
+                    onClick={() => {
+                      const el = document.getElementById("content");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                      else window.location.href = "/#content";
+                    }}
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     {language === "ar" ? "استعرض المحتوى التوعوي" : "Explore Awareness Content"}
