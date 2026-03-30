@@ -327,6 +327,30 @@ export function Services() {
                   </li>
                 ))}
               </ul>
+              {(idx === 0 || idx === 1) && (
+                <div className="pt-2" onClick={e => e.stopPropagation()}>
+                  <Button
+                    size="sm"
+                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                    onClick={() => setLocation("/book-a-session")}
+                  >
+                    <CalendarCheck className="w-3.5 h-3.5" />
+                    {language === "ar" ? "احجز جلسة" : "Book a Session"}
+                  </Button>
+                </div>
+              )}
+              {(idx === 3 || idx === 6) && (
+                <div className="pt-2" onClick={e => e.stopPropagation()}>
+                  <Button
+                    size="sm"
+                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                    onClick={() => { window.location.href = "/#library"; }}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    {language === "ar" ? "استعرض المحتوى التوعوي" : "Explore Awareness Content"}
+                  </Button>
+                </div>
+              )}
               {idx === 4 && (
                 <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
                   <Button
