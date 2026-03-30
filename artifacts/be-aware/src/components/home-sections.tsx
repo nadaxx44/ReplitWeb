@@ -22,7 +22,8 @@ import {
   Target, BarChart, Briefcase, MonitorPlay, 
   Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
-  UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck
+  UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
+  Building2, User, Users, Map
 } from "lucide-react";
 
 const fadeUpVariant = {
@@ -233,15 +234,16 @@ export function Stats() {
   );
 }
 
-const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, MonitorPlay, Layers];
+// [0] Consulting, [1] Management, [2] PenTest, [3] Awareness, [4] Assessments, [5] Roadmap, [6] Visual Content
+const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, Map, MonitorPlay];
 const SERVICE_COLORS = [
   { bg: "bg-blue-50 border-blue-100", icon: "text-blue-600", accent: "bg-blue-600", hover: "group-hover:border-blue-300 group-hover:shadow-blue-100" },
   { bg: "bg-indigo-50 border-indigo-100", icon: "text-indigo-600", accent: "bg-indigo-600", hover: "group-hover:border-indigo-300 group-hover:shadow-indigo-100" },
   { bg: "bg-red-50 border-red-100", icon: "text-red-600", accent: "bg-red-600", hover: "group-hover:border-red-200 group-hover:shadow-red-100" },
   { bg: "bg-teal-50 border-teal-100", icon: "text-teal-600", accent: "bg-teal-600", hover: "group-hover:border-teal-300 group-hover:shadow-teal-100" },
   { bg: "bg-violet-50 border-violet-100", icon: "text-violet-600", accent: "bg-violet-600", hover: "group-hover:border-violet-300 group-hover:shadow-violet-100" },
-  { bg: "bg-cyan-50 border-cyan-100", icon: "text-cyan-700", accent: "bg-cyan-700", hover: "group-hover:border-cyan-300 group-hover:shadow-cyan-100" },
   { bg: "bg-amber-50 border-amber-100", icon: "text-amber-600", accent: "bg-amber-600", hover: "group-hover:border-amber-300 group-hover:shadow-amber-100" },
+  { bg: "bg-cyan-50 border-cyan-100", icon: "text-cyan-700", accent: "bg-cyan-700", hover: "group-hover:border-cyan-300 group-hover:shadow-cyan-100" },
 ];
 
 export function Services() {
@@ -250,6 +252,112 @@ export function Services() {
   const [expanded, setExpanded] = useState<number | null>(null);
   const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+
+  function CategoryHeader({ label, icon: Icon, iconBg, iconColor }: { label: string; icon: React.ElementType; iconBg: string; iconColor: string }) {
+    return (
+      <div className="flex items-center gap-3 mb-6">
+        <div className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${iconBg}`}>
+          <Icon className={`w-5 h-5 ${iconColor}`} />
+        </div>
+        <h3 className="text-xl font-bold font-display text-foreground">{label}</h3>
+        <div className="flex-1 h-px bg-border" />
+      </div>
+    );
+  }
+
+  function ServiceCard({ idx, comingSoon }: { idx: number; comingSoon?: boolean }) {
+    const s = services[idx];
+    const IconComp = SERVICE_ICONS[idx];
+    const colors = SERVICE_COLORS[idx];
+    const isOpen = expanded === idx;
+
+    if (comingSoon) {
+      return (
+        <Card className="h-full border border-slate-200 bg-slate-50/80 shadow-sm">
+          <CardContent className="p-6 flex flex-col gap-4 h-full">
+            <div className="flex items-start justify-between gap-3">
+              <div className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center bg-slate-100 border border-slate-200">
+                <IconComp className="w-6 h-6 text-slate-400" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200 shrink-0">
+                {(t.services as any).comingSoon}
+              </span>
+            </div>
+            <div className="flex-1 space-y-2">
+              <h3 className="text-base font-bold font-display text-slate-500 leading-tight">{s.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{s.short}</p>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    return (
+      <Card
+        className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
+        onClick={() => setExpanded(isOpen ? null : idx)}
+      >
+        <CardContent className="p-6 flex flex-col gap-4 h-full">
+          <div className="flex items-start justify-between gap-3">
+            <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
+              <IconComp className={`w-6 h-6 ${colors.icon}`} />
+            </div>
+            <div className={`mt-1 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex-1 space-y-2">
+            <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
+          </div>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-3 pt-3 border-t border-black/5"
+            >
+              <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              <ul className="space-y-1.5">
+                {s.points.map((pt, j) => (
+                  <li key={j} className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <CheckCircle className={`w-4 h-4 shrink-0 ${colors.icon}`} />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              {idx === 4 && (
+                <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
+                  <Button
+                    size="sm"
+                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                    onClick={() => setLocation("/question-bank")}
+                  >
+                    <ListChecks className="w-3.5 h-3.5" />
+                    {language === "ar" ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
+                    onClick={() => setLocation("/survey")}
+                  >
+                    <BarChart className="w-3.5 h-3.5" />
+                    {language === "ar" ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
+                  </Button>
+                </div>
+              )}
+            </motion.div>
+          )}
+          <div className={`flex items-center gap-1 text-xs font-semibold ${colors.icon} mt-auto`}>
+            <span>{isOpen ? "−" : t.services.learnMore}</span>
+            {!isOpen && <ArrowIcon className="w-3 h-3" />}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <section id="services" className="py-24 bg-white">
@@ -263,82 +371,32 @@ export function Services() {
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t.services.subtitle}</p>
         </motion.div>
 
-        <motion.div
-          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {services.map((s, i) => {
-            const IconComp = SERVICE_ICONS[i];
-            const colors = SERVICE_COLORS[i];
-            const isOpen = expanded === i;
-            return (
-              <motion.div key={i} variants={fadeUpVariant} className={i === 6 ? "sm:col-span-2 lg:col-span-1" : ""}>
-                <Card
-                  className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
-                  onClick={() => setExpanded(isOpen ? null : i)}
-                >
-                  <CardContent className="p-6 flex flex-col gap-4 h-full">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
-                        <IconComp className={`w-6 h-6 ${colors.icon}`} />
-                      </div>
-                      <div className={`mt-1 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
-                        <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div className="flex-1 space-y-2">
-                      <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
-                    </div>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3 pt-3 border-t border-black/5"
-                      >
-                        <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-                        <ul className="space-y-1.5">
-                          {s.points.map((pt, j) => (
-                            <li key={j} className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <CheckCircle className={`w-4 h-4 shrink-0 ${colors.icon}`} />
-                              {pt}
-                            </li>
-                          ))}
-                        </ul>
-                        {i === 4 && (
-                          <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
-                            <Button
-                              size="sm"
-                              className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                              onClick={() => setLocation("/question-bank")}
-                            >
-                              <ListChecks className="w-3.5 h-3.5" />
-                              {language === "ar" ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
-                              onClick={() => setLocation("/survey")}
-                            >
-                              <BarChart className="w-3.5 h-3.5" />
-                              {language === "ar" ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
-                            </Button>
-                          </div>
-                        )}
-                      </motion.div>
-                    )}
-                    <div className={`flex items-center gap-1 text-xs font-semibold ${colors.icon} mt-auto`}>
-                      <span>{isOpen ? "−" : t.services.learnMore}</span>
-                      {!isOpen && <ArrowIcon className="w-3 h-3" />}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            );
-          })}
+        {/* Organizations */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+          <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[0, 1, 2].map(i => (
+              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        {/* Individuals */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+          <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[3, 4, 5].map(i => (
+              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} comingSoon={i === 5} /></motion.div>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        {/* For Everyone */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+          <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
+          <div className="max-w-sm">
+            <ServiceCard idx={6} />
+          </div>
         </motion.div>
 
         {/* Book a Session CTA */}
