@@ -3,8 +3,7 @@ import {
   Hero,
   Stats,
   Services,
-  AwarenessLibrary,
-  KnowledgeHub,
+  UnifiedHub,
   About,
   RegulatoryReferences,
   ContactSection
@@ -16,8 +15,7 @@ export default function Home() {
       <Hero />
       <Stats />
       <Services />
-      <AwarenessLibrary />
-      <KnowledgeHub />
+      <UnifiedHub />
       <About />
       <RegulatoryReferences />
       <ContactSection />

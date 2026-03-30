@@ -489,10 +489,14 @@ export function Services() {
 
 type LibraryTab = "posters" | "articles" | "videos" | "compliance";
 
-export function AwarenessLibrary() {
+export function UnifiedHub() {
   const { t, language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
+  // Library state
   const [activeTab, setActiveTab] = useState<LibraryTab>("posters");
   const [openItem, setOpenItem] = useState<{ type: LibraryTab; index: number } | null>(null);
+  // Knowledge Hub state
+  const [openArticle, setOpenArticle] = useState<number | null>(null);
 
   const tabs: { key: LibraryTab; label: string; icon: React.ElementType; color: string; bg: string }[] = [
     { key: "posters", label: t.library.t1, icon: ImageIcon, color: "text-blue-500", bg: "bg-blue-500/10 border-blue-500/20 hover:border-blue-500/50" },
@@ -500,44 +504,103 @@ export function AwarenessLibrary() {
     { key: "videos", label: t.library.t3, icon: Video, color: "text-teal-500", bg: "bg-teal-500/10 border-teal-500/20 hover:border-teal-500/50" },
     { key: "compliance", label: t.library.t4, icon: ShieldCheck, color: "text-cyan-600", bg: "bg-cyan-600/10 border-cyan-600/20 hover:border-cyan-600/50" },
   ];
-
-  const activeTabMeta = tabs.find(t => t.key === activeTab)!;
+  const activeTabMeta = tabs.find(tab => tab.key === activeTab)!;
   const openData = openItem ? (t.library[openItem.type] as any[])[openItem.index] : null;
 
+  const cardImages = ["article-1.png", "article-2.png"];
+  const cardTitles = [t.hub.a1, t.hub.a2];
+  const articles = t.hub.articles;
+  const openHubData = openArticle !== null ? articles[openArticle] : null;
+
   return (
-    <section id="content" className="py-24 bg-slate-50">
+    <section id="hub" className="py-24 bg-slate-50">
+      {/* Alias anchor so #content nav link also scrolls here */}
+      <span id="content" className="block" style={{ marginTop: "-80px", paddingTop: "80px" }} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground mb-4">{t.library.title}</h2>
-          <div className="w-24 h-1 bg-primary rounded-full"></div>
+
+        {/* Section Header */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-16 space-y-4">
+          <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+            {language === "ar" ? "مركز المعرفة والتوعية" : "Knowledge & Awareness Hub"}
+          </h2>
+          <div className="w-24 h-1 bg-primary mx-auto rounded-full" />
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+            {language === "ar"
+              ? "مقالات متعمقة ومكتبة موارد توعوية شاملة في مكان واحد"
+              : "In-depth articles and a full awareness resource library — all in one place"}
+          </p>
         </motion.div>
 
-        {/* Tab Bar */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
-          className="flex flex-wrap gap-3 mb-10">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-bold transition-all duration-200
-                ${activeTab === tab.key
-                  ? `${tab.bg} ${tab.color} shadow-sm scale-105`
-                  : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"}`}
-            >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          ))}
+        {/* ── Featured Articles ── */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-16">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center bg-primary/10">
+              <BookOpen className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-xl font-bold font-display text-foreground">
+              {language === "ar" ? "مقالات مميزة" : "Featured Articles"}
+            </h3>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {cardTitles.map((title, i) => (
+              <motion.div key={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
+                <Card className="overflow-hidden border-border shadow-md hover:shadow-xl transition-all duration-300 group cursor-pointer bg-white" onClick={() => setOpenArticle(i)}>
+                  <div className="h-56 overflow-hidden relative">
+                    <img src={`${import.meta.env.BASE_URL}images/${cardImages[i]}`} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute top-4 start-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-primary">{articles[i]?.tag}</div>
+                    <div className="absolute top-4 end-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock className="w-3 h-3" /><span>{articles[i]?.readTime} {t.hub.minRead}</span>
+                    </div>
+                  </div>
+                  <CardContent className="p-6">
+                    <p className="text-sm text-muted-foreground mb-3 line-clamp-2 leading-relaxed">{articles[i]?.excerpt}</p>
+                    <h3 className="text-lg font-bold font-display mb-4 line-clamp-2 leading-tight group-hover:text-primary transition-colors">{title}</h3>
+                    <Button variant="link" className="px-0 text-primary font-bold hover:no-underline flex items-center gap-2">
+                      {t.hub.readMore}
+                      <ArrowLeft className={`w-4 h-4 transition-transform ${isRtl ? "group-hover:-translate-x-1" : "group-hover:translate-x-1 rotate-180"}`} />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center mt-8">
+            <Button onClick={() => setLocation("/knowledge-hub")} size="lg" className="rounded-full px-10 bg-primary hover:bg-primary/90 text-white flex items-center gap-2 mx-auto">
+              {t.hub.viewAll}
+              {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+            </Button>
+          </div>
         </motion.div>
 
-        {/* Content Grid */}
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
+        {/* ── Resource Library ── */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
+          <div className="flex items-center gap-3 mb-8">
+            <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-100">
+              <ImageIcon className="w-5 h-5 text-indigo-600" />
+            </div>
+            <h3 className="text-xl font-bold font-display text-foreground">
+              {language === "ar" ? "مكتبة الموارد" : "Resource Library"}
+            </h3>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+
+          {/* Tab Bar */}
+          <div className="flex flex-wrap gap-3 mb-10">
+            {tabs.map((tab) => (
+              <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+                className={`flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-bold transition-all duration-200
+                  ${activeTab === tab.key ? `${tab.bg} ${tab.color} shadow-sm scale-105` : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"}`}>
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Content Grid */}
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {activeTab === "posters" && t.library.posters.map((item, i) => (
             <div key={i} onClick={() => setOpenItem({ type: "posters", index: i })}
               className="group cursor-pointer rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card">
@@ -624,10 +687,21 @@ export function AwarenessLibrary() {
               </div>
             </div>
           ))}
+          </motion.div>
+        </motion.div>
+
+        {/* Back to top */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mt-10">
+          <button
+            onClick={() => document.querySelector('#explore')?.scrollIntoView({ behavior: 'smooth' })}
+            className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1 mx-auto"
+          >
+            ↑ {language === "ar" ? "العودة إلى الأعلى" : "Back to top"}
+          </button>
         </motion.div>
       </div>
 
-      {/* Detail Dialog */}
+      {/* Library Item Dialog */}
       <Dialog open={openItem !== null} onOpenChange={(open) => !open && setOpenItem(null)}>
         <DialogContent className="max-w-2xl w-full p-0 overflow-hidden max-h-[88vh] flex flex-col">
           {openData && openItem && (
@@ -657,13 +731,11 @@ export function AwarenessLibrary() {
                       {openData.title}
                     </DialogTitle>
                   </DialogHeader>
-
                   {openData.desc && (
                     <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">
                       {openData.desc || openData.excerpt}
                     </p>
                   )}
-
                   {(openData.content || openData.excerpt) && (
                     <div className="space-y-4">
                       {(openData.content || openData.excerpt).split("\n\n").map((para: string, pi: number) => (
@@ -671,7 +743,6 @@ export function AwarenessLibrary() {
                       ))}
                     </div>
                   )}
-
                   {openItem.type === "videos" && (
                     <div className="bg-muted/50 rounded-2xl p-6 text-center space-y-3">
                       <div className="w-16 h-16 rounded-full bg-teal-500/10 flex items-center justify-center mx-auto">
@@ -683,10 +754,67 @@ export function AwarenessLibrary() {
                       </Button>
                     </div>
                   )}
-
                   <div className="pt-2">
                     <Button variant="outline" onClick={() => setOpenItem(null)} className="rounded-full">
                       {t.library.close}
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Article Reader Dialog */}
+      <Dialog open={openArticle !== null} onOpenChange={(open) => !open && setOpenArticle(null)}>
+        <DialogContent className="max-w-3xl w-full p-0 overflow-hidden max-h-[90vh] flex flex-col">
+          {openHubData && openArticle !== null && (
+            <>
+              <div className="h-56 relative shrink-0">
+                <img src={`${import.meta.env.BASE_URL}images/${cardImages[openArticle]}`} alt={cardTitles[openArticle]} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                <div className="absolute bottom-4 start-6 flex items-center gap-3">
+                  <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">{openHubData.tag}</span>
+                  <span className="text-xs text-white/80 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {openHubData.readTime} {t.hub.minRead}
+                  </span>
+                </div>
+              </div>
+              <ScrollArea className="flex-1 overflow-auto">
+                <div className="p-8 space-y-8">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl md:text-3xl font-bold font-display leading-tight text-start">
+                      {cardTitles[openArticle]}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <p className="text-lg text-muted-foreground leading-relaxed border-s-4 border-primary ps-5 italic">
+                    {openHubData.intro}
+                  </p>
+                  <div className="space-y-8">
+                    {openHubData.sections.map((section: any, si: number) => (
+                      <div key={si} className="space-y-3">
+                        <h3 className="text-xl font-bold text-foreground font-display flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">{si + 1}</span>
+                          {section.heading}
+                        </h3>
+                        <div className="text-muted-foreground leading-relaxed space-y-3 ps-11">
+                          {section.body.split("\n\n").map((para: string, pi: number) => (
+                            <p key={pi}>{para}</p>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-primary/5 border border-primary/15 rounded-2xl p-6">
+                    <div className="flex items-start gap-3">
+                      <Shield className="w-6 h-6 text-primary mt-0.5 shrink-0" />
+                      <p className="text-foreground font-medium leading-relaxed">{openHubData.conclusion}</p>
+                    </div>
+                  </div>
+                  <div className="pb-4">
+                    <Button variant="outline" onClick={() => setOpenArticle(null)} className="rounded-full">
+                      {t.hub.close}
                     </Button>
                   </div>
                 </div>
@@ -882,157 +1010,9 @@ export function QuizSection() {
     </section>
   );
 }
+// KnowledgeHub is now part of UnifiedHub
+export const KnowledgeHub = UnifiedHub;
 
-export function KnowledgeHub() {
-  const { t, language, isRtl } = useLanguage();
-  const [openArticle, setOpenArticle] = useState<number | null>(null);
-  const [, setLocation] = useLocation();
-
-  const cardImages = ["article-1.png", "article-2.png"];
-  const cardTitles = [t.hub.a1, t.hub.a2];
-  const articles = t.hub.articles;
-  const openData = openArticle !== null ? articles[openArticle] : null;
-
-  return (
-    <section id="hub" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold font-display">{t.hub.title}</h2>
-          <div className="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          {cardTitles.map((title, i) => (
-            <motion.div key={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-              <Card className="overflow-hidden border-border shadow-md hover:shadow-xl transition-all duration-300 group cursor-pointer" onClick={() => setOpenArticle(i)}>
-                <div className="h-64 overflow-hidden relative">
-                  <img 
-                    src={`${import.meta.env.BASE_URL}images/${cardImages[i]}`} 
-                    alt={title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 start-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-primary">
-                    {articles[i]?.tag}
-                  </div>
-                  <div className="absolute top-4 end-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{articles[i]?.readTime} {t.hub.minRead}</span>
-                  </div>
-                </div>
-                <CardContent className="p-8">
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2 leading-relaxed">
-                    {articles[i]?.excerpt}
-                  </p>
-                  <h3 className="text-xl font-bold font-display mb-6 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
-                    {title}
-                  </h3>
-                  <Button variant="link" className="px-0 text-primary font-bold hover:no-underline flex items-center gap-2">
-                    {t.hub.readMore}
-                    <ArrowLeft className={`w-4 h-4 transition-transform ${isRtl ? "group-hover:-translate-x-1" : "group-hover:translate-x-1 rotate-180"}`} />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mt-12 space-y-5">
-          <Button
-            onClick={() => setLocation("/knowledge-hub")}
-            size="lg"
-            className="rounded-full px-10 bg-primary hover:bg-primary/90 text-white flex items-center gap-2 mx-auto"
-          >
-            {t.hub.viewAll}
-            {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-          </Button>
-          <button
-            onClick={() => document.querySelector('#explore')?.scrollIntoView({ behavior: 'smooth' })}
-            className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1 mx-auto"
-          >
-            ↑ {language === "ar" ? "العودة إلى الأعلى" : "Back to top"}
-          </button>
-        </motion.div>
-      </div>
-
-      {/* Article Reader Dialog */}
-      <Dialog open={openArticle !== null} onOpenChange={(open) => !open && setOpenArticle(null)}>
-        <DialogContent className="max-w-3xl w-full p-0 overflow-hidden max-h-[90vh] flex flex-col">
-          {openData && openArticle !== null && (
-            <>
-              {/* Hero image */}
-              <div className="h-56 relative shrink-0">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/${cardImages[openArticle]}`}
-                  alt={cardTitles[openArticle]}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
-                <div className="absolute bottom-4 start-6 flex items-center gap-3">
-                  <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">{openData.tag}</span>
-                  <span className="text-xs text-white/80 flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {openData.readTime} {t.hub.minRead}
-                  </span>
-                </div>
-              </div>
-
-              <ScrollArea className="flex-1 overflow-auto">
-                <div className="p-8 space-y-8">
-                  <DialogHeader>
-                    <DialogTitle className="text-2xl md:text-3xl font-bold font-display leading-tight text-start">
-                      {cardTitles[openArticle]}
-                    </DialogTitle>
-                  </DialogHeader>
-
-                  {/* Intro */}
-                  <p className="text-lg text-muted-foreground leading-relaxed border-s-4 border-primary ps-5 italic">
-                    {openData.intro}
-                  </p>
-
-                  {/* Sections */}
-                  <div className="space-y-8">
-                    {openData.sections.map((section, si) => (
-                      <div key={si} className="space-y-3">
-                        <h3 className="text-xl font-bold text-foreground font-display flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">
-                            {si + 1}
-                          </span>
-                          {section.heading}
-                        </h3>
-                        <div className="text-muted-foreground leading-relaxed space-y-3 ps-11">
-                          {section.body.split("\n\n").map((para, pi) => (
-                            <p key={pi}>{para}</p>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Conclusion */}
-                  <div className="bg-primary/5 border border-primary/15 rounded-2xl p-6">
-                    <div className="flex items-start gap-3">
-                      <Shield className="w-6 h-6 text-primary mt-0.5 shrink-0" />
-                      <p className="text-foreground font-medium leading-relaxed">{openData.conclusion}</p>
-                    </div>
-                  </div>
-
-                  <div className="pb-4">
-                    <Button
-                      variant="outline"
-                      onClick={() => setOpenArticle(null)}
-                      className="rounded-full"
-                    >
-                      {t.hub.close}
-                    </Button>
-                  </div>
-                </div>
-              </ScrollArea>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-    </section>
-  );
-}
 
 export function About() {
   const { t } = useLanguage();
