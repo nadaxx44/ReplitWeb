@@ -3,6 +3,7 @@ import {
   Hero,
   Stats,
   Services,
+  BookingCTA,
   UnifiedHub,
   About,
   RegulatoryReferences,
@@ -15,6 +16,7 @@ export default function Home() {
       <Hero />
       <Stats />
       <Services />
+      <BookingCTA />
       <UnifiedHub />
       <About />
       <RegulatoryReferences />
