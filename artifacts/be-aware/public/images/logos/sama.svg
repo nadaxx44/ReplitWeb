@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <style>
+      .label { font-family: 'Arial', sans-serif; fill: #004E35; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Background circle (emblem base) -->
+  <circle cx="100" cy="85" r="72" fill="none" stroke="#004E35" stroke-width="4"/>
+  <circle cx="100" cy="85" r="58" fill="none" stroke="#004E35" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- 8 leaf/petal shapes forming the SAMA rosette emblem -->
+  <g transform="translate(100,85)">
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(45)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(90)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(135)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(180)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(225)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(270)"/>
+    <path d="M0,-46 Q22,-22 0,0 Q-22,-22 0,-46Z" fill="#004E35" transform="rotate(315)"/>
+    <!-- Center dot -->
+    <circle cx="0" cy="0" r="12" fill="#004E35"/>
+    <circle cx="0" cy="0" r="7" fill="white"/>
+  </g>
+
+  <!-- Arabic text -->
+  <text x="100" y="173" class="label" font-size="12">البنك المركزي السعودي</text>
+  <!-- English / SAMA text -->
+  <text x="100" y="190" class="label" font-size="10" letter-spacing="2">Saudi Central Bank</text>
+</svg>
