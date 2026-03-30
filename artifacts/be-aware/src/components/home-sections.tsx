@@ -428,32 +428,6 @@ export function Services() {
           </div>
         </motion.div>
 
-        {/* Bridge CTA → Knowledge Hub */}
-        <motion.div
-          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
-          className="mt-6 flex justify-center"
-        >
-          <div className="flex flex-col sm:flex-row items-center gap-5 bg-gradient-to-r from-primary/8 to-secondary/8 border border-primary/20 rounded-2xl px-8 py-5 shadow-sm w-full max-w-2xl">
-            <div className={`flex-1 ${isRtl ? "text-right" : "text-left"}`}>
-              <p className="text-sm font-bold text-foreground">
-                {language === "ar" ? "هل تريد التعمق أكثر؟" : "Want to go deeper?"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {language === "ar"
-                  ? "استكشف مقاطع الفيديو والممارسات الفضلى والمفاهيم الأساسية في مركز المعرفة"
-                  : "Explore videos, best practices, and core concepts in our Knowledge Hub"}
-              </p>
-            </div>
-            <Button
-              onClick={() => setLocation("/knowledge-hub")}
-              className="rounded-full bg-primary text-white hover:bg-primary/90 flex items-center gap-2 shrink-0 shadow-md"
-            >
-              {t.nav.hub}
-              {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-            </Button>
-          </div>
-        </motion.div>
-
       </div>
     </section>
   );
