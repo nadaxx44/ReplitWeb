@@ -136,11 +136,6 @@ export function Hero() {
               <CalendarCheck className="w-5 h-5" />
               {language === "ar" ? "احجز جلسة" : "Book a Session"}
             </Button>
-            <Button size="lg" variant="outline"
-              onClick={() => document.querySelector('#content')?.scrollIntoView({ behavior: 'smooth' })}
-              className="rounded-full px-8 h-14 text-base font-semibold border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm">
-              {t.hero.ctaContent}
-            </Button>
           </motion.div>
 
           {/* Featured content card — light style */}
