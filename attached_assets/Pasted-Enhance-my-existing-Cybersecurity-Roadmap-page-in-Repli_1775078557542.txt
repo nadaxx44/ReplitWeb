@@ -1,0 +1,166 @@
+Enhance my existing Cybersecurity Roadmap page in Replit WITHOUT changing the current design, layout, spacing, colors, or visual style.
+
+Important:
+- Do NOT redesign anything
+- Do NOT change UI components
+- Only improve content and add missing information
+- Keep everything visually identical
+
+==================================================
+TASK 1: Fix Missing Content Sections
+==================================================
+
+The sections "What You'll Learn" and "Suggested Projects" are missing or incomplete in some tracks.
+
+You must:
+
+1) For each cybersecurity track (Blue Team, Red Team, GRC, Cloud, AppSec, DFIR):
+- Ensure BOTH sections exist:
+  - What You'll Learn
+  - Suggested Projects
+
+2) If the section already exists:
+- Improve it with clearer, structured, professional content
+
+3) If the section is missing:
+- Add it in the SAME existing card style and structure
+
+==================================================
+TASK 2: Improve "What You'll Learn"
+==================================================
+
+Make it clear, practical, and useful.
+
+Examples:
+
+Blue Team:
+- SOC Operations (monitoring alerts and handling incidents)
+- Log Analysis (analyzing system and security logs)
+- Threat Detection (identifying malicious behavior)
+- Incident Response (containment and recovery)
+- Vulnerability Management (finding and fixing weaknesses)
+- Alert Triage (prioritizing alerts)
+- Detection Rules (building SIEM use cases)
+
+Red Team:
+- Penetration Testing
+- Web Application Security
+- Exploitation Techniques
+- Privilege Escalation
+- Active Directory Attacks
+- Social Engineering
+
+GRC:
+- Risk Assessment
+- Policy Development
+- Compliance Mapping
+- Audit & Control Testing
+- Maturity Assessment
+
+Requirements:
+- Add short explanation for each bullet (very short, one line)
+- Keep text concise
+- Keep current styling (bullets, spacing)
+
+==================================================
+TASK 3: Improve "Suggested Projects"
+==================================================
+
+This is the MOST important part.
+
+Each project must be:
+- Practical
+- Clear
+- Action-based
+- Useful for real skills
+
+Examples:
+
+Blue Team:
+- Analyze logs from a simulated incident
+- Build a home lab (Windows + Linux + Sysmon)
+- Create SIEM detection rules
+- Write a full incident report
+
+Red Team:
+- Complete TryHackMe learning paths
+- Solve Hack The Box machines
+- Perform web app testing using OWASP Top 10
+- Build a pentest report
+
+GRC:
+- Build a Risk Register using Excel
+- Perform Gap Assessment vs ISO/NCA
+- Write an Information Security Policy
+- Create Compliance Matrix
+
+==================================================
+TASK 4: Add Learning Platform Links (VERY IMPORTANT)
+==================================================
+
+Wherever a platform is mentioned, ADD a direct link.
+
+Examples:
+
+TryHackMe → https://tryhackme.com
+Hack The Box → https://www.hackthebox.com
+Blue Team Labs Online → https://blueteamlabs.online
+picoCTF → https://picoctf.org
+OWASP → https://owasp.org
+MITRE ATT&CK → https://attack.mitre.org
+HackerOne → https://www.hackerone.com
+Bugcrowd → https://www.bugcrowd.com
+
+Rules:
+- Open links in new tab
+- Keep same UI style (no big buttons)
+- Use subtle link style or inline links
+- Do NOT break layout
+
+==================================================
+TASK 5: Smart Content Behavior
+==================================================
+
+- If content needs explanation → add short explanation
+- If content is a platform/tool → add link
+- If content is a concept → keep it short and clear
+- Do NOT overload text
+- Keep readability high
+
+==================================================
+TASK 6: Apply to ALL Tracks
+==================================================
+
+Apply all improvements to:
+
+- Blue Team
+- Red Team
+- GRC
+- Cloud Security
+- Application Security
+- Digital Forensics (DFIR)
+- Any other existing section
+
+==================================================
+TASK 7: Technical Constraints
+==================================================
+
+- Do not rewrite page
+- Do not break layout
+- Do not change card design
+- Reuse existing CSS
+- Keep responsive behavior
+- Keep clean structure
+
+==================================================
+FINAL RESULT
+==================================================
+
+The page should:
+- Look exactly the same visually
+- But content becomes:
+  - More complete
+  - More practical
+  - More educational
+  - With real platform links
+  - With clear learning direction

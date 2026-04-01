@@ -105,6 +105,48 @@ const TOOL_VIDEOS: Record<string, string> = {
   "KAPE": "https://www.youtube.com/watch?v=iYyWZSNBNcw",
 };
 
+const PLATFORM_LINKS: Record<string, string> = {
+  "TryHackMe": "https://tryhackme.com",
+  "Hack The Box": "https://www.hackthebox.com",
+  "Blue Team Labs Online": "https://blueteamlabs.online",
+  "picoCTF": "https://picoctf.org",
+  "DVWA": "https://dvwa.co.uk",
+  "OWASP": "https://owasp.org",
+  "MITRE ATT&CK": "https://attack.mitre.org",
+  "HackerOne": "https://www.hackerone.com",
+  "Bugcrowd": "https://www.bugcrowd.com",
+  "NCA": "https://nca.gov.sa",
+  "SAMA": "https://www.sama.gov.sa",
+  "SAMA CSF": "https://www.sama.gov.sa",
+  "SCyWF": "https://nca.gov.sa/en/pages/careers",
+};
+
+function SmartText({ text }: { text: string }) {
+  const parts: React.ReactNode[] = [];
+  let pos = 0;
+  let key = 0;
+  const platforms = Object.entries(PLATFORM_LINKS).sort((a, b) => b[0].length - a[0].length);
+  while (pos < text.length) {
+    let best: { idx: number; name: string; url: string } | null = null;
+    for (const [name, url] of platforms) {
+      const idx = text.indexOf(name, pos);
+      if (idx !== -1 && (!best || idx < best.idx || (idx === best.idx && name.length > best.name.length))) {
+        best = { idx, name, url };
+      }
+    }
+    if (!best) { parts.push(<span key={key++}>{text.slice(pos)}</span>); break; }
+    if (pos < best.idx) parts.push(<span key={key++}>{text.slice(pos, best.idx)}</span>);
+    parts.push(
+      <a key={key++} href={best.url} target="_blank" rel="noopener noreferrer"
+        className="font-semibold text-primary hover:underline">
+        {best.name}
+      </a>
+    );
+    pos = best.idx + best.name.length;
+  }
+  return <>{parts}</>;
+}
+
 function CertLink({ name }: { name: string }) {
   const url = CERT_LINKS[name];
   if (!url) return <span>{name}</span>;
@@ -271,7 +313,7 @@ function TrackCard({
               {projects.map((p, i) => (
                 <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
                   <FlaskConical className={`w-3 h-3 ${color} shrink-0 mt-0.5`} />
-                  {p}
+                  <SmartText text={p} />
                 </li>
               ))}
             </ul>
@@ -443,8 +485,8 @@ export default function RoadmapPage() {
                   ? "يركز على حماية الأنظمة، مراقبة الأحداث، اكتشاف التهديدات، والاستجابة للحوادث. أحد أفضل نقاط الدخول للمبتدئين لأنه يجمع بين الفهم العملي وعمليات الأمن اليومية."
                   : "Focuses on protecting systems, monitoring events, detecting threats, and responding to incidents. One of the best entry points for beginners because it combines practical understanding with daily security operations."}
                 learn={isAr
-                  ? ["مركز عمليات الأمن (SOC)", "تحليل السجلات", "اكتشاف التهديدات", "الاستجابة للحوادث", "إدارة الثغرات", "فرز التنبيهات", "قواعد الاكتشاف وحالات الاستخدام"]
-                  : ["SOC Operations", "Log Analysis", "Threat Detection", "Incident Response", "Vulnerability Management", "Alert Triage", "Use Cases & Detection Rules"]}
+                  ? ["مركز عمليات الأمن (SOC) — مراقبة التنبيهات ومعالجة الحوادث الأمنية", "تحليل السجلات — قراءة وتفسير سجلات الأنظمة والشبكات", "اكتشاف التهديدات — رصد الأنماط الخبيثة والسلوك الشاذ", "الاستجابة للحوادث — الاحتواء والاستئصال والاسترداد", "إدارة الثغرات — تحديد الأولويات ومعالجة ثغرات الأنظمة", "فرز التنبيهات — تصنيف التنبيهات وترتيبها حسب الخطورة", "هندسة الاكتشاف — بناء قواعد SIEM وحالات استخدام الكشف"]
+                  : ["SOC Operations — monitor alerts and handle security incidents", "Log Analysis — parse and interpret system and network logs", "Threat Detection — identify malicious patterns and anomalies", "Incident Response — contain, eradicate, and recover from incidents", "Vulnerability Management — identify and remediate system weaknesses", "Alert Triage — filter and prioritize security alerts by severity", "Detection Engineering — build SIEM rules and detection use cases"]}
                 tools={["Splunk", "QRadar", "EDR / XDR", "Wireshark", "IDS / IPS", "Firewall", "Threat Intel Portals"]}
                 certs={[
                   { level: isAr ? "مبتدئ" : "Beginner", items: ["ISC2 CC", "CompTIA Security+"] },
@@ -455,8 +497,8 @@ export default function RoadmapPage() {
                   ? ["محلل SOC", "محلل أمني", "مستجيب للحوادث", "صائد التهديدات", "محلل DFIR"]
                   : ["SOC Analyst", "Security Analyst", "Incident Responder", "Threat Hunter", "DFIR Analyst"]}
                 projects={isAr
-                  ? ["تحليل سجلات لحادثة محاكاة", "إنشاء حالات استخدام SIEM", "بناء مختبر مع Windows + Linux + Sysmon", "كتابة تقرير حادثة متكامل", "مراجعة الثغرات وخطة المعالجة"]
-                  : ["Analyze logs for a simulated incident", "Create SIEM use cases", "Build a lab with Windows + Linux + Sysmon", "Write a full incident report", "Perform a vulnerability review & remediation plan"]}
+                  ? ["تحليل سجلات من حادثة محاكاة باستخدام Splunk أو SIEM", "إكمال مسار محلل SOC على TryHackMe", "بناء مختبر منزلي: Windows + Linux + Sysmon + Wazuh", "إنشاء قواعد كشف SIEM وتقليل التنبيهات الخاطئة", "كتابة تقرير حادثة متكامل مع الجدول الزمني والتوصيات", "إجراء مراجعة ثغرات وإعداد خطة المعالجة"]
+                  : ["Analyze logs from a simulated incident using Splunk or a SIEM", "Complete the TryHackMe SOC Analyst learning path", "Build a home lab with Windows + Linux + Sysmon + Wazuh", "Create SIEM detection rules and reduce false positives", "Write a full incident report with timeline and recommendations", "Perform a vulnerability review and write a remediation plan"]}
               />
 
               <TrackCard
@@ -466,8 +508,8 @@ export default function RoadmapPage() {
                   ? "يركز على محاكاة المهاجمين وتحديد الثغرات قبل استغلالها. مناسب لمن يستمتعون بالتحدي والإبداع والتحليل العميق للأنظمة."
                   : "Focuses on simulating attackers and identifying vulnerabilities before they are exploited. Suitable for people who enjoy challenge, creativity, and deep system analysis."}
                 learn={isAr
-                  ? ["اختبار الاختراق", "أمن تطبيقات الويب", "تقييم الثغرات", "أساسيات الاستغلال", "تصعيد الصلاحيات", "هجمات Active Directory", "الهندسة الاجتماعية", "Red Teaming"]
-                  : ["Penetration Testing", "Web Application Security", "Vulnerability Assessment", "Exploitation Basics", "Privilege Escalation", "Active Directory Attacks", "Social Engineering", "Red Teaming"]}
+                  ? ["اختبار الاختراق — تقييمات أمنية منهجية للأنظمة والشبكات", "أمن تطبيقات الويب — اختبار التطبيقات وفق منهجية OWASP", "تقنيات الاستغلال — اكتشاف الثغرات واستغلالها بطريقة أخلاقية", "تصعيد الصلاحيات — الانتقال من صلاحيات محدودة إلى إدارية", "هجمات Active Directory — استغلال الإعدادات الخاطئة وعلاقات الثقة", "الهندسة الاجتماعية — محاكاة هجمات التصيد والاستهداف البشري", "Red Teaming — تنفيذ تمارين محاكاة خصم متكاملة", "كتابة التقارير — توثيق النتائج للجمهور التقني والإداري"]
+                  : ["Penetration Testing — structured security assessments of systems and networks", "Web Application Security — test apps using the OWASP methodology", "Exploitation Techniques — identify and exploit vulnerabilities ethically", "Privilege Escalation — move from limited to administrative access", "Active Directory Attacks — exploit AD misconfigurations and trust relationships", "Social Engineering — simulate phishing and human-based attack scenarios", "Red Teaming — execute full adversary simulation exercises", "Report Writing — document findings clearly for technical and executive audiences"]}
                 tools={["Kali Linux", "Burp Suite", "Metasploit", "Nmap", "OWASP ZAP", "BloodHound", "Hashcat"]}
                 certs={[
                   { level: isAr ? "مبتدئ" : "Beginner", items: ["eJPT"] },
@@ -478,8 +520,8 @@ export default function RoadmapPage() {
                   ? ["مختبر اختراق", "هاكر أخلاقي", "مشغل Red Team", "مقيّم ثغرات", "متخصص محاكاة الخصم"]
                   : ["Penetration Tester", "Ethical Hacker", "Red Team Operator", "Vulnerability Assessor", "Adversary Simulation Specialist"]}
                 projects={isAr
-                  ? ["مختبرات TryHackMe", "تحديات Hack The Box", "تقرير اختراق احترافي", "اختبار تطبيق ويب ضد OWASP Top 10", "سيناريو Active Directory داخلي"]
-                  : ["TryHackMe lab", "Hack The Box challenges", "Professional pentest report", "Test a web app against OWASP Top 10", "Internal Active Directory lab scenario"]}
+                  ? ["إكمال مسار اختبار الاختراق المبتدئ على TryHackMe", "حل 10 آلات على Hack The Box وتوثيق منهجيتك", "اختبار تطبيق ويب ضد OWASP Top 10 باستخدام DVWA", "كتابة تقرير اختراق احترافي مع ملخص تنفيذي", "بناء مختبر Active Directory والتدرب على تقنيات الهجوم", "المشاركة في مسابقة CTF على picoCTF أو منصة مماثلة"]
+                  : ["Complete the TryHackMe Jr. Penetration Tester learning path", "Solve 10 Hack The Box machines and document your methodology", "Test a web application against OWASP Top 10 on DVWA", "Write a professional pentest report with executive summary", "Build an Active Directory lab and practice attack techniques", "Participate in a CTF competition on picoCTF or similar platform"]}
                 note={isAr
                   ? "شهادة CEH قد تكون مطلوبة من قِبل HR أو الامتثال في بعض الجهات، لكنها ليست الأقوى من الناحية العملية مقارنةً بمسارات مثل eJPT أو OSCP."
                   : "CEH may help when required by HR or compliance, but it is not always the strongest option in practical depth compared to paths like eJPT or OSCP."}
@@ -492,8 +534,8 @@ export default function RoadmapPage() {
                   ? "يمثل الجانب الإداري والتنظيمي للأمن السيبراني. يركز على المخاطر والسياسات والامتثال والحوكمة والتدقيق. بالغ الأهمية في المملكة العربية السعودية نظراً للتركيز التنظيمي القوي."
                   : "Represents the governance and management side of cybersecurity. Focuses on risk, policies, compliance, governance, and audit. Especially important in Saudi Arabia due to strong regulatory focus."}
                 learn={isAr
-                  ? ["حوكمة الأمن السيبراني", "تقييم ومعالجة المخاطر", "تطوير السياسات والإجراءات", "إدارة الامتثال", "التدقيق واختبار الضوابط", "تقييم النضج", "ربط الضوابط"]
-                  : ["Cybersecurity Governance", "Risk Assessment & Risk Treatment", "Policy & Procedure Development", "Compliance Management", "Audit & Control Testing", "Maturity Assessment", "Control Mapping"]}
+                  ? ["حوكمة الأمن السيبراني — تحديد الاتجاه والمسؤوليات والسياسات الأمنية", "تقييم المخاطر — تحديد مخاطر أمن المعلومات وتحليلها وترتيب أولوياتها", "تطوير السياسات — صياغة سياسات وإجراءات أمنية واضحة وقابلة للتطبيق", "إدارة الامتثال — ربط الضوابط بمتطلبات NCA وSAMA وISO", "التدقيق واختبار الضوابط — تقييم تطبيق الضوابط وفاعليتها", "تقييم النضج — قياس الوضع الأمني مقارنةً بالأطر المعتمدة", "ربط الضوابط — محاذاة معايير متعددة للقضاء على الثغرات والتداخل"]
+                  : ["Cybersecurity Governance — establish direction, accountability, and security policies", "Risk Assessment — identify, analyze, and prioritize information security risks", "Policy Development — write enforceable security policies and procedures", "Compliance Management — map controls to NCA, SAMA, and ISO requirements", "Audit & Control Testing — assess whether controls are implemented and effective", "Maturity Assessment — benchmark security posture against recognized frameworks", "Control Mapping — align multiple standards to eliminate gaps and overlaps"]}
                 tools={["Excel / Risk Register", "GRC Platforms", "Power BI", "Policy Libraries", "Audit Working Papers", "Compliance Dashboards"]}
                 certs={[
                   { level: isAr ? "مبتدئ / انتقالي" : "Beginner / Transition", items: ["ISO 27001 Foundation"] },
@@ -504,8 +546,8 @@ export default function RoadmapPage() {
                   ? ["محلل GRC", "مسؤول الامتثال", "مدقق أمن المعلومات", "متخصص مخاطر سيبرانية", "مدير أمن المعلومات"]
                   : ["GRC Analyst", "Compliance Officer", "Information Security Auditor", "Cyber Risk Specialist", "Information Security Manager"]}
                 projects={isAr
-                  ? ["بناء سجل مخاطر (Risk Register)", "إجراء تقييم فجوات (Gap Assessment)", "كتابة سياسة أمن المعلومات", "بناء مصفوفة امتثال", "ربط ISO مع NCA وSAMA", "إعداد تقرير أمني للقيادة"]
-                  : ["Build a Risk Register", "Conduct a Gap Assessment", "Write an information security policy", "Build a Compliance Matrix", "Map ISO with NCA and SAMA", "Prepare a board-level security report"]}
+                  ? ["بناء سجل مخاطر في Excel مع أعمدة الاحتمالية والأثر والمعالجة", "إجراء تقييم فجوات مقابل ضوابط ISO 27001 أو NCA ECC", "كتابة سياسة أمن معلومات شاملة لمنظمة افتراضية", "بناء مصفوفة امتثال تربط ISO 27001 وNCA وSAMA", "ربط ضوابط ISO وNCA ECC وSAMA CSF لتحديد الثغرات", "إعداد ملخص مخاطر أمني للقيادة العليا"]
+                  : ["Build a Risk Register in Excel with likelihood, impact, and treatment columns", "Conduct a Gap Assessment against ISO 27001 or NCA ECC controls", "Write a complete Information Security Policy for a fictional organization", "Build a Compliance Matrix mapping ISO 27001, NCA, and SAMA controls", "Map ISO 27001, NCA ECC, and SAMA CSF controls to identify shared gaps", "Prepare a board-level security risk summary presentation"]}
               />
             </motion.div>
           </div>
@@ -562,6 +604,19 @@ export default function RoadmapPage() {
                           ))}
                         </ul>
                       </div>
+                      <div>
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
+                        <ul className="space-y-1">
+                          {(isAr
+                            ? ["إعداد AWS IAM Roles وسياسات الحد الأدنى من الصلاحيات", "الكشف عن التكوينات الخاطئة في S3 وتأمينها", "بناء لوحة مراقبة CloudTrail وتنبيهات الأمان", "فحص حاوية Docker بحثاً عن ثغرات باستخدام Trivy"]
+                            : ["Configure AWS IAM roles with least-privilege policies", "Detect and remediate S3 bucket misconfigurations", "Build a CloudTrail monitoring dashboard with security alerts", "Scan a Docker container for vulnerabilities using Trivy"]
+                          ).map((proj, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
+                              <FlaskConical className="w-3 h-3 text-cyan-500 shrink-0 mt-0.5" /><SmartText text={proj} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -593,6 +648,19 @@ export default function RoadmapPage() {
                           {["CSSLP (Advanced)", "Practical DevSecOps", "OWASP Testing Guide"].map((c, i) => (
                             <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
                               <BookOpen className="w-3 h-3 text-violet-500 shrink-0" /><CertLink name={c} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
+                        <ul className="space-y-1">
+                          {(isAr
+                            ? ["اختبار تطبيق DVWA ضد OWASP Top 10", "أجرِ مراجعة كود لتطبيق مفتوح المصدر", "ابنِ سيناريو CI/CD آمن مع فحص تلقائي للثغرات", "وثّق نتائج اختبار API باستخدام Burp Suite"]
+                            : ["Test DVWA against the OWASP Top 10 vulnerabilities", "Perform a code review on an open-source application", "Build a secure CI/CD pipeline with automated SAST scanning", "Document API security test findings using Burp Suite"]
+                          ).map((proj, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
+                              <FlaskConical className="w-3 h-3 text-violet-500 shrink-0 mt-0.5" /><SmartText text={proj} />
                             </li>
                           ))}
                         </ul>
@@ -629,6 +697,19 @@ export default function RoadmapPage() {
                             <ToolBadge key={i} name={t} className="border-orange-200 text-orange-700 px-2 py-0.5" />
                           ))}
                         </div>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
+                        <ul className="space-y-1">
+                          {(isAr
+                            ? ["الحصول على صورة قرص باستخدام FTK Imager وتحليلها بـ Autopsy", "تحليل تفريغ ذاكرة بـ Volatility للكشف عن العمليات المشبوهة", "بناء جدول زمني جنائي من سجلات أحداث Windows", "إكمال تحدي جنائيات على Blue Team Labs Online"]
+                            : ["Acquire a disk image with FTK Imager and analyze it in Autopsy", "Analyze a memory dump with Volatility to find suspicious processes", "Build a forensic timeline from Windows event logs", "Complete a forensics challenge on Blue Team Labs Online"]
+                          ).map((proj, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
+                              <FlaskConical className="w-3 h-3 text-orange-500 shrink-0 mt-0.5" /><SmartText text={proj} />
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
                   </CardContent>
@@ -704,15 +785,19 @@ export default function RoadmapPage() {
                     </div>
                     <ul className="space-y-3">
                       {[
-                        { name: "TryHackMe", desc: isAr ? "مثالي للمبتدئين" : "Great for beginners" },
-                        { name: "Hack The Box", desc: isAr ? "مناسب للمتوسط والمتقدم" : "Intermediate & advanced" },
-                        { name: "Blue Team Labs Online", desc: isAr ? "مسار الفريق الأزرق" : "Useful for Blue Team path" },
-                        { name: "picoCTF", desc: isAr ? "نقطة بداية تعليمية" : "Good educational starting point" },
+                        { name: "TryHackMe", desc: isAr ? "مثالي للمبتدئين — مسارات تعليمية موجهة" : "Great for beginners — guided learning paths" },
+                        { name: "Hack The Box", desc: isAr ? "مناسب للمتوسط والمتقدم — آلات واقعية" : "Intermediate & advanced — real-world machines" },
+                        { name: "Blue Team Labs Online", desc: isAr ? "مسار الفريق الأزرق وتحليل الجنائيات" : "Blue Team and forensics challenges" },
+                        { name: "picoCTF", desc: isAr ? "نقطة بداية تعليمية ممتازة للطلاب" : "Excellent educational starting point for students" },
                       ].map((p, i) => (
                         <li key={i} className="flex items-start gap-2.5">
                           <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
                           <div>
-                            <p className="text-sm font-semibold text-foreground">{p.name}</p>
+                            <p className="text-sm font-semibold text-foreground">
+                              {PLATFORM_LINKS[p.name]
+                                ? <a href={PLATFORM_LINKS[p.name]} target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-primary transition-colors">{p.name}</a>
+                                : p.name}
+                            </p>
                             <p className="text-xs text-muted-foreground">{p.desc}</p>
                           </div>
                         </li>
@@ -734,16 +819,18 @@ export default function RoadmapPage() {
                     </div>
                     <ul className="space-y-2.5">
                       {[
-                        { name: "SCyWF", desc: isAr ? "متطلبات القوى العاملة السيبرانية في السعودية" : "Cybersecurity job requirements in Saudi Arabia" },
-                        { name: "NCA", desc: isAr ? "الوثائق التنظيمية" : "Regulatory Documents" },
-                        { name: "SAMA CSF", desc: isAr ? "إطار الأمن السيبراني" : "Cyber Security Framework" },
-                        { name: "OWASP", desc: isAr ? "مرجع أمن التطبيقات" : "Application Security Reference" },
-                        { name: "MITRE ATT&CK", desc: isAr ? "تكتيكات وتقنيات الهجوم" : "Attack Tactics & Techniques" },
+                        { name: "SCyWF", desc: isAr ? "متطلبات القوى العاملة السيبرانية في السعودية" : "Cybersecurity job requirements in Saudi Arabia", url: "https://nca.gov.sa/en/pages/careers" },
+                        { name: "NCA", desc: isAr ? "الهيئة الوطنية للأمن السيبراني — وثائق تنظيمية" : "National Cybersecurity Authority — regulatory documents", url: "https://nca.gov.sa" },
+                        { name: "SAMA CSF", desc: isAr ? "إطار الأمن السيبراني للقطاع المالي" : "Cyber Security Framework for the financial sector", url: "https://www.sama.gov.sa" },
+                        { name: "OWASP", desc: isAr ? "مرجع أمن التطبيقات العالمي" : "Global application security reference & testing guide", url: "https://owasp.org" },
+                        { name: "MITRE ATT&CK", desc: isAr ? "تكتيكات وتقنيات الهجوم الموثقة" : "Documented attacker tactics, techniques, and procedures", url: "https://attack.mitre.org" },
                       ].map((p, i) => (
                         <li key={i} className="flex items-start gap-2.5">
                           <BookOpen className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
                           <div>
-                            <p className="text-sm font-semibold text-foreground">{p.name}</p>
+                            <p className="text-sm font-semibold text-foreground">
+                              <a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-primary transition-colors">{p.name}</a>
+                            </p>
                             <p className="text-xs text-muted-foreground">{p.desc}</p>
                           </div>
                         </li>
@@ -765,13 +852,15 @@ export default function RoadmapPage() {
                     </div>
                     <ul className="space-y-3 mb-4">
                       {[
-                        { name: "HackerOne", desc: isAr ? "منصة رائدة للبلاغات" : "Leading disclosure platform" },
-                        { name: "Bugcrowd", desc: isAr ? "مجتمع نشط للباحثين" : "Active researcher community" },
+                        { name: "HackerOne", desc: isAr ? "منصة رائدة لمكافآت الأخطاء والإفصاح المسؤول" : "Leading bug bounty and responsible disclosure platform", url: "https://www.hackerone.com" },
+                        { name: "Bugcrowd", desc: isAr ? "مجتمع نشط للباحثين الأمنيين ومكافآت الأخطاء" : "Active security researcher community and bug bounty programs", url: "https://www.bugcrowd.com" },
                       ].map((p, i) => (
                         <li key={i} className="flex items-start gap-2.5">
                           <CheckCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
                           <div>
-                            <p className="text-sm font-semibold text-foreground">{p.name}</p>
+                            <p className="text-sm font-semibold text-foreground">
+                              <a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-primary transition-colors">{p.name}</a>
+                            </p>
                             <p className="text-xs text-muted-foreground">{p.desc}</p>
                           </div>
                         </li>
