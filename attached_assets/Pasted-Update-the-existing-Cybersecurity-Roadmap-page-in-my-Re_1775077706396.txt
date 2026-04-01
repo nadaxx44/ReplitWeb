@@ -1,0 +1,133 @@
+Update the existing Cybersecurity Roadmap page in my Replit project without changing the current layout, styling, spacing, colors, card design, typography, or overall visual appearance.
+
+Important:
+- Do NOT redesign anything.
+- Do NOT change the current structure unless required for the new functionality.
+- Keep the exact same UI and design because it is already suitable.
+- Only enhance the existing content with the requested interactive features below.
+
+Required enhancements:
+
+1) Certifications section
+For every certification listed under each track, make the certification name clickable and link it directly to the official certification page or the most authoritative certification page.
+
+Examples:
+- ISC2 CC → official ISC2 Certified in Cybersecurity page
+- CompTIA Security+ → official CompTIA Security+ page
+- CompTIA CySA+ → official CompTIA CySA+ page
+- GSEC → official GIAC GSEC page
+- GCIH → official GIAC GCIH page
+- eJPT → official INE / eLearnSecurity eJPT page
+- PNPT → official TCM Security PNPT page
+- GPEN → official GIAC GPEN page
+- OSCP → official OffSec OSCP page
+- OSCE → official OffSec advanced certification page or equivalent official path
+- ISO 27001 Foundation → official certification provider page if already mapped in the project, otherwise use a reputable official provider
+- ISO 27001 Lead Implementer → official certification provider page
+- ISO 27001 Lead Auditor → official certification provider page
+- CISA → official ISACA CISA page
+- CISM → official ISACA CISM page
+- CRISC → official ISACA CRISC page
+- AWS Security Specialty → official AWS certification page
+- Azure Security Engineer Associate → official Microsoft certification page
+- CCSP → official ISC2 CCSP page
+- CSSLP → official ISC2 CSSLP page
+
+Requirements for certifications:
+- Open links in a new tab
+- Add proper accessible hover state
+- Keep the exact existing visual style
+- Do not make them look like large buttons unless the current style already supports that
+- Preserve the existing text hierarchy
+
+2) Example Roles section
+Under every role listed in “Example Roles”, add a hover tooltip so that when the user hovers the mouse over the role name, a short explanation appears describing that role.
+
+Examples of tooltip behavior:
+- SOC Analyst → monitors alerts, investigates suspicious activity, and supports incident handling
+- Security Analyst → analyzes security events, vulnerabilities, and control effectiveness
+- Incident Responder → investigates and contains security incidents
+- Threat Hunter → proactively searches for hidden threats in the environment
+- DFIR Analyst → performs digital forensics and incident investigation
+
+Requirements for tooltips:
+- Tooltip should appear on hover
+- Tooltip text should be concise and professional
+- Tooltip style must match the current UI
+- Do not change layout dimensions significantly
+- Use lightweight implementation
+- Ensure tooltips work for all listed roles across all tracks, not only Blue Team
+
+Apply the same logic to all Example Roles in:
+- Blue Team
+- Red Team
+- GRC
+- Cloud Security
+- Application Security
+- DFIR / Digital Forensics
+and any other role lists already present on the page
+
+3) Common Tools section
+For each tool listed under “Common Tools”, add a small educational video resource linked to that tool.
+
+Requirements:
+- Each tool should have an associated learning video link
+- Use high-quality beginner-friendly educational videos from official or reputable technical sources
+- Prefer official vendor channels or highly trusted training sources
+- The video link can appear as:
+  - a small video icon beside the tool
+  - or a subtle “Learn” / “Video” link
+  - or a hover action if already supported by the existing UI
+- Keep the current design unchanged
+- Do not clutter the interface
+- Maintain the same spacing and style
+
+Examples:
+- Splunk → beginner tutorial or official getting started video
+- QRadar → official IBM QRadar intro video
+- EDR / XDR → reputable overview video
+- Wireshark → practical beginner tutorial
+- IDS / IPS → educational intro video
+- Firewall → introductory technical video
+- Threat Intel Portals → explanation video
+- Kali Linux → intro video
+- Burp Suite → official/reputable tutorial
+- Metasploit → intro tutorial
+- OWASP ZAP → intro tutorial
+- BloodHound → overview tutorial
+- Hashcat → intro tutorial
+- Excel / Risk Register → short tutorial if tools are listed there
+- Power BI → intro video if listed
+- VMware / VirtualBox → intro videos if listed
+- Autopsy / FTK Imager / Volatility / KAPE → intro videos if listed
+
+4) Scope
+Apply these enhancements to all cybersecurity tracks and sections already present in the roadmap page, including:
+- Blue Team
+- Red Team
+- GRC
+- Cloud Security
+- Application Security
+- DFIR / Digital Forensics
+- Foundations
+- Any other existing sections where certifications, roles, or tools are already shown
+
+5) Technical constraints
+- Do not rewrite the page from scratch
+- Do not replace the current design system
+- Reuse the existing components and CSS classes where possible
+- Add only the minimum HTML/CSS/JS needed for the new functionality
+- Preserve responsiveness
+- Make sure hover states work well on desktop
+- For mobile, provide a fallback behavior for role explanations if hover is unavailable
+- Keep code clean and maintainable
+
+6) Content behavior
+- Certification links must go directly to the relevant official page
+- Role descriptions must be accurate and concise
+- Tool video resources must be relevant to the exact tool
+- If a tool has no strong official video, use a reputable technical learning source
+- Do not use random low-quality sources
+
+7) Final deliverable
+Implement the enhancements directly in the existing roadmap page and keep the exact same look and feel.

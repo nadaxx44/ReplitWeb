@@ -10,10 +10,145 @@ import {
   Server, Terminal, Monitor, Cpu, Network, FileText, Zap,
   Target, Map, ChevronRight, GraduationCap, FlaskConical,
   Bug, Database, ShieldAlert, Users, TrendingUp, Lightbulb,
+  Play, ExternalLink,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.1 } } };
+
+const CERT_LINKS: Record<string, string> = {
+  "ISC2 CC": "https://www.isc2.org/certifications/cc",
+  "CompTIA Security+": "https://www.comptia.org/certifications/security",
+  "CompTIA CySA+": "https://www.comptia.org/certifications/cybersecurity-analyst",
+  "GSEC": "https://www.giac.org/certifications/security-essentials-gsec/",
+  "GCIH": "https://www.giac.org/certifications/certified-incident-handler-gcih/",
+  "Specialized SIEM / DFIR / Threat Hunting": "https://www.sans.org/cyber-security-certifications/",
+  "eJPT": "https://security.ine.com/certifications/ejpt-certification/",
+  "PNPT": "https://certifications.tcm-sec.com/pnpt/",
+  "GPEN": "https://www.giac.org/certifications/penetration-tester-gpen/",
+  "OSCP": "https://www.offsec.com/courses/pen-200/",
+  "OSCE or equivalent advanced certifications": "https://www.offsec.com/",
+  "ISO 27001 Foundation": "https://www.pecb.com/en-page/iso-27001-foundation",
+  "CISA": "https://www.isaca.org/credentialing/cisa",
+  "ISO 27001 Lead Implementer": "https://www.pecb.com/en-page/iso-27001-lead-implementer",
+  "ISO 27001 Lead Auditor": "https://www.pecb.com/en-page/iso-27001-lead-auditor",
+  "CISM": "https://www.isaca.org/credentialing/cism",
+  "CRISC": "https://www.isaca.org/credentialing/crisc",
+  "AWS Security Specialty": "https://aws.amazon.com/certification/certified-security-specialty/",
+  "Azure Security Engineer Associate": "https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/",
+  "CCSP (Advanced)": "https://www.isc2.org/certifications/ccsp",
+  "CCSP": "https://www.isc2.org/certifications/ccsp",
+  "CSSLP (Advanced)": "https://www.isc2.org/certifications/csslp",
+  "CSSLP": "https://www.isc2.org/certifications/csslp",
+  "Practical DevSecOps": "https://www.practical-devsecops.com/",
+  "OWASP Testing Guide": "https://owasp.org/www-project-web-security-testing-guide/",
+};
+
+const EN_ROLE_TOOLTIPS: Record<string, string> = {
+  "SOC Analyst": "Monitors security alerts, investigates suspicious activity, and supports incident handling in a Security Operations Center.",
+  "Security Analyst": "Analyzes security events, assesses vulnerabilities, and evaluates the effectiveness of security controls.",
+  "Incident Responder": "Investigates, contains, and remediates security incidents to minimize organizational impact.",
+  "Threat Hunter": "Proactively searches for hidden threats and adversarial activity not caught by automated defenses.",
+  "DFIR Analyst": "Performs digital forensics and incident investigation to uncover evidence and determine breach scope.",
+  "Penetration Tester": "Simulates real-world attacks to identify exploitable vulnerabilities in systems, networks, and applications.",
+  "Ethical Hacker": "Uses authorized hacking techniques to improve an organization's security posture.",
+  "Red Team Operator": "Plans and executes sophisticated adversary simulations to test detection and response capabilities.",
+  "Vulnerability Assessor": "Identifies and documents system vulnerabilities, then recommends remediation priorities.",
+  "Adversary Simulation Specialist": "Designs advanced scenarios that mimic specific threat actors to challenge security defenses.",
+  "GRC Analyst": "Manages governance frameworks, risk assessments, and compliance requirements across the organization.",
+  "Compliance Officer": "Ensures the organization adheres to regulations, standards, and internal policies.",
+  "Information Security Auditor": "Conducts audits to assess whether security controls are implemented and effective.",
+  "Cyber Risk Specialist": "Identifies, quantifies, and manages cybersecurity risks aligned to business objectives.",
+  "Information Security Manager": "Leads the information security program, strategy, and team within an organization.",
+};
+
+const AR_ROLE_TOOLTIPS: Record<string, string> = {
+  "محلل SOC": "يراقب التنبيهات الأمنية ويحقق في النشاط المشبوه ويدعم التعامل مع الحوادث في مركز العمليات الأمنية.",
+  "محلل أمني": "يحلل الأحداث الأمنية والثغرات ويقيّم فاعلية الضوابط الأمنية.",
+  "مستجيب للحوادث": "يحقق في الحوادث الأمنية ويحتوي الأضرار ويعالجها للحد من الأثر.",
+  "صائد التهديدات": "يبحث بشكل استباقي عن التهديدات المخفية وأنشطة المهاجمين في البيئة.",
+  "محلل DFIR": "يجري التحليل الجنائي الرقمي ويحقق في الحوادث للكشف عن الأدلة وتحديد نطاق الاختراق.",
+  "مختبر اختراق": "يحاكي هجمات واقعية لتحديد الثغرات القابلة للاستغلال في الأنظمة والشبكات والتطبيقات.",
+  "هاكر أخلاقي": "يستخدم تقنيات الاختراق بإذن رسمي لتحسين الوضع الأمني للمنظمة.",
+  "مشغل Red Team": "يخطط وينفذ محاكاة متقدمة للخصوم لاختبار قدرات الاكتشاف والاستجابة.",
+  "مقيّم ثغرات": "يحدد ويوثق الثغرات في الأنظمة ويوصي بأولويات المعالجة.",
+  "متخصص محاكاة الخصم": "يصمم وينفذ سيناريوهات متقدمة تحاكي مجموعات تهديد محددة.",
+  "محلل GRC": "يدير أطر الحوكمة وتقييمات المخاطر ومتطلبات الامتثال في المنظمة.",
+  "مسؤول الامتثال": "يضمن التزام المنظمة باللوائح والمعايير والسياسات الداخلية.",
+  "مدقق أمن المعلومات": "يجري عمليات تدقيق لتقييم مدى تطبيق وفاعلية الضوابط الأمنية.",
+  "متخصص مخاطر سيبرانية": "يحدد ويقيس ويدير مخاطر الأمن السيبراني بما يتوافق مع أهداف الأعمال.",
+  "مدير أمن المعلومات": "يقود برنامج وإستراتيجية وفريق أمن المعلومات في المنظمة.",
+};
+
+const TOOL_VIDEOS: Record<string, string> = {
+  "Splunk": "https://www.youtube.com/watch?v=xtyH_6zxqBs",
+  "QRadar": "https://www.youtube.com/watch?v=I1HBhHMeFz8",
+  "EDR / XDR": "https://www.youtube.com/watch?v=lkFz3RRiJQ0",
+  "Wireshark": "https://www.youtube.com/watch?v=lb1Dw0elw0Q",
+  "IDS / IPS": "https://www.youtube.com/watch?v=hEgWPWIuq_s",
+  "Firewall": "https://www.youtube.com/watch?v=kDEX1HXybrU",
+  "Threat Intel Portals": "https://www.youtube.com/watch?v=8FgMOqDqmCk",
+  "Kali Linux": "https://www.youtube.com/watch?v=lZAoFs75_cs",
+  "Burp Suite": "https://www.youtube.com/watch?v=G3hpAeoZ4ek",
+  "Metasploit": "https://www.youtube.com/watch?v=TzFIzHIGqMM",
+  "Nmap": "https://www.youtube.com/watch?v=4t4kBkMsDbQ",
+  "OWASP ZAP": "https://www.youtube.com/watch?v=KxMGR4wmfmg",
+  "BloodHound": "https://www.youtube.com/watch?v=0r8FzbOg2YU",
+  "Hashcat": "https://www.youtube.com/watch?v=aZNs4VF6FAU",
+  "Excel / Risk Register": "https://www.youtube.com/watch?v=JkO_kF6_KCE",
+  "GRC Platforms": "https://www.youtube.com/watch?v=zGwMCBIDqGk",
+  "Power BI": "https://www.youtube.com/watch?v=TmhQCQr_0aA",
+  "Audit Working Papers": "https://www.youtube.com/watch?v=HbDmP3NNfME",
+  "Autopsy": "https://www.youtube.com/watch?v=fEqx0MeCCHg",
+  "FTK Imager": "https://www.youtube.com/watch?v=DmHIceSnqCU",
+  "Volatility": "https://www.youtube.com/watch?v=1PAGcPJFwbE",
+  "KAPE": "https://www.youtube.com/watch?v=iYyWZSNBNcw",
+};
+
+function CertLink({ name }: { name: string }) {
+  const url = CERT_LINKS[name];
+  if (!url) return <span>{name}</span>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer"
+      className="inline-flex items-center gap-0.5 hover:underline hover:text-primary transition-colors cursor-pointer">
+      {name}
+      <ExternalLink className="w-2.5 h-2.5 opacity-40 shrink-0" />
+    </a>
+  );
+}
+
+function RoleItem({ name, language }: { name: string; language: string }) {
+  const tips = language === "ar" ? AR_ROLE_TOOLTIPS : EN_ROLE_TOOLTIPS;
+  const tip = tips[name];
+  const isAr = language === "ar";
+  if (!tip) return <span>{name}</span>;
+  return (
+    <span className="relative group/role cursor-default">
+      <span className="border-b border-dotted border-slate-400/60">{name}</span>
+      <span className={`pointer-events-none absolute bottom-full mb-2 ${isAr ? "right-0" : "left-0"} w-60 bg-slate-800 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl z-50 leading-relaxed opacity-0 group-hover/role:opacity-100 transition-opacity duration-150 font-normal`}>
+        {tip}
+        <span className={`absolute top-full ${isAr ? "right-4" : "left-4"} border-4 border-transparent border-t-slate-800`} />
+      </span>
+    </span>
+  );
+}
+
+function ToolBadge({ name, className }: { name: string; className?: string }) {
+  const url = TOOL_VIDEOS[name];
+  return (
+    <span className={`text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-foreground font-medium shadow-sm inline-flex items-center gap-1.5 ${className ?? ""}`}>
+      {name}
+      {url && (
+        <a href={url} target="_blank" rel="noopener noreferrer"
+          className="text-red-500 hover:text-red-600 transition-colors shrink-0"
+          title={`Watch ${name} tutorial`}
+          onClick={e => e.stopPropagation()}>
+          <Play className="w-2.5 h-2.5 fill-current" />
+        </a>
+      )}
+    </span>
+  );
+}
 
 function SectionBadge({ icon: Icon, label }: { icon: React.ElementType; label: string }) {
   return (
@@ -56,6 +191,7 @@ function TrackCard({
   description: string; learn: string[]; tools: string[]; certs: { level: string; items: string[] }[];
   roles: string[]; projects: string[]; note?: string;
 }) {
+  const { language } = useLanguage();
   return (
     <motion.div variants={fadeUp}>
       <Card className={`border ${border} ${bg} shadow-sm hover:shadow-lg transition-all duration-300`}>
@@ -89,9 +225,7 @@ function TrackCard({
               <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">Common Tools</h5>
               <div className="flex flex-wrap gap-1.5">
                 {tools.map((t, i) => (
-                  <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-foreground font-medium shadow-sm">
-                    {t}
-                  </span>
+                  <ToolBadge key={i} name={t} />
                 ))}
               </div>
             </div>
@@ -107,7 +241,7 @@ function TrackCard({
                       {c.items.map((ci, j) => (
                         <li key={j} className="text-xs text-muted-foreground flex items-center gap-1.5">
                           <Award className={`w-3 h-3 ${color} shrink-0`} />
-                          {ci}
+                          <CertLink name={ci} />
                         </li>
                       ))}
                     </ul>
@@ -123,7 +257,7 @@ function TrackCard({
                 {roles.map((r, i) => (
                   <li key={i} className="flex items-center gap-2 text-sm text-foreground">
                     <Briefcase className={`w-3.5 h-3.5 ${color} shrink-0`} />
-                    {r}
+                    <RoleItem name={r} language={language} />
                   </li>
                 ))}
               </ul>
@@ -423,7 +557,7 @@ export default function RoadmapPage() {
                         <ul className="space-y-0.5">
                           {["AWS Security Specialty", "Azure Security Engineer Associate", "CCSP (Advanced)"].map((c, i) => (
                             <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <Award className="w-3 h-3 text-cyan-500 shrink-0" />{c}
+                              <Award className="w-3 h-3 text-cyan-500 shrink-0" /><CertLink name={c} />
                             </li>
                           ))}
                         </ul>
@@ -458,7 +592,7 @@ export default function RoadmapPage() {
                         <ul className="space-y-0.5">
                           {["CSSLP (Advanced)", "Practical DevSecOps", "OWASP Testing Guide"].map((c, i) => (
                             <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <BookOpen className="w-3 h-3 text-violet-500 shrink-0" />{c}
+                              <BookOpen className="w-3 h-3 text-violet-500 shrink-0" /><CertLink name={c} />
                             </li>
                           ))}
                         </ul>
@@ -492,7 +626,7 @@ export default function RoadmapPage() {
                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "الأدوات" : "Common Tools"}</p>
                         <div className="flex flex-wrap gap-1">
                           {["Autopsy", "FTK Imager", "Volatility", "KAPE"].map((t, i) => (
-                            <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-white border border-orange-200 text-orange-700 font-medium">{t}</span>
+                            <ToolBadge key={i} name={t} className="border-orange-200 text-orange-700 px-2 py-0.5" />
                           ))}
                         </div>
                       </div>
