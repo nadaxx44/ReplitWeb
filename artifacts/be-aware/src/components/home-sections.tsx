@@ -356,6 +356,18 @@ export function Services() {
                   </Button>
                 </div>
               )}
+              {idx === 5 && (
+                <div className="pt-2" onClick={e => e.stopPropagation()}>
+                  <Button
+                    size="sm"
+                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                    onClick={() => setLocation("/roadmap")}
+                  >
+                    <Map className="w-3.5 h-3.5" />
+                    {language === "ar" ? "استعرض خارطة الطريق" : "Explore Roadmap"}
+                  </Button>
+                </div>
+              )}
               {idx === 4 && (
                 <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
                   <Button
@@ -415,7 +427,7 @@ export function Services() {
           <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[3, 4, 7, 5].map(i => (
-              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} comingSoon={i === 5} /></motion.div>
+              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
             ))}
           </motion.div>
         </motion.div>

@@ -9,6 +9,7 @@ import KnowledgeHubPage from "@/pages/knowledge-hub";
 import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
 import SurveyPage from "@/pages/survey";
+import RoadmapPage from "@/pages/roadmap";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/question-bank" component={QuestionBankPage} />
       <Route path="/book-a-session" component={BookASessionPage} />
       <Route path="/survey" component={SurveyPage} />
+      <Route path="/roadmap" component={RoadmapPage} />
       <Route component={NotFound} />
     </Switch>
   );

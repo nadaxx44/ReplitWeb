@@ -1,0 +1,414 @@
+Update my Replit website by turning the existing "Cybersecurity Roadmap" homepage card into a live navigation card instead of "Coming Soon".
+
+Main goal:
+Create a new professional page called "Cybersecurity Roadmap" and link it from the homepage, while keeping the same visual style as the current website.
+
+Requirements:
+1. Find the existing "Cybersecurity Roadmap" card on the homepage.
+2. Remove the "Coming Soon" badge/state.
+3. Make the card clickable and link it to a new page called roadmap.html.
+4. Preserve the current design language of the website:
+   - clean modern SaaS style
+   - soft colors
+   - rounded corners
+   - subtle shadows
+   - card-based layout
+   - responsive design
+5. Do not break any existing sections or styling.
+
+Create a new page: roadmap.html
+
+The roadmap page should include the following structured content and sections:
+
+==================================================
+PAGE TITLE
+Cybersecurity Roadmap 2.0
+==================================================
+
+HERO SECTION
+Title:
+Cybersecurity Roadmap 2.0
+
+Subtitle:
+A comprehensive guide to building cybersecurity knowledge, practical skills, certifications, and career direction.
+
+Intro paragraph:
+Cybersecurity is not just about hacking or tools. It is a complete ecosystem that combines skills, tools, certifications, practical experience, and career direction. This roadmap should present cybersecurity as a structured professional journey, aligned with both modern practical learning paths and the Saudi Cybersecurity Workforce Framework (SCyWF).
+
+==================================================
+SECTION 1: PHASE 0 – DIGITAL FOUNDATION
+Title:
+Phase 0: Digital Foundation (IT Fundamentals)
+
+Intro text:
+Before specializing in cybersecurity, users must understand the environment they are protecting. The core principle is: you cannot protect what you do not understand.
+
+Create cards or subsections for:
+1. Networking
+   Include:
+   - TCP/IP
+   - DNS
+   - DHCP
+   - HTTP / HTTPS
+   - Subnetting
+   - Ports and Protocols
+   Beginner tools:
+   - Wireshark
+   - Nmap
+
+2. Operating Systems
+   Include:
+   - Linux: files, permissions, services, terminal
+   - Windows: administration basics, Active Directory, users and groups, policies
+
+3. Programming and Automation
+   Include:
+   - Python
+   - Bash
+   - PowerShell
+   Purpose:
+   - automate tasks
+   - analyze data
+   - speed up investigations
+   - build simple useful tools
+
+4. Virtualization and Labs
+   Include:
+   - VMware
+   - VirtualBox
+
+5. Information Security Fundamentals
+   Include:
+   - CIA Triad
+   - Authentication vs Authorization
+   - Risk vs Threat vs Vulnerability
+   - Defense in Depth
+   - Least Privilege
+
+==================================================
+SECTION 2: CORE TRACKS
+Title:
+Core Cybersecurity Tracks
+
+Create visually separate blocks/cards for each track.
+
+TRACK 1: Blue Team
+Description:
+Focuses on protecting systems, monitoring events, detecting threats, and responding to incidents. This is one of the best entry points for beginners because it combines practical understanding with daily security operations.
+
+What users will learn:
+- SOC
+- Log Analysis
+- Threat Detection
+- Incident Response
+- Vulnerability Management
+- Alert Triage
+- Use Cases and Detection Rules
+
+Common tools:
+- Splunk
+- QRadar
+- EDR / XDR
+- Wireshark
+- IDS / IPS
+- Firewall
+- Threat Intelligence Portals
+
+Required skills:
+- analytical thinking
+- networking knowledge
+- reading logs and correlating events
+- working under pressure
+- incident reporting
+- understanding MITRE ATT&CK
+
+Suggested certifications:
+Beginner:
+- ISC2 CC
+- CompTIA Security+
+
+Intermediate:
+- CompTIA CySA+
+- GSEC
+
+Advanced:
+- GCIH
+- Specialized SIEM / DFIR / Threat Hunting certifications
+
+Example job roles:
+- SOC Analyst
+- Security Analyst
+- Incident Responder
+- Threat Hunter
+- DFIR Analyst
+
+Suggested projects:
+- analyze logs for a simulated incident
+- create SIEM use cases
+- build a basic lab with Windows + Linux + Sysmon
+- write a full incident report
+- perform a vulnerability review and remediation plan
+
+TRACK 2: Red Team
+Description:
+Focuses on simulating attackers and identifying vulnerabilities before they are exploited. Suitable for people who enjoy challenge, creativity, and deep system analysis.
+
+What users will learn:
+- Penetration Testing
+- Web Application Security
+- Vulnerability Assessment
+- Exploitation Basics
+- Privilege Escalation
+- Active Directory Attacks
+- Social Engineering
+- Red Teaming
+
+Common tools:
+- Kali Linux
+- Burp Suite
+- Metasploit
+- Nmap
+- OWASP ZAP
+- BloodHound
+- Hashcat
+
+Required skills:
+- offensive mindset
+- scripting and programming
+- understanding protocols and systems
+- technical reporting
+- documenting vulnerabilities and proving impact
+
+Suggested certifications:
+Beginner:
+- eJPT
+
+Intermediate:
+- PNPT
+- GPEN
+
+Advanced:
+- OSCP
+- OSCE or equivalent advanced certifications
+
+Example roles:
+- Penetration Tester
+- Ethical Hacker
+- Red Team Operator
+- Vulnerability Assessor
+- Adversary Simulation Specialist
+
+Suggested projects:
+- TryHackMe lab
+- Hack The Box challenges
+- professional pentest report
+- test a web app against OWASP Top 10
+- internal Active Directory lab scenario
+
+Professional note:
+Include a subtle note that CEH may help when required by HR or compliance, but it is not always the strongest option in practical depth compared to paths like eJPT or OSCP.
+
+TRACK 3: GRC
+Description:
+This track represents the governance and management side of cybersecurity. It focuses on risk, policies, compliance, governance, and audit. It is especially important in Saudi Arabia because of strong regulatory focus.
+
+What users will learn:
+- Cybersecurity Governance
+- Risk Assessment and Risk Treatment
+- Policy and Procedure Development
+- Compliance Management
+- Audit and Control Testing
+- Maturity Assessment
+- Control Mapping
+
+Frameworks and references:
+- NCA Frameworks and Controls
+- SAMA Cyber Security Framework
+- PDPL
+- ISO/IEC 27001
+- ISO/IEC 27002
+- NIST CSF / Risk Concepts
+
+Common tools:
+- Excel / Risk Register
+- GRC Platforms
+- Power BI
+- Policy Libraries
+- Audit Working Papers
+- Compliance Dashboards
+
+Required skills:
+- analytical thinking
+- policy writing
+- understanding regulatory requirements
+- executive reporting
+- stakeholder management
+- communication with leadership
+
+Suggested certifications:
+Beginner / Transition:
+- ISO 27001 Foundation
+
+Intermediate:
+- CISA
+- ISO 27001 Lead Implementer
+- ISO 27001 Lead Auditor
+
+Advanced:
+- CISM
+- CRISC
+
+Example roles:
+- GRC Analyst
+- Compliance Officer
+- Information Security Auditor
+- Cyber Risk Specialist
+- Information Security Manager
+
+Suggested projects:
+- build a Risk Register
+- conduct a Gap Assessment
+- write an information security policy
+- build a Compliance Matrix
+- map ISO with NCA and SAMA
+- prepare a board-level security report
+
+==================================================
+SECTION 3: COMPLEMENTARY AND ADVANCED TRACKS
+Title:
+Complementary and Advanced Tracks
+
+Create cards for:
+
+1. Cloud Security
+Focus:
+- AWS
+- Azure
+- GCP
+Topics:
+- IAM
+- Logging and Monitoring
+- Cloud Misconfigurations
+- Shared Responsibility Model
+- Container and Kubernetes Security
+Suggested certifications:
+- AWS Security Specialty
+- Azure Security Engineer Associate
+- CCSP for advanced levels
+
+2. Application Security
+Focus:
+- OWASP Top 10
+- Secure SDLC
+- Code Review
+- DevSecOps
+- API Security
+Suggested paths:
+- CSSLP for advanced levels
+- practical DevSecOps learning
+- OWASP Testing Guide as a key reference
+
+3. Digital Forensics and DFIR
+Focus:
+- digital evidence collection
+- file and device analysis
+- timeline analysis
+- malware triage
+- incident investigation
+Common tools:
+- Autopsy
+- FTK Imager
+- Volatility
+- KAPE
+
+==================================================
+SECTION 4: ESSENTIAL CONCEPTS AND FRAMEWORKS
+Title:
+Essential Concepts and Frameworks
+
+Create compact cards for:
+- MITRE ATT&CK
+  Description: understand attacker tactics and techniques and improve detection and response coverage
+- Zero Trust
+  Description: never trust by default, continuously verify identity and context
+- Kill Chain
+  Description: understand stages of attack and align defense across the attack lifecycle
+- Cryptography Basics
+  Include:
+  - Hashing
+  - Salting
+  - PKI
+  - Symmetric vs Asymmetric Encryption
+- Threat Modeling
+  Description: especially important in AppSec and Security Architecture
+- Detection Engineering
+  Description: highly important for modern Blue Team operations
+
+==================================================
+SECTION 5: LEARNING AND PRACTICE RESOURCES
+Title:
+Learning and Practice Resources
+
+Subsection:
+Hands-on Platforms
+Include:
+- TryHackMe: great for beginners
+- Hack The Box: suitable for intermediate and advanced learners
+- Blue Team Labs Online: useful for blue team path
+- picoCTF: good starting point for educational challenges
+
+Subsection:
+Methodology and Reference Sources
+Include:
+- SCyWF: for cybersecurity job requirements in Saudi Arabia
+- NCA Regulatory Documents
+- SAMA Rulebook / CSF
+- OWASP
+- MITRE ATT&CK
+
+Subsection:
+Bug Bounty
+Include:
+- HackerOne
+- Bugcrowd
+
+Important guidance note:
+Do not present Bug Bounty as a starting point. Add a note that users should enter Bug Bounty only after building a strong foundation in web security, reporting, and responsible disclosure principles.
+
+==================================================
+SECTION 6: LEARNING JOURNEY
+Title:
+Suggested Learning Journey
+
+Create a step-by-step timeline or roadmap UI:
+Step 1: Learn IT fundamentals
+Step 2: Understand networking and operating systems
+Step 3: Learn cybersecurity fundamentals
+Step 4: Choose a specialization track
+Step 5: Build hands-on labs and projects
+Step 6: Study frameworks and real-world tools
+Step 7: Earn certifications
+Step 8: Build a portfolio and practical experience
+
+==================================================
+SECTION 7: PAGE FEATURES
+Add:
+- a responsive hero section
+- a clean section navigation if useful
+- visually consistent cards
+- icons where appropriate
+- a “Back to Home” button
+- polished spacing and typography
+- responsive design for desktop and mobile
+
+==================================================
+TECHNICAL REQUIREMENTS
+- Reuse existing CSS structure if possible
+- If the project uses a shared stylesheet, extend it cleanly
+- Use semantic HTML
+- Keep code maintainable
+- Do not remove existing homepage sections
+- Make sure the homepage card links correctly to roadmap.html
+- Ensure the final result looks production-ready
+
+If there is an existing component structure, follow it instead of rewriting the whole site.
