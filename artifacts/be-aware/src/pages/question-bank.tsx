@@ -72,7 +72,7 @@ export default function QuestionBankPage() {
   const ar = language === "ar";
 
   const [screen, setScreen] = useState<Screen>("builder");
-  const [testName, setTestName] = useState("");
+  const [userName, setUserName] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("Easy");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [testQuestions, setTestQuestions] = useState<Question[]>([]);
@@ -100,7 +100,7 @@ export default function QuestionBankPage() {
   };
 
   const buildTest = () => {
-    if (totalSelected === 0) return;
+    if (totalSelected === 0 || userName.trim() === "") return;
     const questions: Question[] = [];
     CATEGORIES.forEach(c => {
       const n = counts[c.key] || 0;
@@ -149,7 +149,7 @@ export default function QuestionBankPage() {
               ar={ar} isRtl={isRtl}
               difficulty={difficulty} onDifficultyChange={handleDifficultyChange}
               counts={counts} onCount={handleCount}
-              testName={testName} onTestName={setTestName}
+              userName={userName} onUserName={setUserName}
               totalSelected={totalSelected}
               onBuild={buildTest}
               onBack={() => setLocation("/")}
@@ -159,7 +159,7 @@ export default function QuestionBankPage() {
             <TestScreen
               key="test"
               ar={ar} isRtl={isRtl}
-              testName={testName || (ar ? "اختباري المخصص" : "My Custom Test")}
+              testName={userName.trim() || (ar ? "المتقدم" : "Candidate")}
               difficulty={difficulty}
               questions={testQuestions}
               currentIdx={currentIdx}
@@ -176,14 +176,14 @@ export default function QuestionBankPage() {
             <ResultsScreen
               key="results"
               ar={ar} isRtl={isRtl}
-              testName={testName || (ar ? "اختباري المخصص" : "My Custom Test")}
+              userName={userName.trim() || (ar ? "المتقدم" : "Candidate")}
               difficulty={difficulty}
               questions={testQuestions}
               answers={answers}
               score={score} pct={pct}
               catBreakdown={catBreakdown}
               onRetry={() => { setScreen("test"); setAnswers({}); setSubmitted(false); setCurrentIdx(0); }}
-              onNew={() => { setScreen("builder"); setCounts({}); setTestName(""); }}
+              onNew={() => { setScreen("builder"); setCounts({}); setUserName(""); }}
               onHome={() => setLocation("/")}
             />
           )}
@@ -194,11 +194,11 @@ export default function QuestionBankPage() {
 }
 
 /* ── BUILDER SCREEN ── */
-function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCount, testName, onTestName, totalSelected, onBuild, onBack }: {
+function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
   ar: boolean; isRtl: boolean;
   difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void;
   counts: Record<string, number>; onCount: (cat: string, delta: number) => void;
-  testName: string; onTestName: (v: string) => void;
+  userName: string; onUserName: (v: string) => void;
   totalSelected: number; onBuild: () => void; onBack: () => void;
 }) {
   return (
@@ -224,17 +224,27 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
         </p>
       </motion.div>
 
-      {/* Test Name */}
+      {/* Your Name (required) */}
       <motion.div variants={fadeUp} className="mb-8">
-        <label className="block text-sm font-semibold text-slate-700 mb-2">
-          {ar ? "اسم الاختبار (اختياري)" : "Test Name (optional)"}
+        <label className="block text-sm font-semibold text-slate-700 mb-1">
+          {ar ? "اسمك" : "Your Name"} <span className="text-red-500">*</span>
         </label>
+        <p className="text-xs text-slate-400 mb-2">
+          {ar ? "مطلوب لتسجيل نتيجتك" : "Required to record your result"}
+        </p>
         <Input
-          value={testName}
-          onChange={e => onTestName(e.target.value)}
-          placeholder={ar ? "مثال: اختبار أساسيات الأمن السيبراني" : "e.g. Cybersecurity Fundamentals Review"}
-          className="max-w-lg bg-white border-slate-200 rounded-2xl h-12 text-base focus:border-[#0F4C81]"
+          value={userName}
+          onChange={e => onUserName(e.target.value)}
+          placeholder={ar ? "أدخل اسمك الكامل" : "Enter your full name"}
+          className={`max-w-lg bg-white rounded-2xl h-12 text-base transition-colors ${
+            userName.trim() === ""
+              ? "border-slate-200 focus:border-[#0F4C81]"
+              : "border-green-400 focus:border-green-500"
+          }`}
         />
+        {userName.trim() === "" && (
+          <p className="text-xs text-red-400 mt-1.5">{ar ? "الاسم مطلوب للمتابعة" : "Name is required to proceed"}</p>
+        )}
       </motion.div>
 
       {/* Difficulty */}
@@ -359,7 +369,7 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
         </div>
         <Button
           onClick={onBuild}
-          disabled={totalSelected === 0}
+          disabled={totalSelected === 0 || userName.trim() === ""}
           className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-12 font-bold shadow-lg disabled:opacity-40 hover:-translate-y-0.5 transition-all"
         >
           {ar ? "ابدأ الاختبار" : "Start Test"}
@@ -564,8 +574,8 @@ function TestScreen({ ar, isRtl, testName, difficulty, questions, currentIdx, on
 }
 
 /* ── RESULTS SCREEN ── */
-function ResultsScreen({ ar, isRtl, testName, difficulty, questions, answers, score, pct, catBreakdown, onRetry, onNew, onHome }: {
-  ar: boolean; isRtl: boolean; testName: string; difficulty: Difficulty;
+function ResultsScreen({ ar, isRtl, userName, difficulty, questions, answers, score, pct, catBreakdown, onRetry, onNew, onHome }: {
+  ar: boolean; isRtl: boolean; userName: string; difficulty: Difficulty;
   questions: Question[]; answers: Record<number, string>;
   score: number; pct: number;
   catBreakdown: Record<string, { total: number; correct: number }>;
@@ -591,7 +601,8 @@ function ResultsScreen({ ar, isRtl, testName, difficulty, questions, answers, sc
       <Card className="rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/8 overflow-hidden mb-8">
         <div className="bg-gradient-to-br from-[#0F4C81] to-indigo-700 px-8 py-10 text-center text-white">
           <div className="text-5xl mb-3">{grade.icon}</div>
-          <h1 className="text-3xl font-black font-display mb-1">{testName}</h1>
+          <p className="text-white/60 text-sm font-medium mb-1">{ar ? "المتقدم" : "Candidate"}</p>
+          <h1 className="text-3xl font-black font-display mb-1">{userName}</h1>
           <span className={`text-xs font-semibold px-3 py-1 rounded-full ${diffColor[difficulty]} mt-2 inline-block`}>
             {ar ? DIFFICULTIES.find(d => d.key === difficulty)?.labelAr : difficulty}
           </span>
