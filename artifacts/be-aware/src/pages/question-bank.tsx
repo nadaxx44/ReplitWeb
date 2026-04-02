@@ -47,8 +47,11 @@ const DIFFICULTIES: { key: Difficulty; label: string; labelAr: string; color: st
   { key: "Expert", label: "Expert", labelAr: "خبير",  color: "text-violet-600", activeBg: "bg-violet-600 text-white" },
 ];
 
+const DIFFICULTY_ORDER: Difficulty[] = ["Easy", "Medium", "Hard", "Expert"];
+
 function getAvailable(category: string, difficulty: Difficulty) {
-  return allQuestions.filter(q => q.category === category && q.difficulty === difficulty);
+  const included = DIFFICULTY_ORDER.slice(0, DIFFICULTY_ORDER.indexOf(difficulty) + 1);
+  return allQuestions.filter(q => q.category === category && included.includes(q.difficulty as Difficulty));
 }
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -255,7 +258,9 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
           ))}
         </div>
         <p className="text-xs text-slate-400 mt-2">
-          {ar ? "* سيتم إعادة ضبط عدد الأسئلة عند تغيير المستوى" : "* Changing difficulty resets selected question counts"}
+          {ar
+            ? "* كل مستوى يشمل أسئلة المستويات الأسهل منه — مستوى الخبير يشمل جميع الأسئلة"
+            : "* Each level includes all questions from easier levels — Expert includes all questions"}
         </p>
       </motion.div>
 
