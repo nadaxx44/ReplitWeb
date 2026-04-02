@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAuth, useUser } from "@clerk/react";
 
 interface NavLink {
   href: string;
@@ -16,6 +17,9 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const { isSignedIn, isLoaded, signOut } = useAuth();
+  const { user } = useUser();
+  const ar = language === "ar";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -123,19 +127,48 @@ export function Navbar() {
               <Globe className="w-4 h-4" />
               {t.nav.toggleLang}
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => setLocation("/book-a-session")}
-              className="rounded-full px-5 border-[#0F4C81] text-[#0F4C81] hover:bg-blue-50 font-semibold transition-all"
-            >
-              {language === "ar" ? "احجز جلسة" : "Book a Session"}
-            </Button>
-            <Button
-              onClick={() => setLocation("/question-bank")}
-              className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:from-[#0d3d68] hover:to-indigo-700 text-white rounded-full px-6 shadow-md shadow-[#0F4C81]/20 hover:shadow-lg hover:shadow-[#0F4C81]/30 transition-all"
-            >
-              {t.nav.quiz}
-            </Button>
+            {isLoaded && isSignedIn ? (
+              <>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100">
+                  <div className="w-6 h-6 rounded-full bg-[#0F4C81] flex items-center justify-center">
+                    {user?.imageUrl ? (
+                      <img src={user.imageUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
+                    ) : (
+                      <User className="w-3.5 h-3.5 text-white" />
+                    )}
+                  </div>
+                  <span className="text-sm font-semibold text-[#0F4C81] max-w-[120px] truncate">
+                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => signOut(() => setLocation("/"))}
+                  className="text-slate-500 hover:text-red-500 hover:bg-red-50 flex items-center gap-1.5 rounded-full"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="text-xs font-medium">{ar ? "خروج" : "Sign out"}</span>
+                </Button>
+              </>
+            ) : isLoaded ? (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation("/sign-in")}
+                  className="rounded-full px-5 border-[#0F4C81] text-[#0F4C81] hover:bg-blue-50 font-semibold transition-all flex items-center gap-2"
+                >
+                  <LogIn className="w-4 h-4" />
+                  {ar ? "تسجيل الدخول" : "Sign In"}
+                </Button>
+                <Button
+                  onClick={() => setLocation("/question-bank")}
+                  className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:from-[#0d3d68] hover:to-indigo-700 text-white rounded-full px-6 shadow-md shadow-[#0F4C81]/20 hover:shadow-lg hover:shadow-[#0F4C81]/30 transition-all"
+                >
+                  {t.nav.quiz}
+                </Button>
+              </>
+            ) : null}
           </div>
 
           <button
@@ -171,13 +204,40 @@ export function Navbar() {
             )
           )}
           <div className="flex flex-col gap-2 pt-4 border-t border-slate-100">
-            <Button
-              variant="outline"
-              onClick={() => { setMobileMenuOpen(false); setLocation("/book-a-session"); }}
-              className="w-full rounded-full border-[#0F4C81] text-[#0F4C81] font-semibold"
-            >
-              {language === "ar" ? "احجز جلسة" : "Book a Session"}
-            </Button>
+            {isLoaded && isSignedIn ? (
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-blue-50 border border-blue-100">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0">
+                    {user?.imageUrl ? (
+                      <img src={user.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />
+                    ) : (
+                      <User className="w-4 h-4 text-white" />
+                    )}
+                  </div>
+                  <span className="text-sm font-semibold text-[#0F4C81] truncate max-w-[140px]">
+                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => { setMobileMenuOpen(false); signOut(() => setLocation("/")); }}
+                  className="text-red-500 hover:bg-red-50 flex items-center gap-1 text-xs"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  {ar ? "خروج" : "Sign out"}
+                </Button>
+              </div>
+            ) : isLoaded ? (
+              <Button
+                variant="outline"
+                onClick={() => { setMobileMenuOpen(false); setLocation("/sign-in"); }}
+                className="w-full rounded-full border-[#0F4C81] text-[#0F4C81] font-semibold flex items-center justify-center gap-2"
+              >
+                <LogIn className="w-4 h-4" />
+                {ar ? "تسجيل الدخول" : "Sign In"}
+              </Button>
+            ) : null}
             <div className="flex items-center justify-between gap-2">
               <Button variant="outline" onClick={toggleLang} className="flex items-center gap-2 border-slate-200 text-slate-600 flex-1">
                 <Globe className="w-4 h-4" />

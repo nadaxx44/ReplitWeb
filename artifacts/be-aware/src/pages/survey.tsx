@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -277,6 +278,16 @@ export default function SurveyPage() {
       setStep(s => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
+      const overallScore = Math.round(getOverallScore() * 10) / 10;
+      const domainScores = s.categories.reduce((acc: Record<string, number>, _c, i) => {
+        acc[i] = Math.round(getCategoryScore(i) * 10) / 10;
+        return acc;
+      }, {});
+      api.saveSurveyResponse({
+        answers,
+        overallScore: Math.round(overallScore * 100),
+        domainScores,
+      }).catch(() => {});
       setPhase("results");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

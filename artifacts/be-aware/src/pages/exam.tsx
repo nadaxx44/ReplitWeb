@@ -2,7 +2,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
+import { useUser } from "@clerk/react";
 import { Layout } from "@/components/layout";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { examQuestions } from "@/data/exam-questions";
 import { CheckCircle, XCircle, ArrowRight, ArrowLeft, RotateCcw, Trophy, Home } from "lucide-react";
@@ -28,6 +30,7 @@ export default function ExamPage() {
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
   const [, setLocation] = useLocation();
+  const { user } = useUser();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(Array(TOTAL).fill(null));
@@ -49,6 +52,11 @@ export default function ExamPage() {
     setAnswers(newAnswers);
 
     if (isLast) {
+      const finalAnswers = [...newAnswers];
+      const finalScore = examQuestions.filter((q, i) => finalAnswers[i] === q.correctIndex).length;
+      const finalPct = Math.round((finalScore / TOTAL) * 100);
+      const userName = user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "User";
+      api.saveQuizResult({ userName, score: finalScore, total: TOTAL, percentage: finalPct }).catch(() => {});
       setShowResults(true);
     } else {
       setCurrentIndex(currentIndex + 1);

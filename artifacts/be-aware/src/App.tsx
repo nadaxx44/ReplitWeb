@@ -1,8 +1,11 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/lib/i18n";
+import { ClerkProvider, useClerk } from "@clerk/react";
+import { ProtectedRoute } from "@/components/protected-route";
 import Home from "@/pages/home";
 import ExamPage from "@/pages/exam";
 import KnowledgeHubPage from "@/pages/knowledge-hub";
@@ -10,37 +13,100 @@ import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
 import SurveyPage from "@/pages/survey";
 import RoadmapPage from "@/pages/roadmap";
+import SignInPage from "@/pages/sign-in";
+import SignUpPage from "@/pages/sign-up";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
+
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+if (!clerkPubKey) {
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
+}
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || "/"
+    : path;
+}
+
+function ClerkQueryCacheInvalidator() {
+  const { addListener } = useClerk();
+  const qc = useQueryClient();
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const unsub = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+        qc.clear();
+      }
+      prevUserIdRef.current = userId;
+    });
+    return unsub;
+  }, [addListener, qc]);
+
+  return null;
+}
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/exam" component={ExamPage} />
+      <Route path="/sign-in/*?" component={SignInPage} />
+      <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/knowledge-hub" component={KnowledgeHubPage} />
-      <Route path="/question-bank" component={QuestionBankPage} />
-      <Route path="/book-a-session" component={BookASessionPage} />
-      <Route path="/survey" component={SurveyPage} />
-      <Route path="/roadmap" component={RoadmapPage} />
+      <Route path="/exam">
+        <ProtectedRoute><ExamPage /></ProtectedRoute>
+      </Route>
+      <Route path="/question-bank">
+        <ProtectedRoute><QuestionBankPage /></ProtectedRoute>
+      </Route>
+      <Route path="/book-a-session">
+        <ProtectedRoute><BookASessionPage /></ProtectedRoute>
+      </Route>
+      <Route path="/survey">
+        <ProtectedRoute><SurveyPage /></ProtectedRoute>
+      </Route>
+      <Route path="/roadmap">
+        <ProtectedRoute><RoadmapPage /></ProtectedRoute>
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
 }
 
+function AppWithClerk() {
+  const [, setLocation] = useLocation();
+
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl || undefined}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <QueryClientProvider client={queryClient}>
+        <ClerkQueryCacheInvalidator />
+        <TooltipProvider>
+          <LanguageProvider>
+            <Router />
+            <Toaster />
+          </LanguageProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
+  );
+}
+
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <LanguageProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </LanguageProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <WouterRouter base={basePath}>
+      <AppWithClerk />
+    </WouterRouter>
   );
 }
 

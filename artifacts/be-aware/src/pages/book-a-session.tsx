@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -108,7 +109,19 @@ export default function BookASessionPage() {
     booking.name.trim() !== "" && /\S+@\S+\.\S+/.test(booking.email),
   ];
 
-  const submit = () => setStep(3);
+  const submit = () => {
+    const selectedService = booking.serviceIdx !== null ? services[booking.serviceIdx] : null;
+    api.saveBooking({
+      name: booking.name,
+      email: booking.email,
+      phone: booking.phone || undefined,
+      service: selectedService?.title || undefined,
+      date: booking.date ? booking.date.toISOString().split("T")[0] : "",
+      time: booking.time || "",
+      notes: booking.notes || undefined,
+    }).catch(() => {});
+    setStep(3);
+  };
 
   const selectedService = booking.serviceIdx !== null ? services[booking.serviceIdx] : null;
 

@@ -1,7 +1,8 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -168,7 +169,17 @@ export default function QuestionBankPage() {
               onAnswer={handleAnswer}
               submitted={submitted}
               onSubmit={submitTest}
-              onResults={() => setScreen("results")}
+              onResults={() => {
+                api.saveAssessmentResult({
+                  userName: userName.trim() || (ar ? "المتقدم" : "Candidate"),
+                  difficulty,
+                  score,
+                  total: testQuestions.length,
+                  percentage: pct,
+                  categoryBreakdown: catBreakdown,
+                }).catch(() => {});
+                setScreen("results");
+              }}
               onBack={() => setScreen("builder")}
             />
           )}

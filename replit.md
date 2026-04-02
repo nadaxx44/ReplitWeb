@@ -55,8 +55,9 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
+- App setup: `src/app.ts` — mounts Clerk proxy middleware, CORS, JSON/urlencoded parsing, `clerkMiddleware()`, routes at `/api`
+- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health`; `src/routes/records.ts` exposes CRUD for assessment results, quiz results, bookings, survey responses (all protected with `requireAuth`)
+- Auth: `@clerk/express` middleware; `requireAuth` in `src/middlewares/requireAuth.ts`; Clerk proxy at `/api/__clerk`
 - Depends on: `@workspace/db`, `@workspace/api-zod`
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
@@ -68,7 +69,7 @@ Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client insta
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
+- Tables: `assessment_results`, `quiz_results`, `bookings`, `survey_responses` (all with `user_id` Clerk ID column)
 - `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
 - Exports: `.` (pool, db, schema), `./schema` (schema only)
 
@@ -93,17 +94,34 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/be-aware` (`@workspace/be-aware`)
 
-Bilingual (Arabic/English) cybersecurity awareness website for **Nabeeh Cybersecurity** ("نبيه للأمن السيبراني") with the campaign brand "Be Aware" / كن نبيه.
+Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cybersecurity** ("كن نبيه") with Clerk auth, PostgreSQL record storage, and a full service suite.
 
-**Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router.
+**Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router, `@clerk/react`.
+
+**Auth**: Clerk authentication. Home (`/`) and Knowledge Hub (`/knowledge-hub`) are publicly accessible. All other service pages require login and redirect to `/sign-in`. The Navbar shows user name + sign-out when authenticated, or a Sign In button when not.
+
+**Protected routes**: `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap`
+
+**Record saving**: Each protected service saves its results to the PostgreSQL DB via the API server:
+- Assessment Hub results → `assessment_results` table
+- Quiz/Exam results → `quiz_results` table
+- Bookings → `bookings` table
+- Survey responses → `survey_responses` table
 
 **Key files**:
+- `src/App.tsx` — ClerkProvider, route setup, protected route wrapping
+- `src/components/protected-route.tsx` — auth guard component (redirects to /sign-in)
+- `src/pages/sign-in.tsx` / `sign-up.tsx` — Clerk auth pages with BeAware branding
+- `src/lib/api.ts` — API client utility (saves records to `/api/records/*`)
 - `src/lib/i18n.tsx` — all bilingual content (EN + AR), language context with RTL/LTR toggle
-- `src/components/home-sections.tsx` — all homepage section components (Hero, Services, AwarenessLibrary, About, etc.)
-- `src/pages/home.tsx` — homepage layout (Hero → Features → Stats → Services → Library → KnowledgeHub → About → Contact)
-- `src/pages/exam.tsx` — dedicated Interactive Quiz page
-- `src/pages/knowledge-hub.tsx` — Knowledge Hub page
-- `src/components/layout.tsx` — site layout with Navbar and Footer
+- `src/components/home-sections.tsx` — all homepage section components
+- `src/pages/home.tsx` — homepage layout
+- `src/pages/exam.tsx` — Interactive Quiz page (saves quiz results)
+- `src/pages/question-bank.tsx` — Assessment Hub (saves assessment results)
+- `src/pages/book-a-session.tsx` — booking flow (saves bookings)
+- `src/pages/survey.tsx` — maturity survey (saves survey responses)
+- `src/pages/knowledge-hub.tsx` — Knowledge Hub (public, no login)
+- `src/components/layout.tsx` — site layout with auth-aware Navbar and Footer
 - `public/images/` — cybersecurity images
 
 **Design**: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Roboto Condensed + Cairo/Tajawal fonts.
