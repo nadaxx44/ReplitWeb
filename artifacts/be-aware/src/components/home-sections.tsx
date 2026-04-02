@@ -1250,22 +1250,11 @@ export function RegulatoryReferences() {
                   {reg.frameworksLabel}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {body.frameworks.map((fw) => {
-                    const url = FRAMEWORK_LINKS[fw];
-                    return url ? (
-                      <button
-                        key={fw}
-                        onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge} hover:opacity-75 active:scale-95 transition-all cursor-pointer underline underline-offset-2`}
-                      >
-                        {fw}
-                      </button>
-                    ) : (
-                      <span key={fw} className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge}`}>
-                        {fw}
-                      </span>
-                    );
-                  })}
+                  {body.frameworks.map((fw) => (
+                    <span key={fw} className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge}`}>
+                      {fw}
+                    </span>
+                  ))}
                 </div>
               </div>
 
