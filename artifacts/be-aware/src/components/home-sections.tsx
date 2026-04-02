@@ -27,24 +27,35 @@ import {
 } from "lucide-react";
 
 const FRAMEWORK_LINKS: Record<string, string> = {
-  "NCA ECC":                           "https://nca.gov.sa/en/pages/ecc",
-  "CCC":                               "https://nca.gov.sa/en/pages/ccc",
-  "OTCC":                              "https://nca.gov.sa/en/pages/otcc",
-  "DCC":                               "https://nca.gov.sa/en/pages/dcc",
-  "SAMA CSF":                          "https://www.sama.gov.sa/en-US/RulesInstructions/BankingRules/Cyber_Security_Framework.pdf",
-  "Third Party Risk Mgmt":             "https://www.sama.gov.sa",
-  "Fraud Risk Controls":               "https://www.sama.gov.sa",
-  "PDPL":                              "https://sdaia.gov.sa/en/SDAIA/about/Pages/PersonalDataProtection.aspx",
+  // NCA
+  "NCA ECC":                              "https://nca.gov.sa/en/pages/ecc",
+  "CCC":                                  "https://nca.gov.sa/en/pages/ccc",
+  "OTCC":                                 "https://nca.gov.sa/en/pages/otcc",
+  "DCC":                                  "https://nca.gov.sa/en/pages/dcc",
+  // SAMA
+  "SAMA CSF":                             "https://www.sama.gov.sa/en-US/RulesInstructions/BankingRules/Cyber_Security_Framework.pdf",
+  "Third Party Risk Mgmt":                "https://www.sama.gov.sa",
+  "Fraud Risk Controls":                  "https://www.sama.gov.sa",
+  // SDAIA
+  "PDPL":                                 "https://sdaia.gov.sa/en/SDAIA/about/Pages/PersonalDataProtection.aspx",
+  "National Data Governance Policies":    "https://sdaia.gov.sa",
+  "سياسات حوكمة البيانات الوطنية":       "https://sdaia.gov.sa",
+  // CST
   "Cloud Computing Regulatory Framework": "https://www.cst.gov.sa/en/regulations/Pages/CloudComputingRegulatory.aspx",
-  "ICT Regulations":                   "https://www.cst.gov.sa",
-  "ISO/IEC 27001":                     "https://www.iso.org/standard/27001",
-  "ISO/IEC 27002":                     "https://www.iso.org/standard/75652.html",
-  "ISO/IEC 27701":                     "https://www.iso.org/standard/71670.html",
-  "NIST CSF":                          "https://www.nist.gov/cyberframework",
-  "NIST SP 800-53":                    "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
-  "Risk Management Framework (RMF)":   "https://csrc.nist.gov/projects/risk-management/about-rmf",
-  "CIS Critical Security Controls v8": "https://www.cisecurity.org/controls/v8",
-  "CIS Benchmarks":                    "https://www.cisecurity.org/cis-benchmarks",
+  "ICT Regulations":                      "https://www.cst.gov.sa",
+  "Service Provider Security Requirements": "https://www.cst.gov.sa",
+  "متطلبات أمن مزودي الخدمة":            "https://www.cst.gov.sa",
+  // ISO
+  "ISO/IEC 27001":                        "https://www.iso.org/standard/27001",
+  "ISO/IEC 27002":                        "https://www.iso.org/standard/75652.html",
+  "ISO/IEC 27701":                        "https://www.iso.org/standard/71670.html",
+  // NIST
+  "NIST CSF":                             "https://www.nist.gov/cyberframework",
+  "NIST SP 800-53":                       "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+  "Risk Management Framework (RMF)":      "https://csrc.nist.gov/projects/risk-management/about-rmf",
+  // CIS
+  "CIS Critical Security Controls v8":    "https://www.cisecurity.org/controls/v8",
+  "CIS Benchmarks":                       "https://www.cisecurity.org/cis-benchmarks",
 };
 
 const fadeUpVariant = {
@@ -1239,18 +1250,22 @@ export function RegulatoryReferences() {
                   {reg.frameworksLabel}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {body.frameworks.map((fw) =>
-                    FRAMEWORK_LINKS[fw] ? (
-                      <a key={fw} href={FRAMEWORK_LINKS[fw]} target="_blank" rel="noopener noreferrer"
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge} hover:opacity-75 transition-opacity underline underline-offset-2`}>
+                  {body.frameworks.map((fw) => {
+                    const url = FRAMEWORK_LINKS[fw];
+                    return url ? (
+                      <button
+                        key={fw}
+                        onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge} hover:opacity-75 active:scale-95 transition-all cursor-pointer underline underline-offset-2`}
+                      >
                         {fw}
-                      </a>
+                      </button>
                     ) : (
                       <span key={fw} className={`text-xs font-semibold px-2.5 py-1 rounded-full ${body.badge}`}>
                         {fw}
                       </span>
-                    )
-                  )}
+                    );
+                  })}
                 </div>
               </div>
 
