@@ -104,9 +104,16 @@ const translations = {
         },
         {
           title: "Penetration Testing & Vulnerability Assessment",
-          short: "Identify vulnerabilities through real-world attack simulations.",
-          desc: "We conduct real-world attack simulations to discover and remediate security vulnerabilities before they are exploited, strengthening protection across systems and applications.",
-          points: ["Web & mobile application testing", "Network testing", "Internal & external assessments", "Vulnerability Scanning"],
+          short: "Uncover real security gaps before attackers do — across web, mobile, and networks.",
+          desc: "Our certified professionals simulate real-world cyberattacks on your systems, applications, and networks to identify security weaknesses before malicious actors can exploit them. Every engagement concludes with a prioritised findings report and clear remediation guidance.",
+          points: [
+            "Web & mobile application penetration testing",
+            "Internal & external network assessments",
+            "Social engineering & phishing simulations",
+            "API security testing",
+            "Vulnerability scanning & risk scoring",
+            "Detailed remediation & retesting reports",
+          ],
         },
         {
           title: "Cybersecurity Awareness",
@@ -685,9 +692,16 @@ const translations = {
         },
         {
           title: "اختبار الاختراق وتقييم الثغرات",
-          short: "اكتشف الثغرات من خلال محاكاة هجمات واقعية.",
-          desc: "نقوم بمحاكاة هجمات واقعية لاكتشاف الثغرات الأمنية ومعالجتها قبل أن يتم استغلالها، مما يعزز مستوى الحماية في الأنظمة والتطبيقات.",
-          points: ["اختبار تطبيقات الويب والموبايل", "اختبار الشبكات", "الاختبارات الداخلية والخارجية", "فحص الثغرات"],
+          short: "اكتشف الثغرات الأمنية الحقيقية قبل المهاجمين — في الويب والموبايل والشبكات.",
+          desc: "يحاكي خبراؤنا المعتمدون هجمات إلكترونية واقعية على أنظمتك وتطبيقاتك وشبكاتك لكشف الثغرات الأمنية قبل أن يستغلها المهاجمون. تنتهي كل عملية بتقرير مفصّل للنتائج وإرشادات واضحة للمعالجة.",
+          points: [
+            "اختبار اختراق تطبيقات الويب والموبايل",
+            "اختبارات الشبكات الداخلية والخارجية",
+            "محاكاة الهندسة الاجتماعية والتصيد الاحتيالي",
+            "اختبار أمان واجهات برمجة التطبيقات (API)",
+            "فحص الثغرات وتقييم المخاطر",
+            "تقارير معالجة ومتابعة مفصّلة",
+          ],
         },
         {
           title: "التوعية بالأمن السيبراني",

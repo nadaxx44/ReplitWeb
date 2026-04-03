@@ -278,7 +278,7 @@ const SERVICE_COLORS = [
   { bg: "bg-emerald-50 border-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", hover: "group-hover:border-emerald-300 group-hover:shadow-emerald-100" },
 ];
 
-const REQUIRES_LOGIN = new Set([0, 1, 4, 5, 7]);
+const REQUIRES_LOGIN = new Set([0, 1, 2, 4, 5, 7]);
 
 export function Services() {
   const { t, language, isRtl } = useLanguage();
@@ -372,7 +372,7 @@ export function Services() {
                   </li>
                 ))}
               </ul>
-              {(idx === 0 || idx === 1 || idx === 7) && (
+              {(idx === 0 || idx === 1 || idx === 2 || idx === 7) && (
                 <div className="pt-2" onClick={e => e.stopPropagation()}>
                   <Button
                     size="sm"
