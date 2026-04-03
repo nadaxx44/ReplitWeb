@@ -9,6 +9,7 @@ export interface ExamQuestion {
   options: ExamOption[];
   correctIndex: number;
   explanation: string;
+  explanationAr: string;
 }
 
 export const examQuestions: ExamQuestion[] = [
@@ -23,6 +24,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Cybersecurity focuses on protecting digital systems and data from attacks.",
+    explanationAr: "يركز الأمن السيبراني على حماية الأنظمة الرقمية والبيانات من الهجمات والتهديدات.",
   },
   {
     en: "What does the CIA Triad represent?",
@@ -35,6 +37,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "The CIA Triad defines the three core pillars of information security.",
+    explanationAr: "يعرّف مثلث CIA الأعمدة الثلاثة الأساسية لأمن المعلومات: السرية وسلامة البيانات والتوافر.",
   },
   {
     en: "What is confidentiality in cybersecurity?",
@@ -47,6 +50,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Confidentiality ensures only authorized users can access sensitive information.",
+    explanationAr: "تضمن السرية وصول المعلومات الحساسة للمستخدمين المصرح لهم فقط دون غيرهم.",
   },
   {
     en: "What is integrity in cybersecurity?",
@@ -59,6 +63,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Integrity ensures data remains accurate and unchanged.",
+    explanationAr: "تضمن سلامة البيانات بقاءها دقيقة وغير معدّلة من قِبل أطراف غير مصرح لها.",
   },
   {
     en: "What is availability in cybersecurity?",
@@ -71,6 +76,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Availability ensures systems and data are accessible to authorized users.",
+    explanationAr: "يضمن التوافر إمكانية وصول المستخدمين المصرح لهم إلى الأنظمة والبيانات في الوقت المناسب.",
   },
   {
     en: "What is a cybersecurity threat?",
@@ -83,6 +89,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "A threat is anything that can exploit a vulnerability.",
+    explanationAr: "التهديد هو أي عامل أو حدث يمكنه استغلال ثغرة أمنية والتسبب في ضرر.",
   },
   {
     en: "What is a vulnerability?",
@@ -95,6 +102,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Vulnerabilities are weaknesses that attackers can exploit.",
+    explanationAr: "الثغرات هي نقاط ضعف في الأنظمة أو البرامج يمكن للمهاجمين استغلالها للوصول غير المصرح به.",
   },
   {
     en: "What is malware?",
@@ -107,6 +115,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 2,
     explanation: "Malware is harmful software created to damage or disrupt systems.",
+    explanationAr: "البرمجيات الخبيثة هي برامج ضارة تُصمَّم خصيصاً لإتلاف الأنظمة أو سرقة البيانات أو تعطيل العمليات.",
   },
   {
     en: "What is phishing?",
@@ -119,6 +128,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Phishing tricks users into revealing sensitive information.",
+    explanationAr: "التصيد الاحتيالي هجوم يخدع المستخدمين للكشف عن بيانات حساسة ككلمات المرور أو معلومات بطاقات الائتمان.",
   },
   {
     en: "What is Multi-Factor Authentication (MFA)?",
@@ -131,6 +141,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "MFA adds extra layers of identity verification.",
+    explanationAr: "يضيف MFA طبقات إضافية من التحقق كالرمز المرسل عبر الهاتف أو البصمة، مما يجعل الاختراق أصعب.",
   },
   {
     en: "What is a firewall?",
@@ -143,6 +154,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Firewalls filter and control network traffic.",
+    explanationAr: "جدار الحماية هو جهاز أمني يراقب حركة الشبكة الواردة والصادرة ويتحكم فيها وفق قواعد محددة.",
   },
   {
     en: "What is ransomware?",
@@ -155,6 +167,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Ransomware locks data and demands payment to restore access.",
+    explanationAr: "برنامج الفدية يشفّر بيانات الضحية ويطلب دفع مبلغ مالي مقابل فك التشفير واستعادة الوصول.",
   },
   {
     en: "What is antivirus software?",
@@ -167,6 +180,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 2,
     explanation: "Antivirus tools detect and remove malicious software.",
+    explanationAr: "تكتشف برامج مكافحة الفيروسات البرمجيات الخبيثة وتزيلها لحماية الجهاز والبيانات.",
   },
   {
     en: "What is a security policy?",
@@ -179,6 +193,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Security policies guide how organizations protect their assets.",
+    explanationAr: "السياسات الأمنية وثائق رسمية توجّه كيفية حماية المؤسسات لأصولها ومعلوماتها.",
   },
   {
     en: "What is data encryption?",
@@ -191,6 +206,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 1,
     explanation: "Encryption protects data by making it unreadable without a key.",
+    explanationAr: "يحمي التشفير البيانات بتحويلها إلى صيغة مشفّرة غير مقروءة بدون مفتاح فك التشفير الصحيح.",
   },
   {
     en: "What is Defense in Depth?",
@@ -203,6 +219,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Defense in Depth uses layered security to reduce risk.",
+    explanationAr: "يعتمد الدفاع المتعمق على طبقات أمنية متعددة بحيث إذا اخترق المهاجم طبقة واجه الطبقة التالية.",
   },
   {
     en: "What is network segmentation?",
@@ -215,6 +232,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Segmentation limits attacker movement inside networks.",
+    explanationAr: "يُقيّد تقسيم الشبكة حركة المهاجمين داخلها، مما يحدّ من انتشار الاختراق.",
   },
   {
     en: "What is the principle of least privilege?",
@@ -227,6 +245,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Least privilege minimizes risk by limiting access rights.",
+    explanationAr: "يقلل مبدأ الحد الأدنى من المخاطر بمنح كل مستخدم الصلاحيات الضرورية لعمله فقط.",
   },
   {
     en: "What is authentication?",
@@ -239,6 +258,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Authentication confirms a user's identity.",
+    explanationAr: "المصادقة هي عملية التحقق من هوية المستخدم قبل السماح له بالوصول إلى النظام.",
   },
   {
     en: "What is authorization?",
@@ -251,6 +271,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Authorization determines what a user is allowed to access.",
+    explanationAr: "التفويض يحدد ما يُسمح لكل مستخدم بالوصول إليه أو القيام به بعد إثبات هويته.",
   },
   {
     en: "What is security hardening?",
@@ -263,6 +284,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Hardening strengthens systems by reducing attack surfaces.",
+    explanationAr: "تصليب الأمان يعزّز الأنظمة بتقليل نقاط الضعف عبر ضبط الإعدادات وإزالة الخدمات غير الضرورية.",
   },
   {
     en: "What is patch management?",
@@ -275,6 +297,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Patch management fixes security flaws in software.",
+    explanationAr: "تعالج إدارة التحديثات الثغرات الأمنية في البرامج عبر تطبيق التصحيحات والتحديثات بانتظام.",
   },
   {
     en: "What is endpoint security?",
@@ -287,6 +310,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Endpoint security protects laptops, phones, and other devices.",
+    explanationAr: "يحمي أمان نقاط النهاية الأجهزة المتصلة بالشبكة كالحواسيب المحمولة والهواتف من التهديدات.",
   },
   {
     en: "What is Identity and Access Management (IAM)?",
@@ -299,6 +323,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "IAM ensures the right users have the right access.",
+    explanationAr: "تضمن إدارة الهوية والوصول حصول المستخدمين الصحيحين على الصلاحيات المناسبة للموارد الصحيحة.",
   },
   {
     en: "What is data classification?",
@@ -311,6 +336,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Classification helps apply proper security controls.",
+    explanationAr: "يساعد تصنيف البيانات في تطبيق الضوابط الأمنية المناسبة لكل فئة بحسب درجة حساسيتها.",
   },
   {
     en: "What is security awareness?",
@@ -323,6 +349,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Awareness training reduces human-related security incidents.",
+    explanationAr: "تقلل التوعية الأمنية من الحوادث المرتبطة بالخطأ البشري من خلال تدريب المستخدمين على التعرف على التهديدات.",
   },
   {
     en: "What is a brute-force attack?",
@@ -335,6 +362,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Brute-force attacks try many password combinations to gain access.",
+    explanationAr: "يجرب هجوم القوة الغاشمة تركيبات كثيرة من كلمات المرور تلقائياً حتى الوصول إلى الصحيحة.",
   },
   {
     en: "What is a security control?",
@@ -347,6 +375,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Security controls protect systems from threats.",
+    explanationAr: "الضوابط الأمنية هي إجراءات أو تقنيات أو سياسات تُطبَّق للحماية من التهديدات وتقليل المخاطر.",
   },
   {
     en: "What is a digital certificate?",
@@ -359,6 +388,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Digital certificates authenticate users and systems online.",
+    explanationAr: "الشهادات الرقمية وثائق إلكترونية تصادق على هوية المستخدمين والأنظمة عبر الإنترنت.",
   },
   {
     en: "What is a security baseline?",
@@ -371,6 +401,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Baselines define the minimum acceptable security level.",
+    explanationAr: "خط الأساس الأمني يحدد الحد الأدنى المقبول من إعدادات الأمان التي يجب أن تلتزم بها الأنظمة.",
   },
   {
     en: "What is Zero Trust Architecture?",
@@ -383,6 +414,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Zero Trust assumes no user or device is trusted by default.",
+    explanationAr: "تفترض الثقة الصفرية أن لا مستخدم أو جهاز موثوق به افتراضياً، وتتحقق من كل طلب وصول.",
   },
   {
     en: "What is threat modeling?",
@@ -395,6 +427,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Threat modeling identifies risks early in system development.",
+    explanationAr: "نمذجة التهديدات تحدد المخاطر مبكراً في مرحلة التصميم لمعالجتها قبل بناء النظام.",
   },
   {
     en: "What is attack surface?",
@@ -407,6 +440,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "A larger attack surface increases risk.",
+    explanationAr: "سطح الهجوم يشمل جميع نقاط الدخول المحتملة للمهاجمين؛ كلما كبر زادت المخاطر.",
   },
   {
     en: "What is security architecture?",
@@ -419,6 +453,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Security architecture defines how controls are structured.",
+    explanationAr: "بنية الأمان تحدد كيفية هيكلة وتنظيم الضوابط الأمنية داخل الأنظمة والبنية التحتية.",
   },
   {
     en: "What is cryptographic key management?",
@@ -431,6 +466,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Key management ensures encryption keys remain protected.",
+    explanationAr: "إدارة المفاتيح تضمن حماية مفاتيح التشفير طوال دورة حياتها لمنع الوصول غير المصرح به.",
   },
   {
     en: "What is DevSecOps?",
@@ -443,6 +479,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "DevSecOps embeds security throughout the development lifecycle.",
+    explanationAr: "يدمج DevSecOps الأمن في جميع مراحل دورة تطوير البرامج بدلاً من إضافته في النهاية.",
   },
   {
     en: "What is a risk-based security approach?",
@@ -455,6 +492,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Risk-based approaches focus resources on the highest risks.",
+    explanationAr: "يركز النهج القائم على المخاطر الموارد الأمنية على التهديدات الأعلى احتمالاً وتأثيراً.",
   },
   {
     en: "What is a security maturity model?",
@@ -467,6 +505,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Maturity models assess how advanced an organization's security is.",
+    explanationAr: "نماذج النضج تقيّم مستوى تطور الأمن في المؤسسة وتحدد مسار التحسين المستمر.",
   },
   {
     en: "What is attack detection?",
@@ -479,6 +518,7 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Attack detection identifies suspicious or harmful activity.",
+    explanationAr: "اكتشاف الهجمات يحدد الأنشطة المشبوهة أو الضارة داخل الأنظمة لاتخاذ الإجراء المناسب.",
   },
   {
     en: "What is security monitoring?",
@@ -491,5 +531,6 @@ export const examQuestions: ExamQuestion[] = [
     ],
     correctIndex: 0,
     explanation: "Security monitoring helps detect threats early.",
+    explanationAr: "مراقبة الأمن تراقب الأنظمة باستمرار للكشف المبكر عن التهديدات قبل أن تتسبب في أضرار.",
   },
 ];
