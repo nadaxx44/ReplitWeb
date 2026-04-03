@@ -329,13 +329,15 @@ export function Services() {
       );
     }
 
-    const isPageCard = idx === 0 || idx === 1;
+    const isPageCard = idx === 0 || idx === 1 || idx === 2;
 
     const handleCardClick = () => {
       if (idx === 0) {
         setLocation("/consulting");
       } else if (idx === 1) {
         setLocation("/vciso");
+      } else if (idx === 2) {
+        setLocation("/vapt");
       } else {
         setExpanded(isOpen ? null : idx);
       }

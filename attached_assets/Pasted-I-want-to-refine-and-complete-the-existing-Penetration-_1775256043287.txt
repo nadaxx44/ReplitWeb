@@ -1,0 +1,226 @@
+I want to refine and complete the existing "Penetration Testing & Vulnerability Assessment" service card and detailed service page so they are accurate, professional, and aligned with a cybersecurity specialist perspective.
+
+Important:
+- Keep the current website design, color palette, typography, spacing, card style, and overall layout.
+- Do not redesign the homepage or service page structure.
+- Keep the same global header, navbar, layout wrapper, and footer as the other pages.
+- Preserve responsiveness for desktop and mobile.
+- Support Arabic RTL and English properly.
+- Keep the same interaction pattern already used for other service cards and service pages.
+
+PART 1 — UPDATE THE HOMEPAGE CARD
+
+Update the card content to the following:
+
+English:
+Title:
+Penetration Testing & Vulnerability Assessment
+
+Description:
+Identify, validate, and prioritize exploitable security weaknesses across applications, networks, APIs, and exposed environments.
+
+Preview List:
+- Web application testing
+- Mobile application testing
+- Internal & external network assessment
+- API security testing
+- Vulnerability assessment
+- Remediation & retesting
+
+Arabic:
+Title:
+اختبار الاختراق وتقييم الثغرات
+
+Description:
+نحدد ونؤكد ونرتب الثغرات الأمنية القابلة للاستغلال عبر التطبيقات والشبكات وواجهات API والبيئات المعرضة للهجوم.
+
+Preview List:
+- اختبار تطبيقات الويب
+- اختبار تطبيقات الجوال
+- تقييم الشبكات الداخلية والخارجية
+- اختبار أمن الواجهات البرمجية
+- تقييم الثغرات
+- المعالجة وإعادة الاختبار
+
+Card behavior:
+- Keep the same premium expandable card interaction used on the homepage
+- On hover, reveal the preview list inside the card
+- Make the entire card clickable
+- Clicking the card should navigate to the detailed VAPT service page
+- Remove duplicate “Learn more” links if they still exist
+- Keep the arrow icon as a visual cue
+
+PART 2 — COMPLETE THE DETAILED SERVICE PAGE
+
+Update the detailed service page for "Penetration Testing & Vulnerability Assessment" so it becomes more complete and professionally structured.
+
+Page title:
+Penetration Testing & Vulnerability Assessment
+Arabic title:
+اختبار الاختراق وتقييم الثغرات
+
+Use the same service page layout pattern already used for Cybersecurity Consulting and Virtual CISO.
+
+Add or update the following sections:
+
+1) Hero Section
+EN:
+We identify and validate security weaknesses before attackers do — through real-world attack simulations and actionable remediation guidance across applications, networks, APIs, and exposed environments.
+
+AR:
+نقوم باكتشاف وتأكيد نقاط الضعف الأمنية قبل استغلالها من قبل المهاجمين، من خلال محاكاة هجمات واقعية وتقديم إرشادات عملية للمعالجة عبر التطبيقات والشبكات وواجهات API والبيئات المعرضة للهجوم.
+
+2) Overview
+EN:
+Our penetration testing and vulnerability assessment services help organizations identify exploitable weaknesses, validate real attack paths, and prioritize remediation based on technical risk and business impact.
+
+AR:
+تساعد خدمات اختبار الاختراق وتقييم الثغرات الجهات على اكتشاف الثغرات القابلة للاستغلال، والتحقق من مسارات الهجوم الفعلية، وترتيب المعالجة حسب المخاطر التقنية وتأثيرها على الأعمال.
+
+3) Core Services
+Create content blocks/cards/accordion sections for:
+- Web Application Penetration Testing
+- Mobile Application Penetration Testing
+- Internal Network Penetration Testing
+- External Network Penetration Testing
+- API Security Testing
+- Vulnerability Assessment
+- Remediation Validation & Retesting
+
+For each item, add a short description and key points.
+
+4) Engagement Models
+Add a dedicated section for:
+- Black Box Testing
+- Gray Box Testing
+- White Box Testing
+
+Arabic:
+- الاختبار بالصندوق الأسود
+- الاختبار بالصندوق الرمادي
+- الاختبار بالصندوق الأبيض
+
+Add short explanations for each.
+
+5) Access Mode
+Add a section for:
+- Authenticated Testing
+- Unauthenticated Testing
+
+Arabic:
+- اختبار موثق
+- اختبار غير موثق
+
+Add short explanations for each.
+
+6) Rules of Engagement / Scope Definition
+Add a professional section covering:
+- In-scope assets
+- Out-of-scope assets
+- Testing windows
+- Communication points
+- Escalation process
+- Authorization and safety controls
+
+Arabic:
+- الأصول المشمولة
+- الأصول المستثناة
+- أوقات الاختبار
+- نقاط التواصل
+- آلية التصعيد
+- ضوابط التفويض والسلامة
+
+7) Severity Methodology
+Add a section explaining:
+- Findings are classified using a severity model such as CVSS
+- Risk levels include Critical, High, Medium, and Low
+
+Arabic:
+- يتم تصنيف النتائج باستخدام منهجية مثل CVSS
+- مستويات الخطورة: حرج، مرتفع، متوسط، منخفض
+
+8) Reporting Deliverables
+Create a clear deliverables section including:
+- Executive Summary Report
+- Technical Findings Report
+- Risk Severity Classification
+- Remediation Recommendations
+- Retest Validation Report
+
+Arabic:
+- ملخص تنفيذي
+- تقرير فني تفصيلي
+- تصنيف شدة المخاطر
+- توصيات المعالجة
+- تقرير التحقق بعد إعادة الاختبار
+
+9) Optional Add-ons
+Add a section titled:
+Optional Add-ons
+Arabic:
+خدمات إضافية اختيارية
+
+Include:
+- Social Engineering Assessment
+- Phishing Simulation
+- Wireless Security Testing
+- External Attack Surface Review
+- Cloud Security Configuration Review
+
+Arabic:
+- تقييم الهندسة الاجتماعية
+- محاكاة التصيد الاحتيالي
+- اختبار أمن الشبكات اللاسلكية
+- مراجعة السطح الخارجي للهجوم
+- مراجعة إعدادات أمن السحابة
+
+Make sure these are clearly presented as optional add-ons, not mandatory core VAPT scope.
+
+10) Post-Assessment Support
+Add a section for:
+- Remediation workshop
+- Findings clarification session
+- Retesting and closure validation
+
+Arabic:
+- ورشة معالجة الثغرات
+- جلسة شرح النتائج
+- إعادة الاختبار والتحقق من الإغلاق
+
+11) Business Value
+EN:
+- Identify exploitable weaknesses early
+- Reduce the likelihood of compromise
+- Improve technical and regulatory readiness
+- Support risk-based remediation
+- Strengthen overall security posture
+
+AR:
+- اكتشاف الثغرات القابلة للاستغلال مبكرًا
+- تقليل احتمالية الاختراق
+- تحسين الجاهزية التقنية والتنظيمية
+- دعم المعالجة المبنية على المخاطر
+- تعزيز الوضع الأمني العام
+
+12) Final CTA
+Keep the existing “Book a Session” behavior:
+- If the page already has a booking section, scroll to it
+- If booking uses an external link, preserve it
+- Do not change the current booking functionality
+
+CTA text:
+EN:
+Book a consultation session to define your testing scope and assess your security exposure before attackers do.
+
+AR:
+احجز جلسة استشارية الآن لتحديد نطاق الاختبار وتقييم مدى تعرض بيئتك الأمنية قبل استغلالها من قبل المهاجمين.
+
+TECHNICAL REQUIREMENTS
+- Reuse the same layout wrapper as other service pages
+- Reuse shared components if the project supports components
+- Preserve the existing routing/navigation
+- Keep the page fully responsive
+- Ensure Arabic RTL displays correctly
+- Maintain consistency with the existing service pages
+- Do not redesign unrelated pages
+- Keep the implementation clean and reusable

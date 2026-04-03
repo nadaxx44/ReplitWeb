@@ -18,6 +18,7 @@ import SignUpPage from "@/pages/sign-up";
 import NotFound from "@/pages/not-found";
 import ConsultingPage from "@/pages/consulting";
 import VCISOPage from "@/pages/vciso";
+import VAPTPage from "@/pages/vapt";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,7 @@ function Router() {
       </Route>
       <Route path="/consulting" component={ConsultingPage} />
       <Route path="/vciso" component={VCISOPage} />
+      <Route path="/vapt" component={VAPTPage} />
       <Route component={NotFound} />
     </Switch>
   );
