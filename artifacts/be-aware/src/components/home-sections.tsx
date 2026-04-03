@@ -329,10 +329,18 @@ export function Services() {
       );
     }
 
+    const handleCardClick = () => {
+      if (idx === 0) {
+        setLocation("/consulting");
+      } else {
+        setExpanded(isOpen ? null : idx);
+      }
+    };
+
     return (
       <Card
         className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
-        onClick={() => setExpanded(isOpen ? null : idx)}
+        onClick={handleCardClick}
       >
         <CardContent className="p-6 flex flex-col gap-4 h-full">
           <div className="flex items-start justify-between gap-3">
@@ -346,8 +354,8 @@ export function Services() {
                   {ar ? "يتطلب تسجيل الدخول" : "Sign in required"}
                 </span>
               )}
-              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
-                <ChevronRight className="w-4 h-4" />
+              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${idx === 0 ? colors.accent + " text-white" : isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
+                {idx === 0 ? <ArrowRight className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </div>
             </div>
           </div>
@@ -355,6 +363,11 @@ export function Services() {
             <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
           </div>
+          {idx === 0 && (
+            <p className="text-xs text-blue-600 font-semibold">
+              {ar ? "اعرف المزيد ←" : "Learn more →"}
+            </p>
+          )}
           {isOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}

@@ -1,0 +1,216 @@
+I want you to enhance my existing cybersecurity website without changing the overall visual identity, style, or theme of the current design.
+
+Goal:
+When the user clicks on the "Cybersecurity Consulting" service card, open a dedicated detailed service page (or expandable service details section) that explains all services included under this category, while keeping the existing "Book a Session" option as the main call-to-action.
+
+Important:
+- Do NOT redesign the entire website.
+- Keep the current layout, colors, theme, and style consistent with the existing site.
+- Preserve the existing booking button at the top of the page.
+- Build the new content in a clean, professional, modern, and responsive way.
+- The page must support both Arabic and English text properly.
+- Arabic content should display RTL correctly.
+- English content should remain clear and readable.
+- Use clean spacing, good typography hierarchy, and clear section structure.
+- The result should feel like a premium cybersecurity consulting website.
+
+What I need:
+Create a detailed service page for "Cybersecurity Consulting" with the following structure:
+
+1) Hero Section
+- Title: Cybersecurity Consulting
+- Arabic title: الاستشارات في الأمن السيبراني
+- Short intro text explaining that we help organizations build secure, compliant, and resilient cybersecurity environments aligned with NCA, SAMA, ISO, and PDPL.
+- Keep the "Book a Session" button visible near the top.
+
+2) Overview Section
+Add a short professional introduction explaining the overall consulting service.
+
+English:
+We help organizations build secure, compliant, and resilient cybersecurity environments aligned with leading local and international frameworks such as NCA, SAMA, ISO, and PDPL — enabling better risk management, regulatory compliance, and informed decision-making.
+
+Arabic:
+نساعد الجهات على بناء بيئات أمن سيبراني آمنة ومتوافقة وقادرة على مواجهة التهديدات، بما يتماشى مع أبرز الأطر المحلية والعالمية مثل الهيئة الوطنية للأمن السيبراني وساما وISO ونظام حماية البيانات الشخصية، مما يدعم إدارة المخاطر واتخاذ القرار والامتثال التنظيمي.
+
+3) Services Included Section
+Create separate content blocks/cards/accordion sections for each service below. Each service should have:
+- English title
+- Arabic title
+- Short description
+- Bullet points for scope
+- A clean professional presentation
+- Optional icon if it matches the current style
+
+Service 1:
+Title EN: Governance, Risk & Compliance (GRC)
+Title AR: الحوكمة والمخاطر والالتزام
+Description EN:
+We establish a structured cybersecurity governance model that aligns security with business objectives and regulatory requirements.
+Description AR:
+نقوم ببناء نموذج حوكمة سيبرانية متكامل يربط الأمن السيبراني بأهداف الأعمال ومتطلبات الامتثال.
+Scope:
+- Governance structure
+- Roles & responsibilities (RACI)
+- Security policies framework
+- Compliance alignment
+
+Service 2:
+Title EN: Policy & Procedure Development
+Title AR: تطوير السياسات والإجراءات
+Description EN:
+We design and develop comprehensive cybersecurity policies, standards, and procedures aligned with regulatory requirements and industry best practices.
+Description AR:
+نقوم بإعداد وتطوير السياسات والمعايير والإجراءات الأمنية بما يتوافق مع الأنظمة والتشريعات وأفضل الممارسات.
+Scope:
+- Information Security Policy
+- Access Control Policy
+- Incident Response Procedures
+- Business Continuity & DR
+
+Service 3:
+Title EN: Gap Assessment & Compliance Review
+Title AR: تقييم الفجوات والامتثال
+Description EN:
+We assess your current cybersecurity posture against regulatory frameworks and identify gaps with actionable remediation plans.
+Description AR:
+نقوم بتقييم الوضع الحالي للأمن السيبراني مقارنةً بالمتطلبات التنظيمية وتحديد الفجوات مع خطة معالجة واضحة.
+Scope:
+- NCA ECC assessment
+- SAMA CSF assessment
+- ISO 27001 gap analysis
+- Compliance scoring
+
+Service 4:
+Title EN: Cyber Risk Management
+Title AR: إدارة المخاطر السيبرانية
+Description EN:
+We identify, assess, and manage cybersecurity risks to reduce potential impact on business operations.
+Description AR:
+نقوم بتحديد وتقييم وإدارة المخاطر السيبرانية لتقليل تأثيرها على الأعمال.
+Scope:
+- Risk Register
+- Risk Assessment
+- Risk Treatment Plans
+- KRIs & KPIs
+
+Service 5:
+Title EN: Compliance & Audit Support
+Title AR: دعم الالتزام والتدقيق
+Description EN:
+We prepare organizations for internal and external audits by ensuring readiness, documentation, and evidence availability.
+Description AR:
+نساعد الجهات على الاستعداد لعمليات التدقيق الداخلي والخارجي من خلال تجهيز الأدلة والوثائق وضمان الجاهزية.
+Scope:
+- Audit readiness
+- Evidence preparation
+- Internal audit support
+- Regulatory reporting
+
+Service 6:
+Title EN: Framework Implementation
+Title AR: تطبيق الأطر والمعايير
+Description EN:
+We implement cybersecurity frameworks and standards to establish a fully operational and compliant security program.
+Description AR:
+نقوم بتطبيق أطر ومعايير الأمن السيبراني لبناء برنامج أمني متكامل وفعال.
+Scope:
+- ISO 27001 implementation (ISMS)
+- NCA framework alignment
+- SAMA CSF implementation
+- Control implementation
+
+Service 7:
+Title EN: Cybersecurity Maturity Assessment (CMMI-Based)
+Title AR: تقييم نضج الأمن السيبراني
+Description EN:
+We assess your cybersecurity maturity level and provide a structured roadmap to improve from current to target maturity.
+Description AR:
+نقوم بتقييم مستوى نضج الأمن السيبراني وتقديم خارطة طريق واضحة للانتقال إلى مستوى أعلى.
+Scope:
+- Maturity assessment
+- Gap analysis
+- Maturity roadmap (1–3 years)
+- Target maturity definition
+
+Service 8:
+Title EN: Third-Party Risk Management
+Title AR: إدارة مخاطر الأطراف الخارجية
+Description EN:
+We assess and manage cybersecurity risks related to vendors and third parties to ensure secure external integrations.
+Description AR:
+نقوم بتقييم وإدارة مخاطر الأمن السيبراني المرتبطة بالأطراف الخارجية لضمان تكامل آمن.
+Scope:
+- Vendor risk assessment
+- Third-party compliance
+- Security questionnaires
+- Contractual security requirements
+
+4) Methodology Section
+Add a section titled:
+English: Our Approach
+Arabic: منهجية العمل
+
+English content:
+We follow a structured approach to ensure measurable and sustainable cybersecurity outcomes:
+1. Assess (Current State & Gaps)
+2. Design (Framework & Policies)
+3. Implement (Controls & Processes)
+4. Monitor (KPIs & Risk Tracking)
+5. Improve (Continuous Enhancement)
+
+Arabic content:
+نتبع منهجية منظمة لضمان تحقيق نتائج فعالة ومستدامة:
+1. التقييم (الوضع الحالي والفجوات)
+2. التصميم (الأطر والسياسات)
+3. التطبيق (الضوابط والإجراءات)
+4. المتابعة (المؤشرات والمخاطر)
+5. التحسين المستمر
+
+5) Value Section
+Add a section showing the business value of the service.
+
+English:
+- Reduced cybersecurity risks
+- Improved regulatory compliance
+- Better executive visibility
+- Stronger security posture
+- Structured decision-making
+
+Arabic:
+- تقليل المخاطر السيبرانية
+- تحسين الامتثال التنظيمي
+- وضوح أكبر للإدارة العليا
+- تعزيز مستوى الأمن
+- دعم اتخاذ القرار
+
+6) Final CTA Section
+At the bottom of the page, add a final strong CTA that links or scrolls to the existing booking section.
+
+Title EN: Book a Session
+Title AR: احجز جلسة
+Text EN:
+Book a consultation session to assess your cybersecurity posture and define your roadmap toward compliance and maturity.
+Text AR:
+احجز جلسة استشارية الآن لتقييم وضعك الحالي في الأمن السيبراني وتحديد خارطة الطريق نحو الامتثال والنضج.
+
+CTA button behavior:
+- If there is already a booking section on the page, scroll smoothly to it.
+- If booking is handled externally, keep the existing booking link.
+- Do not remove or replace the current booking functionality.
+
+Technical requirements:
+- Make it fully responsive for desktop and mobile.
+- Maintain accessibility and readable spacing.
+- Support Arabic RTL layout correctly.
+- Use reusable components if the project structure allows.
+- Use semantic HTML.
+- Keep code clean and organized.
+- Do not break the existing homepage.
+- If the site uses React, build this as a reusable page/component.
+- If the site uses plain HTML/CSS/JS, implement it using the current structure and style patterns.
+
+Navigation behavior:
+- When clicking the Cybersecurity Consulting card, route to the detailed page or open the detailed section cleanly.
+- Make sure the user can easily return to the main services page if needed.
+
+Please implement this directly in the current project structure and preserve the current design language.

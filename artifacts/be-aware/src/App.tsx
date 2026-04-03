@@ -16,6 +16,7 @@ import RoadmapPage from "@/pages/roadmap";
 import SignInPage from "@/pages/sign-in";
 import SignUpPage from "@/pages/sign-up";
 import NotFound from "@/pages/not-found";
+import ConsultingPage from "@/pages/consulting";
 
 const queryClient = new QueryClient();
 
@@ -74,6 +75,7 @@ function Router() {
       <Route path="/roadmap">
         <ProtectedRoute><RoadmapPage /></ProtectedRoute>
       </Route>
+      <Route path="/consulting" component={ConsultingPage} />
       <Route component={NotFound} />
     </Switch>
   );
