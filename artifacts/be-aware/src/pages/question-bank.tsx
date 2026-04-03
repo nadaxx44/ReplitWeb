@@ -631,17 +631,33 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                   {answers[q.id] === q.correct
                     ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
                     : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <p className={`text-sm font-bold ${answers[q.id] === q.correct ? "text-green-800" : "text-red-700"}`}>
                       {answers[q.id] === q.correct
                         ? (ar ? "إجابة صحيحة!" : "Correct!")
                         : (ar ? "إجابة خاطئة" : "Incorrect")}
                     </p>
-                    {answers[q.id] !== q.correct && (
-                      <p className="text-xs text-red-600 mt-1">
-                        {ar ? "الإجابة الصحيحة: " : "Correct answer: "}<strong>{q.correct}</strong>
-                      </p>
-                    )}
+                    {answers[q.id] !== q.correct && (() => {
+                      const fullText = q.options[q.correct as keyof typeof q.options] || "";
+                      const parts = fullText.split(" / ");
+                      const enText = parts[0]?.trim() || fullText;
+                      const arText = parts[1]?.trim() || "";
+                      return (
+                        <div className="mt-2 space-y-1">
+                          <p className="text-xs font-semibold text-red-600">
+                            {ar ? "الإجابة الصحيحة:" : "Correct answer:"}
+                          </p>
+                          <p className="text-sm font-bold text-slate-800">
+                            {ar ? (arText || enText) : enText}
+                          </p>
+                          {((ar && enText) || (!ar && arText)) && (
+                            <p className="text-xs text-slate-500">
+                              {ar ? enText : arText}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </motion.div>
               )}
