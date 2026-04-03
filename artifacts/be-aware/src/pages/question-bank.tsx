@@ -642,6 +642,8 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                       const parts = fullText.split(" / ");
                       const enText = parts[0]?.trim() || fullText;
                       const arText = parts[1]?.trim() || "";
+                      const explanation = ar ? ((q as any).explanationAr || (q as any).explanation) : ((q as any).explanation || (q as any).explanationAr);
+                      const explanationSecondary = ar ? (q as any).explanation : (q as any).explanationAr;
                       return (
                         <div className="mt-2 space-y-1">
                           <p className="text-xs font-semibold text-red-600">
@@ -654,6 +656,17 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                             <p className="text-xs text-slate-500">
                               {ar ? enText : arText}
                             </p>
+                          )}
+                          {explanation && (
+                            <div className="mt-3 pt-3 border-t border-red-200">
+                              <p className="text-xs font-semibold text-red-600 mb-1">
+                                {ar ? "السبب:" : "Why:"}
+                              </p>
+                              <p className="text-sm text-slate-700 leading-relaxed">{explanation}</p>
+                              {explanationSecondary && (
+                                <p className="text-xs text-slate-400 mt-1 leading-relaxed">{explanationSecondary}</p>
+                              )}
+                            </div>
                           )}
                         </div>
                       );
@@ -821,6 +834,48 @@ function ResultsScreen({ ar, isRtl, userName, difficulty, questions, answers, sc
           );
         })}
       </div>
+
+      {/* Wrong Answers Review */}
+      {questions.filter(q => answers[q.id] && answers[q.id] !== q.correct).length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <XCircle className="w-5 h-5 text-red-500" />
+            {ar ? "مراجعة الإجابات الخاطئة" : "Wrong Answers Review"}
+          </h2>
+          <div className="space-y-4">
+            {questions.filter(q => answers[q.id] && answers[q.id] !== q.correct).map((q, idx) => {
+              const fullText = q.options[q.correct as keyof typeof q.options] || "";
+              const parts = fullText.split(" / ");
+              const enText = parts[0]?.trim() || fullText;
+              const arText = parts[1]?.trim() || "";
+              const explanation = ar ? ((q as any).explanationAr || (q as any).explanation) : ((q as any).explanation || (q as any).explanationAr);
+              const explanationSecondary = ar ? (q as any).explanation : (q as any).explanationAr;
+              return (
+                <div key={q.id} className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                  <p className="text-xs text-slate-400 mb-1">Q{idx + 1} · {q.category}</p>
+                  <p className="text-sm font-semibold text-slate-800 mb-3">{q.question}</p>
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-red-600">{ar ? "الإجابة الصحيحة:" : "Correct answer:"}</p>
+                    <p className="text-sm font-bold text-slate-800">{ar ? (arText || enText) : enText}</p>
+                    {((ar && enText) || (!ar && arText)) && (
+                      <p className="text-xs text-slate-500">{ar ? enText : arText}</p>
+                    )}
+                    {explanation && (
+                      <div className="mt-2 pt-2 border-t border-red-200">
+                        <p className="text-xs font-semibold text-red-600 mb-1">{ar ? "السبب:" : "Why:"}</p>
+                        <p className="text-sm text-slate-700 leading-relaxed">{explanation}</p>
+                        {explanationSecondary && (
+                          <p className="text-xs text-slate-400 mt-1 leading-relaxed">{explanationSecondary}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-3 justify-center">

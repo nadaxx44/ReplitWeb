@@ -12,7 +12,9 @@
       "C": "Installing printers / تثبيت الطابعات",
       "D": "Deleting old files / حذف الملفات القديمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity is defined as protecting systems, networks, and data from cyber threats — all other options describe unrelated IT tasks.",
+    "explanationAr": "الأمن السيبراني يُعرَّف بأنه حماية الأنظمة والشبكات والبيانات من التهديدات — باقي الخيارات تصف مهام تقنية غير ذات صلة."
   },
   {
     "id": 2,
@@ -27,7 +29,9 @@
       "C": "Cyber, Internet, and Access / السيبراني، الإنترنت، والوصول",
       "D": "Confidentiality, Identity, and Authentication / السرية، الهوية، والمصادقة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The CIA Triad stands for Confidentiality, Integrity, and Availability — the three core pillars of information security.",
+    "explanationAr": "يرمز مثلث CIA إلى السرية والسلامة والتوافر، وهي الركائز الثلاث الأساسية لأمن المعلومات."
   },
   {
     "id": 3,
@@ -42,7 +46,9 @@
       "C": "Ensuring data is accurate / ضمان دقة البيانات",
       "D": "Ensuring systems are fast / ضمان سرعة الأنظمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Confidentiality means only authorized users can access information — it prevents unauthorized disclosure of sensitive data.",
+    "explanationAr": "السرية تعني ضمان وصول المعلومات للمصرح لهم فقط — وتمنع الإفصاح غير المصرح به عن البيانات الحساسة."
   },
   {
     "id": 4,
@@ -57,7 +63,9 @@
       "C": "Ensuring users are authenticated / ضمان التحقق من المستخدم",
       "D": "Ensuring network speed / ضمان سرعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Integrity ensures data remains accurate and unaltered — unauthorized modification would compromise the trustworthiness of information.",
+    "explanationAr": "سلامة البيانات تضمن بقاءها دقيقة وغير معدّلة — أي تعديل غير مصرح به يُضعف مصداقية المعلومات."
   },
   {
     "id": 5,
@@ -72,7 +80,9 @@
       "C": "Deleting unused accounts / حذف الحسابات غير المستخدمة",
       "D": "Monitoring employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Availability ensures systems and data are accessible when needed — services that are unreachable fail this principle even if secure.",
+    "explanationAr": "التوافر يضمن إمكانية الوصول إلى الأنظمة والبيانات عند الحاجة — الخدمات غير المتاحة تُخفق في هذا المبدأ حتى لو كانت آمنة."
   },
   {
     "id": 6,
@@ -87,7 +97,9 @@
       "C": "A backup system / نظام نسخ احتياطي",
       "D": "A monitoring dashboard / لوحة مراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A threat is a potential cause of an unwanted incident — it is distinct from a vulnerability (weakness) or a risk (combined likelihood and impact).",
+    "explanationAr": "التهديد هو السبب المحتمل لحادث غير مرغوب — ويختلف عن الثغرة (نقطة الضعف) أو المخاطرة (احتمال الحدوث × التأثير)."
   },
   {
     "id": 7,
@@ -102,7 +114,9 @@
       "C": "A network protocol / بروتوكول شبكة",
       "D": "A monitoring tool / أداة مراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A vulnerability is a weakness in a system that attackers can exploit — eliminating vulnerabilities reduces the overall attack surface.",
+    "explanationAr": "الثغرة هي نقطة ضعف في النظام يمكن للمهاجمين استغلالها — معالجة الثغرات يُقلل من سطح الهجوم الكلي."
   },
   {
     "id": 8,
@@ -117,7 +131,9 @@
       "C": "Data backup software / برنامج نسخ احتياطي",
       "D": "Network monitoring tool / أداة مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Malware is malicious software designed to damage or disrupt systems — it includes viruses, ransomware, spyware, and trojans.",
+    "explanationAr": "البرمجيات الخبيثة هي برامج ضارة مصممة لإتلاف الأنظمة أو تعطيلها — وتشمل الفيروسات وبرامج الفدية وبرامج التجسس وأحصنة طروادة."
   },
   {
     "id": 9,
@@ -132,7 +148,9 @@
       "C": "A backup process / عملية نسخ احتياطي",
       "D": "A network upgrade / ترقية الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Phishing is a social engineering attack that tricks users into revealing sensitive information like passwords or credit card numbers.",
+    "explanationAr": "التصيد الاحتيالي هجوم هندسة اجتماعية يخدع المستخدمين للكشف عن معلومات حساسة ككلمات المرور أو بيانات بطاقات الائتمان."
   },
   {
     "id": 10,
@@ -147,7 +165,9 @@
       "C": "Disabling user accounts / تعطيل الحسابات",
       "D": "Encrypting databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MFA requires multiple verification factors — this drastically reduces the risk of unauthorized access even if a password is stolen.",
+    "explanationAr": "يتطلب MFA أكثر من عامل تحقق — مما يُقلل بشكل كبير من خطر الوصول غير المصرح به حتى لو سُرقت كلمة المرور."
   },
   {
     "id": 11,
@@ -162,7 +182,9 @@
       "C": "A password management tool / أداة إدارة كلمات المرور",
       "D": "A software development tool / أداة تطوير برمجيات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A firewall is a network security device that monitors and filters incoming and outgoing traffic based on defined rules.",
+    "explanationAr": "جدار الحماية هو جهاز أمني يراقب ويصفي حركة الشبكة الواردة والصادرة وفق قواعد محددة مسبقًا."
   },
   {
     "id": 12,
@@ -177,7 +199,9 @@
       "C": "A security policy / سياسة أمنية",
       "D": "A database system / نظام قاعدة بيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Ransomware encrypts victim data and demands a ransom payment for the decryption key — making backups critical for recovery.",
+    "explanationAr": "برنامج الفدية يشفّر بيانات الضحية ويطلب دفع فدية للحصول على مفتاح فك التشفير — مما يجعل النسخ الاحتياطية ضرورية للتعافي."
   },
   {
     "id": 13,
@@ -192,7 +216,9 @@
       "C": "A password manager / مدير كلمات مرور",
       "D": "A data storage system / نظام تخزين بيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Antivirus software detects and removes malware — it scans files and processes against known threat signatures.",
+    "explanationAr": "برنامج مكافحة الفيروسات يكتشف ويزيل البرمجيات الخبيثة — عبر فحص الملفات والعمليات مقارنةً بتوقيعات التهديدات المعروفة."
   },
   {
     "id": 14,
@@ -207,7 +233,9 @@
       "C": "A network monitoring system / نظام مراقبة الشبكة",
       "D": "A type of encryption / نوع من التشفير"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security policy is a formal document defining security rules — it sets the foundation for all security controls in the organization.",
+    "explanationAr": "السياسة الأمنية وثيقة رسمية تحدد قواعد الأمن — وتُشكّل الأساس لجميع الضوابط الأمنية في المؤسسة."
   },
   {
     "id": 15,
@@ -222,7 +250,9 @@
       "C": "Compressing files / ضغط الملفات",
       "D": "Monitoring network traffic / مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption converts data into an unreadable format — without the correct key, intercepted data remains useless to attackers.",
+    "explanationAr": "التشفير يحوّل البيانات إلى صيغة غير مقروءة — وبدون المفتاح الصحيح تبقى البيانات المعترَضة عديمة الفائدة للمهاجم."
   },
   {
     "id": 16,
@@ -237,7 +267,9 @@
       "C": "Disabling external network access / تعطيل الشبكة الخارجية",
       "D": "Monitoring employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Defense in Depth uses multiple security layers — if one control fails, others still protect the system from compromise.",
+    "explanationAr": "الدفاع المتعمق يستخدم طبقات أمنية متعددة — إذا فشل ضابط واحد، تستمر الضوابط الأخرى في حماية النظام."
   },
   {
     "id": 17,
@@ -252,7 +284,9 @@
       "C": "Encrypting network traffic / تشفير حركة الشبكة",
       "D": "Deleting unused devices / حذف الأجهزة غير المستخدمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Network segmentation divides a network into isolated zones — limiting how far an attacker can move if they breach one segment.",
+    "explanationAr": "تقسيم الشبكة يُجزّئها إلى مناطق معزولة — مما يُقيّد حركة المهاجم داخل الشبكة إذا اختُرق أحد الأجزاء."
   },
   {
     "id": 18,
@@ -267,7 +301,9 @@
       "C": "All users share accounts / مشاركة الحسابات",
       "D": "Disabling authentication / تعطيل المصادقة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Least privilege grants users only the access needed for their role — reducing the damage if an account is compromised.",
+    "explanationAr": "مبدأ الحد الأدنى يمنح المستخدمين الصلاحيات اللازمة لعملهم فقط — مما يُقلل الضرر إذا تعرّض الحساب للاختراق."
   },
   {
     "id": 19,
@@ -282,7 +318,9 @@
       "C": "Encrypting data / تشفير البيانات",
       "D": "Monitoring network traffic / مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Authentication verifies who a user is — it is the first gate before granting any access to a system.",
+    "explanationAr": "المصادقة تتحقق من هوية المستخدم — وهي البوابة الأولى قبل منح أي وصول إلى النظام."
   },
   {
     "id": 20,
@@ -297,7 +335,9 @@
       "C": "Encrypting files / تشفير الملفات",
       "D": "Blocking traffic / حظر الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Authorization determines what an authenticated user is permitted to do — authentication proves identity while authorization grants rights.",
+    "explanationAr": "التفويض يحدد ما يُسمح للمستخدم المُصادَق عليه بفعله — المصادقة تُثبت الهوية بينما التفويض يمنح الحقوق."
   },
   {
     "id": 21,
@@ -312,7 +352,9 @@
       "C": "Installing printers / تثبيت الطابعات",
       "D": "Increasing network speed / زيادة سرعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security hardening reduces vulnerabilities by removing unnecessary services and applying secure configurations to systems.",
+    "explanationAr": "تصليب الأمان يُقلل الثغرات بإزالة الخدمات غير الضرورية وتطبيق إعدادات أمنية صارمة على الأنظمة."
   },
   {
     "id": 22,
@@ -327,7 +369,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Monitoring users / مراقبة المستخدمين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Patch management updates software to fix known vulnerabilities — unpatched systems are a primary target for attackers.",
+    "explanationAr": "إدارة التحديثات تُصحّح الثغرات المعروفة في البرامج — الأنظمة غير المُحدَّثة هدف رئيسي للمهاجمين."
   },
   {
     "id": 23,
@@ -342,7 +386,9 @@
       "C": "Monitoring employees / مراقبة الموظفين",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Endpoint security protects devices like laptops and phones connected to a network — endpoints are common entry points for attacks.",
+    "explanationAr": "أمان نقاط النهاية يحمي الأجهزة كالحواسيب والهواتف المتصلة بالشبكة — وهي نقاط دخول شائعة للهجمات."
   },
   {
     "id": 24,
@@ -357,7 +403,9 @@
       "C": "Managing printers / إدارة الطابعات",
       "D": "Managing backups / إدارة النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "IAM manages digital identities and access rights — ensuring the right people access the right resources at the right time.",
+    "explanationAr": "إدارة الهوية والوصول تُدير الهويات الرقمية وصلاحيات الوصول — لضمان وصول الأشخاص الصحيحين إلى الموارد الصحيحة."
   },
   {
     "id": 25,
@@ -372,7 +420,9 @@
       "C": "Encrypting all data / تشفير كل البيانات",
       "D": "Monitoring networks / مراقبة الشبكات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Data classification categorizes data by sensitivity level — enabling organizations to apply appropriate security controls per tier.",
+    "explanationAr": "تصنيف البيانات يُرتّبها حسب مستوى الحساسية — مما يُمكّن المؤسسات من تطبيق الضوابط الأمنية المناسبة لكل مستوى."
   },
   {
     "id": 26,
@@ -387,7 +437,9 @@
       "C": "Deleting files / حذف الملفات",
       "D": "Increasing internet speed / زيادة سرعة الإنترنت"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security awareness training educates employees about cyber risks — human error is the most common cause of security incidents.",
+    "explanationAr": "التوعية الأمنية تُعلّم الموظفين عن المخاطر الإلكترونية — الخطأ البشري هو السبب الأكثر شيوعًا للحوادث الأمنية."
   },
   {
     "id": 27,
@@ -402,7 +454,9 @@
       "C": "Updating systems / تحديث الأنظمة",
       "D": "Monitoring networks / مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A brute-force attack tries many password combinations automatically — strong passwords and account lockout policies mitigate this.",
+    "explanationAr": "هجوم القوة الغاشمة يُجرّب تركيبات كثيرة من كلمات المرور تلقائيًا — كلمات المرور القوية وسياسات قفل الحساب تحدّ من هذا."
   },
   {
     "id": 28,
@@ -417,7 +471,9 @@
       "C": "A database system / نظام قاعدة بيانات",
       "D": "A backup process / عملية نسخ احتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security control is any safeguard that reduces risk — controls can be technical, administrative, or physical.",
+    "explanationAr": "الضابط الأمني هو أي إجراء وقائي يُقلل المخاطر — وقد يكون تقنيًا أو إداريًا أو مادي."
   },
   {
     "id": 29,
@@ -432,7 +488,9 @@
       "C": "A database record / سجل قاعدة بيانات",
       "D": "A monitoring tool / أداة مراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A digital certificate is an electronic credential that verifies identity online — used in TLS/HTTPS to establish secure connections.",
+    "explanationAr": "الشهادة الرقمية وثيقة إلكترونية تُثبت الهوية عبر الإنترنت — تُستخدم في TLS/HTTPS لإنشاء اتصالات آمنة."
   },
   {
     "id": 30,
@@ -447,7 +505,9 @@
       "C": "Data backup system / نظام نسخ احتياطي",
       "D": "Password policy / سياسة كلمات المرور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security baseline defines minimum acceptable security settings — systems below this threshold are considered insecure.",
+    "explanationAr": "خط الأساس الأمني يحدد الحد الأدنى المقبول من إعدادات الأمن — الأنظمة التي تقل عن هذا المستوى تُعدّ غير آمنة."
   },
   {
     "id": 31,
@@ -462,7 +522,9 @@
       "C": "A network upgrade / ترقية الشبكة",
       "D": "A backup process / عملية نسخ احتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Zero Trust verifies every access request regardless of location — no user or device is trusted by default, even inside the network.",
+    "explanationAr": "الثقة الصفرية تتحقق من كل طلب وصول بغض النظر عن الموقع — لا مستخدم أو جهاز موثوق به افتراضيًا حتى داخل الشبكة."
   },
   {
     "id": 32,
@@ -477,7 +539,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting files / حذف الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat modeling identifies potential threats during design — addressing risks early is far cheaper than fixing them after deployment.",
+    "explanationAr": "نمذجة التهديدات تحدد التهديدات المحتملة أثناء التصميم — معالجة المخاطر مبكرًا أرخص بكثير من إصلاحها بعد النشر."
   },
   {
     "id": 33,
@@ -492,7 +556,9 @@
       "C": "Backup storage / تخزين النسخ الاحتياطية",
       "D": "Password policy / سياسة كلمات المرور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The attack surface includes all possible entry points for attackers — reducing it lowers the overall security risk significantly.",
+    "explanationAr": "سطح الهجوم يشمل جميع نقاط الدخول المحتملة للمهاجمين — تقليله يُخفّض المخاطر الأمنية الإجمالية بشكل ملحوظ."
   },
   {
     "id": 34,
@@ -507,7 +573,9 @@
       "C": "Database storage / تخزين قواعد البيانات",
       "D": "Monitoring users / مراقبة المستخدمين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security architecture defines how security controls are structured and integrated — a sound architecture reduces attack surface systematically.",
+    "explanationAr": "بنية الأمان تحدد كيفية هيكلة وتكامل الضوابط الأمنية — البنية السليمة تُقلص سطح الهجوم بطريقة منهجية."
   },
   {
     "id": 35,
@@ -522,7 +590,9 @@
       "C": "Deleting logs / حذف السجلات",
       "D": "Installing firewalls / تثبيت الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cryptographic key management secures the entire lifecycle of encryption keys — a compromised key undermines all encrypted data it protects.",
+    "explanationAr": "إدارة المفاتيح التشفيرية تؤمّن دورة حياة مفاتيح التشفير كاملة — المفتاح المخترق يُضعف كل البيانات المشفّرة التي يحميها."
   },
   {
     "id": 36,
@@ -537,7 +607,9 @@
       "C": "Firewall configuration / إعداد الجدار الناري",
       "D": "Backup management / إدارة النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "DevSecOps integrates security into every stage of development — catching vulnerabilities early prevents costly fixes later in production.",
+    "explanationAr": "DevSecOps يُدمج الأمن في كل مرحلة من مراحل التطوير — اكتشاف الثغرات مبكرًا يمنع التصحيحات المكلفة في مرحلة الإنتاج."
   },
   {
     "id": 37,
@@ -552,7 +624,9 @@
       "C": "Deleting logs / حذف السجلات",
       "D": "Monitoring employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A risk-based approach prioritizes security efforts by impact — it ensures limited resources are directed at the highest-value threats.",
+    "explanationAr": "النهج القائم على المخاطر يُرتّب جهود الأمن حسب التأثير — ويضمن توجيه الموارد المحدودة نحو التهديدات الأعلى قيمة."
   },
   {
     "id": 38,
@@ -567,7 +641,9 @@
       "C": "Data storage system / نظام تخزين البيانات",
       "D": "Backup process / عملية نسخ احتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security maturity model measures how advanced an organization's security capabilities are — helping identify gaps and improvement roadmaps.",
+    "explanationAr": "نموذج نضج الأمن يقيس مدى تطور قدرات الأمن في المؤسسة — مما يُساعد في تحديد الثغرات وخرائط التحسين."
   },
   {
     "id": 39,
@@ -582,7 +658,9 @@
       "C": "Installing software / تثبيت البرامج",
       "D": "Updating printers / تحديث الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Attack detection identifies malicious activity in systems — early detection minimizes damage and reduces attacker dwell time.",
+    "explanationAr": "اكتشاف الهجمات يحدد النشاط الخبيث في الأنظمة — الاكتشاف المبكر يُقلل الضرر ويُقصّر مدة بقاء المهاجم دون اكتشاف."
   },
   {
     "id": 40,
@@ -597,7 +675,9 @@
       "C": "Increasing internet speed / زيادة سرعة الإنترنت",
       "D": "Installing printers / تثبيت الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security monitoring continuously observes systems to detect threats — proactive monitoring is essential for early incident response.",
+    "explanationAr": "مراقبة الأمن ترصد الأنظمة باستمرار للكشف عن التهديدات — المراقبة الاستباقية ضرورية للاستجابة المبكرة للحوادث."
   },
   {
     "id": 41,
@@ -612,7 +692,9 @@
       "C": "Global Risk Control / التحكم العالمي بالمخاطر",
       "D": "General Regulatory Compliance / الامتثال التنظيمي العام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "GRC stands for Governance, Risk, and Compliance — three interlinked disciplines that together ensure organizations manage cyber risk effectively.",
+    "explanationAr": "GRC اختصار لـ الحوكمة والمخاطر والامتثال — ثلاثة مجالات مترابطة تضمن معًا إدارة فعّالة للمخاطر الإلكترونية."
   },
   {
     "id": 42,
@@ -627,7 +709,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Install security tools / تثبيت أدوات الأمن"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity Governance ensures security aligns with business objectives — without governance, security efforts lack direction and accountability.",
+    "explanationAr": "حوكمة الأمن السيبراني تضمن توافق الأمن مع أهداف العمل — بدون الحوكمة تفتقر جهود الأمن للاتجاه والمساءلة."
   },
   {
     "id": 43,
@@ -642,7 +726,9 @@
       "C": "Monitoring employees / مراقبة الموظفين",
       "D": "Installing firewalls / تثبيت الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Management is the process of identifying, assessing, and mitigating risks — it allows organizations to make informed security decisions.",
+    "explanationAr": "إدارة المخاطر هي عملية تحديد وتقييم ومعالجة المخاطر — تُمكّن المؤسسات من اتخاذ قرارات أمنية مستنيرة."
   },
   {
     "id": 44,
@@ -657,7 +743,9 @@
       "C": "Installing antivirus / تثبيت برنامج حماية",
       "D": "Encrypting databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Compliance means adhering to laws, regulations, and standards — non-compliance can result in legal penalties and reputational damage.",
+    "explanationAr": "الامتثال يعني الالتزام بالقوانين واللوائح والمعايير — عدم الامتثال قد يُفضي إلى عقوبات قانونية وأضرار في السمعة."
   },
   {
     "id": 45,
@@ -672,7 +760,9 @@
       "C": "A network log / سجل الشبكة",
       "D": "A monitoring system / نظام مراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Risk Register records identified risks and mitigation plans — it is the central tool for tracking and managing organizational risks.",
+    "explanationAr": "سجل المخاطر يُوثّق المخاطر المحددة وخطط معالجتها — وهو الأداة المركزية لتتبع وإدارة المخاطر المؤسسية."
   },
   {
     "id": 46,
@@ -687,7 +777,9 @@
       "C": "The number of users in a system / عدد المستخدمين",
       "D": "The network bandwidth / سعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Appetite defines how much risk an organization is willing to accept — decisions outside this threshold require additional justification.",
+    "explanationAr": "الشهية للمخاطر تحدد حجم المخاطر الذي تقبله المؤسسة — القرارات التي تتجاوز هذا الحد تستلزم مبررات إضافية."
   },
   {
     "id": 47,
@@ -702,7 +794,9 @@
       "C": "Ignoring risks / تجاهل المخاطر",
       "D": "Monitoring employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Treatment includes actions to reduce, transfer, accept, or avoid risks — selecting the right treatment depends on risk severity and cost.",
+    "explanationAr": "معالجة المخاطر تشمل إجراءات لتقليل أو نقل أو قبول أو تجنب المخاطر — اختيار المعالجة الصحيحة يعتمد على شدة المخاطر وتكلفتها."
   },
   {
     "id": 48,
@@ -717,7 +811,9 @@
       "C": "A log monitoring tool / أداة مراقبة السجلات",
       "D": "A backup system / نظام النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security policy is a high-level document defining security requirements — all other security documents derive their authority from it.",
+    "explanationAr": "السياسة الأمنية وثيقة رفيعة المستوى تحدد متطلبات الأمن — جميع الوثائق الأمنية الأخرى تستمد صلاحيتها منها."
   },
   {
     "id": 49,
@@ -732,7 +828,9 @@
       "C": "Install antivirus / تثبيت برنامج حماية",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Internal audit evaluates the effectiveness of controls and compliance — it provides independent assurance to management and the board.",
+    "explanationAr": "التدقيق الداخلي يُقيّم فعالية الضوابط والامتثال — ويُقدّم ضمانًا مستقلًا للإدارة ومجلس الإدارة."
   },
   {
     "id": 50,
@@ -747,7 +845,9 @@
       "C": "Monitoring network traffic / مراقبة الشبكة",
       "D": "Installing firewalls / تثبيت الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Third-Party Risk Management addresses risks from vendors — external partners can introduce vulnerabilities into your security chain.",
+    "explanationAr": "إدارة مخاطر الطرف الثالث تُعالج المخاطر القادمة من الموردين — الشركاء الخارجيون قد يُدخلون ثغرات في سلسلة أمانك."
   },
   {
     "id": 51,
@@ -762,7 +862,9 @@
       "C": "Encrypt network traffic / تشفير الشبكة",
       "D": "Monitor employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Risk Matrix evaluates risk by combining likelihood and impact — it helps prioritize which risks to address first.",
+    "explanationAr": "مصفوفة المخاطر تُقيّم المخاطر بدمج الاحتمالية والتأثير — تُساعد في تحديد أولويات المخاطر التي يجب معالجتها أولًا."
   },
   {
     "id": 52,
@@ -777,7 +879,9 @@
       "C": "Deleting risk records / حذف سجلات المخاطر",
       "D": "Increasing system speed / زيادة سرعة النظام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Mitigation reduces the likelihood or impact of risks — it is the most common treatment when risks exceed acceptable thresholds.",
+    "explanationAr": "تخفيف المخاطر يُقلل احتمالية أو تأثير المخاطر — وهو أكثر أساليب المعالجة شيوعًا عندما تتجاوز المخاطر الحدود المقبولة."
   },
   {
     "id": 53,
@@ -792,7 +896,9 @@
       "C": "Increasing risk tolerance / زيادة تقبل المخاطر",
       "D": "Monitoring users / مراقبة المستخدمين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Transfer shifts risk to a third party such as insurance — the organization still owns the risk but shares its financial impact.",
+    "explanationAr": "نقل المخاطر يُحوّل المخاطر إلى طرف ثالث كالتأمين — المؤسسة لا تزال تمتلك المخاطر لكن تتشارك التأثير المالي."
   },
   {
     "id": 54,
@@ -807,7 +913,9 @@
       "C": "Transferring the risk / نقل المخاطر",
       "D": "Encrypting risk reports / تشفير تقارير المخاطر"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Acceptance means accepting a risk without additional mitigation — valid only when the cost of treatment exceeds the risk's impact.",
+    "explanationAr": "قبول المخاطر يعني قبول المخاطر دون معالجة إضافية — مقبول فقط عندما تتجاوز تكلفة المعالجة تأثير المخاطرة."
   },
   {
     "id": 55,
@@ -822,7 +930,9 @@
       "C": "Monitor internet usage / مراقبة الإنترنت",
       "D": "Monitor hardware inventory / مراقبة الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "KRIs measure potential risks — they act as early warning signals before a risk materializes into an actual incident.",
+    "explanationAr": "مؤشرات المخاطر الرئيسية تقيس المخاطر المحتملة — وتعمل كإشارات تحذير مبكرة قبل أن تتحول المخاطرة إلى حادثة فعلية."
   },
   {
     "id": 56,
@@ -837,7 +947,9 @@
       "C": "Encrypt network traffic / تشفير الشبكة",
       "D": "Monitor system logs / مراقبة السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "KPIs measure performance against objectives — they help organizations assess whether security programs are delivering expected outcomes.",
+    "explanationAr": "مؤشرات الأداء الرئيسية تقيس الأداء مقابل الأهداف — تُساعد المؤسسات على تقييم ما إذا كانت برامج الأمن تُحقق النتائج المتوقعة."
   },
   {
     "id": 57,
@@ -852,7 +964,9 @@
       "C": "The number of users / عدد المستخدمين",
       "D": "The system speed / سرعة النظام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Control Effectiveness measures how well a control mitigates its intended risk — ineffective controls create a false sense of security.",
+    "explanationAr": "فعالية الضابط تقيس مدى نجاح الضابط في تخفيف مخاطره المستهدفة — الضوابط غير الفعّالة تُولّد شعورًا زائفًا بالأمان."
   },
   {
     "id": 58,
@@ -867,7 +981,9 @@
       "C": "Monitoring internet speed / مراقبة سرعة الإنترنت",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Compliance Monitoring continuously reviews adherence to regulations — it detects gaps before they become violations or audit findings.",
+    "explanationAr": "مراقبة الامتثال تُراجع الالتزام باللوائح باستمرار — تكتشف الثغرات قبل أن تتحول إلى انتهاكات أو نتائج تدقيق."
   },
   {
     "id": 59,
@@ -882,7 +998,9 @@
       "C": "Install security software / تثبيت برامج الأمن",
       "D": "Delete backups / حذف النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Senior management provides oversight and strategic direction for cybersecurity — without executive support, security programs lack resources and authority.",
+    "explanationAr": "الإدارة العليا توفر الإشراف والتوجه الاستراتيجي للأمن السيبراني — بدون دعم القيادة تفتقر برامج الأمن للموارد والسلطة."
   },
   {
     "id": 60,
@@ -897,7 +1015,9 @@
       "C": "Increase network speed / زيادة سرعة الشبكة",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity policies define rules and expectations — they set the behavioral baseline for everyone in the organization.",
+    "explanationAr": "سياسات الأمن السيبراني تُحدد القواعد والتوقعات — وتضع معيار السلوك الأساسي لجميع أفراد المؤسسة."
   },
   {
     "id": 61,
@@ -912,7 +1032,9 @@
       "C": "A backup system / نظام النسخ الاحتياطي",
       "D": "A firewall configuration / إعداد الجدار الناري"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Enterprise Risk Management provides a framework for managing risks across the whole organization — silos of risk create blind spots.",
+    "explanationAr": "إدارة المخاطر المؤسسية توفر إطارًا لإدارة المخاطر عبر المؤسسة بأكملها — المخاطر المعزولة تُنشئ نقاطًا عمياء."
   },
   {
     "id": 62,
@@ -927,7 +1049,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Control Assessment evaluates whether security controls operate effectively — controls that exist on paper only provide no real protection.",
+    "explanationAr": "تقييم الضوابط يُقيّم ما إذا كانت الضوابط الأمنية تعمل بفعالية — الضوابط الموثّقة فقط دون تطبيق لا توفر حماية حقيقية."
   },
   {
     "id": 63,
@@ -942,7 +1066,9 @@
       "C": "A system upgrade / ترقية النظام",
       "D": "A database error / خطأ قاعدة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Compliance Gap is the difference between current practices and requirements — identifying gaps is the first step toward remediation.",
+    "explanationAr": "فجوة الامتثال هي الفارق بين الممارسات الحالية والمتطلبات — تحديد الفجوات هو الخطوة الأولى نحو المعالجة."
   },
   {
     "id": 64,
@@ -957,7 +1083,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A compliance audit evaluates adherence to regulatory requirements — it provides evidence of compliance status to regulators and stakeholders.",
+    "explanationAr": "تدقيق الامتثال يُقيّم الالتزام بالمتطلبات التنظيمية — ويُقدّم دليلًا على حالة الامتثال للجهات التنظيمية وأصحاب المصلحة."
   },
   {
     "id": 65,
@@ -972,7 +1100,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Vendor Risk Assessment evaluates third-party security — vendors with weak security can become an entry point into your organization.",
+    "explanationAr": "تقييم مخاطر الموردين يُقيّم أمان الطرف الثالث — الموردون ذوو الأمان الضعيف قد يصبحون نقطة دخول إلى مؤسستك."
   },
   {
     "id": 66,
@@ -987,7 +1117,9 @@
       "C": "A network configuration / إعداد الشبكة",
       "D": "A backup system / نظام النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Control Framework is a structured set of security controls — it provides a proven blueprint for building comprehensive security programs.",
+    "explanationAr": "إطار الضوابط هو مجموعة منظمة من الضوابط الأمنية — يُقدّم مخططًا مجرّبًا لبناء برامج أمنية شاملة."
   },
   {
     "id": 67,
@@ -1002,7 +1134,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting files / حذف الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Policy Compliance means employees follow organizational security policies — non-compliance creates gaps that attackers can exploit.",
+    "explanationAr": "الامتثال للسياسة يعني التزام الموظفين بالسياسات الأمنية — عدم الامتثال يُنشئ ثغرات يمكن للمهاجمين استغلالها."
   },
   {
     "id": 68,
@@ -1017,7 +1151,9 @@
       "C": "Monitoring employees / مراقبة الموظفين",
       "D": "Encrypting databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Identification discovers potential risks before they occur — you cannot manage risks you haven't identified yet.",
+    "explanationAr": "تحديد المخاطر يكتشف المخاطر المحتملة قبل حدوثها — لا يمكنك إدارة مخاطر لم تُحدّدها بعد."
   },
   {
     "id": 69,
@@ -1032,7 +1168,9 @@
       "C": "Encrypting files / تشفير الملفات",
       "D": "Monitoring internet traffic / مراقبة الإنترنت"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk Analysis evaluates the likelihood and impact of risks — this prioritization determines where to focus mitigation resources.",
+    "explanationAr": "تحليل المخاطر يُقيّم احتمالية وتأثير المخاطر — هذا الترتيب يحدد أين تُركّز موارد التخفيف."
   },
   {
     "id": 70,
@@ -1047,7 +1185,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Increase system speed / زيادة سرعة النظام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Risk Treatment Plan defines actions to mitigate identified risks — without a plan, identified risks remain unaddressed and grow.",
+    "explanationAr": "خطة معالجة المخاطر تُحدد الإجراءات للتخفيف من المخاطر — بدون خطة تبقى المخاطر المحددة دون معالجة وتتفاقم."
   },
   {
     "id": 71,
@@ -1062,7 +1202,9 @@
       "C": "Install security software / تثبيت البرامج",
       "D": "Manage firewalls / إدارة الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The Board of Directors provides strategic oversight of cybersecurity — board-level commitment signals the importance of security to the whole organization.",
+    "explanationAr": "مجلس الإدارة يوفر الإشراف الاستراتيجي على الأمن السيبراني — التزام المجلس يُشير إلى أهمية الأمن لجميع أنحاء المؤسسة."
   },
   {
     "id": 72,
@@ -1077,7 +1219,9 @@
       "C": "A password policy / سياسة كلمات المرور",
       "D": "A log review process / مراجعة السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Cybersecurity Strategy is a long-term plan for managing security risks — it aligns security investment with business priorities.",
+    "explanationAr": "الاستراتيجية السيبرانية خطة طويلة المدى لإدارة مخاطر الأمن — وتُوافق استثمارات الأمن مع أولويات العمل."
   },
   {
     "id": 73,
@@ -1092,7 +1236,9 @@
       "C": "Increase network speed / زيادة سرعة الشبكة",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity governance framework defines roles, responsibilities, and decision-making — clear governance prevents confusion during incidents.",
+    "explanationAr": "إطار حوكمة الأمن السيبراني يُحدد الأدوار والمسؤوليات وعمليات اتخاذ القرار — الحوكمة الواضحة تمنع الارتباك أثناء الحوادث."
   },
   {
     "id": 74,
@@ -1107,7 +1253,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Encrypt databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An Information Security Management System (ISMS) is a systematic approach to managing sensitive information — it combines people, processes, and technology.",
+    "explanationAr": "نظام إدارة أمن المعلومات نهج منهجي لإدارة المعلومات الحساسة — يجمع بين الأشخاص والعمليات والتقنية."
   },
   {
     "id": 75,
@@ -1122,7 +1270,9 @@
       "C": "A password policy / سياسة كلمات المرور",
       "D": "A log monitoring system / نظام مراقبة السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity roadmap is a structured plan for improving security capabilities — it provides a phased approach with clear milestones.",
+    "explanationAr": "خارطة الطريق السيبرانية خطة منظمة لتحسين قدرات الأمن — توفر نهجًا مرحليًا مع معالم واضحة."
   },
   {
     "id": 76,
@@ -1137,7 +1287,9 @@
       "C": "Increase internet speed / زيادة سرعة الإنترنت",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security control testing validates that controls work as intended — untested controls may fail during a real incident.",
+    "explanationAr": "اختبار الضوابط الأمنية يتحقق من أن الضوابط تعمل كما هو مقصود — الضوابط غير المختبرة قد تفشل خلال حادثة حقيقية."
   },
   {
     "id": 77,
@@ -1152,7 +1304,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Encrypt files / تشفير الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity maturity model assesses security capability levels — it helps organizations benchmark themselves and plan improvements.",
+    "explanationAr": "نموذج نضج الأمن السيبراني يُقيّم مستويات القدرة الأمنية — يُساعد المؤسسات على قياس وضعها والتخطيط للتحسين."
   },
   {
     "id": 78,
@@ -1167,7 +1321,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete backups / حذف النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Regulatory compliance frameworks ensure organizations meet legal requirements — non-compliance carries legal, financial, and reputational risk.",
+    "explanationAr": "أطر الامتثال التنظيمي تضمن استيفاء المؤسسات للمتطلبات القانونية — عدم الامتثال يُشكّل خطرًا قانونيًا وماليًا وسمعيًا."
   },
   {
     "id": 79,
@@ -1182,7 +1338,9 @@
       "C": "Monitoring internet traffic / مراقبة الإنترنت",
       "D": "Deleting system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Third-Party Cyber Risk Management handles vendor-introduced risks — supply chain attacks frequently exploit weak third-party security.",
+    "explanationAr": "إدارة مخاطر الطرف الثالث تُعالج المخاطر التي يُدخلها الموردون — هجمات سلسلة التوريد كثيرًا ما تستغل ضعف أمان الطرف الثالث."
   },
   {
     "id": 80,
@@ -1197,7 +1355,9 @@
       "C": "Delete logs / حذف السجلات",
       "D": "Encrypt databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Compliance monitoring tools track adherence to policies and regulations — continuous tracking replaces costly point-in-time audits.",
+    "explanationAr": "أدوات مراقبة الامتثال تتتبع الالتزام بالسياسات واللوائح — المتابعة المستمرة تحل محل عمليات التدقيق الدورية المكلفة."
   },
   {
     "id": 81,
@@ -1212,7 +1372,9 @@
       "C": "Installing firewalls / تثبيت الجدران النارية",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity program management coordinates security initiatives — without coordination, efforts overlap, conflict, or leave critical gaps.",
+    "explanationAr": "إدارة برنامج الأمن السيبراني تُنسّق المبادرات الأمنية — بدون تنسيق تتداخل الجهود أو تتعارض أو تترك ثغرات حرجة."
   },
   {
     "id": 82,
@@ -1227,7 +1389,9 @@
       "C": "Monitoring network traffic / مراقبة الشبكة",
       "D": "Encrypting databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk prioritization ranks risks by severity and impact — it ensures the most dangerous risks receive immediate attention and resources.",
+    "explanationAr": "ترتيب أولوية المخاطر يُصنّف المخاطر حسب الشدة والتأثير — يضمن أن المخاطر الأكثر خطورة تحظى باهتمام وموارد فورية."
   },
   {
     "id": 83,
@@ -1242,7 +1406,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Policy lifecycle management covers creating, reviewing, and updating policies — outdated policies fail to address evolving threats.",
+    "explanationAr": "إدارة دورة حياة السياسات تشمل إنشاء السياسات ومراجعتها وتحديثها — السياسات القديمة لا تتعامل مع التهديدات المتطورة."
   },
   {
     "id": 84,
@@ -1257,7 +1423,9 @@
       "C": "Monitoring employees / مراقبة الموظفين",
       "D": "Encrypting data / تشفير البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk ownership assigns responsibility for managing specific risks — without clear owners, risks go unaddressed.",
+    "explanationAr": "ملكية المخاطر تُحدد المسؤول عن إدارة مخاطر محددة — بدون ملاك واضحين تبقى المخاطر دون معالجة."
   },
   {
     "id": 85,
@@ -1272,7 +1440,9 @@
       "C": "Delete logs / حذف السجلات",
       "D": "Install security tools / تثبيت أدوات الحماية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Internal audit provides independent assurance on control effectiveness — independent review is more credible than self-assessment.",
+    "explanationAr": "التدقيق الداخلي يُقدّم ضمانًا مستقلًا على فعالية الضوابط — المراجعة المستقلة أكثر مصداقية من التقييم الذاتي."
   },
   {
     "id": 86,
@@ -1287,7 +1457,9 @@
       "C": "Hardware failure risk / مخاطر فشل الأجهزة",
       "D": "System upgrade risk / مخاطر التحديث"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Compliance risk is the risk of legal penalties due to non-compliance — regulators increasingly impose heavy fines for cybersecurity failures.",
+    "explanationAr": "مخاطر الامتثال هي خطر العقوبات القانونية نتيجة عدم الالتزام — الجهات التنظيمية تفرض غرامات ضخمة متزايدة على إخفاقات الأمن السيبراني."
   },
   {
     "id": 87,
@@ -1302,7 +1474,9 @@
       "C": "Monitoring internet speed / مراقبة سرعة الإنترنت",
       "D": "Encrypting files / تشفير الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Control gap analysis identifies missing or ineffective controls — gaps represent unmitigated risks that attackers can exploit.",
+    "explanationAr": "تحليل فجوات الضوابط يُحدد الضوابط المفقودة أو غير الفعّالة — الفجوات تمثل مخاطر غير مُعالجة يمكن للمهاجمين استغلالها."
   },
   {
     "id": 88,
@@ -1317,7 +1491,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security governance reporting delivers cybersecurity metrics to leadership — data-driven reports enable informed resource and risk decisions.",
+    "explanationAr": "تقارير حوكمة الأمن ترفع مقاييس الأمن السيبراني للقيادة — التقارير المستندة إلى البيانات تُمكّن من اتخاذ قرارات موارد ومخاطر مستنيرة."
   },
   {
     "id": 89,
@@ -1332,7 +1508,9 @@
       "C": "Network bandwidth / سعة الشبكة",
       "D": "Number of firewalls / عدد الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cyber risk appetite defines the acceptable level of cyber risk — decisions exceeding this level require escalation and approval.",
+    "explanationAr": "شهية المخاطر السيبرانية تُحدد مستوى المخاطر المقبول — القرارات التي تتجاوز هذا المستوى تستلزم التصعيد والموافقة."
   },
   {
     "id": 90,
@@ -1347,7 +1525,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Monitor employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity governance maturity assessments measure governance effectiveness — they identify where governance is strong and where improvement is needed.",
+    "explanationAr": "تقييمات نضج حوكمة الأمن تقيس فعالية الحوكمة — تُحدد مواطن القوة في الحوكمة وأين يلزم التحسين."
   },
   {
     "id": 91,
@@ -1362,7 +1542,9 @@
       "C": "A firewall configuration guide / دليل إعداد الجدار الناري",
       "D": "A database management system / نظام إدارة قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "ISO/IEC 27001 is the international standard for ISMS — certification demonstrates that an organization systematically manages information security.",
+    "explanationAr": "ISO/IEC 27001 هو المعيار الدولي لنظام إدارة أمن المعلومات — الشهادة تُثبت أن المؤسسة تُدير أمن المعلومات بشكل منهجي."
   },
   {
     "id": 92,
@@ -1377,7 +1559,9 @@
       "C": "Integrated Security Monitoring Service / خدمة المراقبة الأمنية",
       "D": "Information Service Management Solution / حل إدارة خدمات المعلومات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "ISMS stands for Information Security Management System — it is the systematic framework at the heart of ISO 27001 compliance.",
+    "explanationAr": "ISMS اختصار لنظام إدارة أمن المعلومات — وهو الإطار المنهجي الجوهري لامتثال ISO 27001."
   },
   {
     "id": 93,
@@ -1392,7 +1576,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The primary objective of an ISMS is to protect the CIA triad — all controls and processes exist to preserve confidentiality, integrity, and availability.",
+    "explanationAr": "الهدف الأساسي لنظام إدارة أمن المعلومات هو حماية مثلث CIA — جميع الضوابط والعمليات موجودة للحفاظ على السرية والسلامة والتوافر."
   },
   {
     "id": 94,
@@ -1407,7 +1593,9 @@
       "C": "A network monitoring system / نظام مراقبة الشبكة",
       "D": "A backup plan / خطة النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The Statement of Applicability lists which Annex A controls apply — it justifies inclusions and exclusions based on the risk assessment.",
+    "explanationAr": "بيان قابلية التطبيق يُدرج ضوابط الملحق أ المُطبَّقة — ويُبرّر الإدراج والاستبعاد بناءً على تقييم المخاطر."
   },
   {
     "id": 95,
@@ -1422,7 +1610,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk assessment in ISO 27001 identifies and evaluates security risks — it is the foundation for selecting appropriate controls.",
+    "explanationAr": "تقييم المخاطر في ISO 27001 يُحدد ويُقيّم مخاطر أمن المعلومات — وهو أساس اختيار الضوابط المناسبة."
   },
   {
     "id": 96,
@@ -1437,7 +1627,9 @@
       "C": "A log monitoring system / نظام مراقبة السجلات",
       "D": "A password policy / سياسة كلمات المرور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Risk Treatment Plan defines how to mitigate identified risks — it translates the risk assessment into concrete security actions.",
+    "explanationAr": "خطة معالجة المخاطر تُحدد كيفية تخفيف المخاطر المحددة — وتُترجم تقييم المخاطر إلى إجراءات أمنية ملموسة."
   },
   {
     "id": 97,
@@ -1452,7 +1644,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Annex A provides the reference list of security controls — organizations select applicable controls based on their risk assessment results.",
+    "explanationAr": "الملحق أ يُقدّم القائمة المرجعية للضوابط الأمنية — تختار المؤسسات الضوابط المناسبة بناءً على نتائج تقييم مخاطرها."
   },
   {
     "id": 98,
@@ -1467,7 +1661,9 @@
       "C": "A firewall rule / قاعدة جدار ناري",
       "D": "A monitoring system / نظام مراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An Information Asset is any data or system with value to the organization — assets must be identified and protected based on their sensitivity.",
+    "explanationAr": "أصل المعلومات هو أي بيانات أو نظام له قيمة للمؤسسة — يجب تحديد الأصول وحمايتها بناءً على حساسيتها."
   },
   {
     "id": 99,
@@ -1482,7 +1678,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Encrypt databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Internal audit in ISO 27001 evaluates ISMS effectiveness — it provides objective evidence that the system works as intended.",
+    "explanationAr": "التدقيق الداخلي في ISO 27001 يُقيّم فعالية نظام إدارة أمن المعلومات — ويُقدّم دليلًا موضوعيًا على أن النظام يعمل كما هو مقصود."
   },
   {
     "id": 100,
@@ -1497,7 +1695,9 @@
       "C": "Encrypting databases / تشفير قواعد البيانات",
       "D": "Deleting logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Management review is a periodic leadership evaluation of ISMS performance — it ensures top management remains engaged in security governance.",
+    "explanationAr": "مراجعة الإدارة هي تقييم دوري من القيادة لأداء نظام إدارة أمن المعلومات — تضمن بقاء الإدارة العليا منخرطة في حوكمة الأمن."
   },
   {
     "id": 101,
@@ -1512,7 +1712,9 @@
       "C": "Deleting logs / حذف السجلات",
       "D": "Installing firewalls / تثبيت الجدران النارية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Continual improvement in ISO 27001 means the ISMS is always evolving — the threat landscape changes, and so must the security system.",
+    "explanationAr": "التحسين المستمر في ISO 27001 يعني أن نظام الإدارة يتطور دائمًا — المشهد التهديدي يتغير وكذلك يجب أن يتغير نظام الأمن."
   },
   {
     "id": 102,
@@ -1527,7 +1729,9 @@
       "C": "A log monitoring system / نظام مراقبة السجلات",
       "D": "A network monitoring tool / أداة مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A certification audit is conducted by an external body to verify ISO 27001 compliance — third-party validation adds independent credibility.",
+    "explanationAr": "تدقيق الشهادة يُجريه طرف خارجي للتحقق من امتثال ISO 27001 — التحقق من الطرف الثالث يضيف مصداقية مستقلة."
   },
   {
     "id": 103,
@@ -1542,7 +1746,9 @@
       "C": "Deleting system logs / حذف السجلات",
       "D": "Encrypting databases / تشفير قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A surveillance audit maintains certification between full recertification cycles — it ensures the ISMS remains effective over time.",
+    "explanationAr": "تدقيق المراقبة يحافظ على الشهادة بين دورات إعادة الاعتماد الكاملة — يضمن أن نظام الإدارة يبقى فعّالًا مع مرور الوقت."
   },
   {
     "id": 104,
@@ -1557,7 +1763,9 @@
       "C": "Firewall configuration / إعداد الجدار الناري",
       "D": "Password policy / سياسة كلمات المرور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Scope defines the boundaries of the ISMS — clearly defined scope prevents gaps in coverage and sets audit boundaries.",
+    "explanationAr": "النطاق يُحدد حدود نظام إدارة أمن المعلومات — النطاق المُحدّد بوضوح يمنع فجوات التغطية ويضع حدود التدقيق."
   },
   {
     "id": 105,
@@ -1572,7 +1780,9 @@
       "C": "A database system / نظام قاعدة بيانات",
       "D": "A backup device / جهاز نسخ احتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security control in ISO 27001 is a measure that mitigates information security risk — controls are drawn from Annex A based on risk findings.",
+    "explanationAr": "الضابط الأمني في ISO 27001 هو إجراء يُخفّف مخاطر أمن المعلومات — تُستمدّ الضوابط من الملحق أ بناءً على نتائج المخاطر."
   },
   {
     "id": 106,
@@ -1587,7 +1797,9 @@
       "C": "Clause 8 – Operation / البند 8 التشغيل",
       "D": "Clause 10 – Improvement / البند 10 التحسين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 4 addresses organizational context — understanding the organization and its environment is the starting point for any ISMS.",
+    "explanationAr": "البند 4 يُعالج السياق التنظيمي — فهم المؤسسة وبيئتها هو نقطة البداية لأي نظام إدارة أمن المعلومات."
   },
   {
     "id": 107,
@@ -1602,7 +1814,9 @@
       "C": "Asset inventory / جرد الأصول",
       "D": "Network security / أمن الشبكات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 5 covers leadership and commitment to the ISMS — without leadership support, security initiatives struggle for resources and authority.",
+    "explanationAr": "البند 5 يُغطي القيادة والالتزام بنظام الإدارة — بدون دعم القيادة تُعاني مبادرات الأمن في الحصول على الموارد والسلطة."
   },
   {
     "id": 108,
@@ -1617,7 +1831,9 @@
       "C": "Clause 8 / البند 8",
       "D": "Clause 10 / البند 10"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 6 focuses on planning actions to address risks — proactive planning is more effective than reactive response to security issues.",
+    "explanationAr": "البند 6 يركز على التخطيط للإجراءات للتعامل مع المخاطر — التخطيط الاستباقي أكثر فعالية من الاستجابة التفاعلية لمشكلات الأمن."
   },
   {
     "id": 109,
@@ -1632,7 +1848,9 @@
       "C": "Internal audit / التدقيق الداخلي",
       "D": "Network monitoring / مراقبة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 7 covers support including resources, competence, and awareness — even the best security plans fail without adequate support.",
+    "explanationAr": "البند 7 يُغطي الدعم بما يشمل الموارد والكفاءة والوعي — حتى أفضل خطط الأمن تفشل بدون دعم كافٍ."
   },
   {
     "id": 110,
@@ -1647,7 +1865,9 @@
       "C": "Network security / أمن الشبكات",
       "D": "Access management / إدارة الوصول"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 8 governs the operation of the ISMS — it ensures planned security activities are actually executed consistently.",
+    "explanationAr": "البند 8 يُحكم عملية تشغيل نظام إدارة أمن المعلومات — يضمن أن الأنشطة الأمنية المخططة تُنفَّذ فعليًا باستمرار."
   },
   {
     "id": 111,
@@ -1662,7 +1882,9 @@
       "C": "Encryption standards / معايير التشفير",
       "D": "Backup management / إدارة النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 9 covers performance evaluation — measuring effectiveness allows organizations to prove their ISMS is working.",
+    "explanationAr": "البند 9 يُغطي تقييم الأداء — قياس الفعالية يُمكّن المؤسسات من إثبات أن نظام الإدارة يعمل."
   },
   {
     "id": 112,
@@ -1677,7 +1899,9 @@
       "C": "Clause 4 / البند 4",
       "D": "Clause 8 / البند 8"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Clause 10 addresses improvement actions — it ensures nonconformities are corrected and the ISMS continuously improves.",
+    "explanationAr": "البند 10 يُعالج إجراءات التحسين — يضمن تصحيح عدم المطابقة والتحسين المستمر لنظام إدارة أمن المعلومات."
   },
   {
     "id": 113,
@@ -1692,7 +1916,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Internal audits in ISO 27001 ensure the ISMS conforms to the standard — they catch deviations before external auditors or incidents do.",
+    "explanationAr": "التدقيقات الداخلية في ISO 27001 تضمن مطابقة نظام الإدارة للمعيار — تكتشف الانحرافات قبل المدققين الخارجيين أو الحوادث."
   },
   {
     "id": 114,
@@ -1707,7 +1933,9 @@
       "C": "Increase internet speed / زيادة سرعة الإنترنت",
       "D": "Monitor employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk treatment options include reduce, transfer, avoid, and accept — each option is chosen based on the risk's characteristics and business context.",
+    "explanationAr": "خيارات معالجة المخاطر تشمل التخفيف والنقل والتجنب والقبول — يُختار كل خيار بناءً على خصائص المخاطرة والسياق التجاري."
   },
   {
     "id": 115,
@@ -1722,7 +1950,9 @@
       "C": "Delete logs / حذف السجلات",
       "D": "Encrypt files / تشفير الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An asset inventory identifies all organizational information assets — you cannot protect what you do not know you have.",
+    "explanationAr": "جرد الأصول يُحدد جميع أصول المعلومات المؤسسية — لا يمكنك حماية ما لا تعرف أنك تمتلكه."
   },
   {
     "id": 116,
@@ -1737,7 +1967,9 @@
       "C": "Increase internet speed / زيادة سرعة الإنترنت",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk acceptance criteria define acceptable risk levels — they give decision-makers a clear benchmark for accepting or treating risks.",
+    "explanationAr": "معايير قبول المخاطر تُحدد مستويات المخاطر المقبولة — توفر لصانعي القرار معيارًا واضحًا لقبول المخاطر أو معالجتها."
   },
   {
     "id": 117,
@@ -1752,7 +1984,9 @@
       "C": "Delete logs / حذف السجلات",
       "D": "Increase network speed / زيادة سرعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security awareness training ensures employees understand their responsibilities — informed employees are the first line of defense.",
+    "explanationAr": "التدريب على الوعي الأمني يضمن فهم الموظفين لمسؤولياتهم — الموظفون المُستنيرون هم خط الدفاع الأول."
   },
   {
     "id": 118,
@@ -1767,7 +2001,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Documented information provides evidence of ISMS implementation — without documentation, auditors cannot verify that controls exist and work.",
+    "explanationAr": "المعلومات الموثّقة تُقدّم دليلًا على تطبيق نظام إدارة أمن المعلومات — بدون التوثيق لا يمكن للمدققين التحقق من وجود الضوابط وعملها."
   },
   {
     "id": 119,
@@ -1782,7 +2018,9 @@
       "C": "Increase network speed / زيادة سرعة الشبكة",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Corrective actions eliminate the root cause of nonconformities — fixing symptoms without root cause allows the same problem to recur.",
+    "explanationAr": "الإجراءات التصحيحية تُزيل السبب الجذري لعدم المطابقة — معالجة الأعراض دون السبب الجذري تسمح بتكرار المشكلة."
   },
   {
     "id": 120,
@@ -1797,7 +2035,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Monitoring and measurement evaluate the effectiveness of security controls — data-driven evaluation replaces guesswork with evidence.",
+    "explanationAr": "المراقبة والقياس يُقيّمان فعالية الضوابط الأمنية — التقييم القائم على البيانات يحل محل التخمين بالأدلة."
   },
   {
     "id": 121,
@@ -1812,7 +2052,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The Statement of Applicability identifies applicable controls and justifies their selection — it documents the link between risks and chosen controls.",
+    "explanationAr": "بيان قابلية التطبيق يُحدد الضوابط المُطبَّقة ويُبرّر اختيارها — يُوثّق الرابط بين المخاطر والضوابط المُختارة."
   },
   {
     "id": 122,
@@ -1827,7 +2069,9 @@
       "C": "Controls selected by IT only / يختارها قسم التقنية",
       "D": "Controls based on logs / تعتمد على السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Controls are selected based on identified risks — risk-driven control selection ensures resources address actual threats.",
+    "explanationAr": "تُختار الضوابط بناءً على المخاطر المُحدَّدة — الاختيار القائم على المخاطر يضمن أن الموارد تُعالج التهديدات الفعلية."
   },
   {
     "id": 123,
@@ -1842,7 +2086,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Increase system performance / زيادة الأداء"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Annex A controls provide a reference set for building a comprehensive security program — they cover 93 controls across multiple domains.",
+    "explanationAr": "ضوابط الملحق أ توفر مرجعًا لبناء برنامج أمني شامل — وتُغطي 93 ضابطًا عبر مجالات متعددة."
   },
   {
     "id": 124,
@@ -1857,7 +2103,9 @@
       "C": "Monitor employees / مراقبة الموظفين",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Top management in ISO 27001 provides leadership and ensures ISMS integration into business — security cannot succeed without executive sponsorship.",
+    "explanationAr": "الإدارة العليا في ISO 27001 توفر القيادة وتضمن دمج نظام الإدارة في العمل — لا يمكن لنجاح الأمن أن يتحقق بدون رعاية تنفيذية."
   },
   {
     "id": 125,
@@ -1872,7 +2120,9 @@
       "C": "Monitor attendance / مراقبة الحضور",
       "D": "Increase speed / زيادة السرعة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Risk ownership assigns responsibility for managing specific risks — accountability drives action and ensures risks are not neglected.",
+    "explanationAr": "ملكية المخاطر تُحدد المسؤولية لإدارة مخاطر محددة — المساءلة تدفع العمل وتضمن عدم إهمال المخاطر."
   },
   {
     "id": 126,
@@ -1887,7 +2137,9 @@
       "C": "Install firewalls / تثبيت الجدران النارية",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Management review meetings evaluate ISMS performance — leadership reviews ensure the system remains aligned with business needs.",
+    "explanationAr": "اجتماعات مراجعة الإدارة تُقيّم أداء نظام الإدارة — مراجعات القيادة تضمن بقاء النظام متوافقًا مع احتياجات العمل."
   },
   {
     "id": 127,
@@ -1902,7 +2154,9 @@
       "C": "Increase internet speed / زيادة السرعة",
       "D": "Delete logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security metrics measure control effectiveness — metrics transform abstract security activities into quantifiable, reportable outcomes.",
+    "explanationAr": "مقاييس الأمن تقيس فعالية الضوابط — المقاييس تُحوّل الأنشطة الأمنية المجردة إلى نتائج قابلة للقياس والتقرير."
   },
   {
     "id": 128,
@@ -1917,7 +2171,9 @@
       "C": "Increase network speed / زيادة السرعة",
       "D": "Monitor employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Security Operations Center (SOC) monitors and responds to threats in real time — it is the central hub for detecting and containing incidents.",
+    "explanationAr": "مركز عمليات الأمن يراقب التهديدات ويستجيب لها في الوقت الحقيقي — وهو المحور المركزي للكشف عن الحوادث واحتوائها."
   },
   {
     "id": 129,
@@ -1932,7 +2188,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Monitor attendance / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A SIEM aggregates and analyzes security events from multiple sources — it provides centralized visibility and correlation for threat detection.",
+    "explanationAr": "نظام SIEM يُجمّع ويُحلّل أحداث الأمن من مصادر متعددة — ويوفر رؤية مركزية وتربيطًا للكشف عن التهديدات."
   },
   {
     "id": 130,
@@ -1947,7 +2205,9 @@
       "C": "Delete system logs / حذف السجلات",
       "D": "Increase network speed / زيادة السرعة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An IDS detects suspicious activity and generates alerts — unlike IPS, it does not block traffic but only notifies security teams.",
+    "explanationAr": "نظام كشف التسلل يكتشف النشاط المشبوه ويُنشئ تنبيهات — على عكس IPS لا يحجب حركة المرور بل يُخطر فرق الأمن فقط."
   },
   {
     "id": 131,
@@ -1962,7 +2222,9 @@
       "C": "Configure network devices / إعداد أجهزة الشبكة",
       "D": "Manage data storage systems / إدارة أنظمة تخزين البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An IPS detects and actively blocks threats in real time — it goes beyond detection by preventing malicious traffic from passing.",
+    "explanationAr": "نظام منع التسلل يكتشف ويحجب التهديدات بنشاط في الوقت الحقيقي — يتجاوز الكشف بمنع مرور حركة المرور الخبيثة."
   },
   {
     "id": 132,
@@ -1977,7 +2239,9 @@
       "C": "Manage office networks only / إدارة الشبكات فقط",
       "D": "Install printers / تثبيت الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "EDR provides endpoint monitoring with automated response capabilities — it detects sophisticated threats that traditional antivirus misses.",
+    "explanationAr": "حلول EDR توفر مراقبة نقاط النهاية مع قدرات استجابة آلية — تكتشف التهديدات المعقدة التي يفوّتها برنامج مكافحة الفيروسات التقليدي."
   },
   {
     "id": 133,
@@ -1992,7 +2256,9 @@
       "C": "System Internet Encryption Mechanism / آلية تشفير الإنترنت",
       "D": "Security Internal Endpoint Monitoring / مراقبة نقاط النهاية الداخلية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat intelligence provides information about known threats and attacker tactics — it enables proactive defense rather than reactive response.",
+    "explanationAr": "استخبارات التهديدات توفر معلومات عن التهديدات المعروفة وتكتيكات المهاجمين — تُمكّن من الدفاع الاستباقي بدلًا من الاستجابة التفاعلية."
   },
   {
     "id": 134,
@@ -2007,7 +2273,9 @@
       "C": "Monitor employee attendance / مراقبة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An incident response plan defines steps to detect, contain, and recover from incidents — without a plan, response is chaotic and costly.",
+    "explanationAr": "خطة الاستجابة للحوادث تُحدد خطوات الكشف والاحتواء والتعافي — بدون خطة تكون الاستجابة فوضوية ومكلفة."
   },
   {
     "id": 135,
@@ -2022,7 +2290,9 @@
       "C": "A firewall rule / قاعدة جدار ناري",
       "D": "A database update / تحديث قاعدة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The incident response lifecycle phases are Preparation, Detection, Containment, Eradication, Recovery, and Lessons Learned.",
+    "explanationAr": "مراحل دورة حياة الاستجابة للحوادث هي: التحضير والكشف والاحتواء والقضاء والتعافي والدروس المستفادة."
   },
   {
     "id": 136,
@@ -2037,7 +2307,9 @@
       "C": "Increasing network speed / زيادة سرعة الشبكة",
       "D": "Monitoring employee attendance / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The preparation phase establishes tools, processes, and training before an incident occurs — preparation determines response quality.",
+    "explanationAr": "مرحلة التحضير تُنشئ الأدوات والعمليات والتدريب قبل وقوع الحادثة — التحضير يُحدد جودة الاستجابة."
   },
   {
     "id": 137,
@@ -2052,7 +2324,9 @@
       "C": "External Data Repository / مستودع البيانات الخارجي",
       "D": "Endpoint Data Reporting / تقارير بيانات الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The detection phase identifies security incidents using monitoring and alerting — faster detection reduces the attacker's window of opportunity.",
+    "explanationAr": "مرحلة الكشف تُحدد الحوادث الأمنية باستخدام المراقبة والتنبيهات — الكشف الأسرع يُقلل نافذة فرصة المهاجم."
   },
   {
     "id": 138,
@@ -2067,7 +2341,9 @@
       "C": "Manage employee attendance / إدارة حضور الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The containment phase stops an attack from spreading further — quick containment limits the blast radius of a security breach.",
+    "explanationAr": "مرحلة الاحتواء تمنع الهجوم من الانتشار أكثر — الاحتواء السريع يُحدد نطاق الضرر من الاختراق الأمني."
   },
   {
     "id": 139,
@@ -2082,7 +2358,9 @@
       "C": "A firewall rule / قاعدة جدار ناري",
       "D": "A database backup / نسخة احتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The identification phase determines the scope and nature of a security incident — accurate identification drives appropriate containment actions.",
+    "explanationAr": "مرحلة التحديد تُحدد نطاق وطبيعة الحادثة الأمنية — التحديد الدقيق يدفع إجراءات الاحتواء المناسبة."
   },
   {
     "id": 140,
@@ -2097,7 +2375,9 @@
       "C": "Database encryption / تشفير قواعد البيانات",
       "D": "Backup management / إدارة النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The lessons learned phase reviews what happened and how to improve — without this phase, organizations repeat the same mistakes.",
+    "explanationAr": "مرحلة الدروس المستفادة تُراجع ما حدث وكيفية التحسين — بدون هذه المرحلة تكرر المؤسسات نفس الأخطاء."
   },
   {
     "id": 141,
@@ -2112,7 +2392,9 @@
       "C": "Database update / تحديث قاعدة البيانات",
       "D": "System monitoring / مراقبة النظام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Security Incident is a confirmed breach or policy violation requiring a formal response — not all alerts are incidents.",
+    "explanationAr": "الحادثة الأمنية هي خرق مؤكد أو انتهاك للسياسة يستلزم استجابة رسمية — ليست كل التنبيهات حوادث."
   },
   {
     "id": 142,
@@ -2127,7 +2409,9 @@
       "C": "Increasing network speed / زيادة سرعة الشبكة",
       "D": "Installing printers / تثبيت الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A runbook is a documented step-by-step procedure for specific incident types — it standardizes response and reduces human error under pressure.",
+    "explanationAr": "الكتيّب الإجرائي وثيقة توضح خطوات التعامل مع أنواع حوادث محددة — يُوحّد الاستجابة ويُقلل الخطأ البشري تحت الضغط."
   },
   {
     "id": 143,
@@ -2142,7 +2426,9 @@
       "C": "Deleting logs / حذف السجلات",
       "D": "Installing software / تثبيت البرامج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Eradication removes the root cause of an attack from the environment — skipping this phase allows attackers to regain access.",
+    "explanationAr": "القضاء يُزيل السبب الجذري للهجوم من البيئة — تجاوز هذه المرحلة يسمح للمهاجمين باستعادة الوصول."
   },
   {
     "id": 144,
@@ -2157,7 +2443,9 @@
       "C": "Increasing network speed / زيادة سرعة الشبكة",
       "D": "Monitoring employees / مراقبة الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Recovery restores systems to normal operation after an incident — this phase must confirm no malicious residue remains.",
+    "explanationAr": "التعافي يُعيد الأنظمة للعمل الطبيعي بعد الحادثة — يجب أن تُؤكد هذه المرحلة عدم وجود بقايا خبيثة."
   },
   {
     "id": 145,
@@ -2172,7 +2460,9 @@
       "C": "Manage servers / إدارة الخوادم",
       "D": "Install printers / تثبيت الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SOC Tier 1 analysts monitor alerts and perform initial triage — they escalate confirmed threats to Tier 2 for deeper investigation.",
+    "explanationAr": "محللو SOC المستوى الأول يراقبون التنبيهات ويُجرون الفرز الأولي — يُصعّدون التهديدات المؤكدة إلى المستوى الثاني للتحقيق المعمق."
   },
   {
     "id": 146,
@@ -2187,7 +2477,9 @@
       "C": "Manage office devices / إدارة أجهزة المكتب",
       "D": "Monitor attendance / مراقبة الحضور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SOC Tier 2 analysts investigate and analyze security incidents — they handle cases escalated from Tier 1 requiring deeper analysis.",
+    "explanationAr": "محللو SOC المستوى الثاني يُحققون ويُحلّلون الحوادث الأمنية — يتعاملون مع الحالات المُصعَّدة من المستوى الأول التي تتطلب تحليلًا معمقًا."
   },
   {
     "id": 147,
@@ -2202,7 +2494,9 @@
       "C": "Install printers / تثبيت الطابعات",
       "D": "Manage office network / إدارة الشبكة المكتبية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SOC Tier 3 analysts perform advanced threat hunting and incident response — they handle the most complex incidents and emerging threats.",
+    "explanationAr": "محللو SOC المستوى الثالث يُجرون صيد التهديدات المتقدم والاستجابة للحوادث — يتعاملون مع أعقد الحوادث والتهديدات الناشئة."
   },
   {
     "id": 148,
@@ -2217,7 +2511,9 @@
       "C": "Deleting system logs / حذف السجلات",
       "D": "Installing printers / تثبيت الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat hunting proactively searches for hidden threats — automated tools miss sophisticated threats that human analysts can find.",
+    "explanationAr": "صيد التهديدات يبحث بنشاط عن التهديدات المختفية — الأدوات الآلية تفوّت التهديدات المعقدة التي يمكن للمحللين البشريين إيجادها."
   },
   {
     "id": 149,
@@ -2232,7 +2528,9 @@
       "C": "A network configuration / إعداد الشبكة",
       "D": "A backup error / خطأ في النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A false positive is an alert that indicates a threat but is actually harmless — excessive false positives cause alert fatigue in SOC teams.",
+    "explanationAr": "الإيجابية الكاذبة تنبيه يُشير إلى تهديد لكنه غير ضار فعليًا — الإيجابيات الكاذبة المفرطة تُسبب إرهاق التنبيهات لدى فرق SOC."
   },
   {
     "id": 150,
@@ -2247,7 +2545,9 @@
       "C": "Manage employees / إدارة الموظفين",
       "D": "Delete system logs / حذف السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security monitoring detects suspicious activity and incidents — continuous monitoring is essential since attacks can happen at any time.",
+    "explanationAr": "مراقبة الأمن تكتشف النشاط المشبوه والحوادث — المراقبة المستمرة ضرورية لأن الهجمات يمكن أن تحدث في أي وقت."
   },
   {
     "id": 151,
@@ -2262,7 +2562,9 @@
       "C": "Managing database backups / إدارة النسخ الاحتياطية لقواعد البيانات",
       "D": "Developing software applications / تطوير التطبيقات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MITRE ATT&CK maps attacker tactics, techniques, and procedures — it provides a common language for describing and detecting threats.",
+    "explanationAr": "إطار MITRE ATT&CK يُصنّف تكتيكات وتقنيات وإجراءات المهاجمين — يُقدّم لغة مشتركة لوصف التهديدات والكشف عنها."
   },
   {
     "id": 152,
@@ -2277,7 +2579,9 @@
       "C": "Technical Threat Protection / حماية التهديدات التقنية",
       "D": "Threat Tracking Platform / منصة تتبع التهديدات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "TTP stands for Tactics, Techniques, and Procedures — understanding adversary TTPs helps defenders build targeted detection rules.",
+    "explanationAr": "TTP اختصار للتكتيكات والتقنيات والإجراءات — فهم TTPs الخصوم يُساعد المدافعين على بناء قواعد كشف مستهدفة."
   },
   {
     "id": 153,
@@ -2292,7 +2596,9 @@
       "C": "Deploy operating system updates / نشر تحديثات الأنظمة",
       "D": "Monitor system performance / مراقبة أداء الأنظمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat Intelligence Platforms collect, analyze, and share threat data — they operationalize intelligence into actionable security decisions.",
+    "explanationAr": "منصات استخبارات التهديدات تجمع وتُحلّل وتُشارك بيانات التهديدات — وتُحوّل الاستخبارات إلى قرارات أمنية قابلة للتنفيذ."
   },
   {
     "id": 154,
@@ -2307,7 +2613,9 @@
       "C": "Configuring routers / إعداد الموجهات",
       "D": "Managing user accounts / إدارة حسابات المستخدمين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Log correlation in SIEM links multiple events to identify patterns — single events may be innocent but correlated patterns reveal attacks.",
+    "explanationAr": "تربيط السجلات في SIEM يُربط أحداثًا متعددة لتحديد الأنماط — الأحداث الفردية قد تكون بريئة لكن الأنماط المترابطة تكشف الهجمات."
   },
   {
     "id": 155,
@@ -2322,7 +2630,9 @@
       "C": "Monitoring Traffic Transfer Data / مراقبة نقل البيانات",
       "D": "Multi Threat Technology Deployment / نشر تقنيات متعددة للتهديدات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MTTD is Mean Time To Detect — a shorter MTTD means threats are identified faster, limiting their damage.",
+    "explanationAr": "MTTD هو متوسط وقت الكشف — MTTD الأقصر يعني تحديد التهديدات بشكل أسرع مما يُحدّد ضررها."
   },
   {
     "id": 156,
@@ -2337,7 +2647,9 @@
       "C": "Managed Technology Response / إدارة استجابة التقنية",
       "D": "Monitoring Threat Response / مراقبة الاستجابة للتهديدات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MTTR is Mean Time To Respond — a shorter MTTR means incidents are contained and resolved faster, minimizing business impact.",
+    "explanationAr": "MTTR هو متوسط وقت الاستجابة — MTTR الأقصر يعني احتواء الحوادث وحلها بشكل أسرع مما يُقلل التأثير على العمل."
   },
   {
     "id": 157,
@@ -2352,7 +2664,9 @@
       "C": "Monitoring printer usage / مراقبة استخدام الطابعات",
       "D": "Managing database storage / إدارة تخزين قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SOAR automates incident response workflows — automation handles repetitive tasks at machine speed, freeing analysts for complex work.",
+    "explanationAr": "SOAR يُؤتمت سير عمل الاستجابة للحوادث — تتعامل الأتمتة مع المهام المتكررة بسرعة الآلة مما يُحرّر المحللين للأعمال المعقدة."
   },
   {
     "id": 158,
@@ -2367,7 +2681,9 @@
       "C": "A firewall configuration file / ملف إعداد الجدار الناري",
       "D": "A software installation guide / دليل تثبيت البرامج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A playbook is a predefined procedure for handling specific incident types — it ensures consistent, repeatable response regardless of who is on duty.",
+    "explanationAr": "كتاب التشغيل إجراء محدد مسبقًا للتعامل مع أنواع الحوادث المحددة — يضمن استجابة متسقة وقابلة للتكرار بغض النظر عمن يكون مناوبًا."
   },
   {
     "id": 159,
@@ -2382,7 +2698,9 @@
       "C": "Managing internet bandwidth / إدارة سعة الإنترنت",
       "D": "Developing mobile applications / تطوير تطبيقات الجوال"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat detection engineering designs rules to identify cyber threats — good detection rules minimize false positives while catching real threats.",
+    "explanationAr": "هندسة كشف التهديدات تُصمّم قواعد لتحديد التهديدات السيبرانية — القواعد الجيدة تُقلل الإيجابيات الكاذبة مع اكتشاف التهديدات الحقيقية."
   },
   {
     "id": 160,
@@ -2397,7 +2715,9 @@
       "C": "A router configuration command / أمر إعداد الموجه",
       "D": "A database query script / استعلام قاعدة بيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A detection rule in SIEM triggers alerts based on suspicious patterns — well-tuned rules reduce noise while maintaining coverage.",
+    "explanationAr": "قاعدة الكشف في SIEM تُنشئ تنبيهات بناءً على أنماط مشبوهة — القواعد المُضبوطة جيدًا تُقلل الضوضاء مع الحفاظ على التغطية."
   },
   {
     "id": 161,
@@ -2412,7 +2732,9 @@
       "C": "Updating antivirus signatures / تحديث قاعدة بيانات مضاد الفيروسات",
       "D": "Managing user passwords / إدارة كلمات المرور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Lateral movement is when attackers navigate within a network to reach higher-value targets — network segmentation limits this movement.",
+    "explanationAr": "الحركة الجانبية هي تنقل المهاجمين داخل الشبكة للوصول إلى أهداف أعلى قيمة — تقسيم الشبكة يُحدّد هذه الحركة."
   },
   {
     "id": 162,
@@ -2427,7 +2749,9 @@
       "C": "Monitoring server temperature / مراقبة حرارة الخادم",
       "D": "Configuring network switches / إعداد المحولات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Privilege escalation is gaining higher access rights than initially granted — attackers use this to move from low-privilege to admin accounts.",
+    "explanationAr": "التصعيد الامتيازي هو اكتساب حقوق وصول أعلى مما مُنح في البداية — يستخدمه المهاجمون للانتقال من حسابات منخفضة الامتياز إلى حسابات المشرف."
   },
   {
     "id": 163,
@@ -2442,7 +2766,9 @@
       "C": "Updating system drivers / تحديث تعريفات الأجهزة",
       "D": "Monitoring CPU usage / مراقبة المعالج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Malware analysis studies malicious software behavior — understanding how malware works enables building better detection and defenses.",
+    "explanationAr": "تحليل البرمجيات الخبيثة يدرس سلوك البرمجيات الضارة — فهم كيفية عمل البرمجيات الخبيثة يُمكّن من بناء كشف ودفاعات أفضل."
   },
   {
     "id": 164,
@@ -2457,7 +2783,9 @@
       "C": "A backup storage device / جهاز تخزين النسخ الاحتياطية",
       "D": "A database management system / نظام إدارة قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A sandbox is an isolated environment for analyzing suspicious files — it runs potential malware safely without risking production systems.",
+    "explanationAr": "البيئة المعزولة بيئة مُعزلة لتحليل الملفات المشبوهة — تُشغّل البرمجيات الخبيثة المحتملة بأمان دون تعريض أنظمة الإنتاج للخطر."
   },
   {
     "id": 165,
@@ -2472,7 +2800,9 @@
       "C": "Printer usage statistics / إحصائيات استخدام الطابعات",
       "D": "Database performance metrics / مؤشرات أداء قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Endpoint telemetry collects security data from devices for analysis — it provides visibility into endpoint behavior for threat hunting.",
+    "explanationAr": "بيانات نقاط النهاية تجمع بيانات أمن من الأجهزة للتحليل — وتوفر رؤية لسلوك نقاط النهاية لصيد التهديدات."
   },
   {
     "id": 166,
@@ -2487,7 +2817,9 @@
       "C": "A system used to manage user authentication / نظام لإدارة مصادقة المستخدمين",
       "D": "A platform for software development / منصة لتطوير البرمجيات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "NDR monitors network traffic to detect suspicious behavior — it identifies threats that endpoint tools miss by analyzing network patterns.",
+    "explanationAr": "الكشف والاستجابة للشبكات يراقب حركة الشبكة للكشف عن السلوك المشبوه — يُحدد التهديدات التي تفوّتها أدوات نقاط النهاية بتحليل أنماط الشبكة."
   },
   {
     "id": 167,
@@ -2502,7 +2834,9 @@
       "C": "A database management tool / أداة لإدارة قواعد البيانات",
       "D": "A router configuration platform / منصة لإعداد الموجهات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "XDR integrates detection across endpoints, networks, and cloud — unified visibility reduces the gaps attackers exploit between siloed tools.",
+    "explanationAr": "XDR يُدمج الكشف عبر نقاط النهاية والشبكات والسحابة — الرؤية الموحدة تُقلل الفجوات التي يستغلها المهاجمون بين الأدوات المعزولة."
   },
   {
     "id": 168,
@@ -2517,7 +2851,9 @@
       "C": "Configure firewall policies / إعداد سياسات الجدار الناري",
       "D": "Manage network bandwidth / إدارة سعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat hunting proactively searches for threats not caught by automated tools — it assumes breach and looks for hidden attacker activity.",
+    "explanationAr": "صيد التهديدات يبحث بنشاط عن التهديدات التي لم تكتشفها الأدوات الآلية — يفترض وقوع اختراق ويبحث عن نشاط المهاجمين المختفي."
   },
   {
     "id": 169,
@@ -2532,7 +2868,9 @@
       "C": "An event is always malicious / الحدث دائمًا خبيث",
       "D": "An incident is related only to hardware failures / الحادث يتعلق فقط بفشل الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An event is any observable activity; an incident is a confirmed security breach — not every event is an incident requiring formal response.",
+    "explanationAr": "الحدث هو أي نشاط ملحوظ؛ والحادثة هي خرق أمني مؤكد — ليس كل حدث حادثة تستلزم استجابة رسمية."
   },
   {
     "id": 170,
@@ -2547,7 +2885,9 @@
       "C": "Configure routers automatically / إعداد الموجهات تلقائيًا",
       "D": "Deploy operating system updates / نشر تحديثات الأنظمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Log aggregation collects logs from multiple sources for centralized analysis — centralization enables correlation and faster threat detection.",
+    "explanationAr": "تجميع السجلات يجمع السجلات من مصادر متعددة للتحليل المركزي — المركزية تُمكّن التربيط والكشف الأسرع عن التهديدات."
   },
   {
     "id": 171,
@@ -2562,7 +2902,9 @@
       "C": "A configuration template for routers / قالب إعداد الموجه",
       "D": "A guide for database optimization / دليل تحسين قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security use case in SIEM is a defined scenario for detecting specific threats — use cases translate threat knowledge into detection logic.",
+    "explanationAr": "حالة الاستخدام الأمني في SIEM سيناريو مُحدد للكشف عن تهديدات محددة — تُترجم حالات الاستخدام معرفة التهديدات إلى منطق كشف."
   },
   {
     "id": 172,
@@ -2577,7 +2919,9 @@
       "C": "Database synchronization / مزامنة قواعد البيانات",
       "D": "Network traffic optimization / تحسين حركة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Data exfiltration is the unauthorized transfer of data from a system — attackers use it to steal intellectual property or credentials.",
+    "explanationAr": "استخراج البيانات هو النقل غير المصرح به للبيانات من النظام — يستخدمه المهاجمون لسرقة الملكية الفكرية أو بيانات الاعتماد."
   },
   {
     "id": 173,
@@ -2592,7 +2936,9 @@
       "C": "A firewall misconfiguration / خطأ في إعداد الجدار الناري",
       "D": "A database corruption issue / تلف قاعدة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A phishing attack uses social engineering to steal credentials or sensitive data — it is the most common initial access technique used by attackers.",
+    "explanationAr": "هجوم التصيد يستخدم الهندسة الاجتماعية لسرقة بيانات الاعتماد أو البيانات الحساسة — وهو أكثر تقنيات الوصول الأولي شيوعًا لدى المهاجمين."
   },
   {
     "id": 174,
@@ -2607,7 +2953,9 @@
       "C": "Updating network drivers / تحديث تعريفات الشبكة",
       "D": "Configuring VPN connections / إعداد اتصالات VPN"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A brute force attack tries many password combinations to gain access — account lockout and MFA are effective countermeasures.",
+    "explanationAr": "هجوم القوة الغاشمة يُجرّب تركيبات كثيرة من كلمات المرور للحصول على وصول — قفل الحساب وMFA إجراءات مضادة فعّالة."
   },
   {
     "id": 175,
@@ -2622,7 +2970,9 @@
       "C": "A platform for managing internal email systems / منصة لإدارة البريد الداخلي",
       "D": "A network backup device / جهاز نسخ احتياطي للشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A C2 server is used by attackers to control compromised systems remotely — detecting C2 communication is a key SOC detection objective.",
+    "explanationAr": "خادم القيادة والسيطرة يستخدمه المهاجمون للتحكم عن بُعد في الأنظمة المخترقة — الكشف عن اتصال C2 هدف كشف رئيسي لـ SOC."
   },
   {
     "id": 176,
@@ -2637,7 +2987,9 @@
       "C": "A database monitoring technique / تقنية مراقبة قواعد البيانات",
       "D": "A cloud backup strategy / استراتيجية النسخ الاحتياطي السحابي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Purple teaming combines red and blue team efforts to improve detection — collaborative testing identifies gaps that neither team finds alone.",
+    "explanationAr": "الفريق البنفسجي يجمع جهود الفريق الأحمر والأزرق لتحسين الكشف — الاختبار التعاوني يُحدد الفجوات التي لا يجدها أي فريق وحده."
   },
   {
     "id": 177,
@@ -2652,7 +3004,9 @@
       "C": "Monitor CPU performance / مراقبة أداء المعالج",
       "D": "Deploy security patches / نشر التحديثات الأمنية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat intelligence provides indicators and context for detection rules — intelligence-driven detection is more targeted and effective.",
+    "explanationAr": "استخبارات التهديدات توفر مؤشرات وسياقًا لقواعد الكشف — الكشف المدفوع بالاستخبارات أكثر استهدافًا وفعالية."
   },
   {
     "id": 178,
@@ -2667,7 +3021,9 @@
       "C": "A database synchronization delay / تأخير مزامنة قواعد البيانات",
       "D": "A hardware failure in servers / عطل في الخوادم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A detection gap is a security activity not covered by monitoring — gaps mean attackers can act within those blind spots undetected.",
+    "explanationAr": "فجوة الكشف نشاط أمني لا تُغطيه أدوات المراقبة — الفجوات تعني أن المهاجمين يمكنهم التصرف داخل تلك النقاط العمياء دون اكتشاف."
   },
   {
     "id": 179,
@@ -2682,7 +3038,9 @@
       "C": "Deploy software patches / نشر التحديثات",
       "D": "Manage system backups / إدارة النسخ الاحتياطية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat modeling identifies potential attack paths and vulnerabilities — it helps teams understand how attackers think and where defenses are weakest.",
+    "explanationAr": "نمذجة التهديدات تُحدد مسارات الهجوم المحتملة والثغرات — تُساعد الفرق على فهم كيفية تفكير المهاجمين وأين الدفاعات أضعف."
   },
   {
     "id": 180,
@@ -2697,7 +3055,9 @@
       "C": "Time required for software installation / الوقت اللازم لتثبيت البرامج",
       "D": "Duration of system backups / مدة النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Attacker dwell time is how long attackers remain undetected — reducing dwell time through faster detection limits the damage attackers can cause.",
+    "explanationAr": "وقت إقامة المهاجم هو المدة التي يبقى فيها غير مكتشف — تقليل وقت الإقامة عبر الكشف الأسرع يُحدّ من الضرر الذي يمكن للمهاجم إحداثه."
   },
   {
     "id": 181,
@@ -2712,7 +3072,9 @@
       "C": "Managing database queries / إدارة الاستعلامات",
       "D": "Configuring wireless networks / إعداد الشبكات اللاسلكية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Detection engineering designs logic to identify cyber threats — it bridges threat intelligence and SIEM/EDR capabilities into working detections.",
+    "explanationAr": "هندسة الكشف تُصمّم منطقًا لتحديد التهديدات السيبرانية — تُجسّر استخبارات التهديدات وقدرات SIEM/EDR إلى كشف عملي."
   },
   {
     "id": 182,
@@ -2727,7 +3089,9 @@
       "C": "Update server configurations / تحديث إعدادات الخادم",
       "D": "Monitor disk performance / مراقبة أداء القرص"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Attack simulation tests detection and response capabilities — simulated attacks reveal whether defenses work before real attackers do.",
+    "explanationAr": "محاكاة الهجوم تختبر قدرات الكشف والاستجابة — الهجمات المُحاكاة تكشف ما إذا كانت الدفاعات تعمل قبل أن يفعل المهاجمون الحقيقيون."
   },
   {
     "id": 183,
@@ -2742,7 +3106,9 @@
       "C": "A firewall policy / سياسة جدار ناري",
       "D": "A database server / خادم قاعدة بيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A threat actor is an individual or group responsible for cyber attacks — understanding threat actors helps defenders prioritize relevant threats.",
+    "explanationAr": "الجهة التهديدية فرد أو مجموعة مسؤولة عن الهجمات السيبرانية — فهم الجهات التهديدية يُساعد المدافعين على تحديد أولويات التهديدات ذات الصلة."
   },
   {
     "id": 184,
@@ -2757,7 +3123,9 @@
       "C": "Increase hardware capacity / زيادة سعة الأجهزة",
       "D": "Manage printer access / إدارة الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security baselines define secure configurations for systems — deviations from baselines indicate potential misconfigurations or compromise.",
+    "explanationAr": "خطوط الأمان الأساسية تُحدد التهيئات الآمنة للأنظمة — الانحرافات عن خطوط الأساس تُشير إلى تهيئات خاطئة محتملة أو اختراق."
   },
   {
     "id": 185,
@@ -2772,7 +3140,9 @@
       "C": "A database encryption method / طريقة تشفير قواعد البيانات",
       "D": "A network troubleshooting tool / أداة تشخيص الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cyber kill chain analysis describes the stages of cyber attacks — understanding these stages helps defenders detect and disrupt attacks early.",
+    "explanationAr": "تحليل سلسلة قتل الإنترنت يصف مراحل الهجمات السيبرانية — فهم هذه المراحل يُساعد المدافعين على الكشف عن الهجمات وتعطيلها مبكرًا."
   },
   {
     "id": 186,
@@ -2787,7 +3157,9 @@
       "C": "Optimize database queries / تحسين استعلامات قواعد البيانات",
       "D": "Manage server storage capacity / إدارة سعة التخزين للخوادم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security orchestration coordinates multiple tools to automate incident response — orchestration reduces manual effort and response time significantly.",
+    "explanationAr": "تنسيق الأمن يُنسّق أدوات متعددة لأتمتة الاستجابة للحوادث — التنسيق يُقلل الجهد اليدوي ووقت الاستجابة بشكل كبير."
   },
   {
     "id": 187,
@@ -2802,7 +3174,9 @@
       "C": "Configuring email servers / إعداد خوادم البريد الإلكتروني",
       "D": "Managing cloud storage resources / إدارة موارد التخزين السحابي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Behavioral analytics identifies anomalies in user and system behavior — it detects insider threats and compromised accounts that rules miss.",
+    "explanationAr": "التحليلات السلوكية تُحدد الشذوذات في سلوك المستخدم والنظام — تكتشف التهديدات الداخلية والحسابات المخترقة التي تفوّتها القواعد."
   },
   {
     "id": 188,
@@ -2817,7 +3191,9 @@
       "C": "Monitor server hardware temperature / مراقبة حرارة الخوادم",
       "D": "Manage internal documentation systems / إدارة أنظمة التوثيق الداخلية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Deception technologies create fake assets to detect attacker activity — any interaction with a honeypot or decoy indicates malicious intent.",
+    "explanationAr": "تقنيات الخداع تُنشئ أصولًا وهمية لاكتشاف نشاط المهاجمين — أي تفاعل مع مصيدة أو طُعم يُشير إلى نية خبيثة."
   },
   {
     "id": 189,
@@ -2832,7 +3208,9 @@
       "C": "Manage system backups / إدارة النسخ الاحتياطية",
       "D": "Optimize application performance / تحسين أداء التطبيقات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Attack surface monitoring identifies exposed assets attackers may target — proactive monitoring enables patching before exploitation occurs.",
+    "explanationAr": "مراقبة سطح الهجوم تُحدد الأصول المكشوفة التي قد يستهدفها المهاجمون — المراقبة الاستباقية تُمكّن من التصحيح قبل حدوث الاستغلال."
   },
   {
     "id": 190,
@@ -2847,7 +3225,9 @@
       "C": "Server storage utilization / استخدام تخزين الخوادم",
       "D": "Database response time / زمن استجابة قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Detection coverage measures how broadly the SOC monitors attack techniques — gaps in coverage mean some attack paths go completely unmonitored.",
+    "explanationAr": "تغطية الكشف تقيس مدى اتساع مراقبة SOC لتقنيات الهجوم — فجوات التغطية تعني أن بعض مسارات الهجوم لا تُراقَب على الإطلاق."
   },
   {
     "id": 191,
@@ -2862,7 +3242,9 @@
       "C": "Integration as a Service / التكامل كخدمة",
       "D": "Identity as a Service / الهوية كخدمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "IaaS stands for Infrastructure as a Service — providers supply raw compute, storage, and networking while customers manage everything above.",
+    "explanationAr": "IaaS اختصار للبنية التحتية كخدمة — يُقدّم الموفرون الحوسبة والتخزين والشبكات الخام بينما يُدير العملاء كل شيء فوق ذلك."
   },
   {
     "id": 192,
@@ -2877,7 +3259,9 @@
       "C": "Performance as a Service / الأداء كخدمة",
       "D": "Processing as a Service / المعالجة كخدمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "PaaS stands for Platform as a Service — it provides a managed development platform, letting developers focus on code not infrastructure.",
+    "explanationAr": "PaaS اختصار للمنصة كخدمة — تُقدّم منصة تطوير مُدارة تتيح للمطورين التركيز على الكود لا البنية التحتية."
   },
   {
     "id": 193,
@@ -2892,7 +3276,9 @@
       "C": "System as a Service / النظام كخدمة",
       "D": "Storage as a Service / التخزين كخدمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SaaS stands for Software as a Service — end-user applications delivered over the internet with no local installation required.",
+    "explanationAr": "SaaS اختصار للبرمجيات كخدمة — تطبيقات المستخدم النهائي تُقدَّم عبر الإنترنت دون الحاجة إلى تثبيت محلي."
   },
   {
     "id": 194,
@@ -2907,7 +3293,9 @@
       "C": "Customer manages all infrastructure / العميل يدير كل البنية التحتية",
       "D": "Security is not required in cloud / لا حاجة للأمن في السحابة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The shared responsibility model divides security duties between provider and customer — misunderstanding this leads to unprotected gaps in the cloud.",
+    "explanationAr": "نموذج المسؤولية المشتركة يُقسّم واجبات الأمن بين المزوّد والعميل — سوء فهم هذا يؤدي إلى فجوات غير محمية في السحابة."
   },
   {
     "id": 195,
@@ -2922,7 +3310,9 @@
       "C": "Reduce storage capacity / تقليل سعة التخزين",
       "D": "Increase network bandwidth / زيادة سرعة الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud encryption protects data confidentiality in storage and transmission — without encryption, data in the cloud is at risk if access controls fail.",
+    "explanationAr": "تشفير السحابة يحمي سرية البيانات في التخزين والنقل — بدون تشفير البيانات في السحابة معرّضة للخطر إذا فشلت ضوابط الوصول."
   },
   {
     "id": 196,
@@ -2937,7 +3327,9 @@
       "C": "Cloud storage management tool / أداة إدارة التخزين",
       "D": "Network firewall configuration / إعداد الجدار الناري"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud IAM manages user identities and access permissions — improper IAM is the leading cause of cloud security misconfigurations.",
+    "explanationAr": "إدارة الهوية والوصول السحابية تُدير هويات المستخدمين وأذونات الوصول — الإدارة غير السليمة هي السبب الرئيسي لتكوينات الأمن السحابية الخاطئة."
   },
   {
     "id": 197,
@@ -2952,7 +3344,9 @@
       "C": "IP-based authentication / المصادقة عبر عنوان IP",
       "D": "Network-based authentication / المصادقة عبر الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MFA uses two or more verification factors — adding an extra factor means stolen passwords alone are not sufficient for account access.",
+    "explanationAr": "MFA يستخدم عاملين أو أكثر من عوامل التحقق — إضافة عامل إضافي تعني أن كلمات المرور المسروقة وحدها لا تكفي للوصول إلى الحساب."
   },
   {
     "id": 198,
@@ -2967,7 +3361,9 @@
       "C": "Cloud server performance / أداء الخوادم",
       "D": "Data encryption process / عملية التشفير"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud data residency is the geographic location where data is stored — regulations often require data to stay within specific jurisdictions.",
+    "explanationAr": "إقامة بيانات السحابة هي الموقع الجغرافي الذي تُخزَّن فيه البيانات — اللوائح كثيرًا ما تتطلب بقاء البيانات داخل ولايات قضائية محددة."
   },
   {
     "id": 199,
@@ -2982,7 +3378,9 @@
       "C": "Backup management system / نظام النسخ الاحتياطي",
       "D": "Cloud storage cluster / مجموعة التخزين السحابي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cloud security group is a virtual firewall controlling traffic — misconfigured security groups are a leading cause of cloud breaches.",
+    "explanationAr": "مجموعة الأمان السحابية جدار ناري افتراضي يتحكم في حركة المرور — مجموعات الأمان المُهيَّأة بشكل خاطئ سبب رئيسي لاختراقات السحابة."
   },
   {
     "id": 200,
@@ -2997,7 +3395,9 @@
       "C": "Manage office equipment / إدارة معدات المكتب",
       "D": "Configure printers / إعداد الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud monitoring detects security issues and system anomalies — without monitoring, breaches in the cloud can go undetected for months.",
+    "explanationAr": "مراقبة السحابة تكتشف مشكلات الأمن وشذوذات النظام — بدون مراقبة يمكن أن تظل الاختراقات في السحابة غير مكتشفة لأشهر."
   },
   {
     "id": 201,
@@ -3012,7 +3412,9 @@
       "C": "Manage physical servers in data centers / إدارة الخوادم المادية",
       "D": "Configure office networks / إعداد شبكات المكاتب"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "CSPM identifies misconfigurations and compliance risks in cloud environments — most cloud breaches stem from misconfiguration, not sophisticated attacks.",
+    "explanationAr": "CSPM يُحدد التهيئات الخاطئة ومخاطر الامتثال في البيئات السحابية — معظم اختراقات السحابة تنبع من التهيئة الخاطئة لا من الهجمات المعقدة."
   },
   {
     "id": 202,
@@ -3027,7 +3429,9 @@
       "C": "A cloud billing management tool / أداة إدارة الفواتير",
       "D": "A network routing protocol / بروتوكول توجيه الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud workload protection secures VMs and containers in the cloud — workloads are prime targets since they process sensitive data.",
+    "explanationAr": "حماية أحمال العمل السحابية تُؤمّن الأجهزة الافتراضية والحاويات في السحابة — أحمال العمل أهداف رئيسية لأنها تُعالج البيانات الحساسة."
   },
   {
     "id": 203,
@@ -3042,7 +3446,9 @@
       "C": "A network firewall appliance / جهاز جدار ناري",
       "D": "A database engine / محرك قاعدة بيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A container is a lightweight, isolated environment for running applications — containers share the host OS kernel, making isolation configuration critical.",
+    "explanationAr": "الحاوية بيئة خفيفة الوزن ومعزولة لتشغيل التطبيقات — الحاويات تشترك في نواة نظام التشغيل المضيف مما يجعل إعداد العزل أمرًا بالغ الأهمية."
   },
   {
     "id": 204,
@@ -3057,7 +3463,9 @@
       "C": "Monitoring internet bandwidth / مراقبة سرعة الإنترنت",
       "D": "Database administration / إدارة قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Kubernetes is used for container orchestration and management — it automates deployment, scaling, and operations of containerized applications.",
+    "explanationAr": "يُستخدم Kubernetes لتنسيق الحاويات وإدارتها — يُؤتمت النشر والتوسع وعمليات التطبيقات المعبّأة في حاويات."
   },
   {
     "id": 205,
@@ -3072,7 +3480,9 @@
       "C": "A cloud firewall rule / قاعدة جدار ناري سحابية",
       "D": "A backup management platform / منصة النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cloud API is an interface for applications to interact with cloud services — unsecured APIs are a major cloud attack vector.",
+    "explanationAr": "واجهة برمجة التطبيقات السحابية واجهة للتطبيقات للتفاعل مع الخدمات السحابية — واجهات API غير المؤمّنة ناقل هجوم سحابي رئيسي."
   },
   {
     "id": 206,
@@ -3087,7 +3497,9 @@
       "C": "Managing internet connectivity / إدارة الاتصال بالإنترنت",
       "D": "Managing operating system updates / إدارة تحديثات الأنظمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud key management secures encryption keys for cloud data — poorly managed keys can expose all encrypted data even if encryption is enabled.",
+    "explanationAr": "إدارة المفاتيح السحابية تُؤمّن مفاتيح التشفير لبيانات السحابة — المفاتيح سيئة الإدارة يمكنها كشف جميع البيانات المشفّرة حتى لو كان التشفير مُفعَّلًا."
   },
   {
     "id": 207,
@@ -3102,7 +3514,9 @@
       "C": "Improve network performance / تحسين أداء الشبكة",
       "D": "Manage office devices / إدارة أجهزة المكتب"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud logging records system activities and security events — logs provide the audit trail needed for incident investigation and compliance.",
+    "explanationAr": "تسجيل السحابة يُوثّق أنشطة النظام وأحداث الأمن — توفر السجلات مسار التدقيق اللازم للتحقيق في الحوادث والامتثال."
   },
   {
     "id": 208,
@@ -3117,7 +3531,9 @@
       "C": "A local application hosting model / نموذج استضافة محلي",
       "D": "A type of network switch / نوع من محولات الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Serverless computing has the provider manage infrastructure automatically — customers still own application security, data, and access controls.",
+    "explanationAr": "الحوسبة بدون خوادم تجعل المزوّد يُدير البنية التحتية تلقائيًا — العملاء لا يزالون يمتلكون أمان التطبيقات والبيانات وضوابط الوصول."
   },
   {
     "id": 209,
@@ -3132,7 +3548,9 @@
       "C": "A firewall configuration / إعداد الجدار الناري",
       "D": "A cloud networking protocol / بروتوكول شبكة سحابية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cloud storage bucket stores data objects — publicly exposed buckets are a frequent cause of large-scale data breaches.",
+    "explanationAr": "حاوية التخزين السحابية تُخزّن كائنات البيانات — الحاويات المكشوفة علنًا سبب متكرر لاختراقات البيانات واسعة النطاق."
   },
   {
     "id": 210,
@@ -3147,7 +3565,9 @@
       "C": "Manage cloud billing / إدارة الفواتير",
       "D": "Configure routing protocols / إعداد بروتوكولات التوجيه"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud vulnerability scanning identifies security weaknesses in cloud resources — regular scanning prevents known vulnerabilities from being exploited.",
+    "explanationAr": "فحص الثغرات السحابية يُحدد نقاط الضعف الأمنية في الموارد السحابية — الفحص المنتظم يمنع استغلال الثغرات المعروفة."
   },
   {
     "id": 211,
@@ -3162,7 +3582,9 @@
       "C": "Network traffic routing method / طريقة توجيه الشبكة",
       "D": "System maintenance procedure / إجراء صيانة النظام"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "DLP prevents sensitive data from leaving the organization without authorization — it monitors and blocks unauthorized data transfers.",
+    "explanationAr": "منع فقدان البيانات يمنع مغادرة البيانات الحساسة للمؤسسة دون إذن — يراقب ويحجب نقل البيانات غير المصرح به."
   },
   {
     "id": 212,
@@ -3177,7 +3599,9 @@
       "C": "Managing cloud billing / إدارة الفواتير",
       "D": "Installing operating systems / تثبيت الأنظمة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud workload isolation separates workloads to reduce attack impact — if one workload is compromised, isolation prevents spreading to others.",
+    "explanationAr": "عزل أحمال عمل السحابة يُفصل أحمال العمل للحد من تأثير الهجوم — إذا اختُرق حمل عمل واحد يمنع العزل انتشاره إلى الآخرين."
   },
   {
     "id": 213,
@@ -3192,7 +3616,9 @@
       "C": "Improve application performance / تحسين أداء التطبيقات",
       "D": "Provide internet connectivity / توفير اتصال الإنترنت"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A CASB enforces security policies between users and cloud services — it provides visibility and control over shadow IT and cloud app usage.",
+    "explanationAr": "وسيط أمان الوصول السحابي يُطبّق سياسات الأمن بين المستخدمين والخدمات السحابية — يوفر رؤية وتحكمًا في تقنية المعلومات الظل واستخدام تطبيقات السحابة."
   },
   {
     "id": 214,
@@ -3207,7 +3633,9 @@
       "C": "Manage database indexing / إدارة فهرسة قواعد البيانات",
       "D": "Configure cloud billing reports / إعداد تقارير الفوترة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Micro-segmentation divides cloud networks into small isolated segments — it limits how far attackers can move after breaching the network perimeter.",
+    "explanationAr": "التقسيم الدقيق يُقسّم الشبكات السحابية إلى مقاطع معزولة صغيرة — يُحدّد مدى تنقل المهاجمين بعد اختراق محيط الشبكة."
   },
   {
     "id": 215,
@@ -3222,7 +3650,9 @@
       "C": "Manage office workstations / إدارة أجهزة المكتب",
       "D": "Monitor printer activity / مراقبة الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud configuration management ensures resources are securely and compliantly configured — automated configuration reduces human error at scale.",
+    "explanationAr": "إدارة تهيئة السحابة تضمن تهيئة الموارد بأمان وامتثال — التهيئة الآلية تُقلل الخطأ البشري على نطاق واسع."
   },
   {
     "id": 216,
@@ -3237,7 +3667,9 @@
       "C": "A system update notification / إشعار تحديث النظام",
       "D": "A network performance report / تقرير أداء الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cloud security misconfiguration is an incorrect setting that exposes resources to risk — it is the most common cause of cloud breaches.",
+    "explanationAr": "التهيئة الأمنية الخاطئة في السحابة إعداد غير صحيح يُعرّض الموارد للخطر — وهي السبب الأكثر شيوعًا لاختراقات السحابة."
   },
   {
     "id": 217,
@@ -3252,7 +3684,9 @@
       "C": "Improve CPU performance / تحسين أداء المعالج",
       "D": "Manage cloud billing / إدارة الفواتير"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption at rest protects stored cloud data from unauthorized access — even if storage media is stolen, encrypted data remains unreadable.",
+    "explanationAr": "التشفير في حالة السكون يحمي البيانات السحابية المخزّنة من الوصول غير المصرح به — حتى لو سُرقت وسائط التخزين تبقى البيانات المشفّرة غير مقروءة."
   },
   {
     "id": 218,
@@ -3267,7 +3701,9 @@
       "C": "Organizing files in cloud storage / تنظيم الملفات",
       "D": "Managing application versions / إدارة إصدارات التطبيقات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption in transit protects data as it travels across networks — without it, data intercepted between endpoints is readable by attackers.",
+    "explanationAr": "التشفير أثناء النقل يحمي البيانات أثناء انتقالها عبر الشبكات — بدونه تكون البيانات المعترَضة بين نقاط النهاية قابلة للقراءة من قِبل المهاجمين."
   },
   {
     "id": 219,
@@ -3282,7 +3718,9 @@
       "C": "Manage cloud infrastructure capacity / إدارة سعة البنية التحتية",
       "D": "Improve network latency / تحسين زمن الاستجابة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cloud audit logs record administrative actions and security events — logs are essential for forensics, compliance, and detecting unauthorized changes.",
+    "explanationAr": "سجلات تدقيق السحابة تُوثّق الإجراءات الإدارية وأحداث الأمن — السجلات ضرورية للجنائيات والامتثال والكشف عن التغييرات غير المصرح بها."
   },
   {
     "id": 220,
@@ -3297,7 +3735,9 @@
       "C": "Disable identity verification / إيقاف التحقق من الهوية",
       "D": "Simplify firewall rules / تبسيط قواعد الجدار الناري"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Zero trust in cloud security verifies every access request regardless of location — network-based trust assumptions fail in dynamic cloud environments.",
+    "explanationAr": "الثقة الصفرية في أمان السحابة تتحقق من كل طلب وصول بغض النظر عن الموقع — افتراضات الثقة القائمة على الشبكة تفشل في البيئات السحابية الديناميكية."
   },
   {
     "id": 221,
@@ -3312,7 +3752,9 @@
       "C": "Reduce hardware costs / تقليل تكلفة الأجهزة",
       "D": "Improve software usability / تحسين استخدام البرامج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The NCA ECC framework aims to protect national digital assets and improve cybersecurity resilience across the Kingdom.",
+    "explanationAr": "إطار ECC الصادر عن الهيئة الوطنية للأمن السيبراني يهدف إلى حماية الأصول الرقمية الوطنية وتعزيز المرونة السيبرانية في المملكة."
   },
   {
     "id": 222,
@@ -3327,7 +3769,9 @@
       "C": "Unrestricted internet access / وصول مفتوح للإنترنت",
       "D": "Removal of monitoring tools / إزالة أدوات المراقبة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Defined cybersecurity roles and responsibilities are required by ECC governance — unclear roles lead to accountability gaps during incidents.",
+    "explanationAr": "تُشترط أدوار ومسؤوليات الأمن السيبراني المُحدَّدة في حوكمة ECC — الأدوار غير الواضحة تؤدي إلى فجوات في المساءلة أثناء الحوادث."
   },
   {
     "id": 223,
@@ -3342,7 +3786,9 @@
       "C": "Printer configuration guide / دليل الطابعة",
       "D": "Server purchase request / طلب شراء خادم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity strategy defines the organizational direction for security — without a strategy, security investments lack focus and alignment.",
+    "explanationAr": "استراتيجية الأمن السيبراني تُحدد التوجه المؤسسي للأمن — بدون استراتيجية تفتقر استثمارات الأمن إلى التركيز والتوافق."
   },
   {
     "id": 224,
@@ -3357,7 +3803,9 @@
       "C": "Printer monitoring / مراقبة الطابعات",
       "D": "Database compression / ضغط قواعد البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Asset inventory management ensures all assets are identified and tracked — untracked assets are unmanaged and therefore unprotected.",
+    "explanationAr": "إدارة جرد الأصول تضمن تحديد جميع الأصول وتتبعها — الأصول غير المتتبعة غير مُدارة وبالتالي غير محمية."
   },
   {
     "id": 225,
@@ -3372,7 +3820,9 @@
       "C": "Network expansion plan / توسيع الشبكة",
       "D": "Hardware lifecycle management / إدارة الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity risk assessment identifies and evaluates threats to the organization — it is foundational to all risk-based security decisions.",
+    "explanationAr": "تقييم مخاطر الأمن السيبراني يُحدد التهديدات ويُقيّمها — وهو أساس جميع قرارات الأمن القائمة على المخاطر."
   },
   {
     "id": 226,
@@ -3387,7 +3837,9 @@
       "C": "Network cable labeling / تسمية الكابلات",
       "D": "Storage expansion planning / تخطيط التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Privileged Access Management protects accounts with administrative rights — privileged accounts are high-value targets for attackers.",
+    "explanationAr": "إدارة الوصول المميز تحمي الحسابات ذات الحقوق الإدارية — الحسابات المميزة أهداف عالية القيمة للمهاجمين."
   },
   {
     "id": 227,
@@ -3402,7 +3854,9 @@
       "C": "Printer diagnostics / تشخيص الطابعات",
       "D": "Database indexing / فهرسة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Vulnerability scanning identifies security weaknesses in systems — regular scanning ensures vulnerabilities are found and fixed before exploitation.",
+    "explanationAr": "فحص الثغرات يُحدد نقاط الضعف الأمنية في الأنظمة — الفحص المنتظم يضمن إيجاد الثغرات وإصلاحها قبل الاستغلال."
   },
   {
     "id": 228,
@@ -3417,7 +3871,9 @@
       "C": "Email formatting / تنسيق البريد",
       "D": "Printer firmware upgrades / تحديث الطابعة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Patch management ensures systems receive timely security updates — unpatched vulnerabilities are exploited in the majority of breaches.",
+    "explanationAr": "إدارة التحديثات تضمن حصول الأنظمة على التحديثات الأمنية في الوقت المناسب — الثغرات غير المُصحَّحة تُستغل في غالبية الاختراقات."
   },
   {
     "id": 229,
@@ -3432,7 +3888,9 @@
       "C": "Office network expansion / توسيع الشبكة",
       "D": "Printer management / إدارة الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security monitoring and log analysis detects threats through log review — logs provide the evidence trail needed to identify attacks.",
+    "explanationAr": "مراقبة الأمن وتحليل السجلات يكتشف التهديدات من خلال مراجعة السجلات — توفر السجلات مسار الأدلة اللازم لتحديد الهجمات."
   },
   {
     "id": 230,
@@ -3447,7 +3905,9 @@
       "C": "Printer maintenance plan / خطة صيانة الطابعات",
       "D": "Software upgrade plan / خطة التحديث"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A data classification policy ensures data is categorized by sensitivity — classification drives the appropriate level of protection for each data type.",
+    "explanationAr": "سياسة تصنيف البيانات تضمن تصنيف البيانات حسب الحساسية — التصنيف يدفع مستوى الحماية المناسب لكل نوع بيانات."
   },
   {
     "id": 231,
@@ -3462,7 +3922,9 @@
       "C": "Network cable replacement / استبدال الكابلات",
       "D": "Server cooling system / نظام تبريد الخوادم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Access control management protects data from unauthorized access — proper access controls enforce least privilege and prevent data breaches.",
+    "explanationAr": "إدارة التحكم في الوصول تحمي البيانات من الوصول غير المصرح به — ضوابط الوصول الصحيحة تُطبّق الحد الأدنى من الامتيازات وتمنع اختراقات البيانات."
   },
   {
     "id": 232,
@@ -3477,7 +3939,9 @@
       "C": "Storage compression / ضغط البيانات",
       "D": "File renaming / إعادة تسمية الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption at rest protects stored information — even if an attacker gains physical access to storage media, encrypted data stays protected.",
+    "explanationAr": "التشفير في حالة السكون يحمي المعلومات المخزّنة — حتى لو حصل المهاجم على وصول مادي لوسائط التخزين تبقى البيانات المشفّرة محمية."
   },
   {
     "id": 233,
@@ -3492,7 +3956,9 @@
       "C": "Printer firmware update / تحديث الطابعة",
       "D": "Database indexing / فهرسة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption in transit protects transmitted data — any data sent unencrypted across networks can be intercepted by eavesdroppers.",
+    "explanationAr": "التشفير أثناء النقل يحمي البيانات المُرسَلة — أي بيانات تُرسَل غير مشفّرة عبر الشبكات يمكن اعتراضها من قِبل المتنصتين."
   },
   {
     "id": 234,
@@ -3507,7 +3973,9 @@
       "C": "Printer usage training / تدريب الطابعة",
       "D": "Database training / تدريب القواعد"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security awareness training helps employees recognize cyber threats — educated employees are far less likely to fall for phishing or social engineering.",
+    "explanationAr": "تدريب الوعي الأمني يُساعد الموظفين على التعرف على التهديدات السيبرانية — الموظفون المُثقَّفون أقل عرضة للوقوع فريسةً للتصيد أو الهندسة الاجتماعية."
   },
   {
     "id": 235,
@@ -3522,7 +3990,9 @@
       "C": "Printer diagnostics / تشخيص الطابعة",
       "D": "Storage allocation / تخصيص التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Incident response management coordinates the response during cybersecurity incidents — a structured response minimizes damage and recovery time.",
+    "explanationAr": "إدارة الاستجابة للحوادث تُنسّق الاستجابة أثناء الحوادث السيبرانية — الاستجابة المنظمة تُقلل الضرر ووقت التعافي."
   },
   {
     "id": 236,
@@ -3537,7 +4007,9 @@
       "C": "Printer supply plan / خطة مستلزمات الطابعة",
       "D": "Database expansion plan / خطة توسيع القاعدة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Business Continuity Plan ensures operations continue after cyber disruption — it defines how critical functions are maintained during and after incidents.",
+    "explanationAr": "خطة استمرارية الأعمال تضمن استمرار العمليات بعد الاضطراب السيبراني — تُحدد كيفية الحفاظ على الوظائف الحيوية خلال الحوادث وبعدها."
   },
   {
     "id": 237,
@@ -3552,7 +4024,9 @@
       "C": "Printer upgrade plan / خطة الطابعة",
       "D": "Office expansion plan / خطة التوسعة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Disaster Recovery Plan restores IT systems after major incidents — it prioritizes which systems to restore first based on business criticality.",
+    "explanationAr": "خطة التعافي من الكوارث تُعيد أنظمة تكنولوجيا المعلومات بعد الحوادث الكبرى — تُحدد أولويات استعادة الأنظمة بناءً على الأهمية للعمل."
   },
   {
     "id": 238,
@@ -3567,7 +4041,9 @@
       "C": "Network cabling vendor / مورّد الكابلات",
       "D": "Office supply vendor / مورّد الأدوات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Third-party risk management monitors external vendor security — vendors with access to your systems represent a potential entry point for attackers.",
+    "explanationAr": "إدارة مخاطر الطرف الثالث ترصد أمان الموردين الخارجيين — الموردون الذين لديهم وصول إلى أنظمتك يمثّلون نقطة دخول محتملة للمهاجمين."
   },
   {
     "id": 239,
@@ -3582,7 +4058,9 @@
       "C": "Storage compression / ضغط البيانات",
       "D": "Software duplication / نسخ البرامج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Network segmentation limits attacker movement within a network — if an attacker breaches one zone, they cannot freely roam across the whole network.",
+    "explanationAr": "تقسيم الشبكة يُحدّد حركة المهاجمين داخل الشبكة — إذا اختُرقت منطقة لا يستطيع المهاجم التجوال بحرية عبر الشبكة بأكملها."
   },
   {
     "id": 240,
@@ -3597,7 +4075,9 @@
       "C": "Storage analyzer / محلل التخزين",
       "D": "Network cable tracker / متتبع الكابلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A SIEM platform aggregates logs from multiple systems for centralized analysis — it is the core technology enabling SOC threat detection.",
+    "explanationAr": "منصة SIEM تُجمّع السجلات من أنظمة متعددة للتحليل المركزي — وهي التقنية الجوهرية التي تُمكّن الكشف عن التهديدات في SOC."
   },
   {
     "id": 241,
@@ -3612,7 +4092,9 @@
       "C": "Network cable inventory / جرد الكابلات",
       "D": "Database indexing / فهرسة البيانات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "User activity logging ensures accountability for user actions — logs enable investigators to trace what actions were taken and by whom.",
+    "explanationAr": "تسجيل نشاط المستخدم يضمن المساءلة عن الإجراءات — تُمكّن السجلات المحققين من تتبع الإجراءات المتخذة ومن قِبل من."
   },
   {
     "id": 242,
@@ -3627,7 +4109,9 @@
       "C": "Network cable replacement / استبدال الكابلات",
       "D": "Storage compression / ضغط التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Endpoint protection solutions protect systems from malware — they detect, block, and remove malicious software on devices.",
+    "explanationAr": "حلول حماية نقاط النهاية تحمي الأنظمة من البرمجيات الخبيثة — تكتشف وتحجب وتُزيل البرمجيات الضارة من الأجهزة."
   },
   {
     "id": 243,
@@ -3642,7 +4126,9 @@
       "C": "Network cable inspection / فحص الكابلات",
       "D": "Storage performance analysis / تحليل التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A threat intelligence program identifies emerging cyber threats — it provides advance warning of new attack techniques targeting the organization.",
+    "explanationAr": "برنامج استخبارات التهديدات يُحدد التهديدات السيبرانية الناشئة — يوفر إنذارًا مبكرًا بتقنيات الهجوم الجديدة التي تستهدف المؤسسة."
   },
   {
     "id": 244,
@@ -3657,7 +4143,9 @@
       "C": "Network cable policy / سياسة الكابلات",
       "D": "Server cooling policy / سياسة التبريد"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An information security policy ensures employees follow security rules — it sets expectations and provides the basis for enforcement.",
+    "explanationAr": "سياسة أمن المعلومات تضمن التزام الموظفين بقواعد الأمن — تُحدد التوقعات وتوفر أساس التطبيق."
   },
   {
     "id": 245,
@@ -3672,7 +4160,9 @@
       "C": "Network cable replacement / استبدال الكابل",
       "D": "Database tuning / ضبط القاعدة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An internal cybersecurity audit checks compliance with security policies — audits find gaps before external auditors or attackers do.",
+    "explanationAr": "التدقيق السيبراني الداخلي يفحص الامتثال للسياسات الأمنية — تجد التدقيقات الثغرات قبل المدققين الخارجيين أو المهاجمين."
   },
   {
     "id": 246,
@@ -3687,7 +4177,9 @@
       "C": "Database size growth / نمو القاعدة",
       "D": "Network cable length / طول الكابل"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Mean Time to Respond measures incident response efficiency — a lower MTTR means faster containment and less damage from security incidents.",
+    "explanationAr": "متوسط وقت الاستجابة يقيس كفاءة الاستجابة للحوادث — MTTR الأقل يعني احتواء أسرع وأضرار أقل من الحوادث الأمنية."
   },
   {
     "id": 247,
@@ -3702,7 +4194,9 @@
       "C": "Network diagrams / مخططات الشبكة",
       "D": "Server purchase invoices / فواتير الخوادم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity incident response plan outlines steps to handle security breaches — it reduces chaos and ensures coordinated, effective response.",
+    "explanationAr": "خطة الاستجابة للحوادث السيبرانية تُحدد خطوات التعامل مع الاختراقات — تُقلل الفوضى وتضمن استجابة منسّقة وفعّالة."
   },
   {
     "id": 248,
@@ -3717,7 +4211,9 @@
       "C": "Network cable vendor review / مراجعة مورد الكابل",
       "D": "Office furniture vendor review / مراجعة الأثاث"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity risk register documents identified risks and their treatment — it is the primary tool for tracking and reporting on organizational risks.",
+    "explanationAr": "سجل مخاطر الأمن السيبراني يُوثّق المخاطر المحددة ومعالجتها — وهو الأداة الرئيسية لتتبع المخاطر المؤسسية والتقرير عنها."
   },
   {
     "id": 249,
@@ -3732,7 +4228,9 @@
       "C": "Storage analytics / تحليل التخزين",
       "D": "Network cable analytics / تحليل الكابلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Penetration testing proactively identifies exploitable vulnerabilities — simulated attacks reveal real weaknesses before malicious actors find them.",
+    "explanationAr": "اختبار الاختراق يُحدد بنشاط الثغرات القابلة للاستغلال — الهجمات المُحاكاة تكشف نقاط الضعف الحقيقية قبل أن يجدها الجهات الخبيثة."
   },
   {
     "id": 250,
@@ -3747,7 +4245,9 @@
       "C": "Network cable program / برنامج الكابلات",
       "D": "Database tuning program / برنامج ضبط القاعدة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The ECC framework protects national digital assets by providing a comprehensive cybersecurity baseline for organizations operating in the Kingdom.",
+    "explanationAr": "إطار ECC يحمي الأصول الرقمية الوطنية بتوفير أساس أمن سيبراني شامل للمؤسسات العاملة في المملكة."
   },
   {
     "id": 251,
@@ -3762,7 +4262,9 @@
       "C": "Network cable mapping / تخطيط الكابلات",
       "D": "Storage optimization / تحسين التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Secure configuration management ensures systems are set up with security best practices — default configurations are often insecure and must be hardened.",
+    "explanationAr": "إدارة التهيئة الآمنة تضمن إعداد الأنظمة وفق أفضل ممارسات الأمن — التهيئات الافتراضية كثيرًا ما تكون غير آمنة ويجب تصليبها."
   },
   {
     "id": 252,
@@ -3777,7 +4279,9 @@
       "C": "Network cable labeling / تسمية الكابل",
       "D": "Storage passwords / كلمات التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "MFA protects administrative sessions — administrative accounts are high-value targets and require the strongest authentication protections.",
+    "explanationAr": "MFA يحمي جلسات الإدارة — الحسابات الإدارية أهداف عالية القيمة وتتطلب أقوى حمايات المصادقة."
   },
   {
     "id": 253,
@@ -3792,7 +4296,9 @@
       "C": "Network cable inventory / جرد الكابلات",
       "D": "Database compression policy / سياسة الضغط"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A log retention policy ensures logs remain available for investigations — logs deleted too soon cannot support forensics or compliance audits.",
+    "explanationAr": "سياسة الاحتفاظ بالسجلات تضمن بقاء السجلات متاحة للتحقيقات — السجلات المحذوفة مبكرًا لا يمكنها دعم الجنائيات أو تدقيقات الامتثال."
   },
   {
     "id": 254,
@@ -3807,7 +4313,9 @@
       "C": "Network cable replacement / استبدال الكابل",
       "D": "Storage performance review / مراجعة الأداء"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A gap assessment identifies vulnerabilities in the cybersecurity posture — understanding gaps is the prerequisite for targeted security improvement.",
+    "explanationAr": "تقييم الفجوات يُحدد نقاط الضعف في الوضع السيبراني — فهم الفجوات هو الشرط الأساسي للتحسين الأمني المستهدف."
   },
   {
     "id": 255,
@@ -3822,7 +4330,9 @@
       "C": "Network cable inventory update / تحديث الكابلات",
       "D": "Database expansion tracking / متابعة القاعدة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Corrective action tracking ensures remediation happens after audits — without tracking, findings remain open indefinitely.",
+    "explanationAr": "تتبع الإجراءات التصحيحية يضمن حدوث المعالجة بعد التدقيق — بدون تتبع تبقى النتائج مفتوحة إلى أجل غير مسمى."
   },
   {
     "id": 256,
@@ -3837,7 +4347,9 @@
       "C": "Network cable inspection / فحص الكابل",
       "D": "Storage monitoring / مراقبة التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Threat hunting proactively detects threats that bypass automated defenses — sophisticated attackers specifically design their techniques to evade automated tools.",
+    "explanationAr": "صيد التهديدات يكتشف بنشاط التهديدات التي تتجاوز الدفاعات الآلية — المهاجمون المتمرسون يُصمّمون تقنياتهم تحديدًا للتهرب من الأدوات الآلية."
   },
   {
     "id": 257,
@@ -3852,7 +4364,9 @@
       "C": "Network cable training / تدريب الكابل",
       "D": "Database indexing training / تدريب الفهرسة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A security awareness program ensures employees understand and follow security policies — aware employees are significantly less susceptible to attacks.",
+    "explanationAr": "برنامج الوعي الأمني يضمن فهم الموظفين للسياسات الأمنية والالتزام بها — الموظفون الواعون أقل عرضة بكثير للهجمات."
   },
   {
     "id": 258,
@@ -3867,7 +4381,9 @@
       "C": "Network cable monitoring / مراقبة الكابل",
       "D": "Storage rules / قواعد التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "SIEM correlation rules automatically link related alerts to identify incidents — correlation transforms raw events into actionable threat intelligence.",
+    "explanationAr": "قواعد الارتباط في SIEM تربط التنبيهات المترابطة تلقائيًا لتحديد الحوادث — الارتباط يُحوّل الأحداث الخام إلى استخبارات تهديدات قابلة للتنفيذ."
   },
   {
     "id": 259,
@@ -3882,7 +4398,9 @@
       "C": "Network cable monitoring / مراقبة الكابل",
       "D": "Storage operations monitoring / مراقبة التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Security operations monitoring reviews events to identify incidents — continuous review separates genuine threats from noise.",
+    "explanationAr": "مراقبة عمليات الأمن تُراجع الأحداث لتحديد الحوادث — المراجعة المستمرة تُفرّق بين التهديدات الحقيقية والضوضاء."
   },
   {
     "id": 260,
@@ -3897,7 +4415,9 @@
       "C": "Reduce hardware purchases / تقليل الأجهزة",
       "D": "Expand office infrastructure / توسيع المكاتب"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "The ultimate goal of NCA frameworks is to enhance national cybersecurity resilience — resilience means being able to withstand, respond to, and recover from attacks.",
+    "explanationAr": "الهدف الغائي لأطر الهيئة الوطنية هو تعزيز المرونة السيبرانية الوطنية — المرونة تعني القدرة على تحمّل الهجمات والاستجابة لها والتعافي منها."
   },
   {
     "id": 261,
@@ -3912,7 +4432,9 @@
       "C": "Printer usage statistics / إحصائيات استخدام الطابعات",
       "D": "Software installation manuals / أدلة تثبيت البرامج"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Approved cybersecurity strategy and governance committee records demonstrate effective ECC governance implementation — documented evidence is required for compliance.",
+    "explanationAr": "استراتيجية الأمن السيبراني المعتمدة وسجلات لجنة الحوكمة تُثبت التطبيق الفعّال لحوكمة ECC — الأدلة الموثّقة مطلوبة للامتثال."
   },
   {
     "id": 262,
@@ -3927,7 +4449,9 @@
       "C": "Employee training attendance / حضور التدريب",
       "D": "Database storage growth rate / معدل نمو التخزين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Average time to remediate vulnerabilities measures vulnerability management effectiveness — faster remediation reduces the window of exposure to known risks.",
+    "explanationAr": "متوسط وقت معالجة الثغرات يقيس فعالية إدارة الثغرات — المعالجة الأسرع تُقلص نافذة التعرض للمخاطر المعروفة."
   },
   {
     "id": 263,
@@ -3942,7 +4466,9 @@
       "C": "Employee payroll records / سجلات الرواتب",
       "D": "Office facility blueprint / مخطط المبنى"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A cybersecurity risk register demonstrates compliance with risk management requirements — it provides auditable evidence that risks are identified, assessed, and tracked.",
+    "explanationAr": "سجل مخاطر الأمن السيبراني يُثبت الامتثال لمتطلبات إدارة المخاطر — يوفر دليلًا قابلًا للتدقيق على تحديد المخاطر وتقييمها وتتبعها."
   },
   {
     "id": 264,
@@ -3957,7 +4483,9 @@
       "C": "Network printer replacement / استبدال الطابعات",
       "D": "Server hardware inventory checks / جرد الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Periodic internal audits validate that security controls function as intended — audits catch drifts from baseline configurations before they become security gaps.",
+    "explanationAr": "التدقيقات الداخلية الدورية تتحقق من أن الضوابط الأمنية تعمل كما هو مقصود — تكتشف التدقيقات الانحرافات عن التهيئات الأساسية قبل أن تصبح ثغرات أمنية."
   },
   {
     "id": 265,
@@ -3972,7 +4500,9 @@
       "C": "Monitor office energy consumption / مراقبة استهلاك الطاقة",
       "D": "Track employee attendance / متابعة الحضور"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Cybersecurity KPIs measure the effectiveness of security programs — they translate security activities into quantifiable outcomes for leadership reporting.",
+    "explanationAr": "مؤشرات الأداء الرئيسية للأمن السيبراني تقيس فعالية برامج الأمن — تُترجم الأنشطة الأمنية إلى نتائج قابلة للقياس لتقارير القيادة."
   },
   {
     "id": 266,
@@ -3987,7 +4517,9 @@
       "C": "Database indexing automation / أتمتة الفهرسة",
       "D": "Network cable testing / اختبار الكابلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "CSPM tools provide visibility over cloud security posture — they continuously scan for misconfigurations and compliance violations across cloud resources.",
+    "explanationAr": "أدوات CSPM توفر رؤية لوضع أمان السحابة — تفحص باستمرار التهيئات الخاطئة وانتهاكات الامتثال عبر الموارد السحابية."
   },
   {
     "id": 267,
@@ -4002,7 +4534,9 @@
       "C": "Storage compression / ضغط التخزين",
       "D": "File synchronization / مزامنة الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Data encryption in transit protects sensitive data crossing networks — unencrypted data in transit is vulnerable to interception attacks.",
+    "explanationAr": "تشفير البيانات أثناء النقل يحمي البيانات الحساسة التي تعبر الشبكات — البيانات غير المشفّرة أثناء النقل عرضة لهجمات الاعتراض."
   },
   {
     "id": 268,
@@ -4017,7 +4551,9 @@
       "C": "Employee onboarding records / سجلات التوظيف",
       "D": "Printer maintenance schedules / جداول صيانة الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Documented incident response procedures and logs demonstrate incident response capability — documentation shows preparation and provides audit evidence.",
+    "explanationAr": "إجراءات الاستجابة للحوادث الموثّقة والسجلات تُثبت قدرة الاستجابة للحوادث — التوثيق يُظهر الاستعداد ويوفر دليل التدقيق."
   },
   {
     "id": 269,
@@ -4032,7 +4568,9 @@
       "C": "Office infrastructure size / حجم البنية التحتية",
       "D": "Employee headcount / عدد الموظفين"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Leadership commitment is the primary driver of cybersecurity maturity — organizations where leadership prioritizes security invest more and achieve better outcomes.",
+    "explanationAr": "التزام القيادة هو المحرّك الأساسي لنضج الأمن السيبراني — المؤسسات التي تُولي قيادتها الأمن أولوية تستثمر أكثر وتُحقق نتائج أفضل."
   },
   {
     "id": 270,
@@ -4047,7 +4585,9 @@
       "C": "Increasing internet bandwidth / زيادة سرعة الإنترنت",
       "D": "Upgrading office furniture / ترقية الأثاث"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Regular assessments and improvement plans ensure continuous improvement of cybersecurity capabilities — security that is not measured cannot be improved.",
+    "explanationAr": "التقييمات المنتظمة وخطط التحسين تضمن التحسين المستمر لقدرات الأمن السيبراني — الأمن الذي لا يُقاس لا يمكن تحسينه."
   },
   {
     "id": 271,
@@ -4062,7 +4602,9 @@
       "C": "Employee attendance logs / سجلات الحضور",
       "D": "Application user manuals / أدلة المستخدم"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "An updated asset inventory with owners and classification levels demonstrates effective asset management compliance — assets without owners are unmanaged.",
+    "explanationAr": "جرد الأصول المُحدَّث مع الملاك ومستويات التصنيف يُثبت امتثالًا فعّالًا لإدارة الأصول — الأصول بدون ملاك غير مُدارة."
   },
   {
     "id": 272,
@@ -4077,7 +4619,9 @@
       "C": "Multi-factor authentication deployment / المصادقة متعددة العوامل",
       "D": "Automated access logging / تسجيل الدخول"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Users keeping access after role changes indicates weak access lifecycle management — joiner-mover-leaver processes must revoke access promptly on changes.",
+    "explanationAr": "احتفاظ المستخدمين بالوصول بعد تغيير الأدوار يُشير إلى ضعف إدارة دورة حياة الوصول — يجب أن تسحب عمليات الانضمام-الانتقال-المغادرة الوصول فورًا عند التغييرات."
   },
   {
     "id": 273,
@@ -4092,7 +4636,9 @@
       "C": "Network bandwidth monitoring / مراقبة الشبكة",
       "D": "Printer maintenance program / صيانة الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A structured vulnerability management program ensures vulnerabilities are addressed promptly — unmanaged vulnerabilities become exploitable over time.",
+    "explanationAr": "برنامج إدارة الثغرات المنظم يضمن معالجة الثغرات بسرعة — الثغرات غير المُدارة تصبح قابلة للاستغلال مع مرور الوقت."
   },
   {
     "id": 274,
@@ -4107,7 +4653,9 @@
       "C": "Database compression / ضغط قواعد البيانات",
       "D": "Printer network isolation / عزل الطابعات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "PAM reduces risk from unauthorized administrative activities — privileged accounts have extensive access and require the highest level of control.",
+    "explanationAr": "إدارة الوصول المميز تُقلل خطر الأنشطة الإدارية غير المصرح بها — الحسابات المميزة لها وصول واسع وتتطلب أعلى مستوى من التحكم."
   },
   {
     "id": 275,
@@ -4122,7 +4670,9 @@
       "C": "Database indexing optimization / تحسين الفهرسة",
       "D": "Office security badge printing / بطاقات الدخول"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "User activity monitoring and log analysis improves insider threat detection — insiders who abuse access leave behavioral traces in activity logs.",
+    "explanationAr": "مراقبة نشاط المستخدم وتحليل السجلات يُحسّن الكشف عن التهديدات الداخلية — الموظفون الداخليون الذين يُسيئون استخدام الوصول يتركون آثارًا سلوكية في سجلات النشاط."
   },
   {
     "id": 276,
@@ -4137,7 +4687,9 @@
       "C": "Number of employees / عدد الموظفين",
       "D": "Provider marketing campaigns / الحملات التسويقية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Evaluating provider security controls and compliance certifications is essential when selecting cloud vendors — vendor security is part of your security posture.",
+    "explanationAr": "تقييم ضوابط الأمن لدى المزوّد وشهادات الامتثال أمر ضروري عند اختيار موردي السحابة — أمان المورّد جزء من وضعك الأمني."
   },
   {
     "id": 277,
@@ -4152,7 +4704,9 @@
       "C": "Frequent software updates / كثرة التحديثات",
       "D": "Multi-region cloud deployment / نشر متعدد المناطق"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Publicly exposed cloud storage is a leading cause of data breaches — any misconfigured bucket or blob storage can expose sensitive data globally.",
+    "explanationAr": "التخزين السحابي المكشوف للعموم سبب رئيسي لاختراقات البيانات — أي حاوية أو تخزين سحابي مُهيَّأ بشكل خاطئ يمكنه كشف بيانات حساسة عالميًا."
   },
   {
     "id": 278,
@@ -4167,7 +4721,9 @@
       "C": "Storage compression / ضغط البيانات",
       "D": "File archiving / أرشفة الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Encryption at rest ensures stored sensitive data is protected — it prevents unauthorized access if storage media or backups are compromised.",
+    "explanationAr": "التشفير في حالة السكون يضمن حماية البيانات الحساسة المخزّنة — يمنع الوصول غير المصرح به إذا تعرّضت وسائط التخزين أو النسخ الاحتياطية للاختراق."
   },
   {
     "id": 279,
@@ -4182,7 +4738,9 @@
       "C": "Network routing optimization / تحسين التوجيه",
       "D": "File synchronization / مزامنة الملفات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Data anonymization or masking protects sensitive information in test environments — using real data in testing unnecessarily exposes it to risk.",
+    "explanationAr": "إخفاء هوية البيانات أو تمويهها يحمي المعلومات الحساسة في بيئات الاختبار — استخدام البيانات الحقيقية في الاختبار يُعرّضها للخطر دون ضرورة."
   },
   {
     "id": 280,
@@ -4197,7 +4755,9 @@
       "C": "Large data storage requirements / متطلبات التخزين",
       "D": "Frequent software updates / التحديثات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Legacy industrial control systems lack modern security controls — they were designed for reliability, not security, making them highly vulnerable.",
+    "explanationAr": "الأنظمة الصناعية القديمة تفتقر إلى ضوابط الأمن الحديثة — صُمّمت للموثوقية لا للأمن مما يجعلها عرضة للغاية للاختراق."
   },
   {
     "id": 301,
@@ -4212,7 +4772,9 @@
       "C": "Database tuning / تحسين قواعد البيانات",
       "D": "Hardware lifecycle management / إدارة الأجهزة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "When employees are unaware of policies, the cybersecurity awareness and training program is the weak area — knowledge must be actively communicated.",
+    "explanationAr": "عندما يجهل الموظفون السياسات فإن برنامج التوعية والتدريب هو المنطقة الضعيفة — يجب إيصال المعرفة بنشاط."
   },
   {
     "id": 302,
@@ -4227,7 +4789,9 @@
       "C": "Asset classification policy / سياسة التصنيف",
       "D": "Cloud governance model / حوكمة السحابة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A risk list without mitigation actions is missing risk treatment planning — identifying risks without treating them leaves the organization exposed.",
+    "explanationAr": "قائمة مخاطر بدون إجراءات معالجة تفتقر إلى التخطيط لمعالجة المخاطر — تحديد المخاطر دون معالجتها يترك المؤسسة مكشوفة."
   },
   {
     "id": 303,
@@ -4242,7 +4806,9 @@
       "C": "Data redundancy / تكرار البيانات",
       "D": "Backup delays / تأخر النسخ الاحتياطي"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Missing assets in the inventory means those assets are unmanaged and unprotected — you cannot secure assets you don't know exist.",
+    "explanationAr": "الأصول المفقودة في الجرد تعني أنها غير مُدارة وغير محمية — لا يمكنك تأمين أصول لا تعرف بوجودها."
   },
   {
     "id": 304,
@@ -4257,7 +4823,9 @@
       "C": "Encryption management / إدارة التشفير",
       "D": "Security monitoring / المراقبة الأمنية"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Retaining access after a department transfer indicates a failure in access lifecycle management — access must be reviewed and updated on every role change.",
+    "explanationAr": "الاحتفاظ بالوصول بعد نقل القسم يُشير إلى إخفاق في إدارة دورة حياة الوصول — يجب مراجعة الوصول وتحديثه عند كل تغيير للدور."
   },
   {
     "id": 305,
@@ -4272,7 +4840,9 @@
       "C": "Data inconsistency / عدم اتساق البيانات",
       "D": "Network configuration errors / أخطاء الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Sharing a root account removes accountability — when multiple people share credentials, you cannot trace which administrator performed which action.",
+    "explanationAr": "مشاركة حساب الجذر تُزيل المساءلة — عندما يشترك عدة أشخاص في بيانات اعتماد لا يمكنك تتبع أي مشرف قام بأي إجراء."
   },
   {
     "id": 321,
@@ -4287,7 +4857,9 @@
       "C": "Limited endpoint protection / ضعف الحماية",
       "D": "Inadequate network security / ضعف الشبكة"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Unclear security tool responsibilities indicate a lack of defined cybersecurity roles — without clear ownership, tools are poorly configured and monitored.",
+    "explanationAr": "المسؤوليات غير الواضحة للأدوات الأمنية تُشير إلى غياب أدوار الأمن السيبراني المُحدَّدة — بدون ملكية واضحة تكون الأدوات مُهيَّأة ومُراقَبة بشكل سيئ."
   },
   {
     "id": 322,
@@ -4302,7 +4874,9 @@
       "C": "Delay decision indefinitely / تأجيل القرار",
       "D": "Remove risk from register / إزالة الخطر"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "When mitigation is too expensive for a high-impact risk, it should be formally accepted with management approval — documented acceptance creates accountability.",
+    "explanationAr": "عندما تكون المعالجة مكلفة للغاية لمخاطرة عالية التأثير يجب قبولها رسميًا بموافقة الإدارة — القبول الموثّق يُنشئ مساءلة."
   },
   {
     "id": 323,
@@ -4317,7 +4891,9 @@
       "C": "Disable all low alerts / تعطيل التنبيهات",
       "D": "Reduce logging from systems / تقليل السجلات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Alert correlation and prioritization reduces SIEM noise — analysts cannot investigate every alert; correlation focuses attention on the most critical threats.",
+    "explanationAr": "ارتباط التنبيهات وترتيب أولوياتها يُقلل ضوضاء SIEM — لا يمكن للمحللين التحقيق في كل تنبيه؛ الارتباط يُركّز الانتباه على التهديدات الأكثر أهمية."
   },
   {
     "id": 324,
@@ -4332,7 +4908,9 @@
       "C": "Increase password complexity / زيادة التعقيد",
       "D": "Install antivirus / تثبيت مضاد الفيروسات"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "Periodic access recertification is the best control for accumulated access rights — regular reviews ensure users only retain the access they currently need.",
+    "explanationAr": "إعادة اعتماد الوصول الدورية هي أفضل ضابط للحقوق المتراكمة — المراجعات المنتظمة تضمن احتفاظ المستخدمين بالوصول الذي يحتاجونه حاليًا فقط."
   },
   {
     "id": 325,
@@ -4347,6 +4925,8 @@
       "C": "Migrate to one cloud provider / نقل إلى مزود واحد",
       "D": "Disable external access / إيقاف الوصول"
     },
-    "correct": "A"
+    "correct": "A",
+    "explanation": "A Cloud Security Posture Management platform provides centralized visibility across multiple cloud providers — without it, each cloud is a separate blind spot.",
+    "explanationAr": "منصة CSPM توفر رؤية مركزية عبر مزودي السحابة المتعددين — بدونها تكون كل سحابة نقطة عمياء منفصلة."
   }
 ]
