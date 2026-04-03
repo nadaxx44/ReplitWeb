@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useAuth } from "@clerk/react";
@@ -21,7 +22,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   ShieldCheck, FileText, ListChecks, MessageSquare, 
   Target, BarChart, Briefcase, MonitorPlay, 
-  Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
+  Image as ImageIcon, Newspaper, Video, CheckCircle, CheckCircle2, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
   UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
   Building2, User, Users, Map, Lock
@@ -1318,21 +1319,30 @@ export function RegulatoryReferences() {
 }
 
 export function ContactSection() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
-  
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
   const form = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema)
+    resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = (data: ContactFormValues) => {
-    console.log("Form data:", data);
-    toast({
-      title: t.contact.successTitle,
-      description: t.contact.successDesc,
-      variant: "default",
-    });
-    form.reset();
+  const onSubmit = async (data: ContactFormValues) => {
+    setSubmitError(null);
+    try {
+      await api.sendContactForm(data);
+      setSubmitted(true);
+      form.reset();
+      toast({
+        title: t.contact.successTitle,
+        description: t.contact.successDesc,
+        variant: "default",
+      });
+    } catch (err: any) {
+      const msg = err?.message || (language === "ar" ? "حدث خطأ. يرجى المحاولة مرة أخرى." : "Something went wrong. Please try again.");
+      setSubmitError(msg);
+    }
   };
 
   return (
@@ -1388,13 +1398,30 @@ export function ContactSection() {
                   <Textarea {...form.register("message")} className="min-h-[150px] bg-muted/50 border-transparent focus:border-primary focus:ring-primary/20" />
                 </div>
 
+                {submitError && (
+                  <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 font-medium">
+                    {submitError}
+                  </div>
+                )}
+
+                {submitted && (
+                  <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700 font-medium flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    {language === "ar"
+                      ? "تم إرسال رسالتك بنجاح! سنتواصل معك قريبًا."
+                      : "Your message was sent successfully! We'll get back to you shortly."}
+                  </div>
+                )}
+
                 <Button 
                   type="submit" 
                   size="lg" 
                   className="w-full h-14 text-lg rounded-full bg-primary hover:bg-primary/90 text-white shadow-lg"
                   disabled={form.formState.isSubmitting}
                 >
-                  {form.formState.isSubmitting ? "..." : t.contact.submit}
+                  {form.formState.isSubmitting
+                    ? (language === "ar" ? "جارٍ الإرسال..." : "Sending...")
+                    : t.contact.submit}
                 </Button>
               </form>
             </CardContent>

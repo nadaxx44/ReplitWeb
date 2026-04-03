@@ -1,4 +1,5 @@
 const API_BASE = "/api/records";
+const API_ROOT = "/api";
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -53,4 +54,25 @@ export const api = {
   getBookings: () => apiFetch<unknown[]>("/bookings"),
   getSurveyResponses: () => apiFetch<unknown[]>("/survey-responses"),
   getQuizResults: () => apiFetch<unknown[]>("/quiz-results"),
+
+  sendContactForm: (data: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone?: string;
+    type?: string;
+    message: string;
+  }) =>
+    fetch(`${API_ROOT}/contact`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async (res) => {
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error || "Request failed");
+      }
+      return res.json() as Promise<{ success: boolean }>;
+    }),
 };
