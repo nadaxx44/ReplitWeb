@@ -107,8 +107,6 @@ export function Hero() {
 
   return (
     <>
-      {/* Spacer for fixed navbar height */}
-      <div className="h-[65px]" />
       <ThreatTicker />
       <section id="explore" className="relative pt-16 pb-24 overflow-hidden">
         {/* Light gradient background */}
