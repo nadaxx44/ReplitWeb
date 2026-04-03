@@ -1,0 +1,71 @@
+I want to connect the existing contact form on my website to a real working backend email flow so form submissions are actually delivered, not just showing a fake success message.
+
+Current issue:
+The contact form may currently show a success state without sending the message anywhere. This hurts trust and makes the website feel unfinished.
+
+Goal:
+Make the contact form production-ready.
+
+Requirements:
+- Keep the current form design and layout exactly as it is
+- Do not redesign the form UI
+- Connect the form to a real email delivery flow
+- Use Resend API if possible
+- Send the form submission to my business email
+- Also send a confirmation email to the user who filled out the form (if email is provided)
+- Validate required fields properly
+- Show proper success and error states
+- Prevent duplicate submissions while loading
+- Preserve responsiveness and current design
+- Keep implementation clean and secure
+
+Expected behavior:
+1. User fills out contact form
+2. Form validates required fields
+3. On submit:
+   - send business notification email to my email address
+   - optionally send confirmation email to the user
+4. Show success message only if sending succeeds
+5. Show clear error message if sending fails
+6. Disable the submit button while request is in progress
+
+Implementation details:
+- Use environment variables for API keys
+- Do not hardcode secrets in frontend code
+- If the project has a backend/server or serverless functions, use them
+- If using React/Next.js, create a secure server action, API route, or backend handler
+- If using plain frontend hosting, create the cleanest workable backend-compatible implementation supported by the project
+- Add minimal spam protection if possible (simple honeypot or rate limiting if easy)
+- Log errors safely for debugging
+
+Form fields to support:
+- Name
+- Email
+- Company / Organization (if the form already has it)
+- Service of interest (if available)
+- Message
+
+Business email flow:
+- Send all new enquiries to my email inbox
+- Email subject should clearly identify it as a website enquiry
+- Include all submitted fields in a clean email format
+
+User confirmation email:
+- Short and professional
+- Confirm that their request has been received
+- Mention that the team will get back to them
+
+Success state:
+- Display a real success message after delivery succeeds
+- Optionally reset the form after successful submission
+
+Error state:
+- Show a user-friendly error message
+- Keep the entered values if submission fails
+
+Technical requirements:
+- Use Resend API
+- Use environment variables
+- Keep it secure
+- Keep current UI unchanged
+- Make it fully functional and production-ready
