@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
+import { useAuth } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,7 +24,7 @@ import {
   Image as ImageIcon, Newspaper, Video, CheckCircle, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
   UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
-  Building2, User, Users, Map
+  Building2, User, Users, Map, Lock
 } from "lucide-react";
 
 const FRAMEWORK_LINKS: Record<string, string> = {
@@ -277,12 +278,16 @@ const SERVICE_COLORS = [
   { bg: "bg-emerald-50 border-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", hover: "group-hover:border-emerald-300 group-hover:shadow-emerald-100" },
 ];
 
+const REQUIRES_LOGIN = new Set([0, 1, 4, 5, 7]);
+
 export function Services() {
   const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const [expanded, setExpanded] = useState<number | null>(null);
+  const { isSignedIn, isLoaded } = useAuth();
   const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+  const ar = language === "ar";
 
   function CategoryHeader({ label, icon: Icon, iconBg, iconColor }: { label: string; icon: React.ElementType; iconBg: string; iconColor: string }) {
     return (
@@ -301,6 +306,7 @@ export function Services() {
     const IconComp = SERVICE_ICONS[idx];
     const colors = SERVICE_COLORS[idx];
     const isOpen = expanded === idx;
+    const needsLogin = isLoaded && !isSignedIn && REQUIRES_LOGIN.has(idx);
 
     if (comingSoon) {
       return (
@@ -333,8 +339,16 @@ export function Services() {
             <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
               <IconComp className={`w-6 h-6 ${colors.icon}`} />
             </div>
-            <div className={`mt-1 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
-              <ChevronRight className="w-4 h-4" />
+            <div className="flex items-center gap-2">
+              {needsLogin && (
+                <span className="flex items-center gap-1 text-[10px] font-bold tracking-wide text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
+                  <Lock className="w-2.5 h-2.5" />
+                  {ar ? "يتطلب تسجيل الدخول" : "Sign in required"}
+                </span>
+              )}
+              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
+                <ChevronRight className="w-4 h-4" />
+              </div>
             </div>
           </div>
           <div className="flex-1 space-y-2">
