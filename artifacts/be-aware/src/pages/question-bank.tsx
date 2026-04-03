@@ -129,8 +129,6 @@ export default function QuestionBankPage() {
     setAnswers(prev => ({ ...prev, [qId]: opt }));
   };
 
-  const submitTest = () => setSubmitted(true);
-
   const score = useMemo(() =>
     testQuestions.filter(q => answers[q.id] === q.correct).length,
   [testQuestions, answers]);
@@ -157,6 +155,11 @@ export default function QuestionBankPage() {
       categoryBreakdown: catBreakdown,
     }).catch(() => {});
     setScreen("results");
+  };
+
+  const submitTest = () => {
+    setSubmitted(true);
+    goToResults();
   };
 
   return (
