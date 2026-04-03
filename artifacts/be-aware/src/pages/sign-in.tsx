@@ -1,6 +1,6 @@
 import { SignIn } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
-import { Shield } from "lucide-react";
+import { Shield, ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -11,7 +11,7 @@ export default function SignInPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex flex-col">
-      <div className="flex items-center gap-3 px-8 py-6">
+      <div className="flex items-center justify-between px-8 py-6">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="bg-blue-100 p-2 rounded-xl text-[#0F4C81] group-hover:bg-blue-200 transition-colors">
             <Shield className="w-6 h-6" />
@@ -24,6 +24,23 @@ export default function SignInPage() {
               {ar ? "للأمن السيبراني" : "Cybersecurity"}
             </span>
           </div>
+        </Link>
+
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-[#0F4C81] transition-colors group"
+        >
+          {ar ? (
+            <>
+              {ar ? "العودة للرئيسية" : "Back to Home"}
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </>
+          ) : (
+            <>
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              Back to Home
+            </>
+          )}
         </Link>
       </div>
 
