@@ -1,0 +1,144 @@
+I want to improve all 8 service cards on the homepage so they behave in a cleaner and more premium way.
+
+Current issue:
+Each card has two separate “Learn more” actions. One takes the user to the detailed page, and the other shows a quick summary. I do not want two visible links/buttons anymore.
+
+What I want instead:
+- For all 8 homepage cards, remove the duplicated visible “Learn more” links/buttons.
+- Make the entire card interactive.
+- On hover, the card should expand or reveal a quick preview of the service content inside the card itself.
+- On click, the user should navigate to the full detailed page for that service.
+- Keep the current visual identity, colors, spacing, and overall design language.
+- Do not redesign the homepage.
+- Keep the implementation elegant, minimal, and consistent across all service cards.
+
+Cards to apply this to:
+1. Cybersecurity Consulting
+2. Virtual CISO (vCISO)
+3. Penetration Testing & Vulnerability Assessment
+4. Cybersecurity Awareness
+5. Assessments & Surveys
+6. Cybersecurity Framework Awareness
+7. Cybersecurity Roadmap
+8. Visual & Awareness Content
+
+Desired behavior:
+1. Default state:
+   - Card shows icon, title, short description, and a subtle arrow icon.
+   - No duplicate “Learn more” text links.
+
+2. Hover state:
+   - Card smoothly expands in height OR reveals a hidden preview area.
+   - Show a short quick summary / included items / mini highlights for that service.
+   - The hover effect should feel smooth and premium, not jumpy.
+   - Use subtle animation only.
+   - Preserve readability and spacing.
+
+3. Click behavior:
+   - Clicking anywhere on the card should navigate to that service’s detailed page.
+   - If there is already routing configured, preserve it.
+   - The arrow icon can remain as a visual indicator, but the whole card should be clickable.
+
+4. Accessibility:
+   - Hover behavior should not be the only way to access information.
+   - On mobile/touch devices, the preview area should be accessible gracefully.
+   - If hover is not available, allow the card to expand on first tap and navigate on second tap, OR use a clean alternative that works well for mobile.
+   - Maintain keyboard accessibility as much as possible.
+
+Implementation guidance:
+- Keep all cards consistent in structure and interaction.
+- Use reusable card behavior/component if the project supports components.
+- If using React, create a reusable interactive service card component.
+- If using plain HTML/CSS/JS, implement a reusable pattern for all cards.
+- Do not change the overall grid layout of the homepage.
+- Do not break responsiveness.
+- Keep the same card categories and layout sections:
+  - For Organizations
+  - For Individuals
+  - For Everyone
+
+For each card, use a short preview on hover.
+
+Use these hover preview examples:
+
+1) Cybersecurity Consulting
+Preview items:
+- GRC
+- Policies & Procedures
+- Gap Assessment
+- Risk Management
+
+2) Virtual CISO (vCISO)
+Preview items:
+- Security strategy
+- Compliance oversight
+- Executive reporting
+- Program leadership
+
+3) Penetration Testing & Vulnerability Assessment
+Preview items:
+- Web & mobile testing
+- Network assessment
+- Vulnerability validation
+- Security findings report
+
+4) Cybersecurity Awareness
+Preview items:
+- Awareness campaigns
+- Workshops
+- Training programs
+- User engagement
+
+5) Assessments & Surveys
+Preview items:
+- Security assessments
+- Awareness surveys
+- Maturity checks
+- Improvement insights
+
+6) Cybersecurity Framework Awareness
+Preview items:
+- NCA
+- SAMA
+- ISO 27001
+- Practical understanding
+
+7) Cybersecurity Roadmap
+Preview items:
+- Career pathways
+- Certifications
+- Learning plan
+- Role guidance
+
+8) Visual & Awareness Content
+Preview items:
+- Posters & visuals
+- Social media content
+- Awareness messaging
+- Campaign materials
+
+Styling requirements:
+- Keep the current site style exactly aligned with the existing homepage.
+- Use subtle card hover transitions.
+- Do not add flashy effects.
+- Do not change brand colors.
+- The preview content should appear cleanly within the card.
+- Make sure expanded cards do not visually break the grid or overlap badly.
+- If necessary, reserve enough space or use an internal reveal area.
+
+Interaction requirements:
+- Entire card clickable
+- Arrow icon remains
+- Remove duplicated visible "Learn more" links
+- Hover reveals preview
+- Click opens the full page
+
+Technical requirements:
+- Fully responsive
+- Desktop + mobile friendly
+- Preserve existing navigation/routing
+- Support current project structure
+- Use semantic and maintainable code
+- Do not redesign anything outside the cards
+
+Please implement this for all 8 homepage service cards.

@@ -329,6 +329,8 @@ export function Services() {
       );
     }
 
+    const isPageCard = idx === 0 || idx === 1;
+
     const handleCardClick = () => {
       if (idx === 0) {
         setLocation("/consulting");
@@ -344,7 +346,8 @@ export function Services() {
         className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
         onClick={handleCardClick}
       >
-        <CardContent className="p-6 flex flex-col gap-4 h-full">
+        <CardContent className="p-6 flex flex-col gap-3 h-full">
+          {/* ── Header row: icon + badge + arrow ── */}
           <div className="flex items-start justify-between gap-3">
             <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
               <IconComp className={`w-6 h-6 ${colors.icon}`} />
@@ -356,20 +359,33 @@ export function Services() {
                   {ar ? "يتطلب تسجيل الدخول" : "Sign in required"}
                 </span>
               )}
-              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${(idx === 0 || idx === 1) ? colors.accent + " text-white" : isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
-                {(idx === 0 || idx === 1) ? <ArrowRight className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${colors.accent} text-white ${!isPageCard && isOpen ? "rotate-90" : ""}`}>
+                <ArrowRight className="w-4 h-4" />
               </div>
             </div>
           </div>
-          <div className="flex-1 space-y-2">
+
+          {/* ── Title + short description ── */}
+          <div className="flex-1 space-y-1.5">
             <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
           </div>
-          {(idx === 0 || idx === 1) && (
-            <p className="text-xs text-blue-600 font-semibold">
-              {ar ? "اعرف المزيد ←" : "Learn more →"}
-            </p>
+
+          {/* ── Hover preview (desktop) — hidden until card is hovered, hidden when accordion is open ── */}
+          {!isOpen && (
+            <div className="overflow-hidden max-h-0 opacity-0 group-hover:max-h-48 group-hover:opacity-100 transition-all duration-300 ease-out">
+              <ul className="pt-3 space-y-1.5 border-t border-black/5">
+                {s.points.map((pt: string, j: number) => (
+                  <li key={j} className={`flex items-center gap-2 text-xs font-medium text-foreground/80 ${isRtl ? "flex-row-reverse" : ""}`}>
+                    <CheckCircle className={`w-3.5 h-3.5 shrink-0 ${colors.icon}`} />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
+
+          {/* ── Accordion: full details (cards 2–7, click-expanded) ── */}
           {isOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
@@ -450,10 +466,6 @@ export function Services() {
               )}
             </motion.div>
           )}
-          <div className={`flex items-center gap-1 text-xs font-semibold ${colors.icon} mt-auto`}>
-            <span>{isOpen ? "−" : t.services.learnMore}</span>
-            {!isOpen && <ArrowIcon className="w-3 h-3" />}
-          </div>
         </CardContent>
       </Card>
     );
