@@ -1318,6 +1318,89 @@ export function RegulatoryReferences() {
   );
 }
 
+const testimonials = [
+  {
+    en: "Implemented ISO 27001 framework and achieved a structured cybersecurity maturity level within 4 months.",
+    ar: "تم تطبيق إطار ISO 27001 وتحقيق مستوى نضج سيبراني منظم خلال 4 أشهر.",
+    role: { en: "Government Entity", ar: "جهة حكومية" },
+  },
+  {
+    en: "Improved cybersecurity governance and reduced critical risks across core systems.",
+    ar: "تم تحسين حوكمة الأمن السيبراني وتقليل المخاطر الحرجة عبر الأنظمة الأساسية.",
+    role: { en: "Financial Institution", ar: "مؤسسة مالية" },
+  },
+  {
+    en: "Enhanced compliance readiness with NCA and SAMA requirements through structured gap assessment and remediation.",
+    ar: "تم تعزيز الجاهزية للامتثال لمتطلبات الهيئة الوطنية للأمن السيبراني وساما من خلال تقييم فجوات منظم وخطة معالجة فعالة.",
+    role: { en: "Banking Sector", ar: "القطاع المصرفي" },
+  },
+];
+
+export function SocialProof() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+
+  return (
+    <section className="py-20 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={fadeUpVariant}
+          className="text-center mb-12"
+        >
+          <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-1.5 text-xs font-semibold text-blue-700 shadow-sm mb-4">
+            <Shield className="w-3.5 h-3.5" />
+            {ar ? "محل ثقة الجهات" : "Trusted by Organizations"}
+          </div>
+          <h2 className="text-2xl md:text-3xl font-bold font-display text-foreground">
+            {ar ? "ما يقوله عملاؤنا" : "What Our Clients Achieved"}
+          </h2>
+          <p className="text-muted-foreground mt-3 max-w-xl mx-auto text-sm leading-relaxed">
+            {ar
+              ? "نتائج حقيقية من جهات موثوقة تعمل في بيئات متطلبة."
+              : "Real outcomes from trusted organisations operating in demanding environments."}
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {testimonials.map((item, i) => (
+            <motion.div
+              key={i}
+              custom={i}
+              variants={fadeUpVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="bg-blue-50/60 border border-blue-100 rounded-2xl p-7 flex flex-col gap-5 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex gap-1">
+                {[...Array(5)].map((_, s) => (
+                  <svg key={s} className="w-4 h-4 text-[#0F4C81] fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.197-1.539-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.062 9.384c-.783-.57-.38-1.81.588-1.81h4.163a1 1 0 00.95-.69L9.049 2.927z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-slate-700 text-sm leading-relaxed flex-1 italic">
+                "{ar ? item.ar : item.en}"
+              </p>
+              <div className="flex items-center gap-3 pt-2 border-t border-blue-100">
+                <div className="w-9 h-9 rounded-full bg-[#0F4C81]/10 border border-blue-200 flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4 text-[#0F4C81]" />
+                </div>
+                <span className="text-xs font-semibold text-[#0F4C81]">
+                  {ar ? item.role.ar : item.role.en}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ContactSection() {
   const { t, language } = useLanguage();
   const { toast } = useToast();

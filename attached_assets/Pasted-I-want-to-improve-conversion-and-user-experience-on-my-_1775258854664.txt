@@ -1,0 +1,117 @@
+I want to improve conversion and user experience on my cybersecurity website without changing the overall design, layout, or visual identity.
+
+Focus on three areas:
+1) Sticky CTA (Book a Session)
+2) Social Proof section
+3) Mobile experience improvements
+
+Important:
+- Do NOT redesign the website
+- Keep colors, layout, typography, and style the same
+- Make only clean, professional enhancements
+- Keep everything responsive and consistent with current design
+- Support Arabic (RTL) and English properly
+
+----------------------------------------
+1) STICKY CTA BUTTON
+----------------------------------------
+
+Add a small, clean, floating "Book a Session" button that is always visible while scrolling.
+
+Requirements:
+- Position: bottom-right corner (or bottom-left for RTL Arabic if needed)
+- Button text:
+  EN: Book a Session
+  AR: احجز جلسة
+- Style:
+  - Minimal and premium
+  - Rounded button
+  - Subtle shadow
+  - Matches current brand colors
+- Behavior:
+  - Always visible while scrolling
+  - Does not block important UI
+  - On click:
+    → scroll to booking section OR
+    → open booking link (preserve existing logic)
+
+Also:
+- Add CTA buttons inside service pages:
+  - Top (Hero section)
+  - Middle (after key sections)
+  - Bottom (final CTA)
+
+----------------------------------------
+2) SOCIAL PROOF SECTION
+----------------------------------------
+
+Add a new section called:
+
+EN: Trusted by Organizations  
+AR: محل ثقة الجهات
+
+Place it:
+- On homepage (after services section OR before contact section)
+
+Add 3 professional anonymized testimonials:
+
+Testimonial 1:
+EN:
+"Implemented ISO 27001 framework and achieved a structured cybersecurity maturity level within 4 months."
+AR:
+"تم تطبيق إطار ISO 27001 وتحقيق مستوى نضج سيبراني منظم خلال 4 أشهر."
+
+Testimonial 2:
+EN:
+"Improved cybersecurity governance and reduced critical risks across core systems."
+AR:
+"تم تحسين حوكمة الأمن السيبراني وتقليل المخاطر الحرجة عبر الأنظمة الأساسية."
+
+Testimonial 3:
+EN:
+"Enhanced compliance readiness with NCA and SAMA requirements through structured gap assessment and remediation."
+AR:
+"تم تعزيز الجاهزية للامتثال لمتطلبات الهيئة الوطنية للأمن السيبراني وساما من خلال تقييم فجوات منظم وخطة معالجة فعالة."
+
+Design:
+- Clean cards (3 columns desktop, stacked on mobile)
+- Subtle border or shadow
+- No fake logos
+- Keep it minimal and professional
+
+----------------------------------------
+3) MOBILE EXPERIENCE IMPROVEMENTS
+----------------------------------------
+
+Review and fix mobile usability:
+
+Navigation:
+- Ensure hamburger menu works properly
+- Ensure menu items are clickable and readable
+- Ensure language toggle works
+
+Buttons:
+- Ensure all buttons are large enough for touch (minimum height ~44px)
+- Ensure spacing between buttons is sufficient
+
+Cards:
+- Ensure cards do not overflow screen
+- Ensure text wraps properly
+- Ensure hover interactions degrade gracefully (tap behavior works)
+
+General:
+- No horizontal scrolling
+- No elements requiring zoom
+- Maintain consistent padding
+
+----------------------------------------
+TECHNICAL REQUIREMENTS
+----------------------------------------
+
+- Keep implementation clean and reusable
+- Do not break existing functionality
+- Preserve routing
+- Maintain responsiveness
+- Use same layout wrapper
+- Support RTL for Arabic properly
+- Keep animations subtle and smooth

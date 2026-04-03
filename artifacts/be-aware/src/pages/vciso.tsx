@@ -390,6 +390,32 @@ export default function VCISOPage() {
         </div>
       </section>
 
+      {/* ── Mid-page CTA ── */}
+      <section className="max-w-4xl mx-auto px-4 pb-16">
+        <motion.div
+          variants={fadeUp} custom={0} initial="hidden" whileInView="visible" viewport={{ once: true }}
+          className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <div>
+            <p className="font-bold text-foreground text-base">
+              {ar ? "هل أنت جاهز للبدء؟" : "Ready to get started?"}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              {ar
+                ? "احجز جلسة استشارية مجانية لمناقشة احتياجات برنامجك الأمني."
+                : "Book a free consultation to discuss your security programme needs."}
+            </p>
+          </div>
+          <Button
+            onClick={() => setLocation("/book-a-session")}
+            className="bg-[#0F4C81] hover:bg-[#0d3d68] text-white rounded-full px-6 h-11 font-semibold shrink-0 flex items-center gap-2 shadow-md shadow-[#0F4C81]/20"
+          >
+            <CalendarCheck className="w-4 h-4" />
+            {ar ? "احجز جلسة" : "Book a Session"}
+          </Button>
+        </motion.div>
+      </section>
+
       {/* ── Business Value ── */}
       <section className="max-w-5xl mx-auto px-4 pb-20">
         <div className="text-center mb-10">

@@ -6,6 +6,7 @@ import {
   UnifiedHub,
   About,
   RegulatoryReferences,
+  SocialProof,
   ContactSection
 } from "@/components/home-sections";
 
@@ -18,6 +19,7 @@ export default function Home() {
       <UnifiedHub />
       <About />
       <RegulatoryReferences />
+      <SocialProof />
       <ContactSection />
     </Layout>
   );

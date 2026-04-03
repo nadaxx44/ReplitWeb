@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
@@ -172,23 +172,24 @@ export function Navbar() {
           </div>
 
           <button
-            className="md:hidden p-2 text-slate-600"
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-600 hover:bg-blue-50 transition-colors"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           >
-            {mobileMenuOpen ? <X /> : <Menu />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-lg py-4 px-4 flex flex-col gap-3">
+        <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-lg py-3 px-4 flex flex-col gap-1">
           {navLinks.map((link) =>
             link.isRoute ? (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => handleNavClick(link)}
-                className="block text-base font-medium text-slate-700 p-2.5 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81]"
+                className="flex items-center min-h-[48px] px-3 py-2 text-base font-medium text-slate-700 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81] transition-colors"
               >
                 {link.label}
               </Link>
@@ -197,24 +198,24 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => { setMobileMenuOpen(false); handleHashClick(e, link.href); }}
-                className="block text-base font-medium text-slate-700 p-2.5 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81]"
+                className="flex items-center min-h-[48px] px-3 py-2 text-base font-medium text-slate-700 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81] transition-colors"
               >
                 {link.label}
               </a>
             )
           )}
-          <div className="flex flex-col gap-2 pt-4 border-t border-slate-100">
+          <div className="flex flex-col gap-2 pt-3 mt-2 border-t border-slate-100">
             {isLoaded && isSignedIn ? (
-              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-blue-50 border border-blue-100">
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-blue-50 border border-blue-100 min-h-[52px]">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0">
                     {user?.imageUrl ? (
-                      <img src={user.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />
+                      <img src={user.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
                     ) : (
                       <User className="w-4 h-4 text-white" />
                     )}
                   </div>
-                  <span className="text-sm font-semibold text-[#0F4C81] truncate max-w-[140px]">
+                  <span className="text-sm font-semibold text-[#0F4C81] truncate max-w-[160px]">
                     {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
                   </span>
                 </div>
@@ -222,9 +223,9 @@ export function Navbar() {
                   variant="ghost"
                   size="sm"
                   onClick={() => { setMobileMenuOpen(false); signOut(() => setLocation("/")); }}
-                  className="text-red-500 hover:bg-red-50 flex items-center gap-1 text-xs"
+                  className="text-red-500 hover:bg-red-50 flex items-center gap-1 text-sm min-h-[40px]"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                   {ar ? "خروج" : "Sign out"}
                 </Button>
               </div>
@@ -232,18 +233,27 @@ export function Navbar() {
               <Button
                 variant="outline"
                 onClick={() => { setMobileMenuOpen(false); setLocation("/sign-in"); }}
-                className="w-full rounded-full border-[#0F4C81] text-[#0F4C81] font-semibold flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-full border-[#0F4C81] text-[#0F4C81] font-semibold flex items-center justify-center gap-2 text-base"
               >
                 <LogIn className="w-4 h-4" />
                 {ar ? "تسجيل الدخول" : "Sign In"}
               </Button>
             ) : null}
-            <div className="flex items-center justify-between gap-2">
-              <Button variant="outline" onClick={toggleLang} className="flex items-center gap-2 border-slate-200 text-slate-600 flex-1">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={toggleLang}
+                className="flex items-center gap-2 border-slate-200 text-slate-600 flex-1 h-11 text-sm"
+              >
                 <Globe className="w-4 h-4" />
                 {t.nav.toggleLang}
               </Button>
-              <Button className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full flex-1" onClick={() => { setMobileMenuOpen(false); setLocation("/question-bank"); }}>{t.nav.quiz}</Button>
+              <Button
+                className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full flex-1 h-11 text-sm"
+                onClick={() => { setMobileMenuOpen(false); setLocation("/question-bank"); }}
+              >
+                {t.nav.quiz}
+              </Button>
             </div>
           </div>
         </div>
@@ -364,12 +374,45 @@ export function Footer() {
   );
 }
 
+function StickyBookCTA() {
+  const { language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
+  const [location] = useLocation();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setVisible(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  if (location === "/book-a-session") return null;
+
+  return (
+    <button
+      onClick={() => setLocation("/book-a-session")}
+      aria-label={language === "ar" ? "احجز جلسة" : "Book a Session"}
+      className={`fixed bottom-6 z-40 flex items-center gap-2 px-5 py-3 rounded-full
+        bg-[#0F4C81] text-white text-sm font-semibold shadow-lg shadow-[#0F4C81]/30
+        hover:bg-[#0d3d68] hover:shadow-xl hover:shadow-[#0F4C81]/40
+        active:scale-95 transition-all duration-200
+        ${isRtl ? "left-6" : "right-6"}
+        ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}
+      `}
+    >
+      <CalendarCheck className="w-4 h-4 shrink-0" />
+      <span>{language === "ar" ? "احجز جلسة" : "Book a Session"}</span>
+    </button>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col font-sans overflow-x-hidden">
       <Navbar />
       <main className="flex-1 pt-[72px]">{children}</main>
       <Footer />
+      <StickyBookCTA />
     </div>
   );
 }
