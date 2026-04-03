@@ -497,7 +497,7 @@ const translations = {
         },
         {
           flag: "🏦",
-          logo: "/images/logos/sama.svg",
+          logo: "/images/logos/sama-official.png",
           name: "Saudi Central Bank",
           nameAr: "البنك المركزي السعودي (ساما)",
           abbr: "SAMA",
@@ -1085,7 +1085,7 @@ const translations = {
         },
         {
           flag: "🏦",
-          logo: "/images/logos/sama.svg",
+          logo: "/images/logos/sama-official.png",
           name: "Saudi Central Bank",
           nameAr: "البنك المركزي السعودي (ساما)",
           abbr: "SAMA",
