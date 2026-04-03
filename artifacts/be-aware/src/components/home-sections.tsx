@@ -332,6 +332,8 @@ export function Services() {
     const handleCardClick = () => {
       if (idx === 0) {
         setLocation("/consulting");
+      } else if (idx === 1) {
+        setLocation("/vciso");
       } else {
         setExpanded(isOpen ? null : idx);
       }
@@ -354,8 +356,8 @@ export function Services() {
                   {ar ? "يتطلب تسجيل الدخول" : "Sign in required"}
                 </span>
               )}
-              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${idx === 0 ? colors.accent + " text-white" : isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
-                {idx === 0 ? <ArrowRight className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              <div className={`mt-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${(idx === 0 || idx === 1) ? colors.accent + " text-white" : isOpen ? colors.accent + " text-white rotate-90" : "bg-white/60 text-muted-foreground"}`}>
+                {(idx === 0 || idx === 1) ? <ArrowRight className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </div>
             </div>
           </div>
@@ -363,7 +365,7 @@ export function Services() {
             <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
           </div>
-          {idx === 0 && (
+          {(idx === 0 || idx === 1) && (
             <p className="text-xs text-blue-600 font-semibold">
               {ar ? "اعرف المزيد ←" : "Learn more →"}
             </p>

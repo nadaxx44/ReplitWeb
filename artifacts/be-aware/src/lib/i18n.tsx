@@ -97,9 +97,9 @@ const translations = {
           points: ["Governance, Risk & Compliance (GRC)", "Policy & procedure development", "Gap Assessment", "Risk Management"],
         },
         {
-          title: "Cybersecurity Management",
-          short: "End-to-end cybersecurity program management without full-time hiring.",
-          desc: "We manage your organization's complete cybersecurity program — from strategy to operations — providing the expertise of a security leader without the overhead of a full-time hire.",
+          title: "Virtual CISO (vCISO)",
+          short: "Strategic cybersecurity leadership and end-to-end program oversight without the need for a full-time hire.",
+          desc: "We lead your organization's cybersecurity program from strategy to oversight — helping you strengthen compliance, manage cyber risks, and report effectively to leadership without the overhead of permanent executive staffing.",
           points: ["Security strategy & planning", "Compliance & risk oversight", "Executive reporting", "Continuous program management"],
         },
         {
@@ -685,9 +685,9 @@ const translations = {
           points: ["الحوكمة والمخاطر والالتزام (GRC)", "إعداد السياسات والإجراءات", "تقييم الفجوات (Gap Assessment)", "إدارة المخاطر"],
         },
         {
-          title: "إدارة الأمن السيبراني",
-          short: "إدارة شاملة لبرنامج الأمن السيبراني دون توظيف دائم.",
-          desc: "ندير برنامج الأمن السيبراني بالكامل في منظمتك — من الاستراتيجية إلى التشغيل — بكفاءة قيادة أمنية متخصصة دون التكاليف الثابتة للتوظيف الدائم.",
+          title: "مدير الأمن السيبراني الافتراضي (vCISO)",
+          short: "قيادة استراتيجية للأمن السيبراني وإشراف شامل على البرنامج الأمني دون الحاجة إلى توظيف دائم.",
+          desc: "نقود برنامج الأمن السيبراني في مؤسستك من الاستراتيجية وحتى الإشراف — نساعدك في تعزيز الامتثال وإدارة المخاطر وتقديم التقارير الفعّالة للإدارة دون أعباء التوظيف التنفيذي الدائم.",
           points: ["استراتيجية الأمن والتخطيط", "الامتثال والإشراف على المخاطر", "إعداد التقارير للإدارة العليا", "إدارة مستمرة للبرنامج الأمني"],
         },
         {

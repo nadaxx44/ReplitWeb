@@ -1,0 +1,157 @@
+I want you to update the existing service card currently labeled "Cybersecurity Management" and convert it into a proper "Virtual CISO (vCISO)" service card, while keeping the current website design, theme, colors, spacing style, and overall layout consistent.
+
+Important:
+- Do not redesign the whole website.
+- Keep the same visual language and card style.
+- Preserve the existing "Book a Session" button behavior.
+- Make the card feel more premium, executive, and cybersecurity-focused.
+- The card should route to a detailed service page or expandable section when clicked.
+- That detailed page must include the full vCISO content provided below.
+- Keep the design responsive and support Arabic RTL properly.
+
+Update the service card content to the following:
+
+Title:
+Virtual CISO (vCISO)
+
+Short Description:
+Strategic cybersecurity leadership and end-to-end program oversight without the need for a full-time hire.
+
+Body Text:
+We lead your organization’s cybersecurity program from strategy to oversight — helping you strengthen compliance, manage cyber risks, and report effectively to leadership without the overhead of permanent executive staffing.
+
+Bullet Points:
+- Security strategy & planning
+- Compliance & risk oversight
+- Executive reporting
+- Continuous program management
+
+CTA Button:
+Book a Session
+
+Now create the detailed service page or expandable service section for this card using the following structure:
+
+1) Hero Section
+Title EN: Virtual CISO (vCISO)
+Title AR: مدير الأمن السيبراني الافتراضي
+Short intro EN:
+A Virtual CISO provides strategic cybersecurity leadership without the need for a full-time executive — enabling organizations to build, manage, and mature their cybersecurity program efficiently and cost-effectively.
+Short intro AR:
+مدير الأمن السيبراني الافتراضي يقدم قيادة استراتيجية للأمن السيبراني دون الحاجة إلى توظيف دائم، مما يمكّن الجهات من بناء وإدارة وتطوير برنامجها الأمني بكفاءة وبتكلفة أقل.
+
+2) What is vCISO?
+EN:
+vCISO is an outsourced cybersecurity leadership service responsible for overseeing the organization’s entire cybersecurity program — from strategy and governance to operations and risk management.
+AR:
+خدمة vCISO هي قيادة أمن سيبراني خارجية تتولى الإشراف الكامل على برنامج الأمن السيبراني داخل الجهة — بدءًا من الاستراتيجية والحوكمة وحتى التشغيل وإدارة المخاطر.
+
+3) Core Service Description
+Title EN: Cybersecurity Management
+Title AR: إدارة الأمن السيبراني
+
+Description EN:
+End-to-end cybersecurity program management without the need for a full-time hire.
+We manage your entire cybersecurity program — from strategy to operations — providing expert leadership that ensures compliance, reduces risk, and improves cybersecurity maturity, without the overhead of permanent staffing.
+
+Description AR:
+إدارة شاملة لبرنامج الأمن السيبراني دون الحاجة إلى توظيف دائم.
+ندير برنامج الأمن السيبراني بالكامل داخل منظمتك — من وضع الاستراتيجية وحتى التشغيل اليومي — من خلال قيادة أمنية متخصصة تضمن الامتثال، وتقليل المخاطر، وتحسين مستوى النضج السيبراني، دون التكاليف الثابتة للوظائف القيادية.
+
+4) Scope of Service
+Create clean content blocks/cards/accordion items for the following:
+
+A. Cybersecurity Strategy & Planning
+AR: استراتيجية الأمن السيبراني والتخطيط
+- تطوير استراتيجية الأمن السيبراني
+- مواءمة الأمن مع أهداف الأعمال
+- إعداد خارطة طريق
+- تحديد مؤشرات الأداء
+
+B. Governance, Risk & Compliance Oversight
+AR: الإشراف على الحوكمة والمخاطر والامتثال
+- إدارة برنامج GRC
+- متابعة الامتثال
+- إدارة المخاطر السيبرانية
+- مراجعة السياسات والإجراءات
+
+C. Executive Reporting & Stakeholder Management
+AR: إعداد التقارير للإدارة العليا وإدارة أصحاب المصلحة
+- تقارير دورية للإدارة العليا
+- لوحات قياس
+- عرض المخاطر والتوصيات
+- دعم اتخاذ القرار
+
+D. Cybersecurity Program Management
+AR: الإدارة المستمرة لبرنامج الأمن السيبراني
+- الإشراف على تنفيذ الضوابط
+- متابعة المشاريع الأمنية
+- التنسيق مع الفرق التقنية
+- إدارة الموردين الأمنيين
+
+E. Incident Oversight & Advisory
+AR: الإشراف على الحوادث والاستجابة
+- الإشراف على إدارة الحوادث
+- تقديم التوجيه أثناء الأزمات
+- مراجعة تقارير الحوادث
+- تحسين الجاهزية الأمنية
+
+F. Continuous Improvement & Maturity Development
+AR: التحسين المستمر وتطوير النضج
+- تقييم مستوى النضج السيبراني
+- تحسين العمليات الأمنية
+- تطوير البرنامج بشكل مستمر
+- المواءمة مع أفضل الممارسات
+
+5) Key Deliverables
+EN:
+- Cybersecurity Strategy & Roadmap
+- Risk & Compliance Reports
+- Executive-Level Reports
+- Cybersecurity Policies Oversight
+- Maturity Assessment & Improvement Plan
+
+AR:
+- استراتيجية الأمن السيبراني وخارطة الطريق
+- تقارير المخاطر والامتثال
+- تقارير موجهة للإدارة العليا
+- الإشراف على السياسات الأمنية
+- تقييم النضج وخطة التحسين
+
+6) Business Value
+EN:
+- Reduced cybersecurity risks
+- Stronger compliance posture
+- Executive-level visibility
+- Cost-effective leadership
+- Faster decision-making
+
+AR:
+- تقليل المخاطر السيبرانية
+- تعزيز الامتثال التنظيمي
+- وضوح للإدارة العليا
+- قيادة فعالة بتكلفة أقل
+- تسريع اتخاذ القرار
+
+7) Final CTA
+Title EN: Book a Session
+Title AR: احجز جلسة
+Text EN:
+Book a consultation session to assess your cybersecurity program and define your roadmap toward stronger governance, compliance, and maturity.
+Text AR:
+احجز جلسة استشارية الآن لتقييم برنامج الأمن السيبراني لديك وتحديد خارطة الطريق نحو حوكمة أقوى وامتثال أفضل ونضج أعلى.
+
+CTA behavior:
+- Keep the existing booking functionality
+- If booking exists on the page, scroll smoothly to it
+- If it is an external link, preserve it
+- Do not replace the existing booking logic
+
+Technical requirements:
+- Keep everything responsive
+- Preserve existing style patterns
+- Support Arabic RTL correctly
+- Use reusable components if the app uses React
+- If plain HTML/CSS/JS is used, implement within current structure
+- Do not break the homepage
+- Add navigation so clicking the vCISO card opens the detailed page cleanly
+- Allow easy return to the main services section
