@@ -1,8 +1,8 @@
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/lib/i18n";
+import { Layout } from "@/components/layout";
 import {
   ArrowLeft,
   ArrowRight,
@@ -253,6 +253,7 @@ export default function VCISOPage() {
   const ArrowIcon = isRtl ? ArrowRight : ArrowLeft;
 
   return (
+    <Layout>
     <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20">
       {/* ── Hero ── */}
       <section className="pt-20 pb-16 px-4 text-center relative overflow-hidden">
@@ -455,5 +456,6 @@ export default function VCISOPage() {
         </motion.div>
       </section>
     </div>
+    </Layout>
   );
 }
