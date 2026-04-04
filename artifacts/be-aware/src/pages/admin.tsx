@@ -12,7 +12,7 @@ import { api, SiteMetric, MetricAuditLog } from "@/lib/api";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
-  Pencil, X, Check, AlertCircle, Lock, RotateCcw,
+  Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -22,10 +22,46 @@ const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } }
 const MAX_VALUE = 999_999;
 const MAX_NOTE = 500;
 
-const METRIC_META: Record<string, { icon: typeof Shield; color: string; bg: string; border: string }> = {
-  service_areas:  { icon: Shield,    color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200" },
-  content_pieces: { icon: BookOpen,  color: "text-indigo-700", bg: "bg-indigo-50", border: "border-indigo-200" },
-  beneficiaries:  { icon: Users,     color: "text-violet-700", bg: "bg-violet-50", border: "border-violet-200" },
+const METRIC_META: Record<string, {
+  icon: typeof Shield;
+  color: string;
+  bg: string;
+  border: string;
+  definitionEn: string;
+  definitionAr: string;
+  updateWhenEn: string;
+  updateWhenAr: string;
+}> = {
+  service_areas: {
+    icon: Shield,
+    color: "text-blue-700",
+    bg: "bg-blue-50",
+    border: "border-blue-200",
+    definitionEn: "The number of distinct cybersecurity service domains formally offered — such as GRC consulting, security awareness training, penetration testing advisory, or incident response. Reflects the breadth of professional services available.",
+    definitionAr: "عدد مجالات الخدمات الأمنية المعتمدة رسمياً — كالحوكمة والمخاطر والامتثال، والتوعية الأمنية، والاختبار، والاستجابة للحوادث. يعكس نطاق الخدمات المهنية المتاحة.",
+    updateWhenEn: "Update only when a new service category is formally launched or an existing one is retired.",
+    updateWhenAr: "حدِّث فقط عند إطلاق فئة خدمة جديدة رسمياً أو إيقاف فئة قائمة.",
+  },
+  content_pieces: {
+    icon: BookOpen,
+    color: "text-indigo-700",
+    bg: "bg-indigo-50",
+    border: "border-indigo-200",
+    definitionEn: "The total number of unique awareness or educational content items published or delivered — including articles, guides, videos, infographics, case studies, and workshop materials. Each distinct item counts as one piece regardless of format.",
+    definitionAr: "إجمالي عدد المحتويات التوعوية أو التعليمية الفريدة المنشورة أو المُقدَّمة — بما في ذلك المقالات والأدلة والفيديوهات والإنفوجرافيك ودراسات الحالة ومواد ورش العمل. كل عنصر مستقل يُحتسب قطعة واحدة بغض النظر عن تنسيقه.",
+    updateWhenEn: "Increment when new content is published to the platform or formally delivered to a client.",
+    updateWhenAr: "زِد القيمة عند نشر محتوى جديد على المنصة أو تسليمه رسمياً لعميل.",
+  },
+  beneficiaries: {
+    icon: Users,
+    color: "text-violet-700",
+    bg: "bg-violet-50",
+    border: "border-violet-200",
+    definitionEn: "The cumulative number of individuals, employees, or organizations who have actively participated in or received value from BeAware's programs — including training sessions, awareness campaigns, consultancy engagements, or platform usage.",
+    definitionAr: "العدد التراكمي للأفراد أو الموظفين أو المنظمات الذين شاركوا بفاعلية أو استفادوا من برامج BeAware — بما في ذلك جلسات التدريب وحملات التوعية وأعمال الاستشارة أو استخدام المنصة.",
+    updateWhenEn: "Increment upon completion of a training session, consultancy engagement, or verified platform onboarding.",
+    updateWhenAr: "زِد القيمة عند إتمام جلسة تدريبية أو مشاركة استشارية أو تأهيل مُعتمد على المنصة.",
+  },
 };
 
 function validateMetricValue(raw: string, isAr: boolean): string {
@@ -78,7 +114,30 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
               <Icon className={`w-5 h-5 ${meta.color}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-0.5">{label}</p>
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                {"definitionEn" in meta && (
+                  <div className="relative group/def">
+                    <Info className="w-3 h-3 text-slate-400 hover:text-slate-600 cursor-help transition-colors shrink-0" />
+                    <div className="absolute bottom-full left-0 mb-2 w-64 z-50 hidden group-hover/def:block pointer-events-none">
+                      <div className={`bg-slate-900 text-white text-xs rounded-xl p-3 shadow-xl space-y-2 ${isAr ? "text-right" : "text-left"}`}>
+                        <p className="font-semibold text-white/90 leading-snug">
+                          {isAr ? (meta as typeof METRIC_META[string]).definitionAr : (meta as typeof METRIC_META[string]).definitionEn}
+                        </p>
+                        <div className="border-t border-white/20 pt-2">
+                          <p className="text-white/60 text-[10px] font-medium uppercase tracking-wide mb-0.5">
+                            {isAr ? "متى تحدِّث؟" : "When to update"}
+                          </p>
+                          <p className="text-white/80 leading-snug">
+                            {isAr ? (meta as typeof METRIC_META[string]).updateWhenAr : (meta as typeof METRIC_META[string]).updateWhenEn}
+                          </p>
+                        </div>
+                        <div className="absolute bottom-0 left-4 translate-y-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-slate-900" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
               {editing ? (
                 <div className="space-y-2 mt-1">
                   <div className="flex items-center gap-2">
