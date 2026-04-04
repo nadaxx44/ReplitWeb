@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useAuth } from "@clerk/react";
+import { track } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -150,13 +151,13 @@ export function Hero() {
             className="flex flex-wrap gap-4 justify-center mb-16"
           >
             <Button size="lg"
-              onClick={() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => { track("cta_click", { label: "explore_services" }); document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }); }}
               className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-14 text-base font-bold shadow-lg shadow-[#0F4C81]/25 hover:shadow-xl hover:shadow-[#0F4C81]/30 hover:-translate-y-0.5 transition-all">
               {t.hero.ctaServices}
               <ChevronRight className="w-4 h-4 ms-1" />
             </Button>
             <Button size="lg"
-              onClick={() => setLocation("/book-a-session")}
+              onClick={() => { track("cta_click", { label: "book_session" }); setLocation("/book-a-session"); }}
               className="rounded-full px-8 h-14 text-base font-bold border-2 border-[#0F4C81] text-[#0F4C81] bg-white hover:bg-blue-50 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2">
               <CalendarCheck className="w-5 h-5" />
               {language === "ar" ? "احجز جلسة" : "Book a Session"}
@@ -328,6 +329,7 @@ export function Services() {
     const isPageCard = idx === 0 || idx === 1 || idx === 2;
 
     const handleClick = () => {
+      track("service_click", { service: s.title, serviceIdx: idx });
       if (idx === 0) setLocation("/consulting");
       else if (idx === 1) setLocation("/vciso");
       else if (idx === 2) setLocation("/vapt");

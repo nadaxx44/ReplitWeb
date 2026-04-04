@@ -1,6 +1,23 @@
 const API_BASE = "/api/records";
 const API_ROOT = "/api";
 
+export interface AnalyticsSummary {
+  today: { total: number; unique_sessions: number };
+  pageViews: { page: string; total: number; unique_sessions: number }[];
+  quiz: { starts: number; completions: number; avg_score: number | null };
+  survey: { starts: number; completions: number; avg_pct: number | null };
+  booking: { starts: number; submits: number };
+  topServices: { service: string; clicks: number }[];
+  topCtas: { label: string; clicks: number }[];
+  recentEvents: {
+    id: number;
+    event_type: string;
+    page: string | null;
+    metadata: Record<string, unknown> | null;
+    created_at: string;
+  }[];
+}
+
 export interface SiteMetric {
   key: string;
   value: number;
@@ -133,4 +150,12 @@ export const api = {
       }
       return res.json() as Promise<{ success: boolean }>;
     }),
+
+  getAnalyticsSummary: () =>
+    fetch(`${API_ROOT}/analytics/summary`, { credentials: "include" }).then(
+      async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch analytics");
+        return res.json() as Promise<AnalyticsSummary>;
+      },
+    ),
 };

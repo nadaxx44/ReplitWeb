@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
@@ -103,6 +104,7 @@ export default function ExamPage() {
         const finalPct = Math.round((finalScore / TOTAL) * 100);
         const userName = user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "User";
         api.saveQuizResult({ userName, score: finalScore, total: TOTAL, percentage: finalPct }).catch(() => {});
+        track("quiz_complete", { percentage: finalPct, mode: "immediate" });
         setShowResults(true);
         return;
       }
@@ -112,6 +114,7 @@ export default function ExamPage() {
         const finalPct = Math.round((finalScore / TOTAL) * 100);
         const userName = user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "User";
         api.saveQuizResult({ userName, score: finalScore, total: TOTAL, percentage: finalPct }).catch(() => {});
+        track("quiz_complete", { percentage: finalPct, mode: "endOfQuiz" });
         setShowResults(true);
         return;
       }
@@ -171,7 +174,7 @@ export default function ExamPage() {
                 <div className="grid sm:grid-cols-2 gap-4 mb-8">
                   {/* Immediate */}
                   <button
-                    onClick={() => setMode("immediate")}
+                    onClick={() => { track("quiz_start", { mode: "immediate" }); setMode("immediate"); }}
                     className="group text-start p-6 rounded-2xl border-2 border-slate-600 hover:border-primary bg-slate-800 hover:bg-primary/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50"
                   >
                     <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/30 transition-colors">
@@ -183,7 +186,7 @@ export default function ExamPage() {
 
                   {/* End of quiz */}
                   <button
-                    onClick={() => setMode("endOfQuiz")}
+                    onClick={() => { track("quiz_start", { mode: "endOfQuiz" }); setMode("endOfQuiz"); }}
                     className="group text-start p-6 rounded-2xl border-2 border-slate-600 hover:border-indigo-400 bg-slate-800 hover:bg-indigo-500/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
                   >
                     <div className="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4 group-hover:bg-indigo-500/30 transition-colors">

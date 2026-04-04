@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { track } from "@/lib/analytics";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -37,6 +38,18 @@ function stripBase(path: string): string {
     : path;
 }
 
+function PageTracker() {
+  const [location] = useLocation();
+  const prevRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (prevRef.current !== location) {
+      prevRef.current = location;
+      track("page_view", undefined, location);
+    }
+  }, [location]);
+  return null;
+}
+
 function ClerkQueryCacheInvalidator() {
   const { addListener } = useClerk();
   const qc = useQueryClient();
@@ -58,7 +71,9 @@ function ClerkQueryCacheInvalidator() {
 
 function Router() {
   return (
-    <Switch>
+    <>
+      <PageTracker />
+      <Switch>
       <Route path="/" component={Home} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
@@ -86,6 +101,7 @@ function Router() {
       </Route>
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 

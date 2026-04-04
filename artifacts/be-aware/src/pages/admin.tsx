@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { api, SiteMetric, MetricAuditLog } from "@/lib/api";
+import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
+  BarChart3, TrendingUp, Activity, Eye, Zap, Target,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -340,6 +341,311 @@ function AccessDenied() {
   );
 }
 
+function pctStr(n: number, d: number) {
+  if (!d) return "—";
+  return `${Math.round((n / d) * 100)}%`;
+}
+
+function StatTile({
+  label, value, sub, icon: Icon, colorCls,
+}: { label: string; value: string | number; sub?: string; icon: React.ElementType; colorCls: string }) {
+  return (
+    <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm">
+      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${colorCls}`}>
+        <Icon className="w-4 h-4" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xl font-bold text-foreground leading-tight">{value}</p>
+        <p className="text-xs text-muted-foreground leading-tight mt-0.5">{label}</p>
+        {sub && <p className="text-[10px] text-muted-foreground/60 mt-0.5 leading-tight">{sub}</p>}
+      </div>
+    </div>
+  );
+}
+
+function AnalyticsSection({ data, isLoading, isAr }: { data?: AnalyticsSummary; isLoading: boolean; isAr: boolean }) {
+  const lbl = {
+    summaryToday: isAr ? "ملخص اليوم" : "Today's Summary",
+    todayEvents:  isAr ? "أحداث اليوم" : "Events Today",
+    sessions:     isAr ? "جلسات فريدة" : "Unique Sessions",
+    quizPerf:     isAr ? "أداء الاختبارات" : "Quiz Performance",
+    surveyPerf:   isAr ? "أداء الاستبيانات" : "Survey Performance",
+    bookingFunnel:isAr ? "قمع الحجوزات" : "Booking Funnel",
+    starts:       isAr ? "البدايات" : "Starts",
+    completions:  isAr ? "الاكتمالات" : "Completions",
+    completionRate:isAr ? "معدل الاكتمال" : "Completion Rate",
+    avgScore:     isAr ? "متوسط النتيجة" : "Avg Score",
+    submits:      isAr ? "الحجوزات المكتملة" : "Bookings Submitted",
+    conversion:   isAr ? "معدل التحويل" : "Conversion Rate",
+    pageViews:    isAr ? "مشاهدات الصفحات (آخر 30 يوماً)" : "Page Views (Last 30 Days)",
+    page:         isAr ? "الصفحة" : "Page",
+    views:        isAr ? "المشاهدات" : "Views",
+    unique:       isAr ? "جلسات فريدة" : "Unique Sessions",
+    topServices:  isAr ? "أكثر الخدمات نقراً" : "Top Services Clicked",
+    topCtas:      isAr ? "أكثر الأزرار نقراً" : "Top CTA Buttons",
+    clicks:       isAr ? "النقرات" : "Clicks",
+    recentActivity:isAr ? "النشاط الأخير (آخر 50)" : "Recent Activity (last 50)",
+    noData:       isAr
+      ? "لا توجد بيانات بعد — ستظهر الإحصاءات فور بدء المستخدمين في التصفح."
+      : "No data yet — stats will appear as soon as users start browsing.",
+  };
+
+  if (isLoading) {
+    return (
+      <div className="grid sm:grid-cols-3 gap-4">
+        {[0,1,2,3,4,5].map(i => <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse" />)}
+      </div>
+    );
+  }
+
+  const quiz    = data?.quiz;
+  const survey  = data?.survey;
+  const booking = data?.booking;
+  const today   = data?.today;
+  const hasAnyData = (data?.recentEvents?.length ?? 0) > 0 || (data?.pageViews?.length ?? 0) > 0;
+
+  return (
+    <div className="space-y-8">
+
+      {/* Summary tiles */}
+      <motion.div initial="hidden" animate="visible" variants={stagger}>
+        <motion.div variants={fadeUp} className="flex items-center gap-2 mb-4">
+          <BarChart3 className="w-4 h-4 text-primary" />
+          <h3 className="text-base font-bold text-foreground">{lbl.summaryToday}</h3>
+        </motion.div>
+        <motion.div variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <motion.div variants={fadeUp}>
+            <StatTile label={lbl.todayEvents} value={today?.total ?? 0} icon={Activity} colorCls="bg-blue-50 text-blue-600" />
+          </motion.div>
+          <motion.div variants={fadeUp}>
+            <StatTile label={lbl.sessions} value={today?.unique_sessions ?? 0} icon={Users} colorCls="bg-indigo-50 text-indigo-600" />
+          </motion.div>
+          <motion.div variants={fadeUp}>
+            <StatTile
+              label={lbl.completions + " (Quiz)"}
+              value={quiz?.completions ?? 0}
+              sub={`${lbl.starts}: ${quiz?.starts ?? 0} · ${lbl.completionRate}: ${pctStr(quiz?.completions ?? 0, quiz?.starts ?? 0)}`}
+              icon={Target}
+              colorCls="bg-green-50 text-green-600"
+            />
+          </motion.div>
+          <motion.div variants={fadeUp}>
+            <StatTile
+              label={lbl.completions + " (Survey)"}
+              value={survey?.completions ?? 0}
+              sub={`${lbl.starts}: ${survey?.starts ?? 0} · ${lbl.completionRate}: ${pctStr(survey?.completions ?? 0, survey?.starts ?? 0)}`}
+              icon={ClipboardList}
+              colorCls="bg-amber-50 text-amber-600"
+            />
+          </motion.div>
+          <motion.div variants={fadeUp}>
+            <StatTile
+              label={lbl.submits}
+              value={booking?.submits ?? 0}
+              sub={`${lbl.starts}: ${booking?.starts ?? 0} · ${lbl.conversion}: ${pctStr(booking?.submits ?? 0, booking?.starts ?? 0)}`}
+              icon={BookOpen}
+              colorCls="bg-purple-50 text-purple-600"
+            />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+
+      {/* Quiz + Survey detail */}
+      <div className="grid sm:grid-cols-2 gap-5">
+        <Card className="border border-slate-100 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <div className="w-7 h-7 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center">
+                <Target className="w-3.5 h-3.5 text-green-600" />
+              </div>
+              {lbl.quizPerf}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { k: lbl.starts,         v: quiz?.starts ?? 0 },
+                { k: lbl.completions,    v: quiz?.completions ?? 0 },
+                { k: lbl.completionRate, v: pctStr(quiz?.completions ?? 0, quiz?.starts ?? 0) },
+                { k: lbl.avgScore,       v: quiz?.avg_score != null ? `${quiz.avg_score}%` : "—" },
+              ].map(({ k, v }) => (
+                <div key={k} className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-lg font-bold text-foreground">{v}</p>
+                  <p className="text-[11px] text-muted-foreground">{k}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-slate-100 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
+                <ClipboardList className="w-3.5 h-3.5 text-amber-600" />
+              </div>
+              {lbl.surveyPerf}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { k: lbl.starts,         v: survey?.starts ?? 0 },
+                { k: lbl.completions,    v: survey?.completions ?? 0 },
+                { k: lbl.completionRate, v: pctStr(survey?.completions ?? 0, survey?.starts ?? 0) },
+                { k: lbl.avgScore,       v: survey?.avg_pct != null ? `${survey.avg_pct}%` : "—" },
+              ].map(({ k, v }) => (
+                <div key={k} className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-lg font-bold text-foreground">{v}</p>
+                  <p className="text-[11px] text-muted-foreground">{k}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Page Views */}
+      {(data?.pageViews?.length ?? 0) > 0 && (
+        <Card className="border border-slate-100 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
+                <Eye className="w-3.5 h-3.5 text-blue-600" />
+              </div>
+              {lbl.pageViews}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="text-start py-2 text-xs font-semibold text-muted-foreground">{lbl.page}</th>
+                  <th className="text-end py-2 text-xs font-semibold text-muted-foreground">{lbl.views}</th>
+                  <th className="text-end py-2 text-xs font-semibold text-muted-foreground">{lbl.unique}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.pageViews.map(row => (
+                  <tr key={row.page} className="border-b border-slate-50 hover:bg-slate-50/50">
+                    <td className="py-2 font-mono text-xs text-slate-600">{row.page || "/"}</td>
+                    <td className="py-2 text-end font-semibold text-foreground">{row.total}</td>
+                    <td className="py-2 text-end text-muted-foreground">{row.unique_sessions}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Top Services + CTAs */}
+      {((data?.topServices?.length ?? 0) > 0 || (data?.topCtas?.length ?? 0) > 0) && (
+        <div className="grid sm:grid-cols-2 gap-5">
+          {(data?.topServices?.length ?? 0) > 0 && (
+            <Card className="border border-slate-100 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-center">
+                    <TrendingUp className="w-3.5 h-3.5 text-violet-600" />
+                  </div>
+                  {lbl.topServices}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-2">
+                {data?.topServices.map((row, i) => (
+                  <div key={row.service} className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-muted-foreground/50 w-4 shrink-0">{i + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-medium text-foreground truncate">{row.service}</span>
+                        <span className="font-bold text-violet-600 shrink-0 ms-2">{row.clicks}</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-violet-400/70 rounded-full transition-all"
+                          style={{ width: `${Math.min(100, (row.clicks / (data.topServices[0]?.clicks || 1)) * 100)}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {(data?.topCtas?.length ?? 0) > 0 && (
+            <Card className="border border-slate-100 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center">
+                    <Zap className="w-3.5 h-3.5 text-rose-500" />
+                  </div>
+                  {lbl.topCtas}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-2">
+                {data?.topCtas.map((row, i) => (
+                  <div key={row.label} className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-muted-foreground/50 w-4 shrink-0">{i + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-medium text-foreground truncate">{row.label}</span>
+                        <span className="font-bold text-rose-500 shrink-0 ms-2">{row.clicks}</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-rose-400/60 rounded-full transition-all"
+                          style={{ width: `${Math.min(100, (row.clicks / (data.topCtas[0]?.clicks || 1)) * 100)}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* Recent Activity */}
+      {(data?.recentEvents?.length ?? 0) > 0 && (
+        <Card className="border border-slate-100 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
+                <Activity className="w-3.5 h-3.5 text-slate-600" />
+              </div>
+              {lbl.recentActivity}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="space-y-0.5 max-h-72 overflow-y-auto">
+              {data?.recentEvents.map(ev => (
+                <div key={ev.id} className="flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-slate-50 group">
+                  <span className="shrink-0 text-[10px] font-bold bg-slate-100 group-hover:bg-white px-2 py-0.5 rounded-full text-slate-500 font-mono whitespace-nowrap">
+                    {ev.event_type}
+                  </span>
+                  <span className="flex-1 text-xs text-slate-400 truncate">{ev.page ?? "—"}</span>
+                  <span className="shrink-0 text-[10px] text-slate-300">
+                    {new Date(ev.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Empty state */}
+      {!hasAnyData && (
+        <div className="flex flex-col items-center justify-center py-16 text-center gap-4">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center">
+            <BarChart3 className="w-8 h-8 text-blue-300" />
+          </div>
+          <p className="text-slate-500 text-sm max-w-xs leading-relaxed">{lbl.noData}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [, setLocation] = useLocation();
   const { user, isLoaded } = useUser();
@@ -402,6 +708,15 @@ export default function AdminPage() {
     },
   });
 
+  const [activeTab, setActiveTab] = useState<"metrics" | "analytics">("metrics");
+
+  const { data: analyticsData, isLoading: analyticsLoading } = useQuery({
+    queryKey: ["analytics-summary"],
+    queryFn: () => api.getAnalyticsSummary(),
+    staleTime: 30_000,
+    enabled: isAdmin && activeTab === "analytics",
+  });
+
   if (!isLoaded) return null;
   if (!isAdmin) return <AccessDenied />;
 
@@ -440,6 +755,25 @@ export default function AdminPage() {
 
         <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+            <div className="flex gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl w-fit shadow-sm">
+              <button
+                onClick={() => setActiveTab("metrics")}
+                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "metrics" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+              >
+                <Settings className="w-3.5 h-3.5" />
+                {isAr ? "المؤشرات" : "Metrics"}
+              </button>
+              <button
+                onClick={() => setActiveTab("analytics")}
+                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "analytics" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                {isAr ? "التحليلات" : "Analytics"}
+              </button>
+            </div>
+
+            {activeTab === "metrics" && (<>
 
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp} className="flex items-center gap-3 mb-6">
@@ -515,6 +849,11 @@ export default function AdminPage() {
                 </Card>
               </motion.div>
             </motion.div>
+            </>)}
+
+            {activeTab === "analytics" && (
+              <AnalyticsSection data={analyticsData} isLoading={analyticsLoading} isAr={isAr} />
+            )}
 
           </div>
         </section>

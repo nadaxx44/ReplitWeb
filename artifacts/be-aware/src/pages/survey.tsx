@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
@@ -288,6 +289,7 @@ export default function SurveyPage() {
         overallScore: Math.round(overallScore * 100),
         domainScores,
       }).catch(() => {});
+      track("survey_complete", { score: overallScore });
       setPhase("results");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -367,7 +369,7 @@ export default function SurveyPage() {
 
                   <div className="flex justify-center">
                     <Button
-                      onClick={() => { setPhase("survey"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                      onClick={() => { track("survey_start"); setPhase("survey"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                       className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-10 py-3 rounded-2xl text-base font-semibold gap-2"
                     >
                       {s.start}

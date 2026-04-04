@@ -1,0 +1,72 @@
+I want to keep Clerk as-is for now and move the replacement discussion to a later stage.
+
+My next priority is to add analytics and insights to the platform, and I want them visible inside the existing admin panel without changing the current UI/UX structure more than necessary.
+
+Please implement a lightweight internal analytics layer that tracks and displays meaningful usage metrics such as:
+
+1) Page and service usage
+- Most visited service page
+- Most visited content page
+- Most visited roadmap / resource page
+- Total visits per page
+- Unique visits if possible
+
+2) Survey / quiz analytics
+- Most completed survey
+- Most completed quiz
+- Lowest completion rate survey
+- Hardest survey or quiz (for example: highest drop-off rate, lowest average score, or highest failure rate)
+- Average completion rate
+- Average score if scoring exists
+
+3) User engagement insights
+- Most clicked service
+- Most interacted-with section
+- Most used CTA button
+- Booking page visits
+- Form starts vs form completions if possible
+
+4) Admin panel reporting
+Please add a new section or tab inside the existing admin panel for Analytics / Insights that includes:
+- summary cards
+- top-performing services/pages
+- survey/quiz performance
+- engagement metrics
+- recent activity if available
+
+5) Data model and tracking
+Please design this properly, using the existing database where possible.
+Track events in a structured way so the system can support future growth.
+Examples of events:
+- page_view
+- service_click
+- quiz_start
+- quiz_complete
+- survey_start
+- survey_complete
+- cta_click
+- booking_start
+- booking_submit
+
+6) Technical requirements
+- Do not redesign the existing admin panel
+- Keep the current site structure and functionality intact
+- Add only what is necessary
+- Make sure the analytics are queryable and performant
+- Use clear metric definitions where needed
+- If some metrics cannot be calculated yet because source tracking does not exist, add the required tracking first and clearly distinguish:
+  - currently available metrics
+  - metrics that will populate after new tracking data is collected
+
+7) Validation and confirmation
+After implementation, please confirm:
+- what events are being tracked
+- what analytics are already visible in admin
+- which metrics require time/data to become meaningful
+- whether historical data is available or only new data from the moment tracking starts
+
+I want this to be practical and admin-friendly, so I can open the admin panel and immediately understand:
+- what users are viewing most
+- which services perform best
+- which surveys/quizzes are strongest or weakest
+- and where user engagement is highest

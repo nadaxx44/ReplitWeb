@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
+import { track } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -120,6 +121,7 @@ export default function BookASessionPage() {
       time: booking.time || "",
       notes: booking.notes || undefined,
     }).catch(() => {});
+    track("booking_submit", { service: selectedService?.title });
     setStep(3);
   };
 
@@ -179,7 +181,11 @@ export default function BookASessionPage() {
               <StepService key="s0" ar={ar} isRtl={isRtl} services={services}
                 selected={booking.serviceIdx}
                 onSelect={i => setBooking(b => ({ ...b, serviceIdx: i }))}
-                onNext={() => setStep(1)} canNext={canNext[0]} />
+                onNext={() => {
+                  const svc = booking.serviceIdx !== null ? services[booking.serviceIdx]?.title : undefined;
+                  track("booking_start", { service: svc });
+                  setStep(1);
+                }} canNext={canNext[0]} />
             )}
             {step === 1 && (
               <StepDateTime key="s1" ar={ar} isRtl={isRtl}
