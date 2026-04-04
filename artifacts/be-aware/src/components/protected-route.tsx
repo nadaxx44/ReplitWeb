@@ -1,4 +1,4 @@
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@clerk/react";
 import { Redirect } from "wouter";
 import { Shield } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";

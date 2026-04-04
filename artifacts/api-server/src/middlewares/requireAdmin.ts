@@ -1,5 +1,12 @@
+import { getAuth, clerkClient } from "@clerk/express";
 import type { Request, Response, NextFunction } from "express";
-import { verifyToken } from "../lib/jwt";
+
+const ADMIN_ALLOWLIST = (process.env.ADMIN_ALLOWLIST ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const ADMIN_REQUIRE_MFA = process.env.ADMIN_REQUIRE_MFA === "true";
 
 const ADMIN_ALLOWED_ORIGINS = (process.env.ADMIN_ALLOWED_ORIGINS ?? "")
   .split(",")
@@ -13,6 +20,8 @@ type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 const SEVERITY_MAP: Record<string, Severity> = {
   ADMIN_ACCESS_DENIED_unauthenticated:  "MEDIUM",
   ADMIN_ACCESS_DENIED_role_mismatch:    "HIGH",
+  ADMIN_ACCESS_DENIED_not_in_allowlist: "HIGH",
+  ADMIN_ACCESS_DENIED_mfa_not_enabled:  "HIGH",
   ADMIN_AUTH_ERROR:                     "CRITICAL",
   CSRF_ORIGIN_REJECTED:                 "CRITICAL",
   METRIC_UPDATE_REJECTED:               "HIGH",
@@ -26,7 +35,7 @@ function resolveSeverity(event: string, detail: Record<string, unknown>): Severi
   return SEVERITY_MAP[specific] ?? SEVERITY_MAP[event] ?? "MEDIUM";
 }
 
-export function securityLog(event: string, detail: Record<string, unknown>): void {
+function securityLog(event: string, detail: Record<string, unknown>): void {
   const severity = resolveSeverity(event, detail);
   const entry = {
     level:     severity,
@@ -62,6 +71,8 @@ async function dispatchSecurityAlert(
   });
 }
 
+export { securityLog };
+
 export async function requireAdmin(
   req: Request,
   res: Response,
@@ -77,51 +88,66 @@ export async function requireAdmin(
   const path   = req.path;
   const method = req.method;
 
-  const token = req.cookies?.auth_token;
-  if (!token) {
+  const auth   = getAuth(req);
+  const userId = auth?.userId;
+
+  if (!userId) {
     securityLog("ADMIN_ACCESS_DENIED", { reason: "unauthenticated", ip, origin, method, path });
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
 
-  const payload = verifyToken(token);
-  if (!payload) {
-    securityLog("ADMIN_ACCESS_DENIED", { reason: "unauthenticated", ip, origin, method, path });
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+  try {
+    const user  = await clerkClient.users.getUser(userId);
+    const meta  = user.publicMetadata as Record<string, unknown>;
+    const role  = meta?.role;
+    const email = user.emailAddresses?.[0]?.emailAddress ?? null;
 
-  if (payload.role !== "admin") {
-    securityLog("ADMIN_ACCESS_DENIED", {
-      reason: "role_mismatch",
-      userId: payload.userId,
-      role: payload.role,
-      ip, origin, method, path,
-    });
-    res.status(403).json({ error: "Forbidden: admin role required" });
-    return;
-  }
-
-  if (
-    ADMIN_ALLOWED_ORIGINS.length > 0 &&
-    ["PUT", "POST", "PATCH", "DELETE"].includes(method)
-  ) {
-    const reqOrigin = req.get("origin");
-    if (
-      reqOrigin &&
-      !ADMIN_ALLOWED_ORIGINS.some((allowed) => reqOrigin.startsWith(allowed))
-    ) {
-      securityLog("CSRF_ORIGIN_REJECTED", {
-        userId: payload.userId,
-        origin: reqOrigin,
-        ip, method, path,
-      });
-      res.status(403).json({ error: "Forbidden: origin not allowed" });
+    if (role !== "admin") {
+      securityLog("ADMIN_ACCESS_DENIED", { reason: "role_mismatch", userId, role, ip, origin, method, path });
+      res.status(403).json({ error: "Forbidden: admin role required" });
       return;
     }
-  }
 
-  (req as any).userId     = String(payload.userId);
-  (req as any).adminEmail = payload.email;
-  next();
+    if (ADMIN_ALLOWLIST.length > 0) {
+      const inList =
+        ADMIN_ALLOWLIST.includes(userId) ||
+        (email !== null && ADMIN_ALLOWLIST.includes(email));
+      if (!inList) {
+        securityLog("ADMIN_ACCESS_DENIED", { reason: "not_in_allowlist", userId, email, ip, origin, method, path });
+        res.status(403).json({ error: "Forbidden: account not in admin allowlist" });
+        return;
+      }
+    }
+
+    if (ADMIN_REQUIRE_MFA && !user.twoFactorEnabled) {
+      securityLog("ADMIN_ACCESS_DENIED", { reason: "mfa_not_enabled", userId, ip, origin, method, path });
+      res.status(403).json({
+        error: "Admin access requires MFA. Please enable two-factor authentication in your account settings.",
+      });
+      return;
+    }
+
+    if (
+      ADMIN_ALLOWED_ORIGINS.length > 0 &&
+      ["PUT", "POST", "PATCH", "DELETE"].includes(method)
+    ) {
+      const reqOrigin = req.get("origin");
+      if (
+        reqOrigin &&
+        !ADMIN_ALLOWED_ORIGINS.some((allowed) => reqOrigin.startsWith(allowed))
+      ) {
+        securityLog("CSRF_ORIGIN_REJECTED", { userId, origin: reqOrigin, ip, method, path });
+        res.status(403).json({ error: "Forbidden: origin not allowed" });
+        return;
+      }
+    }
+
+    (req as any).userId    = userId;
+    (req as any).adminEmail = email;
+    next();
+  } catch (err) {
+    securityLog("ADMIN_AUTH_ERROR", { userId, ip, origin, method, path, error: String(err) });
+    res.status(403).json({ error: "Could not verify admin credentials" });
+  }
 }
