@@ -27,3 +27,10 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+ADMIN_ALLOWLIST = "user_xxxxxxxx"
+ADMIN_REQUIRE_MFA = "true"
+ADMIN_ALLOWED_ORIGINS = "https://22a6d1d0-0705-4fe6-8c18-783371d167ad-00-ks8puucmteyb.worf.replit.dev"
