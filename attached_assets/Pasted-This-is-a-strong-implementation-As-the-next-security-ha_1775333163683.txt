@@ -1,0 +1,49 @@
+This is a strong implementation. As the next security hardening step, please review and implement the following where applicable, without changing the current UI/UX or existing functionality:
+
+1) Admin Allowlist
+- Do not rely only on role=admin.
+- Add an allowlist for approved admin accounts using specific user IDs or email addresses.
+- Access to /admin and all admin-sensitive API routes should require both:
+  - role = admin
+  - user is in the approved allowlist
+
+2) MFA Enforcement
+- Ensure MFA is enforced for all admin users.
+- If MFA enforcement is not currently possible directly in the app layer, confirm the best available implementation path through Clerk and apply it for admin accounts.
+
+3) Rate Limiting
+- Add rate limiting to admin-related API endpoints, especially:
+  - PUT /api/metrics/:key
+  - GET /api/metrics/audit
+- Use sensible thresholds to prevent abuse without harming normal admin usage.
+
+4) CSRF / Origin Protection
+- Verify protection for all state-changing requests.
+- Ensure requests to admin update endpoints are only accepted from trusted origins and are protected appropriately based on the current auth/session architecture.
+
+5) XSS Protection for Notes
+- Sanitize and safely render audit log notes.
+- Prevent HTML/JS injection in both storage and display if applicable.
+- Add a reasonable maximum length for notes.
+
+6) Security Logging
+- Add security-focused logs for:
+  - denied admin access attempts
+  - failed metric update attempts
+  - suspicious repeated requests
+- Keep these separate from the normal audit log if possible.
+
+7) Backup / Rollback Readiness
+- Confirm whether metric changes can be rolled back easily.
+- If not, add a simple rollback-safe approach or document the recovery path using the audit/history data.
+
+IMPORTANT RULES:
+- Do not redesign the admin page.
+- Do not change the current UX flow unless required for security messaging.
+- Keep the existing inline editing experience.
+- Keep the current audit log behavior intact.
+
+Please provide:
+- which of the above are already implemented
+- which ones you added now
+- and any security limitations or tradeoffs that still remain

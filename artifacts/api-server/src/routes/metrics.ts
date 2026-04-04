@@ -1,10 +1,42 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { db } from "@workspace/db";
 import { siteMetricsTable, metricAuditLogTable } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
+import { securityLog } from "../middlewares/requireAdmin";
 import { eq, desc } from "drizzle-orm";
 
 const MAX_METRIC_VALUE = 999_999;
+const MAX_NOTE_LENGTH = 500;
+const HTML_TAG_RE = /<[^>]*>/g;
+
+function stripHtml(input: string): string {
+  return input.replace(HTML_TAG_RE, "").trim();
+}
+
+const auditLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please try again in 15 minutes." },
+});
+
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many update requests. Please wait before trying again." },
+});
+
+const rollbackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many rollback requests. Please wait before trying again." },
+});
 
 const router = Router();
 
@@ -18,7 +50,7 @@ router.get("/metrics", async (_req, res) => {
   }
 });
 
-router.get("/metrics/audit", requireAdmin, async (_req, res) => {
+router.get("/metrics/audit", auditLimiter, requireAdmin, async (_req, res) => {
   try {
     const logs = await db
       .select()
@@ -32,23 +64,57 @@ router.get("/metrics/audit", requireAdmin, async (_req, res) => {
   }
 });
 
-router.put("/metrics/:key", requireAdmin, async (req, res) => {
+router.put("/metrics/:key", writeLimiter, requireAdmin, async (req, res) => {
+  const userId = (req as any).userId;
+  const { key } = req.params;
+
   try {
-    const { key } = req.params;
-    const { value, note } = req.body;
-    const userId = (req as any).userId;
+    const { value, note: rawNote } = req.body;
 
     if (typeof value !== "number" || !Number.isInteger(value)) {
+      securityLog("METRIC_UPDATE_REJECTED", {
+        reason: "non_integer_value",
+        userId,
+        key,
+        value,
+      });
       res.status(400).json({ error: "Value must be a whole number." });
       return;
     }
     if (value < 0) {
+      securityLog("METRIC_UPDATE_REJECTED", {
+        reason: "negative_value",
+        userId,
+        key,
+        value,
+      });
       res.status(400).json({ error: "Value cannot be negative." });
       return;
     }
     if (value > MAX_METRIC_VALUE) {
-      res.status(400).json({ error: `Value cannot exceed ${MAX_METRIC_VALUE.toLocaleString()}.` });
+      securityLog("METRIC_UPDATE_REJECTED", {
+        reason: "value_exceeds_max",
+        userId,
+        key,
+        value,
+        max: MAX_METRIC_VALUE,
+      });
+      res
+        .status(400)
+        .json({ error: `Value cannot exceed ${MAX_METRIC_VALUE.toLocaleString()}.` });
       return;
+    }
+
+    let note: string | null = null;
+    if (rawNote && typeof rawNote === "string") {
+      const sanitized = stripHtml(rawNote);
+      if (sanitized.length > MAX_NOTE_LENGTH) {
+        res.status(400).json({
+          error: `Note cannot exceed ${MAX_NOTE_LENGTH} characters.`,
+        });
+        return;
+      }
+      note = sanitized || null;
     }
 
     const [current] = await db
@@ -72,13 +138,77 @@ router.put("/metrics/:key", requireAdmin, async (req, res) => {
       oldValue: current.value,
       newValue: value,
       changedBy: userId,
-      note: note?.trim() || null,
+      note,
     });
 
     res.json(updated);
   } catch (err) {
+    securityLog("METRIC_UPDATE_ERROR", { userId, key, error: String(err) });
     console.error("metrics PUT error", err);
     res.status(500).json({ error: "Failed to update metric." });
+  }
+});
+
+router.post("/metrics/:key/rollback", rollbackLimiter, requireAdmin, async (req, res) => {
+  const userId = (req as any).userId;
+  const { key } = req.params;
+  const { auditId } = req.body;
+
+  if (typeof auditId !== "number" || !Number.isInteger(auditId)) {
+    res.status(400).json({ error: "auditId must be an integer." });
+    return;
+  }
+
+  try {
+    const [entry] = await db
+      .select()
+      .from(metricAuditLogTable)
+      .where(eq(metricAuditLogTable.id, auditId));
+
+    if (!entry || entry.metricKey !== key) {
+      res.status(404).json({ error: "Audit entry not found for this metric." });
+      return;
+    }
+
+    const [current] = await db
+      .select()
+      .from(siteMetricsTable)
+      .where(eq(siteMetricsTable.key, key));
+
+    if (!current) {
+      res.status(404).json({ error: "Metric not found." });
+      return;
+    }
+
+    const restoredValue = entry.oldValue;
+
+    const [updated] = await db
+      .update(siteMetricsTable)
+      .set({ value: restoredValue, updatedAt: new Date() })
+      .where(eq(siteMetricsTable.key, key))
+      .returning();
+
+    await db.insert(metricAuditLogTable).values({
+      metricKey: key,
+      oldValue: current.value,
+      newValue: restoredValue,
+      changedBy: userId,
+      note: `Rollback — restored from ${current.value} to ${restoredValue} (audit #${auditId})`,
+    });
+
+    securityLog("METRIC_ROLLBACK", {
+      userId,
+      key,
+      from: current.value,
+      to: restoredValue,
+      auditId,
+    });
+
+    res.json(updated);
+  } catch (err) {
+    securityLog("METRIC_ROLLBACK_ERROR", { userId, key, auditId, error: String(err) });
+    console.error("metrics rollback error", err);
+    res.status(500).json({ error: "Failed to rollback metric." });
   }
 });
 

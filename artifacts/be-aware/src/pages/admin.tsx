@@ -12,7 +12,7 @@ import { api, SiteMetric, MetricAuditLog } from "@/lib/api";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
-  Pencil, X, Check, AlertCircle, Lock,
+  Pencil, X, Check, AlertCircle, Lock, RotateCcw,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -20,6 +20,7 @@ const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, tra
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
 
 const MAX_VALUE = 999_999;
+const MAX_NOTE = 500;
 
 const METRIC_META: Record<string, { icon: typeof Shield; color: string; bg: string; border: string }> = {
   service_areas:  { icon: Shield,    color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200" },
@@ -99,13 +100,19 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
                       {validationError}
                     </p>
                   )}
-                  <Input
-                    placeholder={isAr ? "ملاحظة اختيارية..." : "Optional note..."}
-                    value={note}
-                    onChange={e => setNote(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") handleCancel(); }}
-                    className="h-8 text-xs border-slate-300"
-                  />
+                  <div className="space-y-0.5">
+                    <Input
+                      placeholder={isAr ? "ملاحظة اختيارية..." : "Optional note..."}
+                      value={note}
+                      maxLength={MAX_NOTE}
+                      onChange={e => setNote(e.target.value.slice(0, MAX_NOTE))}
+                      onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") handleCancel(); }}
+                      className={`h-8 text-xs ${note.length >= MAX_NOTE ? "border-amber-400" : "border-slate-300"}`}
+                    />
+                    <p className={`text-[10px] text-end ${note.length >= MAX_NOTE ? "text-amber-600 font-medium" : "text-slate-400"}`}>
+                      {note.length}/{MAX_NOTE}
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <div className={`text-4xl font-black font-display ${meta.color}`}>
@@ -154,7 +161,13 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
   );
 }
 
-function AuditTable({ logs }: { logs: MetricAuditLog[] }) {
+function AuditTable({
+  logs,
+  onRollback,
+}: {
+  logs: MetricAuditLog[];
+  onRollback: (key: string, auditId: number) => void;
+}) {
   const { language } = useLanguage();
   const isAr = language === "ar";
   const LABEL: Record<string, string> = {
@@ -184,11 +197,13 @@ function AuditTable({ logs }: { logs: MetricAuditLog[] }) {
             <th className="text-start px-4 py-3">{isAr ? "المستخدم" : "User"}</th>
             <th className="text-start px-4 py-3">{isAr ? "الملاحظة" : "Note"}</th>
             <th className="text-start px-4 py-3">{isAr ? "التاريخ" : "Date"}</th>
+            <th className="text-start px-4 py-3">{isAr ? "استرجاع" : "Rollback"}</th>
           </tr>
         </thead>
         <tbody>
           {logs.map((log, i) => {
             const delta = log.newValue - log.oldValue;
+            const isRollbackEntry = log.note?.startsWith("Rollback —");
             return (
               <tr key={log.id} className={`border-b border-slate-50 hover:bg-slate-50/60 transition-colors ${i % 2 === 0 ? "bg-white" : "bg-slate-50/30"}`}>
                 <td className="px-4 py-3 font-medium text-slate-800">{LABEL[log.metricKey] ?? log.metricKey}</td>
@@ -215,6 +230,18 @@ function AuditTable({ logs }: { logs: MetricAuditLog[] }) {
                     day: "2-digit", month: "short", year: "numeric",
                     hour: "2-digit", minute: "2-digit",
                   })}
+                </td>
+                <td className="px-4 py-3">
+                  {!isRollbackEntry && (
+                    <button
+                      onClick={() => onRollback(log.metricKey, log.id)}
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-amber-700 hover:bg-amber-50 border border-transparent hover:border-amber-200 px-2 py-1 rounded-lg transition-colors"
+                      title={isAr ? `استرجاع إلى ${log.oldValue}` : `Restore to ${log.oldValue}`}
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      {log.oldValue}
+                    </button>
+                  )}
                 </td>
               </tr>
             );
@@ -294,6 +321,25 @@ export default function AdminPage() {
     },
     onError: (err: Error) => {
       toast({ title: isAr ? "خطأ" : "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const rollbackMutation = useMutation({
+    mutationFn: ({ key, auditId }: { key: string; auditId: number }) =>
+      api.rollbackMetric(key, auditId),
+    onSuccess: (updated) => {
+      qc.invalidateQueries({ queryKey: ["site-metrics"] });
+      qc.invalidateQueries({ queryKey: ["metrics-audit"] });
+      const label = isAr ? updated.labelAr : updated.labelEn;
+      toast({
+        title: isAr ? "تم الاسترجاع" : "Rolled back",
+        description: isAr
+          ? `"${label}" استُرجعت إلى ${updated.value}${updated.suffix}`
+          : `"${label}" restored to ${updated.value}${updated.suffix}`,
+      });
+    },
+    onError: (err: Error) => {
+      toast({ title: isAr ? "خطأ في الاسترجاع" : "Rollback failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -401,7 +447,10 @@ export default function AdminPage() {
                         {[0, 1, 2].map(i => <div key={i} className="h-10 rounded-lg bg-slate-100 animate-pulse" />)}
                       </div>
                     ) : (
-                      <AuditTable logs={auditLogs ?? []} />
+                      <AuditTable
+                        logs={auditLogs ?? []}
+                        onRollback={(key, auditId) => rollbackMutation.mutate({ key, auditId })}
+                      />
                     )}
                   </CardContent>
                 </Card>

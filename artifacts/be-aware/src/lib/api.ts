@@ -99,6 +99,20 @@ export const api = {
         return res.json() as Promise<MetricAuditLog[]>;
       }),
 
+  rollbackMetric: (key: string, auditId: number) =>
+    fetch(`${API_ROOT}/metrics/${key}/rollback`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ auditId }),
+    }).then(async (res) => {
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error || "Rollback failed");
+      }
+      return res.json() as Promise<SiteMetric>;
+    }),
+
   sendContactForm: (data: {
     firstName: string;
     lastName: string;
