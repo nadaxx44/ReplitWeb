@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { useUser } from "@clerk/react";
+import { useUser } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -348,7 +348,7 @@ export default function AdminPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
 
-  const isAdmin = isLoaded && (user?.publicMetadata as Record<string, unknown>)?.role === "admin";
+  const isAdmin = isLoaded && user?.role === "admin";
 
   const { data: metrics, isLoading, isError } = useQuery({
     queryKey: ["site-metrics"],

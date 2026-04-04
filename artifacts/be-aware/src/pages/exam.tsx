@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { useUser } from "@clerk/react";
+import { useUser } from "@/lib/auth-context";
 import { Layout } from "@/components/layout";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -101,7 +101,7 @@ export default function ExamPage() {
       if (isLast) {
         const finalScore = examQuestions.filter((q, i) => newAnswers[i] === q.correctIndex).length;
         const finalPct = Math.round((finalScore / TOTAL) * 100);
-        const userName = user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "User";
+        const userName = user?.firstName || user?.email?.split("@")[0] || "User";
         api.saveQuizResult({ userName, score: finalScore, total: TOTAL, percentage: finalPct }).catch(() => {});
         setShowResults(true);
         return;
@@ -110,7 +110,7 @@ export default function ExamPage() {
       if (isLast) {
         const finalScore = examQuestions.filter((q, i) => answers[i] === q.correctIndex).length;
         const finalPct = Math.round((finalScore / TOTAL) * 100);
-        const userName = user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "User";
+        const userName = user?.firstName || user?.email?.split("@")[0] || "User";
         api.saveQuizResult({ userName, score: finalScore, total: TOTAL, percentage: finalPct }).catch(() => {});
         setShowResults(true);
         return;

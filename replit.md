@@ -55,9 +55,10 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts Clerk proxy middleware, CORS, JSON/urlencoded parsing, `clerkMiddleware()`, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health`; `src/routes/records.ts` exposes CRUD for assessment results, quiz results, bookings, survey responses (all protected with `requireAuth`)
-- Auth: `@clerk/express` middleware; `requireAuth` in `src/middlewares/requireAuth.ts`; Clerk proxy at `/api/__clerk`
+- App setup: `src/app.ts` — CORS, cookie-parser, JSON/urlencoded parsing, routes at `/api`, auto-seeds admin on startup
+- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health`; `src/routes/auth.ts` exposes register/login/logout/me; `src/routes/records.ts` exposes CRUD for assessment results, quiz results, bookings, survey responses (all protected with `requireAuth`)
+- Auth: Custom JWT auth (httpOnly cookies). `requireAuth` in `src/middlewares/requireAuth.ts`; `requireAdmin` checks `role === 'admin'`. JWT utilities in `src/lib/jwt.ts`. Admin seeding in `src/lib/seed-admin.ts` (reads `ADMIN_EMAIL` + `ADMIN_PASSWORD` env vars).
+- Required env vars: `JWT_SECRET` (auto-generated), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (for first-time admin creation)
 - Depends on: `@workspace/db`, `@workspace/api-zod`
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
@@ -69,7 +70,7 @@ Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client insta
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- Tables: `assessment_results`, `quiz_results`, `bookings`, `survey_responses` (all with `user_id` Clerk ID column)
+- Tables: `users` (id serial, email, password_hash, first_name, last_name, role), `assessment_results`, `quiz_results`, `bookings`, `survey_responses` (all with `user_id` text column)
 - `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
 - Exports: `.` (pool, db, schema), `./schema` (schema only)
 
@@ -94,11 +95,11 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/be-aware` (`@workspace/be-aware`)
 
-Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cybersecurity** ("كن نبيه") with Clerk auth, PostgreSQL record storage, and a full service suite.
+Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cybersecurity** ("كن نبيه") with self-hosted JWT auth, PostgreSQL record storage, and a full service suite.
 
-**Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router, `@clerk/react`.
+**Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router. No third-party auth platform.
 
-**Auth**: Clerk authentication. Home (`/`) and Knowledge Hub (`/knowledge-hub`) are publicly accessible. All other service pages require login and redirect to `/sign-in`. The Navbar shows user name + sign-out when authenticated, or a Sign In button when not.
+**Auth**: Self-hosted JWT auth (httpOnly cookies). `AuthProvider` + `useAuth`/`useUser` hooks in `src/lib/auth-context.tsx`. Home (`/`) and Knowledge Hub (`/knowledge-hub`) are publicly accessible. All other service pages require login and redirect to `/sign-in`. The Navbar shows user name + sign-out when authenticated, or a Sign In button when not.
 
 **Protected routes**: `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap`
 
@@ -109,9 +110,10 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 - Survey responses → `survey_responses` table
 
 **Key files**:
-- `src/App.tsx` — ClerkProvider, route setup, protected route wrapping
+- `src/App.tsx` — AuthProvider, QueryClientProvider, route setup, protected route wrapping
+- `src/lib/auth-context.tsx` — AuthProvider, useAuth, useUser hooks (custom JWT-based)
 - `src/components/protected-route.tsx` — auth guard component (redirects to /sign-in)
-- `src/pages/sign-in.tsx` / `sign-up.tsx` — Clerk auth pages with BeAware branding
+- `src/pages/sign-in.tsx` / `sign-up.tsx` — custom auth forms with BeAware branding
 - `src/lib/api.ts` — API client utility (saves records to `/api/records/*`)
 - `src/lib/i18n.tsx` — all bilingual content (EN + AR), language context with RTL/LTR toggle
 - `src/components/home-sections.tsx` — all homepage section components

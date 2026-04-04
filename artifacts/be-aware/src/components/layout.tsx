@@ -4,7 +4,7 @@ import { useLanguage } from "@/lib/i18n";
 import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth, useUser } from "@clerk/react";
+import { useAuth, useUser } from "@/lib/auth-context";
 
 interface NavLink {
   href: string;
@@ -131,14 +131,10 @@ export function Navbar() {
               <>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100">
                   <div className="w-6 h-6 rounded-full bg-[#0F4C81] flex items-center justify-center">
-                    {user?.imageUrl ? (
-                      <img src={user.imageUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
-                    ) : (
-                      <User className="w-3.5 h-3.5 text-white" />
-                    )}
+                    <User className="w-3.5 h-3.5 text-white" />
                   </div>
                   <span className="text-sm font-semibold text-[#0F4C81] max-w-[120px] truncate">
-                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
+                    {user?.firstName || user?.email?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
                   </span>
                 </div>
                 <Button
@@ -209,14 +205,10 @@ export function Navbar() {
               <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-blue-50 border border-blue-100 min-h-[52px]">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0">
-                    {user?.imageUrl ? (
-                      <img src={user.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
-                    ) : (
-                      <User className="w-4 h-4 text-white" />
-                    )}
+                    <User className="w-4 h-4 text-white" />
                   </div>
                   <span className="text-sm font-semibold text-[#0F4C81] truncate max-w-[160px]">
-                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
+                    {user?.firstName || user?.email?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
                   </span>
                 </div>
                 <Button
