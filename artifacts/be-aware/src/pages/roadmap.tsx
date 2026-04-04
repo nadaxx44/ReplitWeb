@@ -42,6 +42,37 @@ const CERT_LINKS: Record<string, string> = {
   "CSSLP": "https://www.isc2.org/certifications/csslp",
   "Practical DevSecOps": "https://www.practical-devsecops.com/",
   "OWASP Testing Guide": "https://owasp.org/www-project-web-security-testing-guide/",
+  "SSCP": "https://www.isc2.org/certifications/sscp",
+  "GCIA": "https://www.giac.org/certifications/certified-intrusion-analyst-gcia/",
+  "GCFA": "https://www.giac.org/certifications/certified-forensic-analyst-gcfa/",
+  "GREM": "https://www.giac.org/certifications/reverse-engineering-malware-grem/",
+  "CND": "https://www.eccouncil.org/train-certify/certified-network-defender-cnd/",
+  "ECIH": "https://www.eccouncil.org/train-certify/ec-council-certified-incident-handler-ecih/",
+  "CHFI": "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi/",
+  "PCNSA": "https://www.paloaltonetworks.com/services/education/palo-alto-networks-certified-network-security-administrator",
+  "PCNSE": "https://www.paloaltonetworks.com/services/education/palo-alto-networks-certified-network-security-engineer",
+  "NSE 4/5/6": "https://training.fortinet.com/",
+  "CRT (CREST)": "https://www.crest-approved.org/professional-qualifications/crest-crt/",
+  "CCT (CREST)": "https://www.crest-approved.org/professional-qualifications/",
+  "PenTest+": "https://www.comptia.org/certifications/pentest",
+  "OSWE": "https://www.offsec.com/courses/web-300/",
+  "OSEP": "https://www.offsec.com/courses/pen-300/",
+  "OSED": "https://www.offsec.com/courses/exp-301/",
+  "OSCE3": "https://www.offsec.com/courses/osce3/",
+  "GWAPT": "https://www.giac.org/certifications/web-application-penetration-tester-gwapt/",
+  "GPXN": "https://www.giac.org/certifications/penetration-testing-extreme-gpxn/",
+  "CEH": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
+  "CPENT": "https://www.eccouncil.org/train-certify/cpent/",
+  "CPSA (CREST)": "https://www.crest-approved.org/professional-qualifications/crest-cpsa/",
+  "CGEIT": "https://www.isaca.org/credentialing/cgeit",
+  "CGRC": "https://www.isc2.org/certifications/cgrc",
+  "CISSP": "https://www.isc2.org/certifications/cissp",
+  "ISSAP": "https://www.isc2.org/certifications/issap",
+  "ISSEP": "https://www.isc2.org/certifications/issep",
+  "ISSMP": "https://www.isc2.org/certifications/issmp",
+  "CCISO": "https://www.eccouncil.org/train-certify/cciso/",
+  "SABSA SCF/SCP/SCM": "https://sabsa.org/sabsa-qualification-levels/",
+  "GSE": "https://www.giac.org/certifications/security-expert-gse/",
 };
 
 const EN_ROLE_TOOLTIPS: Record<string, string> = {
@@ -490,8 +521,8 @@ export default function RoadmapPage() {
                 tools={["Splunk", "QRadar", "EDR / XDR", "Wireshark", "IDS / IPS", "Firewall", "Threat Intel Portals"]}
                 certs={[
                   { level: isAr ? "مبتدئ" : "Beginner", items: ["ISC2 CC", "CompTIA Security+"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["CompTIA CySA+", "GSEC"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["GCIH", "Specialized SIEM / DFIR / Threat Hunting"] },
+                  { level: isAr ? "متوسط" : "Intermediate", items: ["CompTIA CySA+", "GSEC", "SSCP", "CND", "PCNSA", "NSE 4/5/6"] },
+                  { level: isAr ? "متقدم" : "Advanced", items: ["GCIH", "GCIA", "GCFA", "GREM", "ECIH", "CHFI", "PCNSE", "CRT (CREST)", "CCT (CREST)", "Specialized SIEM / DFIR / Threat Hunting"] },
                 ]}
                 roles={isAr
                   ? ["محلل SOC", "محلل أمني", "مستجيب للحوادث", "صائد التهديدات", "محلل DFIR"]
@@ -512,9 +543,9 @@ export default function RoadmapPage() {
                   : ["Penetration Testing — structured security assessments of systems and networks", "Web Application Security — test apps using the OWASP methodology", "Exploitation Techniques — identify and exploit vulnerabilities ethically", "Privilege Escalation — move from limited to administrative access", "Active Directory Attacks — exploit AD misconfigurations and trust relationships", "Social Engineering — simulate phishing and human-based attack scenarios", "Red Teaming — execute full adversary simulation exercises", "Report Writing — document findings clearly for technical and executive audiences"]}
                 tools={["Kali Linux", "Burp Suite", "Metasploit", "Nmap", "OWASP ZAP", "BloodHound", "Hashcat"]}
                 certs={[
-                  { level: isAr ? "مبتدئ" : "Beginner", items: ["eJPT"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["PNPT", "GPEN"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["OSCP", "OSCE or equivalent advanced certifications"] },
+                  { level: isAr ? "مبتدئ" : "Beginner", items: ["eJPT", "PenTest+"] },
+                  { level: isAr ? "متوسط" : "Intermediate", items: ["PNPT", "GPEN", "GWAPT", "CEH", "CPENT", "CPSA (CREST)", "CRT (CREST)"] },
+                  { level: isAr ? "متقدم" : "Advanced", items: ["OSCP", "OSWE", "OSEP", "OSED", "OSCE3", "GPXN", "OSCE or equivalent advanced certifications"] },
                 ]}
                 roles={isAr
                   ? ["مختبر اختراق", "هاكر أخلاقي", "مشغل Red Team", "مقيّم ثغرات", "متخصص محاكاة الخصم"]
@@ -539,8 +570,8 @@ export default function RoadmapPage() {
                 tools={["Excel / Risk Register", "GRC Platforms", "Power BI", "Policy Libraries", "Audit Working Papers", "Compliance Dashboards"]}
                 certs={[
                   { level: isAr ? "مبتدئ / انتقالي" : "Beginner / Transition", items: ["ISO 27001 Foundation"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["CISA", "ISO 27001 Lead Implementer", "ISO 27001 Lead Auditor"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["CISM", "CRISC"] },
+                  { level: isAr ? "متوسط" : "Intermediate", items: ["CISA", "CGRC", "AAIA", "ISO 27001 Lead Implementer", "ISO 27001 Lead Auditor"] },
+                  { level: isAr ? "متقدم" : "Advanced", items: ["CISM", "CRISC", "CGEIT", "CISSP", "ISSAP", "ISSEP", "ISSMP", "CCISO", "SABSA SCF/SCP/SCM"] },
                 ]}
                 roles={isAr
                   ? ["محلل GRC", "مسؤول الامتثال", "مدقق أمن المعلومات", "متخصص مخاطر سيبرانية", "مدير أمن المعلومات"]
@@ -645,7 +676,7 @@ export default function RoadmapPage() {
                       <div>
                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المسارات" : "Suggested Paths"}</p>
                         <ul className="space-y-0.5">
-                          {["CSSLP (Advanced)", "Practical DevSecOps", "OWASP Testing Guide"].map((c, i) => (
+                          {["CSSLP (Advanced)", "OSWE", "GWAPT", "Practical DevSecOps", "OWASP Testing Guide"].map((c, i) => (
                             <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
                               <BookOpen className="w-3 h-3 text-violet-500 shrink-0" /><CertLink name={c} />
                             </li>
@@ -697,6 +728,16 @@ export default function RoadmapPage() {
                             <ToolBadge key={i} name={t} className="border-orange-200 text-orange-700 px-2 py-0.5" />
                           ))}
                         </div>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "الشهادات" : "Certifications"}</p>
+                        <ul className="space-y-0.5">
+                          {["GCIH", "GCFA", "GREM", "ECIH", "CHFI"].map((c, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                              <Award className="w-3 h-3 text-orange-500 shrink-0" /><CertLink name={c} />
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                       <div>
                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>

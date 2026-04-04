@@ -1,0 +1,123 @@
+You are updating an existing Cybersecurity Certifications page.
+
+STRICT RULES (DO NOT BREAK):
+- DO NOT change the current design, layout, UI, or structure.
+- DO NOT reorder any existing sections or certifications.
+- DO NOT rename any existing categories or titles.
+- DO NOT modify any existing content.
+- ONLY add missing certifications.
+- DO NOT duplicate certifications that already exist.
+- If a certification already exists → SKIP it.
+- Keep the SAME formatting style used in the current list.
+
+OBJECTIVE:
+Enhance the existing certification list by adding ONLY missing certifications under the correct category.
+
+CATEGORIES (DO NOT CHANGE):
+- Blue Team (Defensive Security)
+- Red Team (Offensive Security)
+- GRC (Governance, Risk & Compliance)
+- Leadership / Management
+- Network & Infrastructure Security
+- AppSec / Web Security
+- DFIR (Incident Response & Forensics)
+- Foundational / Entry Level
+
+LOGIC:
+1. Scan existing certifications in each category.
+2. Compare with the master list below.
+3. Add ONLY missing certifications under the correct category.
+4. Maintain same bullet style / card style / visual format.
+5. Do NOT create new categories.
+
+MASTER CERTIFICATION LIST:
+
+[Foundational]
+- ITF+
+- A+
+- Network+
+- Security+
+- ISC2 CC
+- Cisco CyberOps Associate
+- Fortinet NSE 1,2,3
+- EC-Council CSCU, NDE, EHE
+
+[Blue Team]
+- CySA+
+- SSCP
+- GSEC
+- GCIH
+- GCIA
+- GCFA
+- GREM
+- CND
+- ECIH
+- CHFI
+- PCNSA
+- PCNSE
+- NSE 4,5,6
+- CRT, CCT (CREST)
+
+[Red Team]
+- PenTest+
+- eJPT
+- OSCP
+- OSWE
+- OSEP
+- OSED
+- OSCE3
+- GPEN
+- GWAPT
+- GPXN
+- CEH
+- CPENT
+- CPSA, CRT (CREST)
+
+[GRC]
+- CISA
+- CISM
+- CRISC
+- CGEIT
+- AAIA
+- CGRC
+- CISSP
+- ISSAP
+- ISSEP
+- ISSMP
+- CCISO
+- SABSA SCF, SCP, SCM
+
+[Leadership]
+- CISSP
+- CISM
+- CGEIT
+- CCISO
+- GSE
+
+[Network Security]
+- CCNP Security
+- CCIE Security
+- PCNSA
+- PCNSE
+- NSE 4,5,6
+- GCIA
+
+[AppSec]
+- OSWE
+- GWAPT
+- CEH
+- CPENT
+
+[DFIR]
+- GCIH
+- GCFA
+- GREM
+- ECIH
+- CHFI
+
+OUTPUT REQUIREMENTS:
+- Return ONLY the updated sections where new certifications were added.
+- Keep formatting identical to existing UI.
+- Do NOT explain anything.
+- Do NOT rewrite full page.
+- Only incremental additions.
