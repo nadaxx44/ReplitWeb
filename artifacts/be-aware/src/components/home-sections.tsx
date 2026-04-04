@@ -269,14 +269,14 @@ export function Stats() {
 // [0] Consulting, [1] Management, [2] PenTest, [3] Awareness, [4] Assessments, [5] Roadmap, [6] Visual Content, [7] Framework Awareness
 const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, Map, MonitorPlay, FileText];
 const SERVICE_COLORS = [
-  { bg: "bg-blue-50 border-blue-100", icon: "text-blue-600", accent: "bg-blue-600", hover: "group-hover:border-blue-300 group-hover:shadow-blue-100" },
-  { bg: "bg-indigo-50 border-indigo-100", icon: "text-indigo-600", accent: "bg-indigo-600", hover: "group-hover:border-indigo-300 group-hover:shadow-indigo-100" },
-  { bg: "bg-red-50 border-red-100", icon: "text-red-600", accent: "bg-red-600", hover: "group-hover:border-red-200 group-hover:shadow-red-100" },
-  { bg: "bg-teal-50 border-teal-100", icon: "text-teal-600", accent: "bg-teal-600", hover: "group-hover:border-teal-300 group-hover:shadow-teal-100" },
-  { bg: "bg-violet-50 border-violet-100", icon: "text-violet-600", accent: "bg-violet-600", hover: "group-hover:border-violet-300 group-hover:shadow-violet-100" },
-  { bg: "bg-amber-50 border-amber-100", icon: "text-amber-600", accent: "bg-amber-600", hover: "group-hover:border-amber-300 group-hover:shadow-amber-100" },
-  { bg: "bg-cyan-50 border-cyan-100", icon: "text-cyan-700", accent: "bg-cyan-700", hover: "group-hover:border-cyan-300 group-hover:shadow-cyan-100" },
-  { bg: "bg-emerald-50 border-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", hover: "group-hover:border-emerald-300 group-hover:shadow-emerald-100" },
+  { bg: "bg-blue-50",    border: "border-blue-200",   iconBg: "bg-blue-100",    icon: "text-blue-600",    accent: "bg-blue-600",    pill: "bg-blue-50 border-blue-200 text-blue-700" },
+  { bg: "bg-indigo-50",  border: "border-indigo-200", iconBg: "bg-indigo-100",  icon: "text-indigo-600",  accent: "bg-indigo-600",  pill: "bg-indigo-50 border-indigo-200 text-indigo-700" },
+  { bg: "bg-red-50",     border: "border-red-200",    iconBg: "bg-red-100",     icon: "text-red-600",     accent: "bg-red-600",     pill: "bg-red-50 border-red-200 text-red-700" },
+  { bg: "bg-teal-50",    border: "border-teal-200",   iconBg: "bg-teal-100",    icon: "text-teal-600",    accent: "bg-teal-600",    pill: "bg-teal-50 border-teal-200 text-teal-700" },
+  { bg: "bg-violet-50",  border: "border-violet-200", iconBg: "bg-violet-100",  icon: "text-violet-600",  accent: "bg-violet-600",  pill: "bg-violet-50 border-violet-200 text-violet-700" },
+  { bg: "bg-amber-50",   border: "border-amber-200",  iconBg: "bg-amber-100",   icon: "text-amber-600",   accent: "bg-amber-600",   pill: "bg-amber-50 border-amber-200 text-amber-700" },
+  { bg: "bg-cyan-50",    border: "border-cyan-200",   iconBg: "bg-cyan-100",    icon: "text-cyan-700",    accent: "bg-cyan-700",    pill: "bg-cyan-50 border-cyan-200 text-cyan-700" },
+  { bg: "bg-emerald-50", border: "border-emerald-200",iconBg: "bg-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", pill: "bg-emerald-50 border-emerald-200 text-emerald-700" },
 ];
 
 const REQUIRES_LOGIN = new Set([0, 1, 2, 4, 5, 7]);
@@ -302,175 +302,136 @@ export function Services() {
     );
   }
 
-  function ServiceCard({ idx, comingSoon }: { idx: number; comingSoon?: boolean }) {
+  function ServiceRow({ idx, comingSoon }: { idx: number; comingSoon?: boolean }) {
     const s = services[idx];
     const IconComp = SERVICE_ICONS[idx];
     const colors = SERVICE_COLORS[idx];
     const isOpen = expanded === idx;
     const needsLogin = isLoaded && !isSignedIn && REQUIRES_LOGIN.has(idx);
+    const isPageCard = idx === 0 || idx === 1 || idx === 2;
+
+    const handleClick = () => {
+      if (idx === 0) setLocation("/consulting");
+      else if (idx === 1) setLocation("/vciso");
+      else if (idx === 2) setLocation("/vapt");
+      else setExpanded(isOpen ? null : idx);
+    };
 
     if (comingSoon) {
       return (
-        <Card className="h-full border border-slate-200 bg-slate-50/80 shadow-sm">
-          <CardContent className="p-6 flex flex-col gap-4 h-full">
-            <div className="flex items-start justify-between gap-3">
-              <div className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center bg-slate-100 border border-slate-200">
-                <IconComp className="w-6 h-6 text-slate-400" />
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200 shrink-0">
-                {(t.services as any).comingSoon}
-              </span>
-            </div>
-            <div className="flex-1 space-y-2">
-              <h3 className="text-base font-bold font-display text-slate-500 leading-tight">{s.title}</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">{s.short}</p>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 opacity-70">
+          <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-slate-100">
+            <IconComp className="w-6 h-6 text-slate-400" />
+          </div>
+          <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+            <p className="font-bold text-sm text-slate-500 leading-tight mb-0.5">{s.title}</p>
+            <p className="text-xs text-slate-400">{s.short}</p>
+          </div>
+          <span className="text-[10px] font-bold tracking-wide bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200 shrink-0">
+            {(t.services as any).comingSoon}
+          </span>
+        </div>
       );
     }
 
-    const isPageCard = idx === 0 || idx === 1 || idx === 2;
-
-    const handleCardClick = () => {
-      if (idx === 0) {
-        setLocation("/consulting");
-      } else if (idx === 1) {
-        setLocation("/vciso");
-      } else if (idx === 2) {
-        setLocation("/vapt");
-      } else {
-        setExpanded(isOpen ? null : idx);
-      }
-    };
-
     return (
-      <Card
-        className={`h-full border ${colors.bg} ${colors.hover} shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group`}
-        onClick={handleCardClick}
-      >
-        <CardContent className="p-6 flex flex-col gap-3 h-full">
-          {/* ── Header row: icon + badge + arrow ── */}
-          <div className="flex items-start justify-between gap-3">
-            <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${colors.bg} border`}>
-              <IconComp className={`w-6 h-6 ${colors.icon}`} />
-            </div>
-            <div className="flex items-center gap-2">
-              {needsLogin && (
-                <span className="flex items-center gap-1 text-[10px] font-bold tracking-wide text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
-                  <Lock className="w-2.5 h-2.5" />
-                  {ar ? "يتطلب تسجيل الدخول" : "Sign in required"}
-                </span>
-              )}
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${colors.accent} text-white ${!isPageCard && isOpen ? "rotate-90" : ""}`}>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
+      <div className="w-full">
+        <button
+          onClick={handleClick}
+          className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer group text-inherit
+            ${isOpen
+              ? `${colors.bg} ${colors.border}`
+              : "border-slate-100 bg-white hover:border-slate-200 hover:shadow-md"
+            }`}
+        >
+          <div className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center transition-colors
+            ${isOpen ? colors.iconBg : "bg-slate-100 group-hover:bg-slate-200"}`}
+          >
+            <IconComp className={`w-6 h-6 transition-colors ${isOpen ? colors.icon : "text-slate-500 group-hover:text-slate-700"}`} />
           </div>
 
-          {/* ── Title + short description ── */}
-          <div className="flex-1 space-y-1.5">
-            <h3 className="text-base font-bold font-display text-foreground leading-tight">{s.title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">{s.short}</p>
+          <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+            <p className={`font-bold text-sm leading-tight mb-0.5 ${isOpen ? "text-foreground" : "text-slate-700"}`}>
+              {s.title}
+            </p>
+            <p className="text-xs text-muted-foreground">{s.short}</p>
           </div>
 
-          {/* ── Hover preview (desktop) — hidden until card is hovered, hidden when accordion is open ── */}
-          {!isOpen && (
-            <div className="overflow-hidden max-h-0 opacity-0 group-hover:max-h-48 group-hover:opacity-100 transition-all duration-300 ease-out">
-              <ul className="pt-3 space-y-1.5 border-t border-black/5">
-                {s.points.map((pt: string, j: number) => (
-                  <li key={j} className={`flex items-center gap-2 text-xs font-medium text-foreground/80 ${isRtl ? "flex-row-reverse" : ""}`}>
-                    <CheckCircle className={`w-3.5 h-3.5 shrink-0 ${colors.icon}`} />
-                    {pt}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {needsLogin && (
+            <span className="hidden sm:flex shrink-0 items-center gap-1 text-[10px] font-bold tracking-wide text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+              <Lock className="w-2.5 h-2.5" />
+              {ar ? "يتطلب تسجيل الدخول" : "Sign in"}
+            </span>
           )}
 
-          {/* ── Accordion: full details (cards 2–7, click-expanded) ── */}
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-3 pt-3 border-t border-black/5"
-            >
+          <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all
+            ${isOpen ? `${colors.accent} text-white` : "bg-slate-100 text-slate-400 group-hover:bg-slate-200"}`}
+          >
+            {isPageCard
+              ? <ArrowIcon className="w-4 h-4" />
+              : <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-90" : ""}`} />
+            }
+          </div>
+        </button>
+
+        {/* Accordion panel for non-page services */}
+        {!isPageCard && (
+          <motion.div
+            initial={false}
+            animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className={`${colors.bg} border-2 border-t-0 ${colors.border} rounded-b-2xl px-5 pb-5 pt-4 space-y-3 -mt-3`}>
               <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               <ul className="space-y-1.5">
-                {s.points.map((pt, j) => (
-                  <li key={j} className="flex items-center gap-2 text-sm font-medium text-foreground">
+                {s.points.map((pt: string, j: number) => (
+                  <li key={j} className={`flex items-center gap-2 text-sm font-medium text-foreground ${isRtl ? "flex-row-reverse" : ""}`}>
                     <CheckCircle className={`w-4 h-4 shrink-0 ${colors.icon}`} />
                     {pt}
                   </li>
                 ))}
               </ul>
-              {(idx === 0 || idx === 1 || idx === 2 || idx === 7) && (
-                <div className="pt-2" onClick={e => e.stopPropagation()}>
-                  <Button
-                    size="sm"
-                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => setLocation("/book-a-session")}
-                  >
-                    <CalendarCheck className="w-3.5 h-3.5" />
-                    {language === "ar" ? "احجز جلسة" : "Book a Session"}
-                  </Button>
-                </div>
+
+              {(idx === 7) && (
+                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                  onClick={(e) => { e.stopPropagation(); setLocation("/book-a-session"); }}>
+                  <CalendarCheck className="w-3.5 h-3.5" />
+                  {ar ? "احجز جلسة" : "Book a Session"}
+                </Button>
               )}
               {(idx === 3 || idx === 6) && (
-                <div className="pt-2" onClick={e => e.stopPropagation()}>
-                  <Button
-                    size="sm"
-                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => {
-                      const el = document.getElementById("content");
-                      if (el) el.scrollIntoView({ behavior: "smooth" });
-                      else window.location.href = "/#content";
-                    }}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    {language === "ar" ? "استعرض المحتوى التوعوي" : "Explore Awareness Content"}
-                  </Button>
-                </div>
+                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                  onClick={(e) => { e.stopPropagation(); const el = document.getElementById("content"); if (el) el.scrollIntoView({ behavior: "smooth" }); else window.location.href = "/#content"; }}>
+                  <BookOpen className="w-3.5 h-3.5" />
+                  {ar ? "استعرض المحتوى التوعوي" : "Explore Awareness Content"}
+                </Button>
               )}
               {idx === 5 && (
-                <div className="pt-2" onClick={e => e.stopPropagation()}>
-                  <Button
-                    size="sm"
-                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => setLocation("/roadmap")}
-                  >
-                    <Map className="w-3.5 h-3.5" />
-                    {language === "ar" ? "استعرض خارطة الطريق" : "Explore Roadmap"}
-                  </Button>
-                </div>
+                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                  onClick={(e) => { e.stopPropagation(); setLocation("/roadmap"); }}>
+                  <Map className="w-3.5 h-3.5" />
+                  {ar ? "استعرض خارطة الطريق" : "Explore Roadmap"}
+                </Button>
               )}
               {idx === 4 && (
-                <div className="flex flex-col gap-2 pt-2" onClick={e => e.stopPropagation()}>
-                  <Button
-                    size="sm"
-                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => setLocation("/question-bank")}
-                  >
+                <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+                  <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
+                    onClick={() => setLocation("/question-bank")}>
                     <ListChecks className="w-3.5 h-3.5" />
-                    {language === "ar" ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
+                    {ar ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
-                    onClick={() => setLocation("/survey")}
-                  >
+                  <Button size="sm" variant="outline" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
+                    onClick={() => setLocation("/survey")}>
                     <BarChart className="w-3.5 h-3.5" />
-                    {language === "ar" ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
+                    {ar ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
                   </Button>
                 </div>
               )}
-            </motion.div>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+          </motion.div>
+        )}
+      </div>
     );
   }
 
@@ -487,30 +448,30 @@ export function Services() {
         </motion.div>
 
         {/* Organizations */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
           <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
             {[0, 1, 2].map(i => (
-              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
+              <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
             ))}
           </motion.div>
         </motion.div>
 
         {/* Individuals */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
           <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
             {[3, 4, 7, 5].map(i => (
-              <motion.div key={i} variants={fadeUpVariant}><ServiceCard idx={i} /></motion.div>
+              <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
             ))}
           </motion.div>
         </motion.div>
 
         {/* For Everyone */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-10">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
           <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
-          <div className="max-w-sm">
-            <ServiceCard idx={6} />
+          <div className="max-w-xl">
+            <ServiceRow idx={6} />
           </div>
         </motion.div>
 
