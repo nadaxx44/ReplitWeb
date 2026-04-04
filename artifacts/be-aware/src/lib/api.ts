@@ -1,6 +1,25 @@
 const API_BASE = "/api/records";
 const API_ROOT = "/api";
 
+export interface SiteMetric {
+  key: string;
+  value: number;
+  labelEn: string;
+  labelAr: string;
+  suffix: string;
+  updatedAt: string;
+}
+
+export interface MetricAuditLog {
+  id: number;
+  metricKey: string;
+  oldValue: number;
+  newValue: number;
+  changedBy: string;
+  note: string | null;
+  changedAt: string;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -54,6 +73,31 @@ export const api = {
   getBookings: () => apiFetch<unknown[]>("/bookings"),
   getSurveyResponses: () => apiFetch<unknown[]>("/survey-responses"),
   getQuizResults: () => apiFetch<unknown[]>("/quiz-results"),
+
+  getMetrics: () =>
+    fetch(`${API_ROOT}/metrics`, { credentials: "include" })
+      .then(r => r.json()) as Promise<SiteMetric[]>,
+
+  updateMetric: (key: string, value: number, note?: string) =>
+    fetch(`${API_ROOT}/metrics/${key}`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ value, note }),
+    }).then(async (res) => {
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error || "Request failed");
+      }
+      return res.json() as Promise<SiteMetric>;
+    }),
+
+  getMetricsAudit: () =>
+    fetch(`${API_ROOT}/metrics/audit`, { credentials: "include" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to fetch audit log");
+        return res.json() as Promise<MetricAuditLog[]>;
+      }),
 
   sendContactForm: (data: {
     firstName: string;

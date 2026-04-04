@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
@@ -227,39 +228,55 @@ function AnimatedNumber({ end, suffix = "" }: { end: number, suffix?: string }) 
   return <span>{count}{suffix}</span>;
 }
 
+const METRIC_DEFAULTS: Record<string, { value: number; suffix: string }> = {
+  service_areas: { value: 15, suffix: "+" },
+  content_pieces: { value: 100, suffix: "+" },
+  beneficiaries: { value: 50, suffix: "+" },
+};
+
 export function Stats() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isAr = language === "ar";
+
+  const { data: metrics } = useQuery({
+    queryKey: ["site-metrics"],
+    queryFn: () => api.getMetrics(),
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const get = (key: string) => {
+    const m = metrics?.find(x => x.key === key);
+    return m
+      ? { value: m.value, suffix: m.suffix, label: isAr ? m.labelAr : m.labelEn }
+      : { ...METRIC_DEFAULTS[key], label: "" };
+  };
+
+  const serviceAreas = get("service_areas");
+  const contentPieces = get("content_pieces");
+  const beneficiaries = get("beneficiaries");
+
+  const cards = [
+    { ...serviceAreas, label: serviceAreas.label || t.stats.s1Label, color: "text-[#0F4C81]", bg: "bg-blue-50", border: "border-blue-100", delay: 0 },
+    { ...contentPieces, label: contentPieces.label || t.stats.s2Label, color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-100", delay: 0.1 },
+    { ...beneficiaries, label: beneficiaries.label || t.stats.s3Label, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100", delay: 0.2 },
+  ];
+
   return (
     <section className="py-16 bg-white border-b border-slate-100">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid sm:grid-cols-3 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0 }}
-            className="text-center p-8 rounded-3xl bg-blue-50 border border-blue-100"
-          >
-            <div className="text-5xl font-black font-display text-[#0F4C81] mb-2">
-              <AnimatedNumber end={15} suffix="+" />
-            </div>
-            <div className="text-sm font-medium text-slate-600">{t.stats.s1Label}</div>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-            className="text-center p-8 rounded-3xl bg-indigo-50 border border-indigo-100"
-          >
-            <div className="text-5xl font-black font-display text-indigo-600 mb-2">
-              <AnimatedNumber end={100} suffix="+" />
-            </div>
-            <div className="text-sm font-medium text-slate-600">{t.stats.s2Label}</div>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-            className="text-center p-8 rounded-3xl bg-violet-50 border border-violet-100"
-          >
-            <div className="text-5xl font-black font-display text-violet-600 mb-2">
-              <AnimatedNumber end={50} suffix="+" />
-            </div>
-            <div className="text-sm font-medium text-slate-600">{t.stats.s3Label}</div>
-          </motion.div>
+          {cards.map((c, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: c.delay }}
+              className={`text-center p-8 rounded-3xl ${c.bg} border ${c.border}`}
+            >
+              <div className={`text-5xl font-black font-display ${c.color} mb-2`}>
+                <AnimatedNumber end={c.value} suffix={c.suffix} />
+              </div>
+              <div className="text-sm font-medium text-slate-600">{c.label}</div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
