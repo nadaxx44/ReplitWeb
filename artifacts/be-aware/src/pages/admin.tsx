@@ -10,14 +10,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog } from "@/lib/api";
 import {
-  Settings, Save, RotateCcw, ClipboardList, ArrowLeft,
-  Shield, BookOpen, Users, ChevronRight, Clock, User,
-  Pencil, X, Check, AlertCircle,
+  Settings, ClipboardList, ArrowLeft,
+  Shield, BookOpen, Users, Clock, User,
+  Pencil, X, Check, AlertCircle, Lock,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
 const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
+
+const MAX_VALUE = 999_999;
 
 const METRIC_META: Record<string, { icon: typeof Shield; color: string; bg: string; border: string }> = {
   service_areas:  { icon: Shield,    color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200" },
@@ -25,21 +27,36 @@ const METRIC_META: Record<string, { icon: typeof Shield; color: string; bg: stri
   beneficiaries:  { icon: Users,     color: "text-violet-700", bg: "bg-violet-50", border: "border-violet-200" },
 };
 
+function validateMetricValue(raw: string, isAr: boolean): string {
+  if (raw.trim() === "") return isAr ? "القيمة مطلوبة." : "Value is required.";
+  if (!/^\d+$/.test(raw.trim())) return isAr ? "أرقام صحيحة فقط — لا يُسمح بالأحرف أو الكسور." : "Whole numbers only — letters and decimals are not allowed.";
+  const n = parseInt(raw, 10);
+  if (n < 0) return isAr ? "لا يمكن أن تكون القيمة سالبة." : "Value cannot be negative.";
+  if (n > MAX_VALUE) return isAr ? `القيمة الأقصى هي ${MAX_VALUE.toLocaleString()}.` : `Maximum value is ${MAX_VALUE.toLocaleString()}.`;
+  return "";
+}
+
 function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: string, value: number, note: string) => void }) {
   const { language } = useLanguage();
   const isAr = language === "ar";
   const [editing, setEditing] = useState(false);
   const [inputVal, setInputVal] = useState(String(metric.value));
   const [note, setNote] = useState("");
+  const [validationError, setValidationError] = useState("");
   const meta = METRIC_META[metric.key] ?? { icon: Settings, color: "text-slate-700", bg: "bg-slate-50", border: "border-slate-200" };
   const Icon = meta.icon;
-
   const label = isAr ? metric.labelAr : metric.labelEn;
 
+  const handleInputChange = (val: string) => {
+    setInputVal(val);
+    if (validationError) setValidationError(validateMetricValue(val, isAr));
+  };
+
   const handleSave = () => {
-    const n = parseInt(inputVal, 10);
-    if (isNaN(n) || n < 0) return;
-    onSave(metric.key, n, note);
+    const err = validateMetricValue(inputVal, isAr);
+    if (err) { setValidationError(err); return; }
+    setValidationError("");
+    onSave(metric.key, parseInt(inputVal, 10), note);
     setEditing(false);
     setNote("");
   };
@@ -47,6 +64,7 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
   const handleCancel = () => {
     setInputVal(String(metric.value));
     setNote("");
+    setValidationError("");
     setEditing(false);
   };
 
@@ -54,29 +72,38 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
     <Card className={`border ${meta.border} ${meta.bg} shadow-sm hover:shadow-md transition-all`}>
       <CardContent className="p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className={`w-11 h-11 rounded-2xl bg-white border ${meta.border} flex items-center justify-center shadow-sm shrink-0`}>
               <Icon className={`w-5 h-5 ${meta.color}`} />
             </div>
-            <div>
+            <div className="flex-1 min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-0.5">{label}</p>
               {editing ? (
                 <div className="space-y-2 mt-1">
                   <div className="flex items-center gap-2">
                     <Input
-                      type="number"
-                      min={0}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={inputVal}
-                      onChange={e => setInputVal(e.target.value)}
-                      className="w-28 h-9 text-2xl font-black font-display border-slate-300 focus:border-primary"
+                      onChange={e => handleInputChange(e.target.value)}
+                      onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") handleCancel(); }}
+                      className={`w-28 h-9 text-2xl font-black font-display ${validationError ? "border-red-400 focus:border-red-500 bg-red-50" : "border-slate-300 focus:border-primary"}`}
                       autoFocus
                     />
                     <span className={`text-2xl font-black ${meta.color}`}>{metric.suffix}</span>
                   </div>
+                  {validationError && (
+                    <p className="flex items-start gap-1.5 text-xs text-red-600 leading-snug">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      {validationError}
+                    </p>
+                  )}
                   <Input
                     placeholder={isAr ? "ملاحظة اختيارية..." : "Optional note..."}
                     value={note}
                     onChange={e => setNote(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") handleCancel(); }}
                     className="h-8 text-xs border-slate-300"
                   />
                 </div>
@@ -93,19 +120,19 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
               <>
                 <button onClick={handleSave}
                   className="w-8 h-8 rounded-full bg-green-100 hover:bg-green-200 border border-green-300 flex items-center justify-center transition-colors"
-                  title="Save">
+                  title={isAr ? "حفظ" : "Save"}>
                   <Check className="w-3.5 h-3.5 text-green-700" />
                 </button>
                 <button onClick={handleCancel}
                   className="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center transition-colors"
-                  title="Cancel">
+                  title={isAr ? "إلغاء" : "Cancel"}>
                   <X className="w-3.5 h-3.5 text-red-600" />
                 </button>
               </>
             ) : (
-              <button onClick={() => { setInputVal(String(metric.value)); setEditing(true); }}
+              <button onClick={() => { setInputVal(String(metric.value)); setValidationError(""); setEditing(true); }}
                 className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center transition-colors"
-                title="Edit">
+                title={isAr ? "تعديل" : "Edit"}>
                 <Pencil className="w-3.5 h-3.5 text-slate-600" />
               </button>
             )}
@@ -131,9 +158,9 @@ function AuditTable({ logs }: { logs: MetricAuditLog[] }) {
   const { language } = useLanguage();
   const isAr = language === "ar";
   const LABEL: Record<string, string> = {
-    service_areas: isAr ? "مجالات الخدمة" : "Service Areas",
-    content_pieces: isAr ? "قطعة محتوى" : "Content Pieces",
-    beneficiaries: isAr ? "المستفيدون" : "Beneficiaries",
+    service_areas:  isAr ? "مجالات الخدمة" : "Service Areas",
+    content_pieces: isAr ? "قطعة محتوى"   : "Content Pieces",
+    beneficiaries:  isAr ? "المستفيدون"    : "Beneficiaries",
   };
 
   if (!logs.length) {
@@ -153,69 +180,102 @@ function AuditTable({ logs }: { logs: MetricAuditLog[] }) {
             <th className="text-start px-4 py-3">{isAr ? "المقياس" : "Metric"}</th>
             <th className="text-start px-4 py-3">{isAr ? "القيمة القديمة" : "Old"}</th>
             <th className="text-start px-4 py-3">{isAr ? "القيمة الجديدة" : "New"}</th>
+            <th className="text-start px-4 py-3">{isAr ? "التغيير" : "Delta"}</th>
             <th className="text-start px-4 py-3">{isAr ? "المستخدم" : "User"}</th>
             <th className="text-start px-4 py-3">{isAr ? "الملاحظة" : "Note"}</th>
             <th className="text-start px-4 py-3">{isAr ? "التاريخ" : "Date"}</th>
           </tr>
         </thead>
         <tbody>
-          {logs.map((log, i) => (
-            <tr key={log.id} className={`border-b border-slate-50 hover:bg-slate-50/60 transition-colors ${i % 2 === 0 ? "bg-white" : "bg-slate-50/30"}`}>
-              <td className="px-4 py-3 font-medium text-slate-800">
-                {LABEL[log.metricKey] ?? log.metricKey}
-              </td>
-              <td className="px-4 py-3 text-slate-500">{log.oldValue}</td>
-              <td className="px-4 py-3">
-                <span className={`font-bold ${log.newValue > log.oldValue ? "text-green-600" : log.newValue < log.oldValue ? "text-red-500" : "text-slate-600"}`}>
-                  {log.newValue}
-                  {log.newValue !== log.oldValue && (
-                    <span className="text-xs font-normal ms-1">
-                      ({log.newValue > log.oldValue ? "+" : ""}{log.newValue - log.oldValue})
-                    </span>
-                  )}
-                </span>
-              </td>
-              <td className="px-4 py-3">
-                <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-mono">
-                  <User className="w-2.5 h-2.5" />
-                  {log.changedBy.slice(0, 12)}…
-                </span>
-              </td>
-              <td className="px-4 py-3 text-slate-400 text-xs italic max-w-[160px] truncate">
-                {log.note || "—"}
-              </td>
-              <td className="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">
-                {new Date(log.changedAt).toLocaleString(isAr ? "ar-SA" : "en-GB", {
-                  day: "2-digit", month: "short", year: "numeric",
-                  hour: "2-digit", minute: "2-digit",
-                })}
-              </td>
-            </tr>
-          ))}
+          {logs.map((log, i) => {
+            const delta = log.newValue - log.oldValue;
+            return (
+              <tr key={log.id} className={`border-b border-slate-50 hover:bg-slate-50/60 transition-colors ${i % 2 === 0 ? "bg-white" : "bg-slate-50/30"}`}>
+                <td className="px-4 py-3 font-medium text-slate-800">{LABEL[log.metricKey] ?? log.metricKey}</td>
+                <td className="px-4 py-3 text-slate-500">{log.oldValue}</td>
+                <td className="px-4 py-3 font-bold text-slate-800">{log.newValue}</td>
+                <td className="px-4 py-3">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                    delta > 0 ? "bg-green-100 text-green-700" :
+                    delta < 0 ? "bg-red-100 text-red-600"    :
+                    "bg-slate-100 text-slate-500"
+                  }`}>
+                    {delta > 0 ? `+${delta}` : delta === 0 ? "±0" : delta}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-mono">
+                    <User className="w-2.5 h-2.5" />
+                    {log.changedBy.slice(0, 12)}…
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-slate-400 text-xs italic max-w-[160px] truncate">{log.note || "—"}</td>
+                <td className="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">
+                  {new Date(log.changedAt).toLocaleString(isAr ? "ar-SA" : "en-GB", {
+                    day: "2-digit", month: "short", year: "numeric",
+                    hour: "2-digit", minute: "2-digit",
+                  })}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
+function AccessDenied() {
+  const [, setLocation] = useLocation();
+  const { language, isRtl } = useLanguage();
+  const isAr = language === "ar";
+  return (
+    <Layout>
+      <div className={`${isRtl ? "rtl" : "ltr"} min-h-[60vh] flex items-center justify-center py-24`}>
+        <div className="text-center max-w-md px-4">
+          <div className="w-16 h-16 rounded-full bg-red-100 border border-red-200 flex items-center justify-center mx-auto mb-6">
+            <Lock className="w-7 h-7 text-red-500" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-3">
+            {isAr ? "غير مصرح بالوصول" : "Access Denied"}
+          </h1>
+          <p className="text-muted-foreground text-sm mb-6">
+            {isAr
+              ? "هذه الصفحة متاحة فقط للمسؤولين. إذا كنت تعتقد أن هذا خطأ، تواصل مع مدير النظام."
+              : "This page is restricted to admin users only. If you believe this is an error, contact the system administrator."}
+          </p>
+          <Button variant="outline" onClick={() => setLocation("/")} className="rounded-full gap-2">
+            <ArrowLeft className="w-4 h-4" />
+            {isAr ? "العودة للرئيسية" : "Back to Home"}
+          </Button>
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
 export default function AdminPage() {
   const [, setLocation] = useLocation();
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
   const qc = useQueryClient();
   const { toast } = useToast();
 
+  const isAdmin = isLoaded && (user?.publicMetadata as Record<string, unknown>)?.role === "admin";
+
   const { data: metrics, isLoading, isError } = useQuery({
     queryKey: ["site-metrics"],
     queryFn: () => api.getMetrics(),
     staleTime: 10_000,
+    enabled: isAdmin,
   });
 
   const { data: auditLogs, isLoading: auditLoading } = useQuery({
     queryKey: ["metrics-audit"],
     queryFn: () => api.getMetricsAudit(),
     staleTime: 10_000,
+    enabled: isAdmin,
   });
 
   const mutation = useMutation({
@@ -236,6 +296,9 @@ export default function AdminPage() {
       toast({ title: isAr ? "خطأ" : "Error", description: err.message, variant: "destructive" });
     },
   });
+
+  if (!isLoaded) return null;
+  if (!isAdmin) return <AccessDenied />;
 
   return (
     <Layout>
@@ -273,7 +336,6 @@ export default function AdminPage() {
         <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
-            {/* Metrics Cards */}
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp} className="flex items-center gap-3 mb-6">
                 <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -284,16 +346,16 @@ export default function AdminPage() {
                     {isAr ? "المؤشرات الحالية" : "Current Metrics"}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    {isAr ? "انقر على أيقونة القلم لتعديل القيمة" : "Click the pencil icon to edit a value"}
+                    {isAr
+                      ? "انقر على أيقونة القلم لتعديل القيمة • القيم المقبولة: 0 – 999,999"
+                      : "Click the pencil icon to edit a value • Accepted range: 0 – 999,999"}
                   </p>
                 </div>
               </motion.div>
 
               {isLoading && (
                 <div className="grid sm:grid-cols-3 gap-5">
-                  {[0, 1, 2].map(i => (
-                    <div key={i} className="h-40 rounded-3xl bg-slate-100 animate-pulse" />
-                  ))}
+                  {[0, 1, 2].map(i => <div key={i} className="h-40 rounded-3xl bg-slate-100 animate-pulse" />)}
                 </div>
               )}
 
@@ -322,7 +384,6 @@ export default function AdminPage() {
               )}
             </motion.div>
 
-            {/* Audit Log */}
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp}>
                 <Card className="border border-slate-100 shadow-sm">

@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { siteMetricsTable, metricAuditLogTable } from "@workspace/db/schema";
-import { requireAuth } from "../middlewares/requireAuth";
+import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, desc } from "drizzle-orm";
+
+const MAX_METRIC_VALUE = 999_999;
 
 const router = Router();
 
@@ -16,7 +18,7 @@ router.get("/metrics", async (_req, res) => {
   }
 });
 
-router.get("/metrics/audit", requireAuth, async (_req, res) => {
+router.get("/metrics/audit", requireAdmin, async (_req, res) => {
   try {
     const logs = await db
       .select()
@@ -30,14 +32,22 @@ router.get("/metrics/audit", requireAuth, async (_req, res) => {
   }
 });
 
-router.put("/metrics/:key", requireAuth, async (req, res) => {
+router.put("/metrics/:key", requireAdmin, async (req, res) => {
   try {
     const { key } = req.params;
     const { value, note } = req.body;
     const userId = (req as any).userId;
 
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
-      res.status(400).json({ error: "value must be a non-negative integer" });
+    if (typeof value !== "number" || !Number.isInteger(value)) {
+      res.status(400).json({ error: "Value must be a whole number." });
+      return;
+    }
+    if (value < 0) {
+      res.status(400).json({ error: "Value cannot be negative." });
+      return;
+    }
+    if (value > MAX_METRIC_VALUE) {
+      res.status(400).json({ error: `Value cannot exceed ${MAX_METRIC_VALUE.toLocaleString()}.` });
       return;
     }
 
@@ -47,7 +57,7 @@ router.put("/metrics/:key", requireAuth, async (req, res) => {
       .where(eq(siteMetricsTable.key, key));
 
     if (!current) {
-      res.status(404).json({ error: "Metric not found" });
+      res.status(404).json({ error: "Metric not found." });
       return;
     }
 
@@ -68,7 +78,7 @@ router.put("/metrics/:key", requireAuth, async (req, res) => {
     res.json(updated);
   } catch (err) {
     console.error("metrics PUT error", err);
-    res.status(500).json({ error: "Failed to update metric" });
+    res.status(500).json({ error: "Failed to update metric." });
   }
 });
 
