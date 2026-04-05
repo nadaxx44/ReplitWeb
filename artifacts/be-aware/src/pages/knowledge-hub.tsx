@@ -15,7 +15,7 @@ import {
   ShieldCheck, Shield, BookOpen, Play,
   Lock, Eye, Server, Key, Users,
   Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText,
-  Film, Search, Filter, Star, X, Download, ExternalLink,
+  Film, Search, Filter, Star, X, Download, ExternalLink, CheckSquare,
 } from "lucide-react";
 import { api, HubContent } from "@/lib/api";
 
@@ -29,34 +29,55 @@ const staggerContainer = {
 };
 
 const CONTENT_TYPE_META: Record<string, { icon: typeof Film; color: string; bg: string; border: string; label: string; labelAr: string }> = {
-  article: { icon: BookOpen, color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200",   label: "Article",  labelAr: "مقالة" },
-  video:   { icon: Film,     color: "text-teal-700",   bg: "bg-teal-50",   border: "border-teal-200",   label: "Video",    labelAr: "فيديو" },
-  pdf:     { icon: FileText, color: "text-red-700",    bg: "bg-red-50",    border: "border-red-200",    label: "PDF",      labelAr: "PDF"   },
-  guide:   { icon: Shield,   color: "text-indigo-700", bg: "bg-indigo-50", border: "border-indigo-200", label: "Guide",    labelAr: "دليل"  },
-  link:    { icon: ExternalLink, color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", label: "Link", labelAr: "رابط"  },
+  article:          { icon: BookOpen,     color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200",   label: "Article",       labelAr: "مقالة"       },
+  video:            { icon: Film,         color: "text-teal-700",   bg: "bg-teal-50",   border: "border-teal-200",   label: "Video",         labelAr: "فيديو"       },
+  pdf:              { icon: FileText,     color: "text-red-700",    bg: "bg-red-50",    border: "border-red-200",    label: "PDF",           labelAr: "PDF"         },
+  guide:            { icon: Shield,       color: "text-indigo-700", bg: "bg-indigo-50", border: "border-indigo-200", label: "Guide",         labelAr: "دليل"        },
+  checklist:        { icon: CheckSquare,  color: "text-green-700",  bg: "bg-green-50",  border: "border-green-200",  label: "Checklist",     labelAr: "قائمة تدقيق" },
+  "awareness post": { icon: BookOpen,     color: "text-purple-700", bg: "bg-purple-50", border: "border-purple-200", label: "Awareness Post",labelAr: "منشور توعوي" },
+  link:             { icon: ExternalLink, color: "text-amber-700",  bg: "bg-amber-50",  border: "border-amber-200",  label: "Link",          labelAr: "رابط"        },
 };
 
 const CONTENT_TYPE_FILTERS = [
-  { value: "",        labelEn: "All Types",    labelAr: "جميع الأنواع" },
-  { value: "article", labelEn: "Articles",     labelAr: "المقالات" },
-  { value: "video",   labelEn: "Videos",       labelAr: "فيديوهات" },
-  { value: "pdf",     labelEn: "PDFs",         labelAr: "ملفات PDF" },
-  { value: "guide",   labelEn: "Guides",       labelAr: "الأدلة" },
-  { value: "link",    labelEn: "Links",        labelAr: "الروابط" },
+  { value: "",               labelEn: "All Types",      labelAr: "جميع الأنواع"   },
+  { value: "article",        labelEn: "Articles",       labelAr: "المقالات"        },
+  { value: "video",          labelEn: "Videos",         labelAr: "فيديوهات"        },
+  { value: "pdf",            labelEn: "PDFs",           labelAr: "ملفات PDF"       },
+  { value: "guide",          labelEn: "Guides",         labelAr: "الأدلة"          },
+  { value: "checklist",      labelEn: "Checklists",     labelAr: "قوائم التدقيق"  },
+  { value: "awareness post", labelEn: "Awareness Posts",labelAr: "منشورات توعوية" },
+  { value: "link",           labelEn: "Links",          labelAr: "الروابط"         },
 ];
 
 const CATEGORY_FILTERS = [
-  { value: "",                  labelEn: "All Topics",          labelAr: "جميع المواضيع" },
-  { value: "awareness",         labelEn: "Awareness",           labelAr: "التوعية" },
-  { value: "phishing",          labelEn: "Phishing",            labelAr: "التصيّد" },
-  { value: "compliance",        labelEn: "Compliance",          labelAr: "الامتثال" },
-  { value: "nca",               labelEn: "NCA",                 labelAr: "هيئة الأمن السيبراني" },
-  { value: "sama",              labelEn: "SAMA",                labelAr: "SAMA" },
-  { value: "iso 27001",         labelEn: "ISO 27001",           labelAr: "ISO 27001" },
-  { value: "pdpl",              labelEn: "PDPL",                labelAr: "PDPL" },
-  { value: "password security", labelEn: "Password Security",   labelAr: "أمان كلمات المرور" },
-  { value: "cloud security",    labelEn: "Cloud Security",      labelAr: "الأمن السحابي" },
-  { value: "incident response", labelEn: "Incident Response",   labelAr: "الاستجابة للحوادث" },
+  { value: "",                  labelEn: "All Topics",        labelAr: "جميع المواضيع"     },
+  { value: "awareness",         labelEn: "Awareness",         labelAr: "التوعية"           },
+  { value: "phishing",          labelEn: "Phishing",          labelAr: "التصيّد"           },
+  { value: "social engineering",labelEn: "Social Engineering",labelAr: "الهندسة الاجتماعية"},
+  { value: "password security", labelEn: "Password Security", labelAr: "أمان كلمات المرور" },
+  { value: "mfa",               labelEn: "MFA",               labelAr: "المصادقة الثنائية" },
+  { value: "data protection",   labelEn: "Data Protection",   labelAr: "حماية البيانات"   },
+  { value: "incident response", labelEn: "Incident Response", labelAr: "الاستجابة للحوادث"},
+  { value: "cloud security",    labelEn: "Cloud Security",    labelAr: "الأمن السحابي"    },
+  { value: "compliance",        labelEn: "Compliance",        labelAr: "الامتثال"          },
+  { value: "iso 27001",         labelEn: "ISO 27001",         labelAr: "ISO 27001"         },
+];
+
+const FRAMEWORK_FILTERS = [
+  { value: "",        labelEn: "All Frameworks", labelAr: "جميع الأطر"                   },
+  { value: "nca",     labelEn: "NCA ECC",        labelAr: "الضوابط الأساسية NCA"         },
+  { value: "sama",    labelEn: "SAMA CSF",       labelAr: "إطار SAMA للأمن السيبراني"    },
+  { value: "iso27001",labelEn: "ISO 27001",      labelAr: "ISO 27001"                    },
+  { value: "pdpl",    labelEn: "PDPL",           labelAr: "نظام حماية البيانات الشخصية" },
+];
+
+const AUDIENCE_FILTERS = [
+  { value: "",           labelEn: "All Audiences",labelAr: "جميع الجماهير"   },
+  { value: "general",    labelEn: "General",      labelAr: "عام"             },
+  { value: "employees",  labelEn: "Employees",    labelAr: "الموظفون"        },
+  { value: "management", labelEn: "Management",   labelAr: "الإدارة"         },
+  { value: "grc",        labelEn: "GRC Team",     labelAr: "فريق GRC"        },
+  { value: "technical",  labelEn: "Technical",    labelAr: "الفريق التقني"   },
 ];
 
 export default function KnowledgeHubPage() {
@@ -68,14 +89,18 @@ export default function KnowledgeHubPage() {
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCat, setFilterCat] = useState("");
+  const [filterFramework, setFilterFramework] = useState("");
+  const [filterAudience, setFilterAudience] = useState("");
   const [openItem, setOpenItem] = useState<HubContent | null>(null);
 
   // API-driven content
   const { data: hubItems = [], isLoading } = useQuery({
-    queryKey: ["hub-content", filterType, filterCat, search],
+    queryKey: ["hub-content", filterType, filterCat, filterFramework, filterAudience, search],
     queryFn: () => api.getHubContent({
       type: filterType || undefined,
       category: filterCat || undefined,
+      framework: filterFramework || undefined,
+      audience: filterAudience || undefined,
       search: search || undefined,
     }),
     staleTime: 2 * 60 * 1000,
@@ -105,9 +130,9 @@ export default function KnowledgeHubPage() {
   ];
 
   const isAr = language === "ar";
-  const hasFilters = filterType || filterCat || search;
+  const hasFilters = filterType || filterCat || filterFramework || filterAudience || search;
 
-  function clearFilters() { setFilterType(""); setFilterCat(""); setSearch(""); }
+  function clearFilters() { setFilterType(""); setFilterCat(""); setFilterFramework(""); setFilterAudience(""); setSearch(""); }
 
   return (
     <Layout>
@@ -139,9 +164,9 @@ export default function KnowledgeHubPage() {
               <p className="text-muted-foreground max-w-2xl mx-auto">{isAr ? "ابحث عن المقالات والفيديوهات والملفات والأدلة المتعلقة بالأمن السيبراني" : "Find articles, videos, PDFs, and guides on any cybersecurity topic"}</p>
             </motion.div>
 
-            {/* Filter bar */}
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="flex flex-col sm:flex-row gap-3 mb-8 flex-wrap">
-              <div className="relative flex-1 min-w-[200px]">
+            {/* Filter bar — Search + Topic + Framework + Audience (type handled by chips below) */}
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="flex flex-col sm:flex-row gap-3 mb-6 flex-wrap">
+              <div className="relative flex-1 min-w-[220px]">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   className="ps-9"
@@ -150,11 +175,14 @@ export default function KnowledgeHubPage() {
                   onChange={e => setSearch(e.target.value)}
                 />
               </div>
-              <select value={filterType} onChange={e => setFilterType(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
-                {CONTENT_TYPE_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
-              </select>
-              <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[160px]">
+              <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[150px]">
                 {CATEGORY_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
+              </select>
+              <select value={filterFramework} onChange={e => setFilterFramework(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
+                {FRAMEWORK_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
+              </select>
+              <select value={filterAudience} onChange={e => setFilterAudience(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
+                {AUDIENCE_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
               </select>
               {hasFilters && (
                 <Button variant="outline" onClick={clearFilters} className="flex items-center gap-2 text-muted-foreground">

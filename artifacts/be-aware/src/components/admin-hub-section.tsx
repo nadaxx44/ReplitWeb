@@ -15,22 +15,31 @@ import {
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const CONTENT_TYPES = ["article", "video", "pdf", "guide", "link"] as const;
+const CONTENT_TYPES = ["article", "video", "pdf", "guide", "checklist", "awareness post", "link"] as const;
 const SOURCE_TYPES = ["internal", "youtube", "upload", "external"] as const;
 const CATEGORIES = [
-  "awareness", "phishing", "social engineering", "password security",
+  "awareness", "phishing", "social engineering", "password security", "mfa",
+  "data protection", "incident response", "cloud security", "remote work",
   "compliance", "nca", "sama", "iso 27001", "pdpl",
-  "cloud security", "incident response", "remote work", "mfa",
 ] as const;
 const AUDIENCES = ["general", "employees", "management", "grc", "technical"] as const;
+const FRAMEWORKS = [
+  { value: "", label: "None / General" },
+  { value: "nca", label: "NCA ECC" },
+  { value: "sama", label: "SAMA CSF" },
+  { value: "iso27001", label: "ISO 27001" },
+  { value: "pdpl", label: "PDPL" },
+] as const;
 const LANGUAGES = ["both", "en", "ar"] as const;
 
 const CONTENT_TYPE_META: Record<string, { icon: typeof Video; color: string; bg: string; label: string }> = {
-  article: { icon: BookOpen, color: "text-blue-700",   bg: "bg-blue-50 border-blue-200",   label: "Article" },
-  video:   { icon: Film,     color: "text-teal-700",   bg: "bg-teal-50 border-teal-200",   label: "Video"   },
-  pdf:     { icon: FileText, color: "text-red-700",    bg: "bg-red-50 border-red-200",     label: "PDF"     },
-  guide:   { icon: Layers,   color: "text-indigo-700", bg: "bg-indigo-50 border-indigo-200", label: "Guide" },
-  link:    { icon: Link2,    color: "text-amber-700",  bg: "bg-amber-50 border-amber-200", label: "Link"    },
+  article:        { icon: BookOpen,  color: "text-blue-700",   bg: "bg-blue-50 border-blue-200",    label: "Article"        },
+  video:          { icon: Film,      color: "text-teal-700",   bg: "bg-teal-50 border-teal-200",    label: "Video"          },
+  pdf:            { icon: FileText,  color: "text-red-700",    bg: "bg-red-50 border-red-200",      label: "PDF"            },
+  guide:          { icon: Layers,    color: "text-indigo-700", bg: "bg-indigo-50 border-indigo-200",label: "Guide"          },
+  checklist:      { icon: Filter,    color: "text-green-700",  bg: "bg-green-50 border-green-200",  label: "Checklist"      },
+  "awareness post": { icon: BookOpen, color: "text-purple-700", bg: "bg-purple-50 border-purple-200", label: "Awareness Post" },
+  link:           { icon: Link2,     color: "text-amber-700",  bg: "bg-amber-50 border-amber-200",  label: "Link"           },
 };
 
 // ── Blank helpers ─────────────────────────────────────────────────────────────
@@ -47,7 +56,7 @@ function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
     titleEn: "", titleAr: "", descEn: "", descAr: "",
     contentType: "article", sourceType: "internal", url: "", img: "",
     bodyEn: "", bodyAr: "", category: "awareness",
-    tags: [], tagsAr: [], audience: "general", language: "both",
+    tags: [], tagsAr: [], audience: "general", framework: "", language: "both",
     isFeatured: false, isPublished: true, sortOrder: 0, readTime: "", duration: "",
   };
 }
@@ -439,6 +448,12 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الجمهور المستهدف" : "Audience"}</label>
                     <select value={form.audience} onChange={e => setForm(f => ({ ...f, audience: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
                       {AUDIENCES.map(a => <option key={a} value={a}>{a}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الإطار التنظيمي" : "Framework"}</label>
+                    <select value={form.framework} onChange={e => setForm(f => ({ ...f, framework: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
+                      {FRAMEWORKS.map(fw => <option key={fw.value} value={fw.value}>{fw.label}</option>)}
                     </select>
                   </div>
                   <div>

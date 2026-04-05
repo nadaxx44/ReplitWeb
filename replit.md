@@ -122,7 +122,7 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 - `src/pages/question-bank.tsx` — Assessment Hub (saves assessment results)
 - `src/pages/book-a-session.tsx` — booking flow (saves bookings)
 - `src/pages/survey.tsx` — maturity survey (saves survey responses)
-- `src/pages/knowledge-hub.tsx` — Knowledge Hub (public, no login)
+- `src/pages/knowledge-hub.tsx` — Knowledge Hub (public, API-driven Content Library with search, type chips, topic/framework/audience dropdowns; 38 seeded items)
 - `src/pages/framework-awareness.tsx` — Cybersecurity Framework Awareness course catalog (NCA/SDAIA/ISO/SAMA, level filter, course detail modal, 11 courses total, fully bilingual)
 - `src/components/layout.tsx` — site layout with auth-aware Navbar and Footer
 - `public/images/` — cybersecurity images

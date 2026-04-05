@@ -36,6 +36,7 @@ export interface HubContent {
   tags: string[];
   tagsAr: string[];
   audience: string;
+  framework: string;
   language: string;
   isFeatured: boolean;
   isPublished: boolean;
@@ -375,12 +376,13 @@ export const api = {
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo>; }),
 
   // ── Hub: Knowledge Hub Content ────────────────────────────────────────────
-  getHubContent: (filters?: { type?: string; category?: string; search?: string; audience?: string; featured?: boolean }) => {
+  getHubContent: (filters?: { type?: string; category?: string; search?: string; audience?: string; framework?: string; featured?: boolean }) => {
     const params = new URLSearchParams();
     if (filters?.type) params.set("type", filters.type);
     if (filters?.category) params.set("category", filters.category);
     if (filters?.search) params.set("search", filters.search);
     if (filters?.audience) params.set("audience", filters.audience);
+    if (filters?.framework) params.set("framework", filters.framework);
     if (filters?.featured) params.set("featured", "true");
     const qs = params.toString();
     return fetch(`${API_ROOT}/hub/content${qs ? `?${qs}` : ""}`, { credentials: "include" })

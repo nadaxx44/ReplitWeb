@@ -66,7 +66,9 @@ const SEED_HOMEPAGE_VIDEOS: Omit<InsertHomepageVideo, "sortOrder" | "isPublished
 ];
 
 // ── Seed: Knowledge Hub Content ───────────────────────────────────────────────
-const SEED_HUB_CONTENT: Omit<InsertHubContent, "sortOrder" | "isPublished">[] = [
+type SeedItem = Omit<InsertHubContent, "sortOrder" | "isPublished">;
+
+const SEED_HUB_CONTENT: SeedItem[] = [
   {
     titleEn: "NCA ECC: Understanding Saudi Arabia's Core Cybersecurity Framework",
     titleAr: "ضوابط ECC: فهم الإطار الأساسي للأمن السيبراني في المملكة",
@@ -222,10 +224,345 @@ const SEED_HUB_CONTENT: Omit<InsertHubContent, "sortOrder" | "isPublished">[] = 
     tags: ["Risk Assessment", "GRC", "Guide", "Compliance"],
     tagsAr: ["تقييم المخاطر", "الحوكمة", "دليل", "الامتثال"],
     audience: "grc",
+    framework: "nca",
     language: "both",
     isFeatured: false,
     readTime: "5",
     duration: "",
+  },
+
+  // ── General Awareness Series (15 items) ─────────────────────────────────────
+  {
+    titleEn: "Why Passwords Alone Are Not Enough",
+    titleAr: "لماذا كلمات المرور وحدها لا تكفي",
+    descEn: "Passwords can be guessed, stolen, or leaked. Discover why a second layer of security is now essential for every account.",
+    descAr: "يمكن تخمين كلمات المرور أو سرقتها أو تسريبها. اكتشف لماذا أصبح مستوى أمان ثانٍ ضروريًا لكل حساب.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "Every year, billions of passwords are exposed through data breaches, phishing attacks, and brute-force attempts. Even a complex password can be compromised if reused across sites or entered on a fake login page.\n\nWhy Passwords Fail:\n• Password reuse — one breach exposes all accounts\n• Phishing — users voluntarily hand over credentials to attackers\n• Credential stuffing — automated attacks using leaked password lists\n• Weak passwords — still common despite years of security training\n\nThe Solution — Multi-Factor Authentication:\nMFA adds a second verification step beyond the password. Even if an attacker has your password, they cannot access your account without the second factor.\n\nTypes of MFA:\n1. SMS codes (convenient but least secure)\n2. Authenticator apps — Google Authenticator, Microsoft Authenticator (recommended)\n3. Hardware keys — YubiKey and similar (most secure)\n4. Biometric — fingerprint or face recognition\n\nOrganizations that enforce MFA reduce account compromise risk by over 99%.",
+    bodyAr: "كل عام، تتعرض مليارات كلمات المرور للاختراق عبر انتهاكات البيانات وهجمات التصيّد ومحاولات القوة الغاشمة. حتى كلمة المرور المعقدة يمكن اختراقها إذا أُعيد استخدامها عبر المواقع أو أُدخلت في صفحة تسجيل دخول مزيفة.",
+    category: "password security", tags: ["Passwords", "MFA", "Security Basics"], tagsAr: ["كلمات المرور", "المصادقة الثنائية", "أساسيات الأمن"],
+    audience: "general", framework: "", language: "both", isFeatured: true, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "The Hidden Risks of Phishing Emails",
+    titleAr: "المخاطر الخفية في رسائل التصيّد الاحتيالي",
+    descEn: "Phishing remains the #1 cause of data breaches. Learn what makes these emails so convincing — and how to identify them before it's too late.",
+    descAr: "يظل التصيّد الاحتيالي السبب الرئيسي لخروقات البيانات. تعرّف على ما يجعل هذه الرسائل مقنعة للغاية وكيف تكتشفها قبل فوات الأوان.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "Phishing emails are designed to look legitimate — mimicking banks, IT helpdesks, government agencies, and popular services. Attackers invest significant effort in making them indistinguishable from real communications.\n\nCommon Phishing Tactics:\n• Urgency — 'Your account will be suspended in 24 hours'\n• Authority — impersonating your CEO or IT department\n• Fear — 'Suspicious login detected on your account'\n• Reward — 'You've won a prize! Click to claim'\n\nRed Flags to Look For:\n1. Sender email domain doesn't match the company (e.g., support@amaz0n.com)\n2. Generic greetings — 'Dear Customer' instead of your name\n3. Suspicious links — hover before clicking to see the real URL\n4. Unexpected attachments — especially .exe, .zip, or Office files with macros\n5. Requests for sensitive information via email\n\nWhat to Do:\n• Never click links in suspicious emails — navigate directly to the website\n• Report suspicious emails to your IT security team\n• When in doubt, call the sender using a known phone number",
+    bodyAr: "تم تصميم رسائل البريد الإلكتروني الاحتيالية لتبدو شرعية — تحاكي البنوك وفرق الدعم الفني والوكالات الحكومية والخدمات الشائعة.",
+    category: "phishing", tags: ["Phishing", "Email Security", "Awareness"], tagsAr: ["تصيّد احتيالي", "أمن البريد", "توعية"],
+    audience: "employees", framework: "", language: "both", isFeatured: true, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "How Social Engineering Really Works",
+    titleAr: "كيف تعمل الهندسة الاجتماعية فعلاً",
+    descEn: "Attackers don't always need malware. They manipulate people directly. Understand the psychological tactics used to deceive employees.",
+    descAr: "لا يحتاج المهاجمون دائمًا إلى برمجيات خبيثة. إنهم يتلاعبون بالناس مباشرة. افهم التكتيكات النفسية المستخدمة لخداع الموظفين.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "Social engineering exploits human psychology rather than technical vulnerabilities. It is often the easiest path into an organization because people, not systems, are typically the weakest link.\n\nCore Psychological Triggers Used:\n1. Authority — 'This is your CEO, I need this urgently'\n2. Scarcity — 'You only have 2 minutes before your account is locked'\n3. Reciprocity — attackers build rapport before making requests\n4. Liking — people comply more with people they like or trust\n5. Social proof — 'Everyone in your team has already submitted this'\n\nTypes of Social Engineering Attacks:\n• Pretexting — creating a fabricated scenario to extract information\n• Baiting — leaving infected USB drives in parking lots\n• Quid pro quo — offering IT help in exchange for credentials\n• Tailgating — following authorized personnel into secure areas\n• Vishing — voice phishing calls impersonating banks or IT support\n\nProtection:\n• Always verify identity through a second channel before acting\n• Follow the 'think before you click — or speak' principle\n• Security awareness training that includes simulation exercises",
+    bodyAr: "تستغل الهندسة الاجتماعية علم النفس البشري بدلاً من الثغرات التقنية. وغالبًا ما تكون أسهل طريق للدخول إلى المنظمة لأن الناس وليس الأنظمة هم عادةً الحلقة الأضعف.",
+    category: "social engineering", tags: ["Social Engineering", "Human Factor", "Awareness"], tagsAr: ["الهندسة الاجتماعية", "العامل البشري", "توعية"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "7", duration: "",
+  },
+  {
+    titleEn: "10 Employee Mistakes That Cause Breaches",
+    titleAr: "10 أخطاء يرتكبها الموظفون وتتسبب في الاختراقات",
+    descEn: "Most data breaches involve a human error. Here are the top ten mistakes employees make — and how to avoid them.",
+    descAr: "معظم خروقات البيانات تنطوي على خطأ بشري. إليك أكثر عشرة أخطاء شيوعًا يرتكبها الموظفون وكيفية تجنبها.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-1.png",
+    bodyEn: "Human error remains the #1 factor in 74% of all data breaches (Verizon DBIR 2023). Understanding common mistakes is the first step to preventing them.\n\nTop 10 Employee Mistakes:\n1. Clicking phishing links without verification\n2. Using weak or reused passwords\n3. Sharing login credentials with colleagues\n4. Leaving screens unlocked in public or open office areas\n5. Using personal email for work communications\n6. Connecting to public Wi-Fi without a VPN\n7. Ignoring security update prompts\n8. Forwarding sensitive documents to personal accounts\n9. Discussing confidential information in public spaces\n10. Failing to report suspicious activity\n\nAll of these mistakes can be prevented through security awareness training, clear policies, and a culture that encourages reporting without fear of blame.",
+    bodyAr: "يظل الخطأ البشري العامل الرقم 1 في 74% من جميع خروقات البيانات. فهم الأخطاء الشائعة هو الخطوة الأولى للوقاية منها.",
+    category: "awareness", tags: ["Human Error", "Best Practices", "Employees"], tagsAr: ["الخطأ البشري", "أفضل الممارسات", "الموظفين"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "4", duration: "",
+  },
+  {
+    titleEn: "Why Multi-Factor Authentication Matters",
+    titleAr: "لماذا تهم المصادقة متعددة العوامل",
+    descEn: "MFA blocks 99.9% of automated account attacks. Here's how it works and why your organization should enforce it across all critical systems.",
+    descAr: "تحجب المصادقة متعددة العوامل 99.9% من الهجمات الآلية على الحسابات. تعرف على كيفية عملها ولماذا يجب على مؤسستك تطبيقها.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "Multi-Factor Authentication (MFA) requires users to verify their identity using two or more factors before gaining access to an account or system.\n\nThe Three Factors of Authentication:\n1. Something you know — password or PIN\n2. Something you have — phone, hardware token, or smart card\n3. Something you are — fingerprint, face scan, or voice recognition\n\nWhy MFA Is Critical:\n• Password theft is extremely common\n• MFA stops automated credential stuffing attacks completely\n• Microsoft reports MFA blocks 99.9% of account compromise attempts\n• Required by many regulatory frameworks (NCA, SAMA, ISO 27001)\n\nImplementation Tips:\n• Start with the most critical accounts: email, VPN, admin consoles\n• Use authenticator apps rather than SMS where possible\n• Provide users with clear setup guidance and backup codes\n• Monitor and audit MFA bypass attempts",
+    bodyAr: "تتطلب المصادقة متعددة العوامل من المستخدمين التحقق من هويتهم باستخدام عاملين أو أكثر قبل الوصول إلى حساب أو نظام.",
+    category: "mfa", tags: ["MFA", "Authentication", "Security Controls"], tagsAr: ["المصادقة الثنائية", "التحقق", "ضوابط الأمن"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "The Risk of Public Wi-Fi",
+    titleAr: "مخاطر شبكات Wi-Fi العامة",
+    descEn: "Public Wi-Fi networks are a playground for attackers. Learn what happens when you connect and how to protect yourself on the go.",
+    descAr: "شبكات Wi-Fi العامة ملعب للمهاجمين. تعرف على ما يحدث عند الاتصال وكيف تحمي نفسك أثناء التنقل.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-device.png",
+    bodyEn: "Public Wi-Fi — in coffee shops, airports, hotels, and malls — is convenient but carries serious security risks. These networks are often unencrypted and can be monitored by anyone on the same network.\n\nAttacks Possible on Public Wi-Fi:\n• Man-in-the-Middle (MitM) — intercepting traffic between your device and the internet\n• Evil twin attacks — rogue hotspots with legitimate-sounding names (e.g., 'Airport_Free_WiFi')\n• Packet sniffing — capturing unencrypted data transmitted over the network\n• Session hijacking — stealing authentication cookies to impersonate you\n\nHow to Stay Safe:\n1. Use a VPN — encrypts all your traffic regardless of the network\n2. Only visit HTTPS websites — look for the padlock icon\n3. Disable auto-connect to known networks\n4. Avoid accessing banking, email, or work systems on public Wi-Fi\n5. Use your mobile hotspot instead of public networks for sensitive work\n6. Forget public networks after use",
+    bodyAr: "شبكات Wi-Fi العامة في المقاهي والمطارات والفنادق والمراكز التجارية مريحة لكنها تحمل مخاطر أمنية خطيرة.",
+    category: "awareness", tags: ["Wi-Fi", "Remote Work", "Best Practices"], tagsAr: ["واي فاي", "العمل عن بُعد", "أفضل الممارسات"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "4", duration: "",
+  },
+  {
+    titleEn: "How Attackers Exploit Human Behavior",
+    titleAr: "كيف يستغل المهاجمون السلوك البشري",
+    descEn: "Cybercriminals are experts in human psychology. Discover the behavioral patterns they exploit — and what training can help.",
+    descAr: "مجرمو الإنترنت خبراء في علم النفس البشري. اكتشف الأنماط السلوكية التي يستغلونها وما يمكن للتدريب فعله.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "The most sophisticated firewalls and endpoint protection tools can be bypassed with a well-crafted email or phone call. Attackers study human psychology to craft attacks that override rational thinking.\n\nKey Behavioral Exploits:\n• Habit — people follow routines; attackers time attacks during busy periods\n• Cognitive overload — overwhelming people to reduce critical thinking\n• In-group bias — we trust people who seem like 'one of us'\n• Risk normalization — repeated exposure makes threats seem less real\n• Confirmation bias — we dismiss information that contradicts our beliefs\n\nHow Training Helps:\n1. Phishing simulations build recognition skills through experience\n2. Clear policies reduce decision fatigue by providing default responses\n3. Reporting culture means suspicious activity gets caught earlier\n4. Leadership modeling — when executives follow security protocols, staff follow\n\nEffective security awareness moves beyond compliance checkbox training to building genuine behavioral change.",
+    bodyAr: "يمكن تجاوز أكثر جدران الحماية تطورًا وأدوات الحماية من خلال بريد إلكتروني أو مكالمة هاتفية مصممة بعناية.",
+    category: "social engineering", tags: ["Human Factor", "Behavioral Security", "Awareness"], tagsAr: ["العامل البشري", "الأمن السلوكي", "توعية"],
+    audience: "management", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "What Every Employee Should Know About Cybersecurity",
+    titleAr: "ما يجب على كل موظف معرفته عن الأمن السيبراني",
+    descEn: "A concise, practical guide for all employees — regardless of their technical role — covering the essentials every person in your organization needs.",
+    descAr: "دليل عملي موجز لجميع الموظفين — بغض النظر عن دورهم التقني — يغطي الأساسيات التي يحتاجها كل شخص في مؤسستك.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-1.png",
+    bodyEn: "You don't need to be a cybersecurity expert to protect your organization. You just need to know the basics — and apply them consistently.\n\nThe 5 Essentials for Every Employee:\n1. Use strong, unique passwords and enable MFA on every account\n2. Think before you click — verify the sender before opening links or attachments\n3. Lock your screen when stepping away from your desk\n4. Report suspicious activity immediately — never ignore a warning sign\n5. Follow your organization's data classification policy — know what's confidential\n\nThe Golden Rule:\nIf something feels wrong — a strange email, an unexpected request, an unfamiliar caller — stop and verify through a separate channel before acting.\n\nYour role in cybersecurity is as important as any technical control. Security is everyone's responsibility.",
+    bodyAr: "لا تحتاج إلى أن تكون خبيرًا في الأمن السيبراني لحماية مؤسستك. تحتاج فقط إلى معرفة الأساسيات وتطبيقها باستمرار.",
+    category: "awareness", tags: ["Security Basics", "All Employees", "Essentials"], tagsAr: ["أساسيات الأمن", "جميع الموظفين", "الأساسيات"],
+    audience: "general", framework: "", language: "both", isFeatured: true, readTime: "4", duration: "",
+  },
+  {
+    titleEn: "The Real Cost of a Cyber Attack",
+    titleAr: "التكلفة الحقيقية لهجوم إلكتروني",
+    descEn: "Beyond the immediate damage, cyber attacks carry hidden long-term costs. Explore the true financial and reputational impact of a breach.",
+    descAr: "ما وراء الضرر الفوري، تحمل الهجمات الإلكترونية تكاليف خفية طويلة الأمد. استكشف التأثير المالي والسمعي الحقيقي للاختراق.",
+    contentType: "article", sourceType: "internal", url: "", img: "compliance-nca.png",
+    bodyEn: "The average cost of a data breach globally reached $4.45 million in 2023 (IBM Security). In the Middle East and GCC region, breaches are even more costly at an average of $8.75 million per incident.\n\nDirect Costs:\n• Incident response and forensics investigation\n• Legal and regulatory fines (PDPL violations can reach millions)\n• Customer notification requirements\n• System recovery and remediation\n• Ransom payments (in ransomware cases)\n\nIndirect Costs — Often Larger:\n• Customer trust and loyalty loss — 55% of customers stop doing business after a breach\n• Reputation damage taking 2-3 years to recover\n• Staff time diverted from productive work\n• Increased insurance premiums\n• Regulatory scrutiny and audit costs\n• Share price impact for public companies\n\nSmall Investment, Large Protection:\nA comprehensive cybersecurity awareness program typically costs less than 1% of what a breach would cost to remediate.",
+    bodyAr: "بلغ متوسط تكلفة خرق البيانات عالميًا 4.45 مليون دولار في 2023. في منطقة الشرق الأوسط ودول الخليج، تكون الخروقات أكثر تكلفة بمتوسط 8.75 مليون دولار لكل حادثة.",
+    category: "awareness", tags: ["Cyber Risk", "Business Impact", "Management"], tagsAr: ["المخاطر السيبرانية", "تأثير الأعمال", "الإدارة"],
+    audience: "management", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "How to Spot Suspicious Links",
+    titleAr: "كيف تكشف الروابط المشبوهة",
+    descEn: "One wrong click can compromise your entire organization. Learn the techniques for identifying malicious links before they cause damage.",
+    descAr: "نقرة واحدة خاطئة قد تعرض مؤسستك بأكملها للخطر. تعلّم تقنيات تحديد الروابط الخبيثة قبل أن تتسبب في ضرر.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "Malicious links are the primary delivery method for phishing attacks, malware, and credential theft. Learning to identify them is one of the most valuable security skills you can develop.\n\nChecking Links Before Clicking:\n1. Hover over the link to reveal the real URL in your browser's status bar\n2. Look for misspellings — amaz0n.com, paypa1.com, microsofit.com\n3. Check for excessive subdomains — 'login.bank.evildomain.com' is evil, not your bank\n4. Be wary of URL shorteners (bit.ly, tinyurl) — they hide the real destination\n5. Look for HTTPS — but remember, even phishing sites can have SSL certificates\n\nURL Red Flags:\n• Random character strings — 'secure.login.xkz123.net'\n• Unfamiliar top-level domains — .xyz, .click, .info on financial sites\n• IP addresses instead of domain names — http://192.168.1.1/login\n• Extremely long URLs designed to obscure the real domain\n\nWhen in Doubt: Don't click. Navigate directly to the website by typing the URL yourself.",
+    bodyAr: "الروابط الخبيثة هي الطريقة الأساسية لتسليم هجمات التصيّد والبرمجيات الخبيثة وسرقة بيانات الاعتماد.",
+    category: "phishing", tags: ["URL Safety", "Phishing Prevention", "Clicking"], tagsAr: ["أمان الروابط", "منع التصيّد", "النقر"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "Why Security Updates Matter",
+    titleAr: "لماذا تهم تحديثات الأمن",
+    descEn: "Unpatched systems are one of the top attack vectors. Learn why delaying security updates is a significant risk and how to build a patching culture.",
+    descAr: "الأنظمة غير المُصحَّحة هي أحد أهم مداخل الهجوم. تعلم لماذا تأخير تحديثات الأمن يمثل خطرًا كبيرًا.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-1.png",
+    bodyEn: "Every software vulnerability patched by an update is a door to your systems that attackers will try to exploit. When a patch is released, attackers immediately begin developing exploits for organizations that haven't updated yet.\n\nWhy Organizations Delay Patching:\n• Fear of breaking existing functionality\n• Complex legacy systems\n• Lack of patch management processes\n• Business continuity concerns\n\nThe Patch Gap Risk:\n• 60% of breaches involved an unpatched vulnerability for which a patch was already available\n• Average time to exploit a new vulnerability is 15 days after public disclosure\n• Some organizations take 60-100 days to patch critical vulnerabilities\n\nBuilding a Patching Culture:\n1. Implement a formal patch management policy with defined SLAs by severity\n2. Test patches in a staging environment before production rollout\n3. Use automated patch management tools where possible\n4. Track and report on patch compliance metrics to leadership\n5. Classify critical patches for emergency deployment within 24-48 hours",
+    bodyAr: "كل ثغرة أمنية يعالجها تحديث هي باب لأنظمتك سيحاول المهاجمون استغلاله.",
+    category: "awareness", tags: ["Patch Management", "Vulnerability", "Updates"], tagsAr: ["إدارة التصحيحات", "الثغرات", "التحديثات"],
+    audience: "technical", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "How Data Leaks Happen Inside Organizations",
+    titleAr: "كيف تحدث تسريبات البيانات داخل المؤسسات",
+    descEn: "Not all data breaches come from outside. Insider threats — both intentional and accidental — are a major source of organizational data loss.",
+    descAr: "ليست جميع خروقات البيانات من الخارج. التهديدات الداخلية — المتعمدة وغير المتعمدة — مصدر رئيسي لفقدان بيانات المؤسسة.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "Insider threats account for 25-30% of all data breaches. They can be deliberate (malicious insiders) or accidental (careless employees) — and both can cause significant damage.\n\nTypes of Insider Threats:\n1. Malicious insider — disgruntled employee intentionally exfiltrating data\n2. Negligent employee — accidentally sending sensitive data to the wrong person\n3. Compromised insider — employee whose credentials have been stolen and abused\n4. Third-party insider — vendor or contractor with excessive access privileges\n\nCommon Insider Data Leak Scenarios:\n• Emailing sensitive files to personal accounts before leaving the company\n• Using unauthorized cloud storage (shadow IT)\n• Accidental misdirected emails containing confidential attachments\n• Discussing confidential information on personal messaging apps\n• Excessive data access not needed for the employee's role\n\nMitigation Strategies:\n• Data Loss Prevention (DLP) tools\n• Least-privilege access control\n• User Activity Monitoring for high-risk roles\n• Offboarding procedures including immediate access revocation\n• Clear data classification policy training",
+    bodyAr: "تمثل التهديدات الداخلية ما بين 25 و30٪ من جميع خروقات البيانات.",
+    category: "data protection", tags: ["Insider Threat", "Data Loss", "DLP"], tagsAr: ["التهديد الداخلي", "فقدان البيانات", "حماية البيانات"],
+    audience: "management", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "Why Cyber Awareness Is Everyone's Responsibility",
+    titleAr: "لماذا التوعية السيبرانية مسؤولية الجميع",
+    descEn: "Cybersecurity cannot be left to the IT team alone. Every employee, from the CEO to the receptionist, plays a critical role in the security chain.",
+    descAr: "لا يمكن ترك الأمن السيبراني لفريق تقنية المعلومات وحده. كل موظف، من المدير التنفيذي إلى موظف الاستقبال، يلعب دورًا حاسمًا في سلسلة الأمن.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-1.png",
+    bodyEn: "The biggest misconception in cybersecurity is that it's an IT problem. In reality, 82% of breaches involve a human element — and that human is rarely the IT team.\n\nWhy Everyone Is a Target:\n• Attackers target the path of least resistance, which is usually people\n• Every employee with email access is a potential entry point\n• The higher the authority, the higher the phishing target value (CEO fraud)\n• Even physical security (tailgating, badge sharing) affects cybersecurity\n\nWhat Different Roles Can Do:\nCEOs and Executives: Model secure behavior, fund security programs, don't ask for security exceptions\nManagers: Enforce policies, support team training, create a blame-free reporting culture\nAll Employees: Follow policies, report suspicious activity, complete awareness training\nIT Staff: Implement technical controls and stay updated on emerging threats\n\nOrganizations that foster a shared security culture experience 52% fewer security incidents than those that treat security as purely a technical problem.",
+    bodyAr: "المفهوم الخاطئ الأكبر في الأمن السيبراني هو أنه مشكلة تقنية المعلومات. في الواقع، 82٪ من الخروقات تنطوي على عنصر بشري.",
+    category: "awareness", tags: ["Culture", "Everyone", "Responsibility"], tagsAr: ["الثقافة", "الجميع", "المسؤولية"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "4", duration: "",
+  },
+  {
+    titleEn: "The Most Common Cyber Threats Today",
+    titleAr: "أكثر التهديدات الإلكترونية شيوعًا اليوم",
+    descEn: "From ransomware to supply chain attacks, the threat landscape is evolving rapidly. Here's what organizations in the GCC need to be aware of in 2024-2025.",
+    descAr: "من برامج الفدية إلى هجمات سلسلة التوريد، يتطور مشهد التهديدات بسرعة. إليك ما تحتاج المؤسسات في دول الخليج أن تعرفه.",
+    contentType: "article", sourceType: "internal", url: "", img: "compliance-nca.png",
+    bodyEn: "The cyber threat landscape in 2024-2025 is more diverse and sophisticated than ever. Understanding the most prevalent threats helps organizations prioritize their defenses.\n\nTop Threats:\n1. Ransomware — encrypts your data and demands payment; now often paired with data theft\n2. Business Email Compromise (BEC) — impersonating executives to authorize fraudulent transfers\n3. Phishing and Spear Phishing — targeting individuals with personalized attacks\n4. Supply Chain Attacks — compromising trusted vendors to reach target organizations\n5. Credential Stuffing — automated attacks using leaked username/password pairs\n6. AI-Enhanced Attacks — deepfake audio, AI-generated phishing at scale\n\nGCC-Specific Context:\n• Critical infrastructure (energy, finance, health) is a prime target in the region\n• NCA CSRI report shows a 300% increase in cyber incidents since 2020\n• Ransomware groups specifically target organizations unprepared for recovery\n\nDefense Priority:\n1. Email security and anti-phishing controls\n2. Endpoint Detection and Response (EDR)\n3. Employee awareness training (the last line of defense)\n4. Incident response planning",
+    bodyAr: "مشهد التهديدات الإلكترونية في 2024-2025 أكثر تنوعًا وتطورًا من أي وقت مضى.",
+    category: "awareness", tags: ["Threat Landscape", "GCC", "Ransomware", "2024"], tagsAr: ["مشهد التهديدات", "دول الخليج", "برامج الفدية"],
+    audience: "management", framework: "", language: "both", isFeatured: false, readTime: "7", duration: "",
+  },
+  {
+    titleEn: "How to Build a Security-First Culture",
+    titleAr: "كيف تبني ثقافة تضع الأمن في المقام الأول",
+    descEn: "Security culture goes beyond annual training. Learn the practical steps to embed security thinking into your organization's daily operations.",
+    descAr: "ثقافة الأمن تتجاوز التدريب السنوي. تعلم الخطوات العملية لترسيخ التفكير الأمني في العمليات اليومية لمؤسستك.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-1.png",
+    bodyEn: "A security-first culture means that security is not an afterthought — it is part of how your organization thinks, communicates, and makes decisions every day.\n\nFoundation Pillars:\n1. Executive Sponsorship — security must be visibly supported by leadership\n2. Clear Policies — simple, accessible, and consistently enforced\n3. Continuous Education — regular training, not just annual checkboxes\n4. Psychological Safety — employees must feel safe reporting mistakes without blame\n5. Recognition — reward secure behaviors, celebrate good security choices\n\nPractical Steps to Build the Culture:\n• Run quarterly phishing simulations with immediate feedback (not punishment)\n• Include security in new employee onboarding from day one\n• Share real breach stories — people remember stories, not statistics\n• Establish a security champion network — one per department\n• Measure culture through metrics: report rates, training completion, repeat phishing clicks\n\nMaturity Journey:\nLevel 1 — Compliance mindset (doing security because we have to)\nLevel 2 — Awareness (understanding why security matters)\nLevel 3 — Ownership (each employee takes personal responsibility)\nLevel 4 — Culture (security is embedded in organizational DNA)",
+    bodyAr: "ثقافة الأمن أولاً تعني أن الأمن ليس فكرة لاحقة — بل هو جزء من طريقة تفكير مؤسستك وتواصلها وقراراتها كل يوم.",
+    category: "awareness", tags: ["Culture", "Leadership", "Training", "Organization"], tagsAr: ["الثقافة", "القيادة", "التدريب", "المؤسسة"],
+    audience: "management", framework: "", language: "both", isFeatured: true, readTime: "8", duration: "",
+  },
+
+  // ── Practical / Behavioral Awareness Series (15 items) ──────────────────────
+  {
+    titleEn: "How Phishing Attacks Trick Users",
+    titleAr: "كيف تخدع هجمات التصيّد المستخدمين",
+    descEn: "A step-by-step breakdown of how a phishing attack is crafted and executed — from the attacker's perspective — and what breaks the chain.",
+    descAr: "تفصيل خطوة بخطوة لكيفية صياغة هجوم تصيّد احتيالي وتنفيذه من منظور المهاجم وما يكسر السلسلة.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "Understanding how a phishing attack is constructed helps you recognize them before they succeed.\n\nPhishing Attack Lifecycle:\n1. Target Selection — attacker identifies target organization and key individuals\n2. Reconnaissance — social media, LinkedIn, company website scraped for details\n3. Pretext Creation — crafting a believable scenario (invoice, HR notice, IT alert)\n4. Infrastructure Setup — domain registration, spoofed email setup, fake login page\n5. Delivery — email sent, often timed around busy periods (Monday mornings, year-end)\n6. Exploitation — target clicks the link or opens the attachment\n7. Data Harvesting — credentials captured, malware installed, or further access gained\n\nWhat Breaks the Chain:\n• Suspicious sender verification (check the full email address, not just display name)\n• Not clicking links — going directly to the site instead\n• MFA — even if credentials are captured, MFA prevents account access\n• Reporting the email — others in the organization get warned\n• Email filtering — many phishing emails blocked before they reach the inbox",
+    bodyAr: "فهم كيفية بناء هجوم التصيّد الاحتيالي يساعدك على التعرف عليه قبل أن ينجح.",
+    category: "phishing", tags: ["Phishing", "Attack Lifecycle", "Prevention"], tagsAr: ["التصيّد", "دورة الهجوم", "الوقاية"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "Real Examples of Social Engineering Attacks",
+    titleAr: "أمثلة حقيقية على هجمات الهندسة الاجتماعية",
+    descEn: "Case studies of real social engineering incidents — what happened, how it was discovered, and what could have prevented it.",
+    descAr: "دراسات حالة لحوادث هندسة اجتماعية حقيقية — ما حدث، كيف اكتُشف، وما كان يمكن أن يمنعه.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "Learning from real incidents is far more impactful than theoretical training. These case studies illustrate the diversity and sophistication of social engineering attacks.\n\nCase Study 1 — CEO Fraud:\nAn attacker posed as the CEO of a manufacturing company and sent an email to the CFO requesting an urgent wire transfer of SAR 2.3M for a confidential acquisition. The CFO, under pressure, authorized the transfer without following the dual-approval process. The money was unrecoverable.\nLesson: No urgent financial request should bypass the approval process — regardless of who appears to be asking.\n\nCase Study 2 — IT Vishing Attack:\nA bank employee received a call from someone claiming to be from the IT helpdesk. The caller said they detected suspicious activity on the employee's account and needed to verify their credentials to fix it. The employee provided their username and password.\nLesson: IT will never ask for your password over the phone.\n\nCase Study 3 — USB Drop Attack:\nInfected USB drives branded with a company's logo were left in the parking lot. Three employees picked them up and plugged them into work computers 'to find out who they belonged to' — each one installed malware.\nLesson: Never plug in an unknown USB device.",
+    bodyAr: "التعلم من الحوادث الحقيقية أكثر تأثيرًا بكثير من التدريب النظري.",
+    category: "social engineering", tags: ["Case Studies", "Real Attacks", "Behavioral Security"], tagsAr: ["دراسات الحالة", "هجمات حقيقية", "الأمن السلوكي"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "8", duration: "",
+  },
+  {
+    titleEn: "How to Create Strong and Secure Passwords",
+    titleAr: "كيف تنشئ كلمات مرور قوية وآمنة",
+    descEn: "A practical guide to creating passwords that are genuinely hard to crack — and easy enough to manage with the right tools.",
+    descAr: "دليل عملي لإنشاء كلمات مرور يصعب اختراقها فعلاً ويسهل إدارتها بالأدوات الصحيحة.",
+    contentType: "guide", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "A strong password is your first line of defense. But 'strong' means something specific — and most common advice is outdated.\n\nWhat Makes a Password Strong:\n• Length — aim for 16+ characters; length beats complexity\n• Randomness — avoid dictionary words, names, or predictable patterns\n• Uniqueness — never reuse passwords across different accounts\n• No personal information — no birthdays, pet names, or phone numbers\n\nCreating Strong Passwords:\nMethod 1 — Passphrase: Combine 4-5 random words: 'coffee-umbrella-satellite-river-42' — long, memorable, strong\nMethod 2 — Password Manager: Use a tool like 1Password, Bitwarden, or LastPass to generate and store unique random passwords for every account\nMethod 3 — Random string: Use a password generator for high-security accounts: 'X#kP9mQ!vL2@nT7'\n\nPassword Manager Benefits:\n• Remembers all passwords — you only need one master password\n• Generates truly random unique passwords for every site\n• Flags compromised passwords from known breach lists\n• Fills forms automatically — no more retyping\n\nAvoid These Common Mistakes:\n• Adding '1!' to the end of a weak password\n• Replacing letters with numbers (p@ssw0rd is not secure)\n• Using the same password with minor variations",
+    bodyAr: "كلمة المرور القوية هي خط دفاعك الأول.",
+    category: "password security", tags: ["Passwords", "Password Manager", "Best Practices"], tagsAr: ["كلمات المرور", "مدير كلمات المرور", "أفضل الممارسات"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "Why Password Reuse Is Dangerous",
+    titleAr: "لماذا إعادة استخدام كلمة المرور خطيرة",
+    descEn: "Using the same password across multiple accounts means one breach compromises everything. Here's how credential stuffing attacks work.",
+    descAr: "استخدام كلمة المرور نفسها عبر حسابات متعددة يعني أن اختراقًا واحدًا يعرض كل شيء للخطر. تعرف كيف تعمل هجمات حشو بيانات الاعتماد.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "Billions of username and password combinations are available on the dark web from past breaches. Attackers use these lists in automated 'credential stuffing' attacks — trying the same credentials across thousands of websites automatically.\n\nHow Credential Stuffing Works:\n1. Attacker purchases a list of leaked credentials (e.g., from a 2022 LinkedIn breach)\n2. Automated tool tries those credentials against banking, email, corporate, and SaaS sites\n3. When a match is found, the attacker gains access to that account\n4. Process runs 24/7 across thousands of accounts simultaneously\n\nThe Reuse Risk in Numbers:\n• 81% of hacking-related breaches use stolen or weak passwords\n• 65% of people admit to reusing passwords across multiple accounts\n• A single set of credentials can compromise 10-20 accounts if reused\n\nThe Solution:\n1. Use a unique password for every account — no exceptions\n2. Use a password manager so you don't have to remember them all\n3. Enable MFA on every account — especially email and work accounts\n4. Check if your email has been in a breach at haveibeenpwned.com\n5. Change passwords immediately for any account flagged in a breach",
+    bodyAr: "مليارات من مجموعات اسم المستخدم وكلمة المرور متاحة على الشبكة المظلمة من الخروقات السابقة.",
+    category: "password security", tags: ["Password Reuse", "Credential Stuffing", "Security Risk"], tagsAr: ["إعادة استخدام المرور", "حشو بيانات الاعتماد", "مخاطر الأمن"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "How MFA Protects Your Accounts",
+    titleAr: "كيف تحمي المصادقة متعددة العوامل حساباتك",
+    descEn: "A practical walkthrough of how MFA works in real scenarios — and why it remains one of the most effective account security controls available.",
+    descAr: "جولة عملية في كيفية عمل المصادقة متعددة العوامل في سيناريوهات حقيقية ولماذا تظل من أكثر ضوابط أمان الحساب فعالية.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "Multi-Factor Authentication (MFA) works by requiring you to prove your identity using something beyond just a password. Even if an attacker steals your password, they still cannot access your account without the second factor.\n\nHow It Works in Practice:\n1. You enter your username and password\n2. The system sends a verification request (code, push notification, or prompt)\n3. You approve using your registered device or authenticator app\n4. Access is granted only when both factors are verified\n\nReal Scenario — MFA Saves an Account:\nAn employee's password was stolen in a phishing attack. The attacker tried to log in from an unfamiliar device in a different country. The MFA prompt appeared on the employee's phone — they rejected it and immediately changed their password. No breach occurred.\n\nMFA Types (Strongest to Weakest):\n1. Hardware security keys (FIDO2/WebAuthn) — most secure\n2. Authenticator apps (TOTP) — recommended for most users\n3. Push notifications — convenient, but vulnerable to MFA fatigue attacks\n4. Email codes — acceptable but not ideal\n5. SMS codes — weakest MFA; better than nothing but susceptible to SIM swapping\n\nMFA Fatigue Attacks:\nAttackers repeatedly send MFA push requests hoping the user will approve one out of frustration. Solution: Use number-matching MFA, and never approve a request you didn't initiate.",
+    bodyAr: "تعمل المصادقة متعددة العوامل بمطالبتك بإثبات هويتك باستخدام شيء يتجاوز مجرد كلمة المرور.",
+    category: "mfa", tags: ["MFA", "Account Security", "Authentication"], tagsAr: ["المصادقة الثنائية", "أمان الحساب", "التحقق"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "How Attackers Bypass Weak Security Controls",
+    titleAr: "كيف يتحايل المهاجمون على ضوابط الأمن الضعيفة",
+    descEn: "Weak controls give a false sense of security. Learn the common bypass techniques attackers use and what makes controls genuinely effective.",
+    descAr: "الضوابط الضعيفة تعطي شعورًا زائفًا بالأمان. تعلم تقنيات التحايل الشائعة التي يستخدمها المهاجمون وما يجعل الضوابط فعالة حقًا.",
+    contentType: "article", sourceType: "internal", url: "", img: "compliance-nca.png",
+    bodyEn: "Security controls are only as effective as their implementation. Attackers actively look for gaps between what organizations think they have and what they actually have.\n\nCommon Control Bypass Techniques:\n\nAntivirus Bypass:\n• Packing and obfuscating malware to avoid signature detection\n• Using legitimate tools (Living off the Land) instead of malware\n• File types not scanned by AV (certain image or document formats)\n\nFirewall Bypass:\n• Using allowed ports (80, 443) for command-and-control communications\n• DNS tunneling — exfiltrating data through DNS queries\n• Exploiting misconfigured firewall rules\n\nMFA Bypass:\n• MFA fatigue — repeated push notifications until user approves\n• SIM swapping to intercept SMS codes\n• Phishing the MFA token in real-time (AiTM attacks)\n• Exploiting account recovery processes\n\nWhat Makes Controls Effective:\n1. Defense in depth — multiple overlapping controls\n2. Regular testing — penetration testing and red team exercises\n3. Monitoring and alerting — detecting bypass attempts quickly\n4. User awareness — the human element behind every control",
+    bodyAr: "الضوابط الأمنية فعالة بقدر تطبيقها. يبحث المهاجمون بنشاط عن الفجوات بين ما تعتقد المؤسسات أنها تمتلكه وما تمتلكه فعلاً.",
+    category: "awareness", tags: ["Security Controls", "Bypass", "Technical"], tagsAr: ["ضوابط الأمن", "التحايل", "تقني"],
+    audience: "technical", framework: "", language: "both", isFeatured: false, readTime: "7", duration: "",
+  },
+  {
+    titleEn: "How to Recognize Fake Login Pages",
+    titleAr: "كيف تتعرف على صفحات تسجيل الدخول المزيفة",
+    descEn: "Fake login pages look almost identical to real ones. This guide shows you how to spot the differences before entering your credentials.",
+    descAr: "صفحات تسجيل الدخول المزيفة تبدو مطابقة تقريبًا للحقيقية. يريك هذا الدليل كيفية اكتشاف الاختلافات قبل إدخال بيانات اعتمادك.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "Fake login pages — also known as phishing pages — are designed to capture your username and password by mimicking legitimate websites with high accuracy.\n\nHow They're Created:\n• Attackers copy the HTML/CSS of a real login page\n• Host it on a lookalike domain or a compromised website\n• Send phishing emails with links to the fake page\n• Capture submitted credentials in real-time\n\nHow to Spot a Fake Login Page:\n\n1. Check the URL carefully:\n• Look at the full URL in the address bar (not just the display name)\n• Legitimate sites: accounts.google.com / login.microsoftonline.com\n• Fake: accounts.google-security-alert.com / microsoft-login.secure-verify.net\n\n2. Look for the padlock (HTTPS):\n• Real sites use HTTPS — but so do many phishing sites\n• HTTPS alone does NOT mean the site is safe — always check the domain\n\n3. Unexpected redirects:\n• If you clicked a link and ended up at a login page you didn't expect, be suspicious\n\n4. Minor visual differences:\n• Different fonts, slightly off colors, low-resolution logos\n• Missing elements from the real page\n\nIf You're Unsure:\n• Close the tab and navigate to the website by typing the URL directly\n• Use a password manager — it won't autofill on a domain it doesn't recognize",
+    bodyAr: "صفحات تسجيل الدخول المزيفة مصممة لالتقاط اسم المستخدم وكلمة المرور عن طريق محاكاة المواقع الشرعية بدقة عالية.",
+    category: "phishing", tags: ["Phishing Pages", "URL Safety", "Credential Protection"], tagsAr: ["صفحات التصيّد", "أمان الروابط", "حماية بيانات الاعتماد"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "What Happens When You Click a Malicious Link",
+    titleAr: "ماذا يحدث عندما تنقر على رابط خبيث",
+    descEn: "The 60 seconds after clicking a malicious link can compromise your device, your credentials, and your organization. Here's what happens in real time.",
+    descAr: "60 ثانية بعد النقر على رابط خبيث يمكن أن تعرض جهازك وبيانات اعتمادك ومؤسستك للخطر. إليك ما يحدث في الوقت الفعلي.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "One click is all it takes. Here's a real-time breakdown of what can happen after clicking a malicious link.\n\nScenario 1 — Credential Harvesting:\n1. Click → redirected to fake login page\n2. Enter credentials → captured instantly by attacker server\n3. Redirected to real site → you think login was successful\n4. Attacker uses credentials within minutes to access your accounts\n\nScenario 2 — Drive-by Download:\n1. Click → page exploits browser vulnerability automatically\n2. Malware downloaded and installed silently\n3. Malware runs in background — keylogger, ransomware, or backdoor\n4. Organization network potentially compromised through your device\n\nScenario 3 — Malware via Attachment:\n1. Click → prompted to download or open a document\n2. Document asks you to enable macros 'to view content'\n3. Enabling macros executes malicious code\n4. Malware installed, attacker now has persistent access\n\nIf You've Clicked:\n1. Disconnect from the network immediately (unplug ethernet, disable Wi-Fi)\n2. Do NOT power off — this can destroy forensic evidence\n3. Report to IT security immediately\n4. Change passwords for any accounts accessed on the device\n5. Let IT run a full forensic scan before using the device again",
+    bodyAr: "نقرة واحدة هي كل ما يلزم. فيما يلي تفصيل في الوقت الفعلي لما يمكن أن يحدث بعد النقر على رابط خبيث.",
+    category: "phishing", tags: ["Malware", "Drive-by Download", "Incident"], tagsAr: ["برمجيات خبيثة", "تنزيل تلقائي", "حادثة"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "How Email Spoofing Works",
+    titleAr: "كيف يعمل انتحال هوية البريد الإلكتروني",
+    descEn: "Attackers can make emails appear to come from anyone — including your CEO or your bank. Learn how spoofing works and how to detect it.",
+    descAr: "يمكن للمهاجمين إظهار الرسائل على أنها صادرة من أي شخص — بما في ذلك رئيسك التنفيذي أو بنكك. تعرف كيف يعمل الانتحال وكيف تكشفه.",
+    contentType: "article", sourceType: "internal", url: "", img: "video-thumb-2.png",
+    bodyEn: "Email spoofing occurs when an attacker forges the sender information in an email to make it appear to come from a legitimate source.\n\nHow Email Spoofing Works:\nEmail was designed without strong authentication. The 'From' field in an email is like the return address on a paper envelope — anyone can write anything there. Spoofing exploits this by:\n• Setting the display name to look legitimate ('CEO Name')\n• Setting the 'From' address to a lookalike domain\n• In advanced attacks, actually forging the exact domain using misconfigured mail servers\n\nTypes of Spoofing:\n1. Display name spoofing — 'CEO Name <attacker@gmail.com>' — easiest, most common\n2. Domain spoofing — using similar domain: c0mpany.com vs company.com\n3. Exact domain spoofing — only possible if DMARC is not properly configured\n\nEmail Authentication Standards:\n• SPF (Sender Policy Framework) — lists authorized sending mail servers\n• DKIM (DomainKeys Identified Mail) — cryptographic signature on emails\n• DMARC — policy enforcement layer that uses SPF and DKIM results\n\nOrganizations with a properly configured DMARC policy (reject mode) prevent their domains from being spoofed. Check your domain at dmarcian.com or mxtoolbox.com.",
+    bodyAr: "يحدث انتحال البريد الإلكتروني عندما يزور المهاجم معلومات المرسل في رسالة بريد إلكتروني لتبدو أنها صادرة من مصدر شرعي.",
+    category: "phishing", tags: ["Email Spoofing", "DMARC", "Technical"], tagsAr: ["انتحال البريد", "DMARC", "تقني"],
+    audience: "technical", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "How to Identify Suspicious Attachments",
+    titleAr: "كيف تحدد المرفقات المشبوهة",
+    descEn: "Malicious attachments remain a primary malware delivery vector. Learn which file types are highest risk and how to evaluate any attachment safely.",
+    descAr: "تظل المرفقات الخبيثة وسيلة أساسية لتسليم البرمجيات الخبيثة. تعلم أنواع الملفات الأكثر خطورة وكيفية تقييم أي مرفق بأمان.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-1.png",
+    bodyEn: "Malicious email attachments are responsible for a significant portion of malware infections. Attackers use trusted file formats to bypass suspicion.\n\nHighest Risk File Types:\n1. Office documents (.doc, .xls, .ppt) — can contain malicious macros\n2. Executable files (.exe, .bat, .cmd) — directly run malware\n3. Archive files (.zip, .rar, .7z) — often used to bypass AV scanning\n4. PDF files — can contain embedded links or scripts\n5. Script files (.js, .vbs, .ps1) — executed by the system directly\n\nAttacker Tricks with Attachments:\n• Double extensions: 'invoice.pdf.exe' — shows as 'invoice.pdf' if extensions hidden\n• Macros: Office files prompting 'Enable Content' or 'Enable Macros'\n• Password-protected zips: bypass email scanning, password included in the email body\n• Fake invoice or HR documents: high open rates due to relevance\n\nSafe Attachment Evaluation Checklist:\n□ Were you expecting this attachment from this sender?\n□ Does the sender's email address match their identity?\n□ Is the request urgent and out of the ordinary?\n□ Does the file type match what was expected?\n□ If Office file, does it ask you to enable macros?\n\nIf uncertain, don't open — send the email to your security team for analysis.",
+    bodyAr: "تتسبب مرفقات البريد الإلكتروني الخبيثة في جزء كبير من إصابات البرمجيات الخبيثة.",
+    category: "phishing", tags: ["Attachments", "Malware", "Email Security"], tagsAr: ["المرفقات", "برمجيات خبيثة", "أمن البريد"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "The Risk of Sharing Sensitive Information Online",
+    titleAr: "مخاطر مشاركة المعلومات الحساسة عبر الإنترنت",
+    descEn: "OSINT (Open Source Intelligence) allows attackers to build a detailed profile of you and your organization using only public information. Here's what's at risk.",
+    descAr: "تسمح المعلومات مفتوحة المصدر للمهاجمين ببناء ملف تعريفي مفصل عنك وعن مؤسستك باستخدام المعلومات العامة فقط. إليك ما هو في خطر.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "Every post on social media, every photo shared, every conference bio, every LinkedIn update gives attackers raw material to craft targeted attacks.\n\nWhat Attackers Collect:\n• Your name, role, department, and organization\n• Your colleagues' names and roles\n• Organizational structure and reporting lines\n• Technology used (often visible in job postings)\n• Physical office location details\n• Employee travel patterns from conference check-ins\n• Emotional signals (frustration posts, complaints)\n\nHow It's Used:\n1. Spear phishing — highly personalized attacks using specific details\n2. Pretexting — 'I met you at [conference you attended]' to build trust\n3. Business Email Compromise — impersonating executives using org chart info\n4. Physical security bypass — tailgating using known employee names\n\nWhat to Control:\n• Review your LinkedIn privacy settings\n• Avoid posting organizational technology details publicly\n• Don't share office badge or access card photos\n• Be mindful of what appears in the background of photos\n• Review what appears when you Google yourself\n\nOSINT is not about preventing all public sharing — it is about being intentional and aware of what information you expose.",
+    bodyAr: "كل منشور على وسائل التواصل الاجتماعي، وكل صورة مشاركة، يمنح المهاجمين مادة خام لصياغة هجمات مستهدفة.",
+    category: "social engineering", tags: ["OSINT", "Social Media", "Information Security"], tagsAr: ["المعلومات المفتوحة", "التواصل الاجتماعي", "أمن المعلومات"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "How Attackers Use Urgency to Manipulate Users",
+    titleAr: "كيف يستخدم المهاجمون الاستعجال للتلاعب بالمستخدمين",
+    descEn: "Urgency is the most commonly used manipulation technique in cyberattacks. Learn why it works and how to override your instinct to act immediately.",
+    descAr: "الاستعجال هو أكثر تقنيات التلاعب استخدامًا في الهجمات الإلكترونية. تعلم لماذا يعمل وكيف تتجاوز غريزتك للتصرف فورًا.",
+    contentType: "article", sourceType: "internal", url: "", img: "article-2.png",
+    bodyEn: "Urgency is a manipulation superweapon because it short-circuits rational thinking. When we feel time pressure, we act before we think — exactly what attackers want.\n\nWhy Urgency Works:\n• Activates the brain's fight-or-flight response\n• Reduces critical thinking and skepticism\n• Creates fear of consequences (account locked, fine applied, job at risk)\n• Prevents the target from seeking verification\n\nUrgency in Different Attack Types:\n\nPhishing Emails:\n• 'Your account will be permanently deleted in 2 hours'\n• 'Action required: Verify your payment details immediately'\n• 'Critical security alert: Unusual login detected'\n\nVishing (Voice Phishing):\n• 'This is your bank — there's suspicious activity, I need to verify now'\n• 'IT security here — your computer is being hacked, I need remote access'\n\nCEO Fraud:\n• 'I'm in a meeting, I need this transfer done in the next 30 minutes'\n• 'This is confidential — process this and don't tell anyone'\n\nThe Urgency Override Protocol:\n1. Stop — when you feel urgency pressure, pause deliberately\n2. Verify — call the person using a known number, not one provided in the message\n3. Check — consult a colleague or your security team if uncertain\n4. Never let time pressure override your verification process",
+    bodyAr: "الاستعجال سلاح تلاعب خارق لأنه يوقف التفكير النقدي. عندما نشعر بضغط الوقت، نتصرف قبل أن نفكر.",
+    category: "social engineering", tags: ["Urgency", "Manipulation", "Psychological Tactics"], tagsAr: ["الاستعجال", "التلاعب", "التكتيكات النفسية"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "How to Secure Your Personal Devices",
+    titleAr: "كيف تؤمّن أجهزتك الشخصية",
+    descEn: "Personal devices connected to corporate networks or email are a significant risk vector. A practical guide to hardening your phone, laptop, and tablet.",
+    descAr: "الأجهزة الشخصية المتصلة بشبكات الشركات أو البريد الإلكتروني تمثل ناقلًا خطيرًا للمخاطر. دليل عملي لتأمين هاتفك وجهازك المحمول والجهاز اللوحي.",
+    contentType: "guide", sourceType: "internal", url: "", img: "poster-device.png",
+    bodyEn: "Personal devices — smartphones, home laptops, and tablets — are increasingly used for work. They often lack the security controls of corporate devices and can become entry points for attackers.\n\nEssential Device Security Checklist:\n\nFor Smartphones:\n□ Enable full-disk encryption (enabled by default on modern iOS and Android)\n□ Use a strong PIN (6+ digits) or biometric unlock\n□ Keep iOS/Android updated — enable automatic updates\n□ Install apps only from official app stores\n□ Review app permissions — revoke camera, location, and contacts from apps that don't need them\n□ Enable remote wipe in case of loss or theft\n□ Don't root or jailbreak your device\n\nFor Laptops/Computers:\n□ Use a strong account password and screen lock timeout (5 minutes or less)\n□ Enable BitLocker (Windows) or FileVault (Mac) full-disk encryption\n□ Keep operating system and applications updated\n□ Install reputable antivirus/endpoint protection\n□ Use a VPN when on public or shared networks\n□ Enable firewall\n□ Don't use administrator accounts for daily activities\n\nFor All Devices:\n□ Enable MFA on all accounts accessed from the device\n□ Don't share devices with others for work activities\n□ Avoid using work accounts on shared or public computers",
+    bodyAr: "الأجهزة الشخصية — الهواتف الذكية وأجهزة الكمبيوتر المحمولة المنزلية والأجهزة اللوحية — تُستخدم بشكل متزايد للعمل.",
+    category: "awareness", tags: ["Device Security", "Endpoint", "BYOD"], tagsAr: ["أمان الأجهزة", "نقطة النهاية", "الأجهزة الشخصية"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "6", duration: "",
+  },
+  {
+    titleEn: "Common Mistakes in Password Management",
+    titleAr: "الأخطاء الشائعة في إدارة كلمات المرور",
+    descEn: "Despite years of security advice, password mistakes remain extremely common. Here are the top errors people make and how to correct them.",
+    descAr: "على الرغم من سنوات من النصائح الأمنية، تظل أخطاء كلمات المرور شائعة للغاية. إليك أكثر الأخطاء التي يرتكبها الناس وكيفية تصحيحها.",
+    contentType: "article", sourceType: "internal", url: "", img: "poster-password.png",
+    bodyEn: "Password hygiene is one of the most basic but most frequently neglected aspects of personal security.\n\nMistake 1 — Using Predictable Patterns:\n• 'Company@2024', 'Password1!', 'Summer2023'\n• Adding years or special characters at the end of a dictionary word\n• These patterns are tested first by attackers\n\nMistake 2 — Reusing Passwords:\n• One password for everything means one breach compromises everything\n• 'I use the same password everywhere but it's complex' is not security\n\nMistake 3 — Writing Passwords Down Insecurely:\n• Sticky note on monitor, password list in a 'passwords.txt' file\n• Solution: Use a password manager — that's what it's for\n\nMistake 4 — Sharing Passwords:\n• Sharing with colleagues 'just temporarily'\n• Shared accounts create no accountability and increase exposure\n\nMistake 5 — Not Changing Compromised Passwords:\n• Ignoring 'your password was found in a breach' alerts\n• Waiting to change until 'something happens'\n\nMistake 6 — Security Questions with Real Answers:\n• 'What was your first pet's name?' is findable on social media\n• Use a password manager to store random fake answers for security questions\n\nThe Fix:\nA password manager + unique passwords + MFA on every account eliminates 90% of account security risk.",
+    bodyAr: "نظافة كلمات المرور هي أحد أكثر الجوانب أساسية والأكثر إهمالاً في الأمن الشخصي.",
+    category: "password security", tags: ["Password Mistakes", "Best Practices", "Security Hygiene"], tagsAr: ["أخطاء كلمات المرور", "أفضل الممارسات", "النظافة الأمنية"],
+    audience: "general", framework: "", language: "both", isFeatured: false, readTime: "5", duration: "",
+  },
+  {
+    titleEn: "How to Respond to a Suspected Cyber Attack",
+    titleAr: "كيف تستجيب لهجوم إلكتروني مشتبه به",
+    descEn: "What you do in the first minutes after discovering a cyber incident can significantly reduce its impact. Here's a practical first-responder guide.",
+    descAr: "ما تفعله في الدقائق الأولى بعد اكتشاف حادثة إلكترونية يمكن أن يقلل تأثيرها بشكل كبير. إليك دليل الاستجابة الأولى العملي.",
+    contentType: "guide", sourceType: "internal", url: "", img: "compliance-nca.png",
+    bodyEn: "The first response to a cyber incident is often the most important. Fast, appropriate action limits damage. Wrong actions — like shutting down systems or telling people — can destroy evidence or help the attacker.\n\nFirst 15 Minutes — Employee Actions:\n1. Don't panic — stay calm and act methodically\n2. Disconnect from the network — unplug ethernet cable, disable Wi-Fi (on your device ONLY, not the whole network)\n3. Don't power off — keep the device on to preserve forensic evidence\n4. Don't click anything else — stop interacting with the affected system\n5. Call your IT security team or report via the incident reporting channel immediately\n6. Document what you saw — note the time, what you clicked, what appeared\n\nThings NOT to Do:\n• Don't tell the attacker you've noticed by closing applications or deleting files\n• Don't restore from backup without IT guidance\n• Don't share on social media or external channels\n• Don't continue using the compromised device\n\nFor Security Teams:\n• Activate your Incident Response Plan\n• Identify the scope — is this isolated or spread?\n• Preserve logs before they are overwritten\n• Follow NCA-CSIRT reporting requirements if critical infrastructure is involved\n\nRemember:\nA good incident response doesn't mean a breach never happened — it means the impact was minimized through fast, coordinated action.",
+    bodyAr: "الاستجابة الأولى لحادثة إلكترونية هي الأكثر أهمية في أغلب الأحيان. الإجراء السريع والمناسب يحد من الضرر.",
+    category: "incident response", tags: ["Incident Response", "First Responder", "Breach"], tagsAr: ["الاستجابة للحوادث", "المستجيب الأول", "الاختراق"],
+    audience: "employees", framework: "", language: "both", isFeatured: false, readTime: "7", duration: "",
   },
 ];
 
@@ -243,14 +580,15 @@ async function seedHomepageVideos() {
 }
 
 async function seedHubContent() {
-  const existing = await db.select().from(hubContentTable);
-  if (existing.length > 0) return;
-  for (let i = 0; i < SEED_HUB_CONTENT.length; i++) {
-    await db.insert(hubContentTable).values({
-      ...SEED_HUB_CONTENT[i],
-      sortOrder: i,
-      isPublished: true,
-    });
+  const existing = await db.select({ titleEn: hubContentTable.titleEn }).from(hubContentTable);
+  const existingTitles = new Set(existing.map(r => r.titleEn));
+  const startIdx = existing.length;
+  let insertIdx = startIdx;
+  for (const item of SEED_HUB_CONTENT) {
+    if (!existingTitles.has(item.titleEn)) {
+      await db.insert(hubContentTable).values({ ...item, sortOrder: insertIdx, isPublished: true });
+      insertIdx++;
+    }
   }
 }
 
@@ -366,12 +704,13 @@ router.patch("/hub/admin/videos/:id/publish", requireAdmin, async (req, res) => 
 router.get("/hub/content", async (req, res) => {
   try {
     await seedHubContent();
-    const { type, category, search, audience, featured } = req.query as Record<string, string>;
+    const { type, category, search, audience, framework, featured } = req.query as Record<string, string>;
 
     const conditions = [eq(hubContentTable.isPublished, true)];
     if (type) conditions.push(eq(hubContentTable.contentType, type));
     if (category) conditions.push(eq(hubContentTable.category, category));
     if (audience) conditions.push(eq(hubContentTable.audience, audience));
+    if (framework) conditions.push(eq(hubContentTable.framework, framework));
     if (featured === "true") conditions.push(eq(hubContentTable.isFeatured, true));
     if (search) {
       conditions.push(

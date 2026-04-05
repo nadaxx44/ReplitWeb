@@ -18,6 +18,7 @@ export const hubContentTable = pgTable("hub_content", {
   tags: jsonb("tags").$type<string[]>().notNull().default([]),
   tagsAr: jsonb("tags_ar").$type<string[]>().notNull().default([]),
   audience: text("audience").notNull().default("general"),
+  framework: text("framework").notNull().default(""),
   language: text("language").notNull().default("both"),
   isFeatured: boolean("is_featured").notNull().default(false),
   isPublished: boolean("is_published").notNull().default(true),

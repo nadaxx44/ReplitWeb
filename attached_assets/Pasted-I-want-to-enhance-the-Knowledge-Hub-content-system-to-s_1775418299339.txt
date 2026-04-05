@@ -1,0 +1,112 @@
+I want to enhance the Knowledge Hub content system to support structured, scalable, and admin-managed cybersecurity awareness content.
+
+The system should support multiple awareness categories and content types, and allow me to manage everything from the admin panel.
+
+1) Content Structure
+
+The content system should support dynamic taxonomy managed from the admin panel, including:
+
+- Content Types:
+  article, video, pdf, guide, checklist, awareness post, link/resource
+
+- Cybersecurity Topics:
+  phishing, social engineering, password security, MFA, data protection, incident response, etc.
+
+- Frameworks:
+  NCA, SAMA, ISO 27001, PDPL, General Awareness
+
+- Audience:
+  general, employees, management, GRC, technical
+
+2) Admin Panel
+
+From the admin panel, I should be able to:
+- create/edit/delete content
+- create/edit/delete content types
+- create/edit/delete topics/frameworks/audience labels
+- assign structured metadata to each content item
+
+3) Knowledge Hub Filtering UX
+
+Improve filtering as follows:
+- Search bar
+- Content Type (chips/tabs)
+- Topic dropdown
+- Framework dropdown
+- Audience dropdown
+- Reset filters option
+
+Avoid duplicate filtering controls for the same field.
+
+4) Preload Awareness Content (Two Types)
+
+Please preload at least 30 content items divided into TWO categories:
+
+A) General Awareness (15 items)
+Focus: culture, awareness, high-level understanding
+
+Use titles like:
+1) Why Passwords Alone Are Not Enough
+2) The Hidden Risks of Phishing Emails
+3) How Social Engineering Really Works
+4) 10 Employee Mistakes That Cause Breaches
+5) Why Multi-Factor Authentication Matters
+6) The Risk of Public Wi-Fi
+7) How Attackers Exploit Human Behavior
+8) What Every Employee Should Know About Cybersecurity
+9) The Real Cost of a Cyber Attack
+10) How to Spot Suspicious Links
+11) Why Security Updates Matter
+12) How Data Leaks Happen Inside Organizations
+13) Why Cyber Awareness Is Everyone’s Responsibility
+14) The Most Common Cyber Threats Today
+15) How to Build a Security-First Culture
+
+B) Practical / Behavioral Awareness (15 items)
+Focus: real threats and user behavior
+
+Use titles like:
+
+1) How Phishing Attacks Trick Users
+2) Real Examples of Social Engineering Attacks
+3) How to Create Strong and Secure Passwords
+4) Why Password Reuse Is Dangerous
+5) How Multi-Factor Authentication Protects Your Accounts
+6) How Attackers Bypass Weak Security Controls
+7) How to Recognize Fake Login Pages
+8) What Happens When You Click a Malicious Link
+9) How Email Spoofing Works
+10) How to Identify Suspicious Attachments
+11) The Risk of Sharing Sensitive Information Online
+12) How Attackers Use Urgency to Manipulate Users
+13) How to Secure Your Personal Devices
+14) Common Mistakes in Password Management
+15) How to Respond to a Suspected Cyber Attack
+
+5) Content Format (IMPORTANT)
+
+Each content item must follow a consistent structure:
+
+- title (short and card-friendly)
+- short description (1–2 lines)
+- content type (default: article)
+- topic/category
+- framework (if applicable)
+- audience (if applicable)
+
+6) Data Handling
+
+- All content must be stored in the database (not hardcoded)
+- Content should appear automatically in the Knowledge Hub
+- Content should be editable from the admin panel
+- Existing content must be preserved or migrated
+
+7) Scalability
+
+The system must support:
+- YouTube links
+- PDF files
+- internal articles
+- guides and awareness resources
+
+If you see a better structure for taxonomy, filtering, or content modeling, feel free to suggest and improve before implementing.
