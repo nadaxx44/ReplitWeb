@@ -1,6 +1,52 @@
 const API_BASE = "/api/records";
 const API_ROOT = "/api";
 
+export interface AdminCourse {
+  id: number;
+  framework: string;
+  category: string;
+  nameEn: string;
+  nameAr: string;
+  fullNameEn: string;
+  fullNameAr: string;
+  shortDescEn: string;
+  shortDescAr: string;
+  descEn: string;
+  descAr: string;
+  learnEn: string[];
+  learnAr: string[];
+  duration: string;
+  level: string;
+  modules: { titleEn: string; titleAr: string; descEn: string; descAr: string }[];
+  isPopular: boolean;
+  isRecommended: boolean;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SurveyQuestion {
+  id: string;
+  type: "multiple_choice" | "text" | "rating";
+  text: string;
+  textAr?: string;
+  options?: string[];
+  required?: boolean;
+  scoreWeight?: number;
+}
+
+export interface AdminSurvey {
+  id: number;
+  title: string;
+  framework: string | null;
+  description: string | null;
+  questions: SurveyQuestion[];
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AnalyticsSummary {
   range: string;
   startDate: string;
@@ -184,4 +230,61 @@ export const api = {
       },
     );
   },
+
+  // ── Content: Courses ──────────────────────────────────────────────────────
+  getCourses: (framework?: string) => {
+    const url = framework
+      ? `${API_ROOT}/content/courses?framework=${framework}`
+      : `${API_ROOT}/content/courses`;
+    return fetch(url, { credentials: "include" }).then(r => r.json()) as Promise<AdminCourse[]>;
+  },
+
+  getAdminCourses: () =>
+    fetch(`${API_ROOT}/content/admin/courses`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourse[]>; }),
+
+  createCourse: (data: Omit<AdminCourse, "id" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/content/admin/courses`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminCourse>; }),
+
+  updateCourse: (id: number, data: Partial<AdminCourse>) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminCourse>; }),
+
+  deleteCourse: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  duplicateCourse: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/duplicate`, { method: "POST", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourse>; }),
+
+  // ── Content: Surveys ──────────────────────────────────────────────────────
+  getAdminSurveys: () =>
+    fetch(`${API_ROOT}/content/admin/surveys`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminSurvey[]>; }),
+
+  createSurvey: (data: Omit<AdminSurvey, "id" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/content/admin/surveys`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminSurvey>; }),
+
+  updateSurvey: (id: number, data: Partial<AdminSurvey>) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminSurvey>; }),
+
+  deleteSurvey: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 };

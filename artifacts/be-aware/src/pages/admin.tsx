@@ -9,12 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
+import { ContentSection } from "@/components/admin-content-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
-  Sparkles, CalendarDays, ArrowDown,
+  Sparkles, CalendarDays, ArrowDown, GraduationCap,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -995,7 +996,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"metrics" | "analytics">("metrics");
+  const [activeTab, setActiveTab] = useState<"metrics" | "analytics" | "content">("metrics");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1060,6 +1061,13 @@ export default function AdminPage() {
               >
                 <BarChart3 className="w-3.5 h-3.5" />
                 {isAr ? "التحليلات" : "Analytics"}
+              </button>
+              <button
+                onClick={() => setActiveTab("content")}
+                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "content" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                {isAr ? "المحتوى" : "Content"}
               </button>
             </div>
 
@@ -1153,6 +1161,31 @@ export default function AdminPage() {
                 onCustomFromChange={setCustomFrom}
                 onCustomToChange={setCustomTo}
               />
+            )}
+
+            {activeTab === "content" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة المحتوى التعليمي" : "Content Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة الدورات التدريبية والاستطلاعات" : "Manage courses and surveys"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <ContentSection isAr={isAr} />
+                </div>
+              </motion.div>
             )}
 
           </div>

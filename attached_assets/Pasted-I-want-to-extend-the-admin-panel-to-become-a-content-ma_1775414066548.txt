@@ -1,0 +1,82 @@
+I want to extend the admin panel to become a content management system for both courses and surveys.
+
+This should allow me to create, edit, and manage content easily without modifying code.
+
+Main requirements:
+
+1) Add a new section in the admin panel:
+- "Content Management" or "Courses & Surveys"
+
+2) Course Management
+
+Add the ability to:
+- Create new course
+- Edit existing course
+- Delete course
+
+Each course should include:
+- Framework (NCA, SDAIA, ISO, SAMA)
+- Category (e.g. ECC, DCC, ISO 27001, CSF, PDPL, etc.)
+- Course name
+- Short description
+- Learning outcomes (bullet points)
+- Duration
+- Level (Beginner / Intermediate / Advanced)
+- Optional tags (e.g. Popular, Recommended)
+
+UI:
+- Simple form to add/edit courses
+- Courses displayed as a list or table
+- Ability to quickly add new course cards without coding
+
+3) Survey / Assessment Management
+
+Add a section to:
+- Create new survey
+- Edit survey
+- Delete survey
+
+Each survey should include:
+- Title
+- Framework (e.g. NCA, SAMA, ISO)
+- Description
+- Questions (multiple questions)
+- Question type (multiple choice / text / rating)
+- Score logic (optional if exists)
+
+UI:
+- Form builder for questions
+- Ability to add/remove questions dynamically
+
+4) Data storage
+
+- Store courses and surveys in the database (not hardcoded)
+- Ensure they are dynamically rendered on the frontend
+
+5) Integration
+
+- Courses should automatically appear in the framework-based page (NCA, ISO, etc.)
+- Surveys should be linked to analytics tracking (start, complete, score)
+
+6) Design constraints
+
+- Do not redesign the admin panel completely
+- Add this as a new tab/section
+- Keep UI clean and simple
+
+7) Usability
+
+- Make adding a course or survey fast (minimal clicks)
+- Allow editing inline where possible
+- Show confirmation after saving
+
+8) Optional enhancements
+
+- Ability to duplicate a course or survey
+- Ability to enable/disable (publish/unpublish)
+- Basic search or filter inside admin
+
+After implementation, please explain:
+- how to add a course
+- how to add a survey
+- how the data flows to the frontend

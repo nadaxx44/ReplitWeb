@@ -1,0 +1,752 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Plus, Pencil, Trash2, Copy, X, Check, BookOpen,
+  ClipboardList, ChevronDown, ChevronUp, Star, Sparkles,
+  Eye, EyeOff, Search, GraduationCap,
+} from "lucide-react";
+
+const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
+const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.05 } } };
+
+const FRAMEWORKS = ["nca", "sdaia", "iso", "sama"] as const;
+const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+const FW_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+  nca:   { label: "NCA",   color: "text-blue-700",    bg: "bg-blue-50 border-blue-200" },
+  sdaia: { label: "SDAIA", color: "text-violet-700",  bg: "bg-violet-50 border-violet-200" },
+  iso:   { label: "ISO",   color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200" },
+  sama:  { label: "SAMA",  color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
+};
+const LEVEL_COLORS: Record<string, string> = {
+  Beginner:     "bg-green-50 text-green-700 border border-green-200",
+  Intermediate: "bg-amber-50 text-amber-700 border border-amber-200",
+  Advanced:     "bg-rose-50  text-rose-700  border border-rose-200",
+};
+const QType = ["multiple_choice", "text", "rating"] as const;
+const QTypeLabels: Record<string, string> = {
+  multiple_choice: "Multiple Choice",
+  text:            "Text",
+  rating:          "Rating",
+};
+
+// ── Course form defaults ──────────────────────────────────────────────────────
+function blankCourse(): Omit<AdminCourse, "id" | "createdAt" | "updatedAt"> {
+  return {
+    framework: "nca", category: "", nameEn: "", nameAr: "",
+    fullNameEn: "", fullNameAr: "", shortDescEn: "", shortDescAr: "",
+    descEn: "", descAr: "", learnEn: [], learnAr: [],
+    duration: "", level: "Intermediate",
+    modules: [], isPopular: false, isRecommended: false, isPublished: true, sortOrder: 0,
+  };
+}
+
+// ── Survey form defaults ──────────────────────────────────────────────────────
+function blankSurvey(): Omit<AdminSurvey, "id" | "createdAt" | "updatedAt"> {
+  return { title: "", framework: "", description: "", questions: [], isPublished: true };
+}
+
+function newQuestion(): SurveyQuestion {
+  return { id: crypto.randomUUID(), type: "multiple_choice", text: "", textAr: "", options: ["", ""], required: false };
+}
+
+// ── Main export ───────────────────────────────────────────────────────────────
+export function ContentSection({ isAr }: { isAr: boolean }) {
+  const [subTab, setSubTab] = useState<"courses" | "surveys">("courses");
+  const [courseFormOpen, setCourseFormOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<AdminCourse | null>(null);
+  const [surveyFormOpen, setSurveyFormOpen] = useState(false);
+  const [editingSurvey, setEditingSurvey] = useState<AdminSurvey | null>(null);
+  const [courseSearch, setCourseSearch] = useState("");
+
+  const lbl = {
+    courses: isAr ? "الدورات" : "Courses",
+    surveys: isAr ? "الاستطلاعات" : "Surveys",
+    newCourse: isAr ? "دورة جديدة" : "New Course",
+    newSurvey: isAr ? "استطلاع جديد" : "New Survey",
+    search: isAr ? "بحث..." : "Search...",
+    edit: isAr ? "تعديل" : "Edit",
+    del: isAr ? "حذف" : "Delete",
+    dup: isAr ? "نسخ" : "Duplicate",
+    pub: isAr ? "نشر" : "Publish",
+    unpub: isAr ? "إلغاء النشر" : "Unpublish",
+    empty: isAr ? "لا يوجد محتوى حتى الآن." : "No content yet.",
+    deleteConfirm: isAr ? "هل أنت متأكد من الحذف؟" : "Delete this item?",
+  };
+
+  function openNewCourse() { setEditingCourse(null); setCourseFormOpen(true); }
+  function openEditCourse(c: AdminCourse) { setEditingCourse(c); setCourseFormOpen(true); }
+  function openNewSurvey() { setEditingSurvey(null); setSurveyFormOpen(true); }
+  function openEditSurvey(s: AdminSurvey) { setEditingSurvey(s); setSurveyFormOpen(true); }
+
+  return (
+    <div className="space-y-6">
+      {/* Sub-tab switcher */}
+      <div className="flex gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+        {(["courses", "surveys"] as const).map(t => (
+          <button
+            key={t}
+            onClick={() => setSubTab(t)}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${subTab === t ? "bg-white text-[#0F4C81] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+          >
+            {t === "courses" ? <GraduationCap className="w-3.5 h-3.5" /> : <ClipboardList className="w-3.5 h-3.5" />}
+            {t === "courses" ? lbl.courses : lbl.surveys}
+          </button>
+        ))}
+      </div>
+
+      {subTab === "courses" && (
+        <CourseManager
+          isAr={isAr}
+          lbl={lbl}
+          search={courseSearch}
+          onSearchChange={setCourseSearch}
+          onNew={openNewCourse}
+          onEdit={openEditCourse}
+        />
+      )}
+
+      {subTab === "surveys" && (
+        <SurveyManager
+          isAr={isAr}
+          lbl={lbl}
+          onNew={openNewSurvey}
+          onEdit={openEditSurvey}
+        />
+      )}
+
+      {/* Course Form Panel */}
+      <AnimatePresence>
+        {courseFormOpen && (
+          <CourseFormPanel
+            isAr={isAr}
+            editing={editingCourse}
+            onClose={() => setCourseFormOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Survey Form Panel */}
+      <AnimatePresence>
+        {surveyFormOpen && (
+          <SurveyFormPanel
+            isAr={isAr}
+            editing={editingSurvey}
+            onClose={() => setSurveyFormOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ── Course Manager ────────────────────────────────────────────────────────────
+function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
+  isAr: boolean;
+  lbl: Record<string, string>;
+  search: string;
+  onSearchChange: (v: string) => void;
+  onNew: () => void;
+  onEdit: (c: AdminCourse) => void;
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { data: courses = [], isLoading } = useQuery({ queryKey: ["admin-courses"], queryFn: api.getAdminCourses });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: number) => api.deleteCourse(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); qc.invalidateQueries({ queryKey: ["courses"] }); toast({ title: isAr ? "تم الحذف" : "Deleted" }); },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const dupMut = useMutation({
+    mutationFn: (id: number) => api.duplicateCourse(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); toast({ title: isAr ? "تم النسخ" : "Duplicated" }); },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const toggleMut = useMutation({
+    mutationFn: ({ id, val }: { id: number; val: boolean }) => api.updateCourse(id, { isPublished: val }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); qc.invalidateQueries({ queryKey: ["courses"] }); },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const filtered = courses.filter(c =>
+    !search || [c.nameEn, c.nameAr, c.fullNameEn, c.category, c.framework].some(v => v.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <Input
+            value={search}
+            onChange={e => onSearchChange(e.target.value)}
+            placeholder={lbl.search}
+            className="ps-9 h-9 text-sm rounded-xl border-slate-200"
+          />
+        </div>
+        <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1.5" onClick={onNew}>
+          <Plus className="w-4 h-4" /> {lbl.newCourse}
+        </Button>
+      </div>
+
+      {/* Table */}
+      {isLoading ? (
+        <div className="space-y-2">{[0,1,2].map(i => <div key={i} className="h-12 rounded-xl bg-slate-100 animate-pulse" />)}</div>
+      ) : filtered.length === 0 ? (
+        <p className="text-slate-400 text-sm text-center py-8">{lbl.empty}</p>
+      ) : (
+        <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
+          {filtered.map(c => {
+            const fw = FW_LABELS[c.framework] ?? { label: c.framework, color: "text-slate-600", bg: "bg-slate-50 border-slate-200" };
+            return (
+              <motion.div key={c.id} variants={fadeUp}>
+                <Card className={`border ${c.isPublished ? "border-slate-100" : "border-dashed border-slate-300 opacity-70"} shadow-none hover:shadow-sm transition-all`}>
+                  <CardContent className="px-4 py-3 flex items-center gap-3 flex-wrap">
+                    {/* Framework badge */}
+                    <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${fw.bg} ${fw.color}`}>{fw.label}</span>
+                    {/* Category */}
+                    <span className="font-bold text-sm text-slate-800 shrink-0">{c.nameEn}</span>
+                    {/* Full name */}
+                    <span className="text-xs text-slate-500 flex-1 min-w-0 truncate">{c.fullNameEn}</span>
+                    {/* Level */}
+                    <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${LEVEL_COLORS[c.level] ?? ""}`}>{c.level}</span>
+                    {/* Badges */}
+                    {c.isPopular && <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                    {c.isRecommended && <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+                    {/* Published toggle */}
+                    <button
+                      onClick={() => toggleMut.mutate({ id: c.id, val: !c.isPublished })}
+                      className={`shrink-0 p-1 rounded-lg transition-colors ${c.isPublished ? "text-green-600 bg-green-50 hover:bg-green-100" : "text-slate-400 bg-slate-100 hover:bg-slate-200"}`}
+                      title={c.isPublished ? lbl.unpub : lbl.pub}
+                    >
+                      {c.isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                    </button>
+                    {/* Actions */}
+                    <button onClick={() => onEdit(c)} className="shrink-0 p-1 rounded-lg text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors" title={lbl.edit}><Pencil className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => dupMut.mutate(c.id)} className="shrink-0 p-1 rounded-lg text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition-colors" title={lbl.dup}><Copy className="w-3.5 h-3.5" /></button>
+                    <button
+                      onClick={() => { if (window.confirm(lbl.deleteConfirm)) deleteMut.mutate(c.id); }}
+                      className="shrink-0 p-1 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                      title={lbl.del}
+                    ><Trash2 className="w-3.5 h-3.5" /></button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      )}
+      <p className="text-xs text-slate-400 text-end">{filtered.length} {isAr ? "دورة" : "courses"}</p>
+    </div>
+  );
+}
+
+// ── Survey Manager ────────────────────────────────────────────────────────────
+function SurveyManager({ isAr, lbl, onNew, onEdit }: {
+  isAr: boolean;
+  lbl: Record<string, string>;
+  onNew: () => void;
+  onEdit: (s: AdminSurvey) => void;
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { data: surveys = [], isLoading } = useQuery({ queryKey: ["admin-surveys"], queryFn: api.getAdminSurveys });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: number) => api.deleteSurvey(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-surveys"] }); toast({ title: isAr ? "تم الحذف" : "Deleted" }); },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const toggleMut = useMutation({
+    mutationFn: ({ id, val }: { id: number; val: boolean }) => api.updateSurvey(id, { isPublished: val }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-surveys"] }),
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">{isAr ? "إدارة الاستطلاعات المخصصة" : "Manage custom assessment surveys"}</p>
+        <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1.5" onClick={onNew}>
+          <Plus className="w-4 h-4" /> {lbl.newSurvey}
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2">{[0,1].map(i => <div key={i} className="h-14 rounded-xl bg-slate-100 animate-pulse" />)}</div>
+      ) : surveys.length === 0 ? (
+        <div className="text-center py-12 text-slate-400">
+          <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">{lbl.empty}</p>
+        </div>
+      ) : (
+        <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
+          {surveys.map(s => (
+            <motion.div key={s.id} variants={fadeUp}>
+              <Card className={`border ${s.isPublished ? "border-slate-100" : "border-dashed border-slate-300 opacity-70"} shadow-none hover:shadow-sm transition-all`}>
+                <CardContent className="px-4 py-3 flex items-center gap-3 flex-wrap">
+                  <span className="font-semibold text-sm text-slate-800 flex-1 min-w-0">{s.title}</span>
+                  {s.framework && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-600 border-slate-200">{s.framework.toUpperCase()}</span>}
+                  <span className="text-xs text-slate-400">{s.questions.length} {isAr ? "أسئلة" : "questions"}</span>
+                  <button
+                    onClick={() => toggleMut.mutate({ id: s.id, val: !s.isPublished })}
+                    className={`shrink-0 p-1 rounded-lg transition-colors ${s.isPublished ? "text-green-600 bg-green-50" : "text-slate-400 bg-slate-100"}`}
+                  >
+                    {s.isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  </button>
+                  <button onClick={() => onEdit(s)} className="p-1 rounded-lg text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
+                  <button
+                    onClick={() => { if (window.confirm(lbl.deleteConfirm)) deleteMut.mutate(s.id); }}
+                    className="p-1 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  ><Trash2 className="w-3.5 h-3.5" /></button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+// ── Course Form Panel ─────────────────────────────────────────────────────────
+function CourseFormPanel({ isAr, editing, onClose }: {
+  isAr: boolean;
+  editing: AdminCourse | null;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const isEdit = !!editing;
+
+  const [form, setForm] = useState<Omit<AdminCourse, "id" | "createdAt" | "updatedAt">>(() => {
+    if (editing) {
+      const { id: _id, createdAt: _ca, updatedAt: _ua, ...rest } = editing;
+      return rest;
+    }
+    return blankCourse();
+  });
+
+  // learnEn / learnAr stored as textarea strings internally
+  const [learnEnText, setLearnEnText] = useState(() => (editing?.learnEn ?? []).join("\n"));
+  const [learnArText, setLearnArText] = useState(() => (editing?.learnAr ?? []).join("\n"));
+
+  const set = <K extends keyof typeof form>(key: K, val: typeof form[K]) =>
+    setForm(f => ({ ...f, [key]: val }));
+
+  // Module helpers
+  const addModule = () => set("modules", [...form.modules, { titleEn: "", titleAr: "", descEn: "", descAr: "" }]);
+  const removeModule = (i: number) => set("modules", form.modules.filter((_, j) => j !== i));
+  const setModule = (i: number, k: keyof typeof form.modules[0], v: string) =>
+    set("modules", form.modules.map((m, j) => j === i ? { ...m, [k]: v } : m));
+
+  const saveMut = useMutation({
+    mutationFn: () => {
+      const payload = {
+        ...form,
+        learnEn: learnEnText.split("\n").map(s => s.trim()).filter(Boolean),
+        learnAr: learnArText.split("\n").map(s => s.trim()).filter(Boolean),
+      };
+      return isEdit
+        ? api.updateCourse(editing!.id, payload)
+        : api.createCourse(payload);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-courses"] });
+      qc.invalidateQueries({ queryKey: ["courses"] });
+      toast({ title: isAr ? (isEdit ? "تم التحديث" : "تم الإنشاء") : (isEdit ? "Course updated" : "Course created") });
+      onClose();
+    },
+    onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
+  });
+
+  const lbl = {
+    title: isAr ? (isEdit ? "تعديل الدورة" : "دورة جديدة") : (isEdit ? "Edit Course" : "New Course"),
+    save: isAr ? "حفظ" : "Save",
+    cancel: isAr ? "إلغاء" : "Cancel",
+    framework: isAr ? "الإطار" : "Framework",
+    category: isAr ? "الاختصار (مثل: ECC)" : "Category (e.g. ECC)",
+    level: isAr ? "المستوى" : "Level",
+    duration: isAr ? "المدة (مثل: 3 hours)" : "Duration (e.g. 3 hours)",
+    nameEn: isAr ? "الاسم بالإنجليزية" : "Name (EN)",
+    nameAr: isAr ? "الاسم بالعربية" : "Name (AR)",
+    fullNameEn: isAr ? "الاسم الكامل بالإنجليزية" : "Full Name (EN)",
+    fullNameAr: isAr ? "الاسم الكامل بالعربية" : "Full Name (AR)",
+    shortDescEn: isAr ? "وصف قصير بالإنجليزية" : "Short Description (EN)",
+    shortDescAr: isAr ? "وصف قصير بالعربية" : "Short Description (AR)",
+    descEn: isAr ? "وصف كامل بالإنجليزية" : "Full Description (EN)",
+    descAr: isAr ? "وصف كامل بالعربية" : "Full Description (AR)",
+    learnEn: isAr ? "مخرجات التعلم بالإنجليزية (سطر لكل عنصر)" : "Learning Outcomes EN (one per line)",
+    learnAr: isAr ? "مخرجات التعلم بالعربية (سطر لكل عنصر)" : "Learning Outcomes AR (one per line)",
+    modules: isAr ? "المحاور" : "Modules",
+    addModule: isAr ? "+ إضافة محور" : "+ Add Module",
+    modTitleEn: isAr ? "عنوان المحور (EN)" : "Module Title (EN)",
+    modTitleAr: isAr ? "عنوان المحور (AR)" : "Module Title (AR)",
+    modDescEn: isAr ? "وصف المحور (EN)" : "Module Desc (EN)",
+    modDescAr: isAr ? "وصف المحور (AR)" : "Module Desc (AR)",
+    popular: isAr ? "الأكثر طلباً" : "Popular",
+    recommended: isAr ? "موصى به" : "Recommended",
+    published: isAr ? "منشور" : "Published",
+  };
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        onClick={onClose}
+      />
+      <motion.div
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-2xl overflow-y-auto flex flex-col"
+        initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#0F4C81]" />
+            <span className="font-bold text-slate-800">{lbl.title}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" className="rounded-xl text-xs" onClick={onClose}>{lbl.cancel}</Button>
+            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+              <Check className="w-3.5 h-3.5" /> {lbl.save}
+            </Button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-6 flex-1">
+          {/* Meta row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.framework}</label>
+              <select
+                value={form.framework}
+                onChange={e => set("framework", e.target.value)}
+                className="w-full text-sm border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-[#0F4C81]"
+              >
+                {FRAMEWORKS.map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.category}</label>
+              <Input value={form.category} onChange={e => set("category", e.target.value)} className="h-8 text-sm rounded-lg border-slate-200" placeholder="ECC" />
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.level}</label>
+              <select
+                value={form.level}
+                onChange={e => set("level", e.target.value)}
+                className="w-full text-sm border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-[#0F4C81]"
+              >
+                {LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.duration}</label>
+              <Input value={form.duration} onChange={e => set("duration", e.target.value)} className="h-8 text-sm rounded-lg border-slate-200" placeholder="3 hours" />
+            </div>
+          </div>
+
+          {/* Toggles */}
+          <div className="flex flex-wrap gap-4">
+            {([["isPopular", lbl.popular], ["isRecommended", lbl.recommended], ["isPublished", lbl.published]] as const).map(([key, label]) => (
+              <label key={key} className="flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={form[key] as boolean}
+                  onChange={e => set(key, e.target.checked)}
+                  className="w-4 h-4 rounded accent-[#0F4C81]"
+                />
+                <span className="text-sm text-slate-700">{label}</span>
+              </label>
+            ))}
+          </div>
+
+          {/* EN / AR two-column fields */}
+          {([
+            ["nameEn",      "nameAr",      lbl.nameEn,      lbl.nameAr,      "input",    ""],
+            ["fullNameEn",  "fullNameAr",  lbl.fullNameEn,  lbl.fullNameAr,  "input",    ""],
+            ["shortDescEn", "shortDescAr", lbl.shortDescEn, lbl.shortDescAr, "textarea", "2"],
+            ["descEn",      "descAr",      lbl.descEn,      lbl.descAr,      "textarea", "4"],
+          ] as const).map(([enKey, arKey, enLabel, arLabel, type, rows]) => (
+            <div key={enKey} className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{enLabel}</label>
+                {type === "input" ? (
+                  <Input value={form[enKey]} onChange={e => set(enKey, e.target.value)} className="h-8 text-sm rounded-lg border-slate-200" />
+                ) : (
+                  <textarea value={form[enKey]} onChange={e => set(enKey, e.target.value)} rows={Number(rows)} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none" />
+                )}
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{arLabel}</label>
+                {type === "input" ? (
+                  <Input value={form[arKey]} onChange={e => set(arKey, e.target.value)} className="h-8 text-sm rounded-lg border-slate-200 text-right" dir="rtl" />
+                ) : (
+                  <textarea value={form[arKey]} onChange={e => set(arKey, e.target.value)} rows={Number(rows)} dir="rtl" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right" />
+                )}
+              </div>
+            </div>
+          ))}
+
+          {/* Learning outcomes */}
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.learnEn}</label>
+              <textarea
+                value={learnEnText}
+                onChange={e => setLearnEnText(e.target.value)}
+                rows={5}
+                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none"
+                placeholder="One outcome per line"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.learnAr}</label>
+              <textarea
+                value={learnArText}
+                onChange={e => setLearnArText(e.target.value)}
+                rows={5}
+                dir="rtl"
+                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right"
+                placeholder="نتيجة تعلم واحدة في كل سطر"
+              />
+            </div>
+          </div>
+
+          {/* Modules */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{lbl.modules} ({form.modules.length})</label>
+              <Button size="sm" variant="outline" className="rounded-lg text-xs h-7 border-dashed" onClick={addModule}>{lbl.addModule}</Button>
+            </div>
+            <div className="space-y-2">
+              {form.modules.map((mod, i) => (
+                <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">{isAr ? `محور ${i + 1}` : `Module ${i + 1}`}</span>
+                    <button onClick={() => removeModule(i)} className="text-slate-400 hover:text-red-500 transition-colors"><X className="w-3.5 h-3.5" /></button>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    <Input value={mod.titleEn} onChange={e => setModule(i, "titleEn", e.target.value)} placeholder={lbl.modTitleEn} className="h-7 text-xs rounded-lg border-slate-200" />
+                    <Input value={mod.titleAr} onChange={e => setModule(i, "titleAr", e.target.value)} placeholder={lbl.modTitleAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
+                    <Input value={mod.descEn} onChange={e => setModule(i, "descEn", e.target.value)} placeholder={lbl.modDescEn} className="h-7 text-xs rounded-lg border-slate-200" />
+                    <Input value={mod.descAr} onChange={e => setModule(i, "descAr", e.target.value)} placeholder={lbl.modDescAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </>
+  );
+}
+
+// ── Survey Form Panel ─────────────────────────────────────────────────────────
+function SurveyFormPanel({ isAr, editing, onClose }: {
+  isAr: boolean;
+  editing: AdminSurvey | null;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const isEdit = !!editing;
+
+  const [form, setForm] = useState<Omit<AdminSurvey, "id" | "createdAt" | "updatedAt">>(() => {
+    if (editing) {
+      const { id: _id, createdAt: _ca, updatedAt: _ua, ...rest } = editing;
+      return rest;
+    }
+    return blankSurvey();
+  });
+
+  const set = <K extends keyof typeof form>(key: K, val: typeof form[K]) =>
+    setForm(f => ({ ...f, [key]: val }));
+
+  // Question helpers
+  const addQuestion = () => set("questions", [...form.questions, newQuestion()]);
+  const removeQuestion = (id: string) => set("questions", form.questions.filter(q => q.id !== id));
+  const setQuestion = (id: string, update: Partial<SurveyQuestion>) =>
+    set("questions", form.questions.map(q => q.id === id ? { ...q, ...update } : q));
+  const addOption = (id: string) =>
+    setQuestion(id, { options: [...(form.questions.find(q => q.id === id)?.options ?? []), ""] });
+  const setOption = (qId: string, i: number, val: string) => {
+    const q = form.questions.find(q => q.id === qId);
+    if (!q) return;
+    const opts = [...(q.options ?? [])];
+    opts[i] = val;
+    setQuestion(qId, { options: opts });
+  };
+  const removeOption = (qId: string, i: number) => {
+    const q = form.questions.find(q => q.id === qId);
+    if (!q) return;
+    setQuestion(qId, { options: (q.options ?? []).filter((_, j) => j !== i) });
+  };
+
+  const saveMut = useMutation({
+    mutationFn: () => isEdit ? api.updateSurvey(editing!.id, form) : api.createSurvey(form),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-surveys"] });
+      toast({ title: isAr ? (isEdit ? "تم التحديث" : "تم الإنشاء") : (isEdit ? "Survey updated" : "Survey created") });
+      onClose();
+    },
+    onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
+  });
+
+  const lbl = {
+    title:       isAr ? (isEdit ? "تعديل الاستطلاع" : "استطلاع جديد") : (isEdit ? "Edit Survey" : "New Survey"),
+    save:        isAr ? "حفظ" : "Save",
+    cancel:      isAr ? "إلغاء" : "Cancel",
+    surveyTitle: isAr ? "عنوان الاستطلاع" : "Survey Title",
+    framework:   isAr ? "الإطار (اختياري)" : "Framework (optional)",
+    desc:        isAr ? "الوصف" : "Description",
+    published:   isAr ? "منشور" : "Published",
+    questions:   isAr ? "الأسئلة" : "Questions",
+    addQ:        isAr ? "+ إضافة سؤال" : "+ Add Question",
+    type:        isAr ? "النوع" : "Type",
+    textEn:      isAr ? "نص السؤال (EN)" : "Question Text (EN)",
+    textAr:      isAr ? "نص السؤال (AR)" : "Question Text (AR)",
+    required:    isAr ? "إلزامي" : "Required",
+    options:     isAr ? "الخيارات" : "Options",
+    addOpt:      isAr ? "+ خيار" : "+ Option",
+    removeQ:     isAr ? "حذف السؤال" : "Remove",
+  };
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        onClick={onClose}
+      />
+      <motion.div
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-white shadow-2xl overflow-y-auto flex flex-col"
+        initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-[#0F4C81]" />
+            <span className="font-bold text-slate-800">{lbl.title}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" className="rounded-xl text-xs" onClick={onClose}>{lbl.cancel}</Button>
+            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+              <Check className="w-3.5 h-3.5" /> {lbl.save}
+            </Button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-5 flex-1">
+          {/* Basic fields */}
+          <div className="space-y-3">
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.surveyTitle}</label>
+              <Input value={form.title} onChange={e => set("title", e.target.value)} className="text-sm rounded-lg border-slate-200" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.framework}</label>
+                <select
+                  value={form.framework ?? ""}
+                  onChange={e => set("framework", e.target.value || null)}
+                  className="w-full text-sm border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-[#0F4C81]"
+                >
+                  <option value="">{isAr ? "— لا يوجد —" : "— None —"}</option>
+                  {FRAMEWORKS.map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}
+                </select>
+              </div>
+              <div className="flex items-end pb-1">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={form.isPublished} onChange={e => set("isPublished", e.target.checked)} className="w-4 h-4 rounded accent-[#0F4C81]" />
+                  <span className="text-sm text-slate-700">{lbl.published}</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.desc}</label>
+              <textarea value={form.description ?? ""} onChange={e => set("description", e.target.value)} rows={2} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none" />
+            </div>
+          </div>
+
+          {/* Questions */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{lbl.questions} ({form.questions.length})</label>
+              <Button size="sm" variant="outline" className="rounded-lg text-xs h-7 border-dashed" onClick={addQuestion}>{lbl.addQ}</Button>
+            </div>
+
+            <div className="space-y-3">
+              {form.questions.map((q, qi) => (
+                <div key={q.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">{isAr ? `سؤال ${qi + 1}` : `Q${qi + 1}`}</span>
+                    <button onClick={() => removeQuestion(q.id)} className="text-slate-400 hover:text-red-500 transition-colors text-xs">{lbl.removeQ}</button>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="flex-1">
+                      <label className="text-[10px] font-semibold text-slate-400 block mb-1">{lbl.type}</label>
+                      <select
+                        value={q.type}
+                        onChange={e => setQuestion(q.id, { type: e.target.value as SurveyQuestion["type"] })}
+                        className="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-[#0F4C81]"
+                      >
+                        {QType.map(t => <option key={t} value={t}>{QTypeLabels[t]}</option>)}
+                      </select>
+                    </div>
+                    <div className="flex items-end pb-1">
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" checked={q.required ?? false} onChange={e => setQuestion(q.id, { required: e.target.checked })} className="w-3.5 h-3.5 rounded accent-[#0F4C81]" />
+                        <span className="text-xs text-slate-600">{lbl.required}</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-400 block mb-1">{lbl.textEn}</label>
+                      <textarea value={q.text} onChange={e => setQuestion(q.id, { text: e.target.value })} rows={2} className="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-[#0F4C81] resize-none" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-400 block mb-1">{lbl.textAr}</label>
+                      <textarea value={q.textAr ?? ""} onChange={e => setQuestion(q.id, { textAr: e.target.value })} rows={2} dir="rtl" className="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-[#0F4C81] resize-none text-right" />
+                    </div>
+                  </div>
+                  {q.type === "multiple_choice" && (
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-400 block mb-1">{lbl.options}</label>
+                      <div className="space-y-1.5">
+                        {(q.options ?? []).map((opt, oi) => (
+                          <div key={oi} className="flex gap-1.5">
+                            <Input value={opt} onChange={e => setOption(q.id, oi, e.target.value)} className="h-7 text-xs flex-1 rounded-lg border-slate-200" placeholder={`Option ${oi + 1}`} />
+                            <button onClick={() => removeOption(q.id, oi)} className="text-slate-400 hover:text-red-500 transition-colors"><X className="w-3.5 h-3.5" /></button>
+                          </div>
+                        ))}
+                        <button onClick={() => addOption(q.id)} className="text-xs text-[#0F4C81] hover:underline">{lbl.addOpt}</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {form.questions.length === 0 && (
+                <p className="text-xs text-slate-400 text-center py-4">{isAr ? "لا توجد أسئلة بعد. أضف سؤالاً." : "No questions yet. Click '+ Add Question'."}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </>
+  );
+}

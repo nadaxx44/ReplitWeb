@@ -6,3 +6,5 @@ export * from "./site-metrics";
 export * from "./metric-audit-log";
 export * from "./users";
 export * from "./analytics-events";
+export * from "./courses";
+export * from "./content-surveys";
