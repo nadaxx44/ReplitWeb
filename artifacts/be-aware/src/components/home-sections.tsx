@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { useAuth } from "@clerk/react";
 import { track } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,7 @@ import {
   Image as ImageIcon, Newspaper, Video, CheckCircle, CheckCircle2, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
   UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
-  Building2, User, Users, Map, Lock
+  Building2, User, Users, Map
 } from "lucide-react";
 
 const FRAMEWORK_LINKS: Record<string, string> = {
@@ -297,13 +296,11 @@ const SERVICE_COLORS = [
   { bg: "bg-emerald-50", border: "border-emerald-200",iconBg: "bg-emerald-100", icon: "text-emerald-600", accent: "bg-emerald-600", pill: "bg-emerald-50 border-emerald-200 text-emerald-700" },
 ];
 
-const REQUIRES_LOGIN = new Set([0, 1, 2, 4, 5, 7]);
 
 export function Services() {
   const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const [expanded, setExpanded] = useState<number | null>(null);
-  const { isSignedIn, isLoaded } = useAuth();
   const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const ar = language === "ar";
@@ -325,7 +322,6 @@ export function Services() {
     const IconComp = SERVICE_ICONS[idx];
     const colors = SERVICE_COLORS[idx];
     const isOpen = expanded === idx;
-    const needsLogin = isLoaded && !isSignedIn && REQUIRES_LOGIN.has(idx);
     const isPageCard = idx === 0 || idx === 1 || idx === 2;
 
     const handleClick = () => {
@@ -375,13 +371,6 @@ export function Services() {
             </p>
             <p className="text-xs text-muted-foreground">{s.short}</p>
           </div>
-
-          {needsLogin && (
-            <span className="hidden sm:flex shrink-0 items-center gap-1 text-[10px] font-bold tracking-wide text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
-              <Lock className="w-2.5 h-2.5" />
-              {ar ? "يتطلب تسجيل الدخول" : "Sign in"}
-            </span>
-          )}
 
           <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all
             ${isOpen ? `${colors.accent} text-white` : "bg-slate-100 text-slate-400 group-hover:bg-slate-200"}`}
