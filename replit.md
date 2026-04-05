@@ -123,12 +123,15 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 - `src/pages/book-a-session.tsx` — booking flow (saves bookings)
 - `src/pages/survey.tsx` — maturity survey (saves survey responses)
 - `src/pages/knowledge-hub.tsx` — Knowledge Hub (public, no login)
+- `src/pages/framework-awareness.tsx` — Cybersecurity Framework Awareness course catalog (NCA/SDAIA/ISO/SAMA, level filter, course detail modal, 11 courses total, fully bilingual)
 - `src/components/layout.tsx` — site layout with auth-aware Navbar and Footer
 - `public/images/` — cybersecurity images
 
 **Design**: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Roboto Condensed + Cairo/Tajawal fonts.
 
-**Services (7)**: Cybersecurity Consulting, vCISO, Penetration Testing, Awareness & Training, Assessments & Surveys, Visual Content, Framework Awareness — expandable cards.
+**Services (7)**: Cybersecurity Consulting (→/consulting), vCISO (→/vciso), Penetration Testing (→/vapt), Awareness & Training, Assessments & Surveys, Visual Content, Framework Awareness (→/frameworks) — idx 0,1,2,7 navigate to dedicated pages; others expand accordion.
+
+**Routes**: `/` home, `/consulting`, `/vciso`, `/vapt`, `/frameworks` (public); `/knowledge-hub` (public); `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap` (protected); `/admin` (admin-only); `/sign-in`, `/sign-up`.
 
 **About section**: Full company profile — Vision, Mission, Target Audience, Approach, Core Values (3 cards).
 

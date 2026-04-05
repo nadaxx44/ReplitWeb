@@ -21,6 +21,7 @@ import ConsultingPage from "@/pages/consulting";
 import VCISOPage from "@/pages/vciso";
 import VAPTPage from "@/pages/vapt";
 import AdminPage from "@/pages/admin";
+import FrameworkAwarenessPage from "@/pages/framework-awareness";
 
 const queryClient = new QueryClient();
 
@@ -96,6 +97,7 @@ function Router() {
       <Route path="/consulting" component={ConsultingPage} />
       <Route path="/vciso" component={VCISOPage} />
       <Route path="/vapt" component={VAPTPage} />
+      <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/admin">
         <ProtectedRoute><AdminPage /></ProtectedRoute>
       </Route>

@@ -322,13 +322,14 @@ export function Services() {
     const IconComp = SERVICE_ICONS[idx];
     const colors = SERVICE_COLORS[idx];
     const isOpen = expanded === idx;
-    const isPageCard = idx === 0 || idx === 1 || idx === 2;
+    const isPageCard = idx === 0 || idx === 1 || idx === 2 || idx === 7;
 
     const handleClick = () => {
       track("service_click", { service: s.title, serviceIdx: idx });
       if (idx === 0) setLocation("/consulting");
       else if (idx === 1) setLocation("/vciso");
       else if (idx === 2) setLocation("/vapt");
+      else if (idx === 7) setLocation("/frameworks");
       else setExpanded(isOpen ? null : idx);
     };
 
