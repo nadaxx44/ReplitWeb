@@ -3,7 +3,6 @@ import {
   Hero,
   Stats,
   Services,
-  UnifiedHub,
   About,
   RegulatoryReferences,
   SocialProof,
@@ -16,7 +15,6 @@ export default function Home() {
       <Hero />
       <Stats />
       <Services />
-      <UnifiedHub />
       <About />
       <RegulatoryReferences />
       <SocialProof />
