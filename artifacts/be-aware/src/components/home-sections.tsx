@@ -1015,6 +1015,135 @@ export function QuizSection() {
 // KnowledgeHub is now part of UnifiedHub
 export const KnowledgeHub = UnifiedHub;
 
+// ── Standalone Awareness Videos section ──────────────────────────────────────
+export function AwarenessVideos() {
+  const { t, language } = useLanguage();
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const videos = t.library.videos as {
+    title: string; duration: string; desc: string; tags: string[]; img: string; embed: string | null;
+  }[];
+  const openVideo = openIdx !== null ? videos[openIdx] : null;
+
+  return (
+    <section className="py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Section Header */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}
+          className="flex items-center gap-3 mb-10"
+        >
+          <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center bg-teal-500/10">
+            <Video className="w-5 h-5 text-teal-600" />
+          </div>
+          <h3 className="text-xl font-bold font-display text-foreground">
+            {language === "ar" ? "فيديوهات التوعية" : "Awareness Videos"}
+          </h3>
+          <div className="flex-1 h-px bg-border" />
+        </motion.div>
+
+        {/* Video Cards Grid */}
+        <motion.div
+          initial="hidden" whileInView="visible" viewport={{ once: true }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.07 } } }}
+          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {videos.map((item, i) => (
+            <motion.div key={i} variants={fadeUpVariant}>
+              <div
+                onClick={() => setOpenIdx(i)}
+                className="group cursor-pointer rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card"
+              >
+                <div className="h-44 overflow-hidden relative">
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/${item.img}`}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                      <Video className="w-5 h-5 text-teal-600 ms-0.5" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-2 end-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded font-mono">
+                    {item.duration}
+                  </div>
+                </div>
+                <div className="p-4 space-y-2">
+                  <div className="flex flex-wrap gap-1">
+                    {item.tags.slice(0, 1).map((tag, ti) => (
+                      <span key={ti} className="bg-teal-500/10 text-teal-600 text-xs font-bold px-2 py-0.5 rounded-full border border-teal-500/20">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="font-bold text-sm leading-tight group-hover:text-primary transition-colors">
+                    {item.title}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-500">
+                    {t.library.watchVideo} →
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Video Detail Dialog */}
+      <Dialog open={openIdx !== null} onOpenChange={(open) => !open && setOpenIdx(null)}>
+        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden max-h-[88vh] flex flex-col">
+          {openVideo && (
+            <>
+              <div className="h-52 relative shrink-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}images/${openVideo.img}`}
+                  alt={openVideo.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                <div className="absolute bottom-4 start-6 flex items-center gap-2 flex-wrap">
+                  {openVideo.tags.map((tag, ti) => (
+                    <span key={ti} className="bg-teal-500/10 text-teal-600 text-xs font-bold px-3 py-1 rounded-full border border-teal-500/20">
+                      {tag}
+                    </span>
+                  ))}
+                  <span className="bg-black/70 text-white text-xs font-mono px-2 py-1 rounded">
+                    {openVideo.duration}
+                  </span>
+                </div>
+              </div>
+              <ScrollArea className="flex-1">
+                <div className="p-8 space-y-5">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl md:text-2xl font-bold font-display leading-tight text-start">
+                      {openVideo.title}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="bg-muted/50 rounded-2xl p-6 text-center space-y-3">
+                    <div className="w-16 h-16 rounded-full bg-teal-500/10 flex items-center justify-center mx-auto">
+                      <Video className="w-8 h-8 text-teal-500" />
+                    </div>
+                    <p className="text-muted-foreground text-sm">{openVideo.desc}</p>
+                    <Button className="bg-primary text-white rounded-full px-8" disabled>
+                      {t.library.watchVideo} — {t.library.close}
+                    </Button>
+                  </div>
+                  <div className="pt-2">
+                    <Button variant="outline" onClick={() => setOpenIdx(null)} className="rounded-full">
+                      {t.library.close}
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
 
 export function About() {
   const { t } = useLanguage();
