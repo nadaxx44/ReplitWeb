@@ -14,8 +14,13 @@ import {
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
+  Sparkles, CalendarDays, ArrowDown,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  LineChart, Line, BarChart, Bar,
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+} from "recharts";
 
 const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
@@ -341,7 +346,7 @@ function AccessDenied() {
   );
 }
 
-function pctStr(n: number, d: number) {
+function pctStr(n: number, d: number): string {
   if (!d) return "—";
   return `${Math.round((n / d) * 100)}%`;
 }
@@ -363,265 +368,547 @@ function StatTile({
   );
 }
 
-function AnalyticsSection({ data, isLoading, isAr }: { data?: AnalyticsSummary; isLoading: boolean; isAr: boolean }) {
+function FunnelBar({
+  label, count, pctOfFirst, dropFromPrev, isAr,
+}: { label: string; count: number; pctOfFirst: number; dropFromPrev: number | null; isAr: boolean }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-xs">
+        <span className="text-slate-600 font-medium">{label}</span>
+        <span className="font-bold text-slate-800">
+          {count.toLocaleString()}{" "}
+          <span className="text-slate-400 font-normal">({pctOfFirst}%)</span>
+        </span>
+      </div>
+      <div className="h-5 bg-slate-100 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-[#0F4C81] rounded-full transition-all duration-500"
+          style={{ width: `${Math.max(pctOfFirst > 0 ? 4 : 0, pctOfFirst)}%` }}
+        />
+      </div>
+      {dropFromPrev !== null && dropFromPrev > 0 && (
+        <p className="text-[10px] text-rose-500 flex items-center gap-0.5">
+          <ArrowDown className="w-3 h-3" />
+          {dropFromPrev}% {isAr ? "تسرب" : "drop-off"}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface AnalyticsSectionProps {
+  data?: AnalyticsSummary;
+  isLoading: boolean;
+  isAr: boolean;
+  range: string;
+  onRangeChange: (r: string) => void;
+  customFrom: string;
+  customTo: string;
+  onCustomFromChange: (v: string) => void;
+  onCustomToChange: (v: string) => void;
+}
+
+function AnalyticsSection({
+  data, isLoading, isAr,
+  range, onRangeChange,
+  customFrom, customTo, onCustomFromChange, onCustomToChange,
+}: AnalyticsSectionProps) {
+
   const lbl = {
-    summaryToday: isAr ? "ملخص اليوم" : "Today's Summary",
-    todayEvents:  isAr ? "أحداث اليوم" : "Events Today",
-    sessions:     isAr ? "جلسات فريدة" : "Unique Sessions",
-    quizPerf:     isAr ? "أداء الاختبارات" : "Quiz Performance",
-    surveyPerf:   isAr ? "أداء الاستبيانات" : "Survey Performance",
-    bookingFunnel:isAr ? "قمع الحجوزات" : "Booking Funnel",
-    starts:       isAr ? "البدايات" : "Starts",
-    completions:  isAr ? "الاكتمالات" : "Completions",
-    completionRate:isAr ? "معدل الاكتمال" : "Completion Rate",
-    avgScore:     isAr ? "متوسط النتيجة" : "Avg Score",
-    submits:      isAr ? "الحجوزات المكتملة" : "Bookings Submitted",
-    conversion:   isAr ? "معدل التحويل" : "Conversion Rate",
-    pageViews:    isAr ? "مشاهدات الصفحات (آخر 30 يوماً)" : "Page Views (Last 30 Days)",
-    page:         isAr ? "الصفحة" : "Page",
-    views:        isAr ? "المشاهدات" : "Views",
-    unique:       isAr ? "جلسات فريدة" : "Unique Sessions",
-    topServices:  isAr ? "أكثر الخدمات نقراً" : "Top Services Clicked",
-    topCtas:      isAr ? "أكثر الأزرار نقراً" : "Top CTA Buttons",
-    clicks:       isAr ? "النقرات" : "Clicks",
-    recentActivity:isAr ? "النشاط الأخير (آخر 50)" : "Recent Activity (last 50)",
-    noData:       isAr
-      ? "لا توجد بيانات بعد — ستظهر الإحصاءات فور بدء المستخدمين في التصفح."
-      : "No data yet — stats will appear as soon as users start browsing.",
+    rangeToday:       isAr ? "اليوم"         : "Today",
+    range7d:          isAr ? "٧ أيام"         : "7 Days",
+    range30d:         isAr ? "٣٠ يوماً"       : "30 Days",
+    rangeCustom:      isAr ? "مخصص"           : "Custom",
+    from:             isAr ? "من"             : "From",
+    to:               isAr ? "إلى"            : "To",
+    highlights:       isAr ? "أبرز المؤشرات" : "Highlights",
+    summaryToday:     isAr ? "ملخص اليوم"    : "Today's Summary",
+    todayEvents:      isAr ? "أحداث اليوم"   : "Events Today",
+    sessions:         isAr ? "جلسات فريدة"   : "Unique Sessions",
+    dailyTrend:       isAr ? "النشاط اليومي" : "Daily Activity",
+    dailyNote:        isAr ? "الأحداث والجلسات الفريدة بحسب اليوم" : "Total events & unique sessions per day",
+    dailyLegend:      isAr ? "— أحداث   - - جلسات" : "— Events   - - Sessions",
+    funnelTitle:      isAr ? "مسار التحويل"  : "Conversion Funnels",
+    funnelMain:       isAr ? "مسار الحجز"    : "Booking Funnel",
+    funnelQuiz:       isAr ? "مسار الاختبار" : "Quiz Funnel",
+    funnelSurvey:     isAr ? "مسار الاستبيان" : "Survey Funnel",
+    funnelNote:       isAr ? "يُظهر نسبة الاستمرارية في كل خطوة" : "Shows the retention rate through each step",
+    pageViews:        isAr ? "أكثر الصفحات زيارة" : "Top Pages",
+    servicePerfTitle: isAr ? "أداء الخدمات"  : "Service Performance",
+    serviceNote:      isAr ? "معدل التحويل = الحجوزات ÷ النقرات على الخدمة" : "Rate = bookings ÷ service clicks",
+    quizPerf:         isAr ? "أداء الاختبارات"  : "Quiz Performance",
+    surveyPerf:       isAr ? "أداء الاستبيانات" : "Survey Performance",
+    starts:           isAr ? "البدايات"       : "Starts",
+    completions:      isAr ? "الإكمالات"      : "Completions",
+    rate:             isAr ? "معدل الإكمال"   : "Completion Rate",
+    avgScore:         isAr ? "متوسط النتيجة"  : "Avg Score",
+    topCtas:          isAr ? "أبرز أزرار الدعوة للتصرف" : "Top CTA Buttons",
+    recentActivity:   isAr ? "النشاط الأخير"  : "Recent Activity",
+    noData:           isAr ? "لم يتم تسجيل أي بيانات بعد. ستظهر الإحصاءات هنا تلقائياً عند بدء استخدام الموقع." : "No data recorded yet. Stats will appear here automatically as visitors use the site.",
+    noDataPeriod:     isAr ? "لا توجد بيانات في هذه الفترة" : "No data for this period",
+    grows:            isAr ? "يتراكم مع الوقت" : "Grows over time",
+    realData:         isAr ? "بيانات حقيقية"   : "Live data",
+    topService:       isAr ? "أفضل خدمة"        : "Top Service",
+    bookingConv:      isAr ? "تحويل الحجوزات"   : "Booking Conversion",
+    quizCompletion:   isAr ? "إكمال الاختبار"    : "Quiz Completion",
+    surveyCompletion: isAr ? "إكمال الاستبيان"   : "Survey Completion",
+    noTopSvc:         isAr ? "لا بيانات بعد"     : "No clicks yet",
+    clicks:           isAr ? "نقرات"             : "clicks",
+    bookings:         isAr ? "حجوزات"            : "bookings",
+    service:          isAr ? "الخدمة"            : "Service",
+    share:            isAr ? "الحصة"             : "Share",
+    views:            isAr ? "الزيارات"          : "Views",
   };
 
   if (isLoading) {
     return (
-      <div className="grid sm:grid-cols-3 gap-4">
-        {[0,1,2,3,4,5].map(i => <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse" />)}
+      <div className="space-y-4">
+        <div className="flex gap-2 flex-wrap">
+          {[0, 1, 2, 3].map(i => <div key={i} className="h-9 w-24 rounded-full bg-slate-100 animate-pulse" />)}
+        </div>
+        {[0, 1, 2, 3, 4].map(i => <div key={i} className="h-40 rounded-2xl bg-slate-100 animate-pulse" />)}
       </div>
     );
   }
 
-  const quiz    = data?.quiz;
-  const survey  = data?.survey;
-  const booking = data?.booking;
-  const today   = data?.today;
-  const hasAnyData = (data?.recentEvents?.length ?? 0) > 0 || (data?.pageViews?.length ?? 0) > 0;
+  const hasAnyData = data && (
+    data.today.total > 0 || data.pageViews.length > 0 ||
+    data.quiz.starts > 0 || data.survey.starts > 0 ||
+    data.booking.starts > 0 || data.topServices.length > 0
+  );
+
+  const RANGE_BTNS = [
+    { key: "today", label: lbl.rangeToday },
+    { key: "7d",    label: lbl.range7d },
+    { key: "30d",   label: lbl.range30d },
+  ] as const;
+
+  const funnel = data?.funnel;
+
+  const bookingSteps = funnel ? [
+    { label: isAr ? "مشاهدات الصفحة"   : "Page Views",       count: funnel.pageViews },
+    { label: isAr ? "نقرات على الخدمات" : "Service Clicks",   count: funnel.serviceClicks },
+    { label: isAr ? "بدء الحجز"          : "Booking Starts",  count: funnel.bookingStarts },
+    { label: isAr ? "إتمام الحجز"        : "Booking Submits", count: funnel.bookingSubmits },
+  ] : [];
+
+  const quizSteps = funnel ? [
+    { label: isAr ? "بدأوا الاختبار"  : "Quiz Starts",       count: funnel.quizStarts },
+    { label: isAr ? "أكملوا الاختبار" : "Quiz Completions",  count: funnel.quizCompletions },
+  ] : [];
+
+  const surveySteps = funnel ? [
+    { label: isAr ? "بدأوا الاستبيان"  : "Survey Starts",      count: funnel.surveyStarts },
+    { label: isAr ? "أكملوا الاستبيان" : "Survey Completions", count: funnel.surveyCompletions },
+  ] : [];
+
+  function buildFunnelBars(steps: { label: string; count: number }[]) {
+    if (!steps.length || steps[0].count === 0) return steps.map(s => ({ ...s, pctOfFirst: 0, dropFromPrev: null }));
+    return steps.map((step, i) => ({
+      ...step,
+      pctOfFirst: Math.round((step.count / steps[0].count) * 100),
+      dropFromPrev: i === 0 ? null : (steps[i - 1].count > 0
+        ? Math.round(((steps[i - 1].count - step.count) / steps[i - 1].count) * 100)
+        : null),
+    }));
+  }
+
+  const insights = data?.insights;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
 
-      {/* Summary tiles */}
-      <motion.div initial="hidden" animate="visible" variants={stagger}>
-        <motion.div variants={fadeUp} className="flex items-center gap-2 mb-4">
-          <BarChart3 className="w-4 h-4 text-primary" />
-          <h3 className="text-base font-bold text-foreground">{lbl.summaryToday}</h3>
-        </motion.div>
-        <motion.div variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <motion.div variants={fadeUp}>
-            <StatTile label={lbl.todayEvents} value={today?.total ?? 0} icon={Activity} colorCls="bg-blue-50 text-blue-600" />
-          </motion.div>
-          <motion.div variants={fadeUp}>
-            <StatTile label={lbl.sessions} value={today?.unique_sessions ?? 0} icon={Users} colorCls="bg-indigo-50 text-indigo-600" />
-          </motion.div>
-          <motion.div variants={fadeUp}>
-            <StatTile
-              label={lbl.completions + " (Quiz)"}
-              value={quiz?.completions ?? 0}
-              sub={`${lbl.starts}: ${quiz?.starts ?? 0} · ${lbl.completionRate}: ${pctStr(quiz?.completions ?? 0, quiz?.starts ?? 0)}`}
-              icon={Target}
-              colorCls="bg-green-50 text-green-600"
+      {/* ── Date Range Filter ── */}
+      <div className="flex flex-wrap gap-2 items-center">
+        {RANGE_BTNS.map(({ key, label }) => (
+          <button
+            key={key}
+            onClick={() => onRangeChange(key)}
+            className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all border ${
+              range === key
+                ? "bg-[#0F4C81] text-white border-[#0F4C81]"
+                : "bg-white text-slate-600 border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          onClick={() => onRangeChange("custom")}
+          className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all border flex items-center gap-1.5 ${
+            range === "custom"
+              ? "bg-[#0F4C81] text-white border-[#0F4C81]"
+              : "bg-white text-slate-600 border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
+          }`}
+        >
+          <CalendarDays className="w-3.5 h-3.5" />
+          {lbl.rangeCustom}
+        </button>
+        {range === "custom" && (
+          <div className="flex gap-2 items-center text-sm flex-wrap">
+            <span className="text-slate-400 text-xs">{lbl.from}</span>
+            <input
+              type="date"
+              value={customFrom}
+              onChange={e => onCustomFromChange(e.target.value)}
+              className="border border-slate-200 rounded-lg px-2 py-1 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#0F4C81]"
             />
-          </motion.div>
-          <motion.div variants={fadeUp}>
-            <StatTile
-              label={lbl.completions + " (Survey)"}
-              value={survey?.completions ?? 0}
-              sub={`${lbl.starts}: ${survey?.starts ?? 0} · ${lbl.completionRate}: ${pctStr(survey?.completions ?? 0, survey?.starts ?? 0)}`}
-              icon={ClipboardList}
-              colorCls="bg-amber-50 text-amber-600"
+            <span className="text-slate-400 text-xs">{lbl.to}</span>
+            <input
+              type="date"
+              value={customTo}
+              onChange={e => onCustomToChange(e.target.value)}
+              className="border border-slate-200 rounded-lg px-2 py-1 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#0F4C81]"
             />
-          </motion.div>
-          <motion.div variants={fadeUp}>
-            <StatTile
-              label={lbl.submits}
-              value={booking?.submits ?? 0}
-              sub={`${lbl.starts}: ${booking?.starts ?? 0} · ${lbl.conversion}: ${pctStr(booking?.submits ?? 0, booking?.starts ?? 0)}`}
-              icon={BookOpen}
-              colorCls="bg-purple-50 text-purple-600"
-            />
-          </motion.div>
-        </motion.div>
-      </motion.div>
-
-      {/* Quiz + Survey detail */}
-      <div className="grid sm:grid-cols-2 gap-5">
-        <Card className="border border-slate-100 shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <div className="w-7 h-7 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center">
-                <Target className="w-3.5 h-3.5 text-green-600" />
-              </div>
-              {lbl.quizPerf}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { k: lbl.starts,         v: quiz?.starts ?? 0 },
-                { k: lbl.completions,    v: quiz?.completions ?? 0 },
-                { k: lbl.completionRate, v: pctStr(quiz?.completions ?? 0, quiz?.starts ?? 0) },
-                { k: lbl.avgScore,       v: quiz?.avg_score != null ? `${quiz.avg_score}%` : "—" },
-              ].map(({ k, v }) => (
-                <div key={k} className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-lg font-bold text-foreground">{v}</p>
-                  <p className="text-[11px] text-muted-foreground">{k}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-100 shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <ClipboardList className="w-3.5 h-3.5 text-amber-600" />
-              </div>
-              {lbl.surveyPerf}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { k: lbl.starts,         v: survey?.starts ?? 0 },
-                { k: lbl.completions,    v: survey?.completions ?? 0 },
-                { k: lbl.completionRate, v: pctStr(survey?.completions ?? 0, survey?.starts ?? 0) },
-                { k: lbl.avgScore,       v: survey?.avg_pct != null ? `${survey.avg_pct}%` : "—" },
-              ].map(({ k, v }) => (
-                <div key={k} className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-lg font-bold text-foreground">{v}</p>
-                  <p className="text-[11px] text-muted-foreground">{k}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        )}
       </div>
 
-      {/* Page Views */}
-      {(data?.pageViews?.length ?? 0) > 0 && (
-        <Card className="border border-slate-100 shadow-sm">
+      {/* ── Insights Highlights ── */}
+      {insights && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm bg-gradient-to-r from-blue-50/60 to-indigo-50/40">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
-                <Eye className="w-3.5 h-3.5 text-blue-600" />
-              </div>
-              {lbl.pageViews}
+            <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-indigo-500" />
+              {lbl.highlights}
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-100">
-                  <th className="text-start py-2 text-xs font-semibold text-muted-foreground">{lbl.page}</th>
-                  <th className="text-end py-2 text-xs font-semibold text-muted-foreground">{lbl.views}</th>
-                  <th className="text-end py-2 text-xs font-semibold text-muted-foreground">{lbl.unique}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data?.pageViews.map(row => (
-                  <tr key={row.page} className="border-b border-slate-50 hover:bg-slate-50/50">
-                    <td className="py-2 font-mono text-xs text-slate-600">{row.page || "/"}</td>
-                    <td className="py-2 text-end font-semibold text-foreground">{row.total}</td>
-                    <td className="py-2 text-end text-muted-foreground">{row.unique_sessions}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-white rounded-xl p-3 border border-slate-100">
+                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide mb-1">{lbl.topService}</p>
+                <p className="text-sm font-bold text-slate-800 truncate">
+                  {insights.topService ?? lbl.noTopSvc}
+                </p>
+                {insights.topService && (
+                  <p className="text-[10px] text-slate-400 mt-0.5">{insights.topServiceClicks} {lbl.clicks}</p>
+                )}
+              </div>
+              <div className="bg-white rounded-xl p-3 border border-slate-100">
+                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide mb-1">{lbl.bookingConv}</p>
+                <p className="text-2xl font-black text-[#0F4C81]">{insights.bookingConversionRate}%</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">{lbl.grows}</p>
+              </div>
+              <div className="bg-white rounded-xl p-3 border border-slate-100">
+                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide mb-1">{lbl.quizCompletion}</p>
+                <p className="text-2xl font-black text-indigo-600">{insights.quizCompletionRate}%</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">{lbl.grows}</p>
+              </div>
+              <div className="bg-white rounded-xl p-3 border border-slate-100">
+                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide mb-1">{lbl.surveyCompletion}</p>
+                <p className="text-2xl font-black text-violet-600">{insights.surveyCompletionRate}%</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">{lbl.grows}</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Top Services + CTAs */}
-      {((data?.topServices?.length ?? 0) > 0 || (data?.topCtas?.length ?? 0) > 0) && (
-        <div className="grid sm:grid-cols-2 gap-5">
-          {(data?.topServices?.length ?? 0) > 0 && (
-            <Card className="border border-slate-100 shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <div className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-center">
-                    <TrendingUp className="w-3.5 h-3.5 text-violet-600" />
-                  </div>
-                  {lbl.topServices}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 space-y-2">
-                {data?.topServices.map((row, i) => (
-                  <div key={row.service} className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-muted-foreground/50 w-4 shrink-0">{i + 1}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="font-medium text-foreground truncate">{row.service}</span>
-                        <span className="font-bold text-violet-600 shrink-0 ms-2">{row.clicks}</span>
-                      </div>
-                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-violet-400/70 rounded-full transition-all"
-                          style={{ width: `${Math.min(100, (row.clicks / (data.topServices[0]?.clicks || 1)) * 100)}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          {(data?.topCtas?.length ?? 0) > 0 && (
-            <Card className="border border-slate-100 shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <div className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center">
-                    <Zap className="w-3.5 h-3.5 text-rose-500" />
-                  </div>
-                  {lbl.topCtas}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 space-y-2">
-                {data?.topCtas.map((row, i) => (
-                  <div key={row.label} className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-muted-foreground/50 w-4 shrink-0">{i + 1}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="font-medium text-foreground truncate">{row.label}</span>
-                        <span className="font-bold text-rose-500 shrink-0 ms-2">{row.clicks}</span>
-                      </div>
-                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-rose-400/60 rounded-full transition-all"
-                          style={{ width: `${Math.min(100, (row.clicks / (data.topCtas[0]?.clicks || 1)) * 100)}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
+      {/* ── Today's Summary Tiles ── */}
+      {data && (
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+            {lbl.summaryToday} · {lbl.realData}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <StatTile icon={Activity}   colorCls="bg-blue-50 text-blue-700"   label={lbl.todayEvents}  value={data.today.total} />
+            <StatTile icon={Eye}        colorCls="bg-indigo-50 text-indigo-700" label={lbl.sessions}    value={data.today.unique_sessions} />
+            <StatTile icon={Target}     colorCls="bg-amber-50 text-amber-700"  label={lbl.quizPerf}
+              value={data.quiz.completions}
+              sub={`${lbl.starts}: ${data.quiz.starts} · ${pctStr(data.quiz.completions, data.quiz.starts)}`} />
+            <StatTile icon={TrendingUp} colorCls="bg-violet-50 text-violet-700" label={lbl.surveyPerf}
+              value={data.survey.completions}
+              sub={`${lbl.starts}: ${data.survey.starts} · ${pctStr(data.survey.completions, data.survey.starts)}`} />
+            <StatTile icon={Zap}        colorCls="bg-green-50 text-green-700"  label={isAr ? "حجوزات مكتملة" : "Bookings"}
+              value={data.booking.submits}
+              sub={`${lbl.starts}: ${data.booking.starts} · ${pctStr(data.booking.submits, data.booking.starts)}`} />
+          </div>
         </div>
       )}
 
-      {/* Recent Activity */}
-      {(data?.recentEvents?.length ?? 0) > 0 && (
-        <Card className="border border-slate-100 shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
-                <Activity className="w-3.5 h-3.5 text-slate-600" />
-              </div>
-              {lbl.recentActivity}
-            </CardTitle>
+      {/* ── Daily Activity Trend ── */}
+      {data && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-700">{lbl.dailyTrend}</CardTitle>
+            <p className="text-[10px] text-slate-400">{lbl.dailyNote}</p>
           </CardHeader>
-          <CardContent className="pt-0">
-            <div className="space-y-0.5 max-h-72 overflow-y-auto">
-              {data?.recentEvents.map(ev => (
-                <div key={ev.id} className="flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-slate-50 group">
-                  <span className="shrink-0 text-[10px] font-bold bg-slate-100 group-hover:bg-white px-2 py-0.5 rounded-full text-slate-500 font-mono whitespace-nowrap">
-                    {ev.event_type}
-                  </span>
+          <CardContent>
+            {data.dailyTrend.length === 0 ? (
+              <div className="h-40 flex items-center justify-center text-xs text-slate-400">
+                {lbl.noDataPeriod}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={180}>
+                <LineChart data={data.dailyTrend} margin={{ top: 4, right: 8, bottom: 4, left: -20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={d => d.slice(5)} />
+                  <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }}
+                    formatter={(v: number, name: string) => [v, name === "total" ? (isAr ? "أحداث" : "Events") : (isAr ? "جلسات" : "Sessions")]}
+                    labelFormatter={l => `${isAr ? "التاريخ" : "Date"}: ${l}`}
+                  />
+                  <Line type="monotone" dataKey="total" stroke="#0F4C81" strokeWidth={2} dot={false} name="total" />
+                  <Line type="monotone" dataKey="unique_sessions" stroke="#6366f1" strokeWidth={1.5} dot={false} strokeDasharray="4 2" name="unique_sessions" />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+            <p className="text-[10px] text-slate-400 mt-1">{lbl.dailyLegend}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Conversion Funnels ── */}
+      {funnel && (
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{lbl.funnelTitle}</p>
+          <div className="grid md:grid-cols-3 gap-4">
+
+            {/* Booking Funnel */}
+            <Card className="rounded-2xl border-slate-100 shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold text-slate-700">{lbl.funnelMain}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {buildFunnelBars(bookingSteps).map(step => (
+                  <FunnelBar key={step.label} {...step} isAr={isAr} />
+                ))}
+                {funnel.pageViews === 0 && (
+                  <p className="text-[10px] text-slate-400 text-center">{lbl.noDataPeriod}</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Quiz Funnel */}
+            <Card className="rounded-2xl border-slate-100 shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold text-slate-700">{lbl.funnelQuiz}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {buildFunnelBars(quizSteps).map(step => (
+                  <FunnelBar key={step.label} {...step} isAr={isAr} />
+                ))}
+                {funnel.quizStarts === 0 && (
+                  <p className="text-[10px] text-slate-400 text-center">{lbl.noDataPeriod}</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Survey Funnel */}
+            <Card className="rounded-2xl border-slate-100 shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold text-slate-700">{lbl.funnelSurvey}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {buildFunnelBars(surveySteps).map(step => (
+                  <FunnelBar key={step.label} {...step} isAr={isAr} />
+                ))}
+                {funnel.surveyStarts === 0 && (
+                  <p className="text-[10px] text-slate-400 text-center">{lbl.noDataPeriod}</p>
+                )}
+                <p className="text-[10px] text-slate-400 mt-1">{lbl.funnelNote}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* ── Per-Service Breakdown ── */}
+      {data && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-700">{lbl.servicePerfTitle}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400">
+                    <th className="text-left py-1.5 font-medium">{lbl.service}</th>
+                    <th className="text-right py-1.5 font-medium">{lbl.clicks}</th>
+                    <th className="text-right py-1.5 font-medium">{lbl.bookings}</th>
+                    <th className="text-right py-1.5 font-medium">{lbl.rate}</th>
+                    <th className="text-right py-1.5 font-medium">{lbl.share}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.serviceBreakdown.map((svc, i) => {
+                    const totalClicks = data.serviceBreakdown.reduce((s, x) => s + x.clicks, 0);
+                    const shareVal = totalClicks ? Math.round((svc.clicks / totalClicks) * 100) : 0;
+                    const rateVal = svc.clicks ? Math.round((svc.bookings / svc.clicks) * 100) : 0;
+                    return (
+                      <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">
+                        <td className="py-2 text-slate-700 max-w-[180px] truncate font-medium">{svc.service}</td>
+                        <td className="py-2 text-right font-bold text-slate-800">{svc.clicks}</td>
+                        <td className="py-2 text-right text-slate-600">{svc.bookings}</td>
+                        <td className="py-2 text-right">
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            rateVal >= 50 ? "bg-green-50 text-green-700"
+                            : rateVal >= 20 ? "bg-amber-50 text-amber-700"
+                            : "bg-slate-50 text-slate-500"
+                          }`}>{rateVal}%</span>
+                        </td>
+                        <td className="py-2 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#0F4C81] rounded-full" style={{ width: `${shareVal}%` }} />
+                            </div>
+                            <span className="text-slate-400">{shareVal}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {data.serviceBreakdown.length === 0 && (
+                <p className="text-center text-xs text-slate-400 py-4">{lbl.noDataPeriod}</p>
+              )}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-2">{lbl.serviceNote}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Top Pages (Bar Chart) ── */}
+      {data && data.pageViews.length > 0 && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-700">{lbl.pageViews}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer
+              width="100%"
+              height={Math.min(Math.max(data.pageViews.slice(0, 8).length * 36, 120), 288)}
+            >
+              <BarChart
+                data={data.pageViews.slice(0, 8).map(p => ({ ...p, page: p.page === "/" ? (isAr ? "الرئيسية" : "Home") : p.page }))}
+                layout="vertical"
+                margin={{ top: 0, right: 12, bottom: 0, left: 72 }}
+              >
+                <XAxis type="number" tick={{ fontSize: 10, fill: "#94a3b8" }} allowDecimals={false} />
+                <YAxis type="category" dataKey="page" tick={{ fontSize: 10, fill: "#64748b" }} width={72} />
+                <Tooltip
+                  contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e2e8f0" }}
+                  formatter={(v: number) => [v, lbl.views]}
+                />
+                <Bar dataKey="total" fill="#0F4C81" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Quiz & Survey Performance ── */}
+      {data && (data.quiz.starts > 0 || data.survey.starts > 0) && (
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Card className="rounded-2xl border-slate-100 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold text-slate-700">{lbl.quizPerf}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <div className="bg-blue-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-[#0F4C81]">{data.quiz.starts}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.starts}</p>
+                </div>
+                <div className="bg-green-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-green-700">{data.quiz.completions}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.completions}</p>
+                </div>
+                <div className="bg-amber-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-amber-700">{pctStr(data.quiz.completions, data.quiz.starts)}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.rate}</p>
+                </div>
+                <div className="bg-indigo-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-indigo-700">
+                    {data.quiz.avg_score !== null ? `${data.quiz.avg_score}%` : "—"}
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.avgScore}</p>
+                </div>
+              </div>
+              {data.quiz.avg_score === null && data.quiz.completions === 0 && (
+                <p className="text-[10px] text-slate-400 mt-2 text-center">{lbl.grows}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-slate-100 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold text-slate-700">{lbl.surveyPerf}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <div className="bg-violet-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-violet-700">{data.survey.starts}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.starts}</p>
+                </div>
+                <div className="bg-green-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-green-700">{data.survey.completions}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.completions}</p>
+                </div>
+                <div className="bg-amber-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-amber-700">{pctStr(data.survey.completions, data.survey.starts)}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.rate}</p>
+                </div>
+                <div className="bg-indigo-50 rounded-xl p-3">
+                  <p className="text-2xl font-black text-indigo-700">
+                    {data.survey.avg_pct !== null ? `${data.survey.avg_pct}%` : "—"}
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{lbl.avgScore}</p>
+                </div>
+              </div>
+              {data.survey.avg_pct === null && data.survey.completions === 0 && (
+                <p className="text-[10px] text-slate-400 mt-2 text-center">{lbl.grows}</p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* ── Top CTAs ── */}
+      {data && data.topCtas.length > 0 && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-700">{lbl.topCtas}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {data.topCtas.map((cta, i) => {
+                const max = data.topCtas[0]?.clicks || 1;
+                return (
+                  <div key={i} className="flex items-center gap-3">
+                    <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-700 font-medium truncate">{cta.label}</span>
+                        <span className="font-bold text-slate-800 shrink-0 ml-2">{cta.clicks}</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-indigo-400 rounded-full" style={{ width: `${Math.round((cta.clicks / max) * 100)}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Recent Activity ── */}
+      {data && data.recentEvents.length > 0 && (
+        <Card className="rounded-2xl border-slate-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-700">{lbl.recentActivity}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+              {data.recentEvents.map(ev => (
+                <div key={ev.id} className="flex items-center gap-2 py-1 border-b border-slate-50 last:border-0">
+                  <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">{ev.event_type}</span>
                   <span className="flex-1 text-xs text-slate-400 truncate">{ev.page ?? "—"}</span>
                   <span className="shrink-0 text-[10px] text-slate-300">
                     {new Date(ev.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -633,7 +920,7 @@ function AnalyticsSection({ data, isLoading, isAr }: { data?: AnalyticsSummary; 
         </Card>
       )}
 
-      {/* Empty state */}
+      {/* ── Empty State ── */}
       {!hasAnyData && (
         <div className="flex flex-col items-center justify-center py-16 text-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center">
@@ -709,10 +996,13 @@ export default function AdminPage() {
   });
 
   const [activeTab, setActiveTab] = useState<"metrics" | "analytics">("metrics");
+  const [analyticsRange, setAnalyticsRange] = useState("30d");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
 
   const { data: analyticsData, isLoading: analyticsLoading } = useQuery({
-    queryKey: ["analytics-summary"],
-    queryFn: () => api.getAnalyticsSummary(),
+    queryKey: ["analytics-summary", analyticsRange, customFrom, customTo],
+    queryFn: () => api.getAnalyticsSummary(analyticsRange, customFrom || undefined, customTo || undefined),
     staleTime: 30_000,
     enabled: isAdmin && activeTab === "analytics",
   });
@@ -852,7 +1142,17 @@ export default function AdminPage() {
             </>)}
 
             {activeTab === "analytics" && (
-              <AnalyticsSection data={analyticsData} isLoading={analyticsLoading} isAr={isAr} />
+              <AnalyticsSection
+                data={analyticsData}
+                isLoading={analyticsLoading}
+                isAr={isAr}
+                range={analyticsRange}
+                onRangeChange={setAnalyticsRange}
+                customFrom={customFrom}
+                customTo={customTo}
+                onCustomFromChange={setCustomFrom}
+                onCustomToChange={setCustomTo}
+              />
             )}
 
           </div>

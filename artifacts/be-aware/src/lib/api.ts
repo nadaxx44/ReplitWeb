@@ -2,6 +2,9 @@ const API_BASE = "/api/records";
 const API_ROOT = "/api";
 
 export interface AnalyticsSummary {
+  range: string;
+  startDate: string;
+  endDate: string;
   today: { total: number; unique_sessions: number };
   pageViews: { page: string; total: number; unique_sessions: number }[];
   quiz: { starts: number; completions: number; avg_score: number | null };
@@ -16,6 +19,25 @@ export interface AnalyticsSummary {
     metadata: Record<string, unknown> | null;
     created_at: string;
   }[];
+  dailyTrend: { date: string; total: number; unique_sessions: number }[];
+  funnel: {
+    pageViews: number;
+    serviceClicks: number;
+    bookingStarts: number;
+    bookingSubmits: number;
+    quizStarts: number;
+    quizCompletions: number;
+    surveyStarts: number;
+    surveyCompletions: number;
+  };
+  serviceBreakdown: { service: string; clicks: number; bookings: number }[];
+  insights: {
+    topService: string | null;
+    topServiceClicks: number;
+    bookingConversionRate: number;
+    quizCompletionRate: number;
+    surveyCompletionRate: number;
+  };
 }
 
 export interface SiteMetric {
@@ -151,11 +173,15 @@ export const api = {
       return res.json() as Promise<{ success: boolean }>;
     }),
 
-  getAnalyticsSummary: () =>
-    fetch(`${API_ROOT}/analytics/summary`, { credentials: "include" }).then(
+  getAnalyticsSummary: (range = "30d", from?: string, to?: string) => {
+    const params = new URLSearchParams({ range });
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    return fetch(`${API_ROOT}/analytics/summary?${params}`, { credentials: "include" }).then(
       async (res) => {
         if (!res.ok) throw new Error("Failed to fetch analytics");
         return res.json() as Promise<AnalyticsSummary>;
       },
-    ),
+    );
+  },
 };

@@ -1,0 +1,68 @@
+This is a great analytics foundation — the current dashboard is already very useful.
+
+I’d like to take it to the next level by making it more actionable, flexible, and decision-focused.
+
+Below is a proposal for improvements. This is not strict — if you have a better or more efficient design or implementation approach, feel free to suggest and apply it.
+
+Proposed enhancements:
+
+1) Date Range Filtering
+- Add a filter to select:
+  - Today
+  - Last 7 days
+  - Last 30 days
+  - Custom range
+- All metrics, tables, and charts should update dynamically based on the selected range
+
+2) Data Visualization (Charts)
+- Add a line chart for daily activity (events trend over time)
+- Add bar charts for:
+  - top pages
+  - top services
+  - top CTAs
+- Keep visuals clean and consistent with current UI
+
+3) Conversion Funnel
+- Add a funnel view showing:
+  - page_view → service_click → booking_start → booking_submit
+  - quiz_start → quiz_complete
+  - survey_start → survey_complete
+- Show drop-off percentages between each step
+
+4) Per-Service Insights
+- For each service:
+  - number of clicks
+  - conversion to booking
+  - relative performance vs other services
+
+5) Survey & Quiz Difficulty Insights
+- Identify:
+  - lowest completion rate
+  - lowest average score
+  - highest drop-off
+- If possible, highlight problematic areas or steps
+
+6) Insights / Highlights Section (lightweight)
+- Add a small section that highlights:
+  - top performing service
+  - lowest performing survey
+  - major changes (increase/decrease trends)
+
+7) Technical Notes
+- Do not redesign the existing admin panel layout
+- Extend the current analytics tab only where needed
+- Keep performance efficient (avoid heavy queries)
+- Reuse the current event tracking system
+
+8) Data Clarity
+- Clearly indicate:
+  - which metrics are based on real data already collected
+  - which metrics will become meaningful over time as more data is collected
+
+After implementation, please explain:
+- how filtering works
+- what each chart represents
+- how to interpret the funnel
+- and any assumptions made in calculations
+
+Again, this is a proposal — if you see a better structure or prioritization, feel free to adjust and recommend improvements before implementing.
