@@ -469,7 +469,7 @@ export function Services() {
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
           <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
-            {[3, 4, 7, 5].map(i => (
+            {[4, 7, 5].map(i => (
               <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
             ))}
           </motion.div>
