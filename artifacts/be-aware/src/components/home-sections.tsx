@@ -411,9 +411,9 @@ export function Services() {
               )}
               {(idx === 3 || idx === 6) && (
                 <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                  onClick={(e) => { e.stopPropagation(); const el = document.getElementById("content"); if (el) el.scrollIntoView({ behavior: "smooth" }); else window.location.href = "/#content"; }}>
+                  onClick={(e) => { e.stopPropagation(); setLocation("/knowledge-hub"); }}>
                   <BookOpen className="w-3.5 h-3.5" />
-                  {ar ? "استعرض المحتوى التوعوي" : "Explore Awareness Content"}
+                  {ar ? "استعرض المحتوى البصري والتوعوي" : "Explore Visual & Awareness Content"}
                 </Button>
               )}
               {idx === 5 && (

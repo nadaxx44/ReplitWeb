@@ -7,7 +7,7 @@ const translations = {
     nav: {
       explore: "Explore",
       services: "Services",
-      content: "Awareness Content",
+      content: "Visual & Awareness Content",
       hub: "Knowledge Hub",
       about: "About",
       contact: "Contact",
@@ -19,7 +19,7 @@ const translations = {
       subtitle: "Stronger awareness for a safer future",
       desc: "A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys.",
       ctaServices: "Explore Services",
-      ctaContent: "Awareness Content",
+      ctaContent: "Visual & Awareness Content",
       threatTitle: "Cyber Threat Landscape",
       threatSub: "Industry statistics (Verizon DBIR & IBM Security, 2023)",
       ticker: [
@@ -595,7 +595,7 @@ const translations = {
     nav: {
       explore: "استكشف",
       services: "الخدمات",
-      content: "محتوى الوعي",
+      content: "المحتوى البصري والتوعوي",
       hub: "مركز المعرفة",
       about: "من نحن",
       contact: "اتصل بنا",
@@ -607,7 +607,7 @@ const translations = {
       subtitle: "وعي أقوى لمستقبل أكثر أمانًا",
       desc: "منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في الحوكمة والمخاطر والامتثال مع محتوى توعوي واختبارات واستبيانات تفاعلية.",
       ctaServices: "استكشف الخدمات",
-      ctaContent: "المحتوى التوعوي",
+      ctaContent: "المحتوى البصري والتوعوي",
       threatTitle: "مشهد التهديدات السيبرانية",
       threatSub: "إحصاءات الصناعة (Verizon DBIR وIBM Security، 2023)",
       ticker: [

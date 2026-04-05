@@ -36,7 +36,7 @@ export function Navbar() {
   const navLinks: NavLink[] = [
     { href: "#explore", label: t.nav.explore },
     { href: "#services", label: t.nav.services },
-    { href: "#content", label: t.nav.content },
+    { href: "/knowledge-hub", label: t.nav.content, isRoute: true },
     { href: "/knowledge-hub", label: t.nav.hub, isRoute: true },
     { href: "/question-bank", label: language === "ar" ? "مركز التقييم" : "Assessment Hub", isRoute: true },
     { href: "#about", label: t.nav.about },
@@ -98,7 +98,7 @@ export function Navbar() {
             {navLinks.map((link) =>
               link.isRoute ? (
                 <Link
-                  key={link.href}
+                  key={link.label}
                   href={link.href}
                   className="text-sm font-medium text-slate-600 hover:text-[#0F4C81] transition-colors"
                 >
@@ -106,7 +106,7 @@ export function Navbar() {
                 </Link>
               ) : (
                 <a
-                  key={link.href}
+                  key={link.label}
                   href={link.href}
                   onClick={(e) => handleHashClick(e, link.href)}
                   className="text-sm font-medium text-slate-600 hover:text-[#0F4C81] transition-colors"
@@ -186,7 +186,7 @@ export function Navbar() {
           {navLinks.map((link) =>
             link.isRoute ? (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
                 onClick={() => handleNavClick(link)}
                 className="flex items-center min-h-[48px] px-3 py-2 text-base font-medium text-slate-700 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81] transition-colors"
@@ -195,7 +195,7 @@ export function Navbar() {
               </Link>
             ) : (
               <a
-                key={link.href}
+                key={link.label}
                 href={link.href}
                 onClick={(e) => { setMobileMenuOpen(false); handleHashClick(e, link.href); }}
                 className="flex items-center min-h-[48px] px-3 py-2 text-base font-medium text-slate-700 rounded-xl hover:bg-blue-50 hover:text-[#0F4C81] transition-colors"
@@ -269,7 +269,7 @@ export function Footer() {
   const footerLinks: { key: string; label: string; href: string; isRoute?: boolean }[] = [
     { key: "explore", label: t.nav.explore, href: "#explore" },
     { key: "services", label: t.nav.services, href: "#services" },
-    { key: "content", label: t.nav.content, href: "#content" },
+    { key: "content", label: t.nav.content, href: "/knowledge-hub", isRoute: true },
     { key: "hub", label: t.nav.hub, href: "/knowledge-hub", isRoute: true },
     { key: "about", label: t.nav.about, href: "#about" },
     { key: "contact", label: t.nav.contact, href: "#contact" },
