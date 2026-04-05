@@ -1,6 +1,51 @@
 const API_BASE = "/api/records";
 const API_ROOT = "/api";
 
+export interface HomepageVideo {
+  id: number;
+  titleEn: string;
+  titleAr: string;
+  descEn: string;
+  descAr: string;
+  img: string;
+  sourceType: string;
+  videoUrl: string;
+  duration: string;
+  tags: string[];
+  tagsAr: string[];
+  language: string;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HubContent {
+  id: number;
+  titleEn: string;
+  titleAr: string;
+  descEn: string;
+  descAr: string;
+  contentType: string;
+  sourceType: string;
+  url: string;
+  img: string;
+  bodyEn: string;
+  bodyAr: string;
+  category: string;
+  tags: string[];
+  tagsAr: string[];
+  audience: string;
+  language: string;
+  isFeatured: boolean;
+  isPublished: boolean;
+  sortOrder: number;
+  readTime: string;
+  duration: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminCourse {
   id: number;
   framework: string;
@@ -287,4 +332,94 @@ export const api = {
   deleteSurvey: (id: number) =>
     fetch(`${API_ROOT}/content/admin/surveys/${id}`, { method: "DELETE", credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  // ── Hub: Homepage Videos ──────────────────────────────────────────────────
+  getHomepageVideos: () =>
+    fetch(`${API_ROOT}/hub/videos`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo[]>; }),
+
+  getAdminHomepageVideos: () =>
+    fetch(`${API_ROOT}/hub/admin/videos`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo[]>; }),
+
+  createHomepageVideo: (data: Omit<HomepageVideo, "id" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/hub/admin/videos`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<HomepageVideo>; }),
+
+  updateHomepageVideo: (id: number, data: Partial<HomepageVideo>) =>
+    fetch(`${API_ROOT}/hub/admin/videos/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<HomepageVideo>; }),
+
+  deleteHomepageVideo: (id: number) =>
+    fetch(`${API_ROOT}/hub/admin/videos/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  reorderHomepageVideo: (id: number, sortOrder: number) =>
+    fetch(`${API_ROOT}/hub/admin/videos/${id}/reorder`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sortOrder }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo>; }),
+
+  publishHomepageVideo: (id: number, isPublished: boolean) =>
+    fetch(`${API_ROOT}/hub/admin/videos/${id}/publish`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublished }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo>; }),
+
+  // ── Hub: Knowledge Hub Content ────────────────────────────────────────────
+  getHubContent: (filters?: { type?: string; category?: string; search?: string; audience?: string; featured?: boolean }) => {
+    const params = new URLSearchParams();
+    if (filters?.type) params.set("type", filters.type);
+    if (filters?.category) params.set("category", filters.category);
+    if (filters?.search) params.set("search", filters.search);
+    if (filters?.audience) params.set("audience", filters.audience);
+    if (filters?.featured) params.set("featured", "true");
+    const qs = params.toString();
+    return fetch(`${API_ROOT}/hub/content${qs ? `?${qs}` : ""}`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent[]>; });
+  },
+
+  getAdminHubContent: () =>
+    fetch(`${API_ROOT}/hub/admin/content`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent[]>; }),
+
+  createHubContent: (data: Omit<HubContent, "id" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/hub/admin/content`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<HubContent>; }),
+
+  updateHubContent: (id: number, data: Partial<HubContent>) =>
+    fetch(`${API_ROOT}/hub/admin/content/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<HubContent>; }),
+
+  deleteHubContent: (id: number) =>
+    fetch(`${API_ROOT}/hub/admin/content/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  publishHubContent: (id: number, isPublished: boolean) =>
+    fetch(`${API_ROOT}/hub/admin/content/${id}/publish`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublished }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent>; }),
+
+  featureHubContent: (id: number, isFeatured: boolean) =>
+    fetch(`${API_ROOT}/hub/admin/content/${id}/featured`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isFeatured }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent>; }),
 };

@@ -10,12 +10,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
 import { ContentSection } from "@/components/admin-content-section";
+import { HubSection } from "@/components/admin-hub-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
-  Sparkles, CalendarDays, ArrowDown, GraduationCap,
+  Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -996,7 +997,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"metrics" | "analytics" | "content">("metrics");
+  const [activeTab, setActiveTab] = useState<"metrics" | "analytics" | "content" | "hub">("metrics");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1068,6 +1069,13 @@ export default function AdminPage() {
               >
                 <GraduationCap className="w-3.5 h-3.5" />
                 {isAr ? "المحتوى" : "Content"}
+              </button>
+              <button
+                onClick={() => setActiveTab("hub")}
+                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "hub" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+              >
+                <Film className="w-3.5 h-3.5" />
+                {isAr ? "مركز المعرفة" : "Hub"}
               </button>
             </div>
 
@@ -1184,6 +1192,31 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <ContentSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "hub" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+                    <Film className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة مركز المعرفة" : "Hub Content Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة فيديوهات الصفحة الرئيسية ومحتوى مركز المعرفة" : "Manage homepage videos and Knowledge Hub content"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <HubSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

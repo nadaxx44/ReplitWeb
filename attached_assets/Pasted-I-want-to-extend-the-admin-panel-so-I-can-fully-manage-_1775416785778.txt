@@ -1,0 +1,129 @@
+I want to extend the admin panel so I can fully manage the homepage videos section and the content inside the Knowledge Hub from the control panel, without changing the current UI design more than necessary.
+
+Main goal:
+Create a proper content management setup for awareness/knowledge content, while preserving the existing homepage videos and keeping them separate from the rest of the Knowledge Hub content.
+
+Requirements:
+
+1) Homepage Videos Management
+- Add a dedicated admin section to manage the videos shown on the homepage
+- I need to be able to:
+  - add a new video
+  - edit an existing video
+  - delete a video
+  - reorder videos
+  - publish/unpublish videos
+- The homepage videos must remain their own section and should not be mixed automatically with all Knowledge Hub content
+- Support at least:
+  - YouTube link
+  - uploaded/local video reference if already supported
+  - title
+  - short description
+  - thumbnail/image
+  - category/tag
+  - language if applicable
+
+2) Knowledge Hub Content Management
+- Add another admin section for managing all Knowledge Hub content
+- I need to be able to create and manage different content types, such as:
+  - YouTube/video links
+  - PDF resources
+  - article-style content (similar to the current existing content/cards)
+  - guides / awareness material
+  - downloadable resources if supported
+
+3) Content Type Classification
+Each content item should have structured metadata so it can be filtered properly.
+Please support fields such as:
+- title
+- short description
+- content type:
+  - video
+  - pdf
+  - article
+  - guide
+  - link/resource
+- source type:
+  - YouTube
+  - uploaded file
+  - internal article
+  - external link
+- cybersecurity category/framework/topic, for example:
+  - phishing
+  - social engineering
+  - password security
+  - awareness
+  - compliance
+  - NCA
+  - SAMA
+  - ISO 27001
+  - PDPL
+  - cloud security
+  - incident response
+  - etc.
+- audience if useful:
+  - general
+  - employees
+  - management
+  - GRC
+  - technical
+- language
+- publish/unpublish
+- featured or not
+- date / sort order if needed
+
+4) Knowledge Hub Frontend Filtering
+I want users to be able to filter/search the Knowledge Hub content by:
+- content type / file type
+- cybersecurity topic/category
+- possibly framework/category
+- search by keyword/title
+
+Example:
+A user should be able to find only:
+- PDFs
+- or only videos
+- or only ISO-related content
+- or only awareness content
+- or only phishing-related content
+
+5) Preserve Existing Content
+- Keep the existing homepage videos
+- Keep the existing Knowledge Hub content
+- Do not remove current content unless migration is required
+- If needed, migrate the current hardcoded/static content into the database/admin-managed structure
+
+6) Admin Usability
+- Make content management easy and fast
+- Add forms for add/edit
+- Show a list/table of existing items
+- Allow filtering/searching inside admin too if practical
+- Inline actions are preferred where possible
+- Show confirmation after save/delete/publish changes
+
+7) Data and Architecture
+- Store videos and Knowledge Hub content in the database, not hardcoded
+- Keep homepage videos as a separate managed content group from Knowledge Hub content
+- Build the structure so it is scalable for future content growth
+- Reuse existing patterns/components where possible
+
+8) Frontend Behavior
+- Homepage should continue showing only the designated homepage video entries
+- Knowledge Hub should show its own managed content with filtering
+- Do not redesign the overall look unless necessary for the filter/search UI
+- Keep the experience clean and user-friendly
+
+9) Implementation Notes
+- If there is a better content model or structure than what I described, feel free to recommend and apply it
+- The most important thing is:
+  - homepage videos remain controlled separately
+  - Knowledge Hub supports multiple content types
+  - I can manage everything from the admin panel
+  - users can filter content meaningfully
+
+After implementation, please explain:
+- how homepage videos are managed
+- how Knowledge Hub content is added
+- what content types are supported
+- what filters are available on the frontend
+- whether existing content was preserved or migrated

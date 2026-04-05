@@ -1,62 +1,119 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ShieldCheck, Shield, BookOpen, Play,
   Lock, Eye, Server, Key, Users,
-  Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText
+  Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText,
+  Film, Search, Filter, Star, X, Download, ExternalLink,
 } from "lucide-react";
+import { api, HubContent } from "@/lib/api";
 
 const fadeUpVariant = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
 };
-
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
+const CONTENT_TYPE_META: Record<string, { icon: typeof Film; color: string; bg: string; border: string; label: string; labelAr: string }> = {
+  article: { icon: BookOpen, color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200",   label: "Article",  labelAr: "مقالة" },
+  video:   { icon: Film,     color: "text-teal-700",   bg: "bg-teal-50",   border: "border-teal-200",   label: "Video",    labelAr: "فيديو" },
+  pdf:     { icon: FileText, color: "text-red-700",    bg: "bg-red-50",    border: "border-red-200",    label: "PDF",      labelAr: "PDF"   },
+  guide:   { icon: Shield,   color: "text-indigo-700", bg: "bg-indigo-50", border: "border-indigo-200", label: "Guide",    labelAr: "دليل"  },
+  link:    { icon: ExternalLink, color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", label: "Link", labelAr: "رابط"  },
+};
+
+const CONTENT_TYPE_FILTERS = [
+  { value: "",        labelEn: "All Types",    labelAr: "جميع الأنواع" },
+  { value: "article", labelEn: "Articles",     labelAr: "المقالات" },
+  { value: "video",   labelEn: "Videos",       labelAr: "فيديوهات" },
+  { value: "pdf",     labelEn: "PDFs",         labelAr: "ملفات PDF" },
+  { value: "guide",   labelEn: "Guides",       labelAr: "الأدلة" },
+  { value: "link",    labelEn: "Links",        labelAr: "الروابط" },
+];
+
+const CATEGORY_FILTERS = [
+  { value: "",                  labelEn: "All Topics",          labelAr: "جميع المواضيع" },
+  { value: "awareness",         labelEn: "Awareness",           labelAr: "التوعية" },
+  { value: "phishing",          labelEn: "Phishing",            labelAr: "التصيّد" },
+  { value: "compliance",        labelEn: "Compliance",          labelAr: "الامتثال" },
+  { value: "nca",               labelEn: "NCA",                 labelAr: "هيئة الأمن السيبراني" },
+  { value: "sama",              labelEn: "SAMA",                labelAr: "SAMA" },
+  { value: "iso 27001",         labelEn: "ISO 27001",           labelAr: "ISO 27001" },
+  { value: "pdpl",              labelEn: "PDPL",                labelAr: "PDPL" },
+  { value: "password security", labelEn: "Password Security",   labelAr: "أمان كلمات المرور" },
+  { value: "cloud security",    labelEn: "Cloud Security",      labelAr: "الأمن السحابي" },
+  { value: "incident response", labelEn: "Incident Response",   labelAr: "الاستجابة للحوادث" },
+];
+
 export default function KnowledgeHubPage() {
-  const { t, isRtl } = useLanguage();
+  const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const kh = t.knowledgeHub;
 
+  // Filter state
+  const [search, setSearch] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [filterCat, setFilterCat] = useState("");
+  const [openItem, setOpenItem] = useState<HubContent | null>(null);
+
+  // API-driven content
+  const { data: hubItems = [], isLoading } = useQuery({
+    queryKey: ["hub-content", filterType, filterCat, search],
+    queryFn: () => api.getHubContent({
+      type: filterType || undefined,
+      category: filterCat || undefined,
+      search: search || undefined,
+    }),
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Static sections from i18n (preserved as-is)
   const videos = [
     { title: kh.v1Title, desc: kh.v1Desc, embedId: "inWWhr5tnEA" },
     { title: kh.v2Title, desc: kh.v2Desc, embedId: "XBkzBrXlle0" },
     { title: kh.v3Title, desc: kh.v3Desc, embedId: "aEmF3Iylvr4" },
   ];
-
   const bestPractices = [
-    { icon: Lock, title: kh.bp1Title, desc: kh.bp1Desc },
-    { icon: Eye, title: kh.bp2Title, desc: kh.bp2Desc },
-    { icon: Server, title: kh.bp3Title, desc: kh.bp3Desc },
-    { icon: Shield, title: kh.bp4Title, desc: kh.bp4Desc },
-    { icon: Key, title: kh.bp5Title, desc: kh.bp5Desc },
+    { icon: Lock,  title: kh.bp1Title, desc: kh.bp1Desc },
+    { icon: Eye,   title: kh.bp2Title, desc: kh.bp2Desc },
+    { icon: Server,title: kh.bp3Title, desc: kh.bp3Desc },
+    { icon: Shield,title: kh.bp4Title, desc: kh.bp4Desc },
+    { icon: Key,   title: kh.bp5Title, desc: kh.bp5Desc },
     { icon: Users, title: kh.bp6Title, desc: kh.bp6Desc },
   ];
-
   const concepts = [
     { icon: ShieldCheck, title: kh.c1Title, desc: kh.c1Desc },
-    { icon: FileText, title: kh.c2Title, desc: kh.c2Desc },
-    { icon: Wifi, title: kh.c3Title, desc: kh.c3Desc },
-    { icon: Bug, title: kh.c4Title, desc: kh.c4Desc },
-    { icon: Flame, title: kh.c5Title, desc: kh.c5Desc },
-    { icon: Lock, title: kh.c6Title, desc: kh.c6Desc },
+    { icon: FileText,    title: kh.c2Title, desc: kh.c2Desc },
+    { icon: Wifi,        title: kh.c3Title, desc: kh.c3Desc },
+    { icon: Bug,         title: kh.c4Title, desc: kh.c4Desc },
+    { icon: Flame,       title: kh.c5Title, desc: kh.c5Desc },
+    { icon: Lock,        title: kh.c6Title, desc: kh.c6Desc },
   ];
 
-  const articles = [
-    { title: kh.a1Title, tag: t.hub.tagCompliance, img: "article-1.png", desc: kh.a1Desc },
-    { title: kh.a2Title, tag: t.hub.tagCulture, img: "article-2.png", desc: kh.a2Desc },
-  ];
+  const isAr = language === "ar";
+  const hasFilters = filterType || filterCat || search;
+
+  function clearFilters() { setFilterType(""); setFilterCat(""); setSearch(""); }
 
   return (
     <Layout>
       <div dir={isRtl ? "rtl" : "ltr"}>
+
+        {/* Hero */}
         <section className="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <motion.div initial="hidden" animate="visible" variants={fadeUpVariant}>
@@ -70,7 +127,141 @@ export default function KnowledgeHubPage() {
           </div>
         </section>
 
-        <section className="py-20 bg-background">
+        {/* ── Content Library (API-driven, with filters) ────────────────────── */}
+        <section className="py-20 bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-10">
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+                <Filter className="w-4 h-4" />
+                {isAr ? "مكتبة المحتوى" : "Content Library"}
+              </div>
+              <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{isAr ? "استكشف وتصفّح المحتوى" : "Browse & Filter Content"}</h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">{isAr ? "ابحث عن المقالات والفيديوهات والملفات والأدلة المتعلقة بالأمن السيبراني" : "Find articles, videos, PDFs, and guides on any cybersecurity topic"}</p>
+            </motion.div>
+
+            {/* Filter bar */}
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="flex flex-col sm:flex-row gap-3 mb-8 flex-wrap">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  className="ps-9"
+                  placeholder={isAr ? "ابحث في المحتوى..." : "Search content..."}
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+              <select value={filterType} onChange={e => setFilterType(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
+                {CONTENT_TYPE_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
+              </select>
+              <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[160px]">
+                {CATEGORY_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
+              </select>
+              {hasFilters && (
+                <Button variant="outline" onClick={clearFilters} className="flex items-center gap-2 text-muted-foreground">
+                  <X className="w-4 h-4" />
+                  {isAr ? "مسح الفلاتر" : "Clear"}
+                </Button>
+              )}
+            </motion.div>
+
+            {/* Type filter chips */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {CONTENT_TYPE_FILTERS.map(f => {
+                const meta = f.value ? CONTENT_TYPE_META[f.value] : null;
+                const Icon = meta?.icon;
+                const active = filterType === f.value;
+                return (
+                  <button key={f.value} onClick={() => setFilterType(f.value)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${active ? (meta ? `${meta.bg} ${meta.color} ${meta.border} shadow-sm` : "bg-primary/10 text-primary border-primary/30") : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"}`}
+                  >
+                    {Icon && <Icon className="w-3 h-3" />}
+                    {isAr ? f.labelAr : f.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Content grid */}
+            {isLoading ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1,2,3,4,5,6].map(i => <div key={i} className="rounded-2xl bg-muted/50 h-56 animate-pulse" />)}
+              </div>
+            ) : hubItems.length === 0 ? (
+              <div className="text-center py-20 text-muted-foreground space-y-3">
+                <Search className="w-10 h-10 mx-auto text-muted-foreground/40" />
+                <p>{isAr ? "لا يوجد محتوى يطابق معايير البحث" : "No content matches your filters"}</p>
+                {hasFilters && <Button variant="link" onClick={clearFilters}>{isAr ? "عرض جميع المحتوى" : "Show all content"}</Button>}
+              </div>
+            ) : (
+              <motion.div
+                key={`${filterType}-${filterCat}-${search}`}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
+                className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
+                {hubItems.map(item => {
+                  const meta = CONTENT_TYPE_META[item.contentType] || CONTENT_TYPE_META.article;
+                  const Icon = meta.icon;
+                  const title = isAr && item.titleAr ? item.titleAr : item.titleEn;
+                  const desc = isAr && item.descAr ? item.descAr : item.descEn;
+                  const tags = isAr && item.tagsAr.length > 0 ? item.tagsAr : item.tags;
+                  const imgSrc = item.img ? (item.img.startsWith("http") ? item.img : `${import.meta.env.BASE_URL}images/${item.img}`) : null;
+                  return (
+                    <motion.div key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                      <Card
+                        className="overflow-hidden border-border hover:shadow-xl transition-all duration-300 group h-full cursor-pointer"
+                        onClick={() => setOpenItem(item)}
+                      >
+                        {imgSrc && (
+                          <div className="h-40 overflow-hidden relative">
+                            <img src={imgSrc} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                            {item.isFeatured && (
+                              <div className="absolute top-3 end-3 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <Star className="w-3 h-3" />{isAr ? "مميز" : "Featured"}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        <CardContent className={`p-5 flex flex-col gap-3 ${!imgSrc ? "pt-5" : ""}`}>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border}`}>
+                              <Icon className="w-3 h-3" />
+                              {isAr ? meta.labelAr : meta.label}
+                            </span>
+                            {item.category && (
+                              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full capitalize">{item.category}</span>
+                            )}
+                            {item.duration && <span className="text-xs font-mono bg-black/5 px-2 py-0.5 rounded">{item.duration}</span>}
+                            {item.readTime && <span className="text-xs text-muted-foreground">{item.readTime} {isAr ? "دقيقة" : "min read"}</span>}
+                          </div>
+                          <div>
+                            <h3 className="font-bold font-display text-base mb-1 group-hover:text-primary transition-colors line-clamp-2">{title}</h3>
+                            <p className="text-muted-foreground text-sm line-clamp-2">{desc}</p>
+                          </div>
+                          {tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {tags.slice(0,3).map((tag, ti) => (
+                                <span key={ti} className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">{tag}</span>
+                              ))}
+                            </div>
+                          )}
+                          <span className={`text-xs font-bold ${meta.color} mt-auto`}>
+                            {item.contentType === "pdf" ? (isAr ? "عرض / تنزيل ←" : "View / Download →") :
+                             item.contentType === "video" ? (isAr ? "مشاهدة ←" : "Watch →") :
+                             (isAr ? "اقرأ المزيد ←" : "Read more →")}
+                          </span>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            )}
+          </div>
+        </section>
+
+        {/* ── YouTube Video Embeds (static) ──────────────────────────────────── */}
+        <section className="py-20 bg-muted/30">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
               <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
@@ -80,19 +271,12 @@ export default function KnowledgeHubPage() {
               <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{kh.videosTitle}</h2>
               <p className="text-muted-foreground">{kh.videosSubtitle}</p>
             </motion.div>
-
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-3 gap-6">
               {videos.map((v, i) => (
                 <motion.div key={i} variants={fadeUpVariant}>
                   <Card className="overflow-hidden border-border hover:shadow-xl transition-all duration-300 h-full">
                     <div className="aspect-video">
-                      <iframe
-                        className="w-full h-full"
-                        src={`https://www.youtube.com/embed/${v.embedId}`}
-                        title={v.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
+                      <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${v.embedId}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
                     </div>
                     <CardContent className="p-5">
                       <h3 className="font-bold font-display text-lg mb-1">{v.title}</h3>
@@ -105,14 +289,14 @@ export default function KnowledgeHubPage() {
           </div>
         </section>
 
-        <section className="py-20 bg-muted/30">
+        {/* ── Key Concepts (static) ──────────────────────────────────────────── */}
+        <section className="py-20 bg-background">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{kh.conceptsTitle}</h2>
               <p className="text-muted-foreground">{kh.conceptsSubtitle}</p>
               <div className="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
             </motion.div>
-
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {concepts.map((c, i) => (
                 <motion.div key={i} variants={fadeUpVariant}>
@@ -133,14 +317,14 @@ export default function KnowledgeHubPage() {
           </div>
         </section>
 
-        <section className="py-20 bg-background">
+        {/* ── Best Practices (static) ───────────────────────────────────────── */}
+        <section className="py-20 bg-muted/30">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{kh.bestPracticesTitle}</h2>
               <p className="text-muted-foreground">{kh.bestPracticesSubtitle}</p>
               <div className="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
             </motion.div>
-
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {bestPractices.map((bp, i) => (
                 <motion.div key={i} variants={fadeUpVariant}>
@@ -157,41 +341,7 @@ export default function KnowledgeHubPage() {
           </div>
         </section>
 
-        <section className="py-20 bg-muted/30">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-12">
-              <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{kh.articlesTitle}</h2>
-              <div className="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 gap-8">
-              {articles.map((a, i) => (
-                <motion.div key={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-                  <Card className="overflow-hidden border-border shadow-md hover:shadow-xl transition-all duration-300 group h-full">
-                    <div className="h-56 overflow-hidden relative">
-                      <img
-                        src={`${import.meta.env.BASE_URL}images/${a.img}`}
-                        alt={a.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute top-4 start-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-primary">
-                        {a.tag}
-                      </div>
-                    </div>
-                    <CardContent className="p-6">
-                      <h3 className="text-xl font-bold font-display mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
-                      <p className="text-muted-foreground text-sm mb-4">{a.desc}</p>
-                      <Button variant="link" className="px-0 text-primary font-bold hover:no-underline flex items-center gap-2">
-                        {t.hub.readMore}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        {/* ── CTA ───────────────────────────────────────────────────────────── */}
         <section className="py-20 bg-gradient-to-br from-primary to-secondary">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
@@ -199,32 +349,15 @@ export default function KnowledgeHubPage() {
               <h2 className="text-2xl md:text-3xl font-bold text-white font-display mb-4">{kh.ctaTitle}</h2>
               <p className="text-white/80 mb-8 text-lg">{kh.ctaDesc}</p>
               <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
-                <Button
-                  onClick={() => setLocation("/exam")}
-                  size="lg"
-                  className="rounded-full px-10 bg-white text-primary hover:bg-white/90 font-bold flex items-center gap-2"
-                >
+                <Button onClick={() => setLocation("/exam")} size="lg" className="rounded-full px-10 bg-white text-primary hover:bg-white/90 font-bold flex items-center gap-2">
                   {kh.ctaBtn}
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </Button>
-                <Button
-                  onClick={() => {
-                    setLocation("/");
-                    setTimeout(() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }), 150);
-                  }}
-                  variant="outline"
-                  size="lg"
-                  className="rounded-full px-10 border-white/30 text-white hover:bg-white/10 flex items-center gap-2"
-                >
+                <Button onClick={() => { setLocation("/"); setTimeout(() => document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }), 150); }} variant="outline" size="lg" className="rounded-full px-10 border-white/30 text-white hover:bg-white/10 flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   {isRtl ? "استكشف خدماتنا" : "Explore Services"}
                 </Button>
-                <Button
-                  onClick={() => setLocation("/")}
-                  variant="outline"
-                  size="lg"
-                  className="rounded-full px-10 border-white/30 text-white hover:bg-white/10 flex items-center gap-2"
-                >
+                <Button onClick={() => setLocation("/")} variant="outline" size="lg" className="rounded-full px-10 border-white/30 text-white hover:bg-white/10 flex items-center gap-2">
                   <Home className="w-4 h-4" />
                   {kh.backHome}
                 </Button>
@@ -232,7 +365,87 @@ export default function KnowledgeHubPage() {
             </motion.div>
           </div>
         </section>
+
       </div>
+
+      {/* ── Content Detail Dialog ─────────────────────────────────────────── */}
+      <Dialog open={openItem !== null} onOpenChange={open => !open && setOpenItem(null)}>
+        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden max-h-[90vh] flex flex-col">
+          {openItem && (() => {
+            const isArLang = language === "ar";
+            const meta = CONTENT_TYPE_META[openItem.contentType] || CONTENT_TYPE_META.article;
+            const Icon = meta.icon;
+            const title = isArLang && openItem.titleAr ? openItem.titleAr : openItem.titleEn;
+            const desc  = isArLang && openItem.descAr  ? openItem.descAr  : openItem.descEn;
+            const body  = isArLang && openItem.bodyAr  ? openItem.bodyAr  : openItem.bodyEn;
+            const tags  = isArLang && openItem.tagsAr.length > 0 ? openItem.tagsAr : openItem.tags;
+            const imgSrc = openItem.img ? (openItem.img.startsWith("http") ? openItem.img : `${import.meta.env.BASE_URL}images/${openItem.img}`) : null;
+            return (
+              <>
+                {imgSrc && (
+                  <div className="h-52 relative shrink-0">
+                    <img src={imgSrc} alt={title} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                    <div className="absolute bottom-4 start-6 flex items-center gap-2 flex-wrap">
+                      {tags.map((tag, ti) => (
+                        <span key={ti} className={`text-xs font-bold px-3 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border}`}>{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <ScrollArea className="flex-1">
+                  <div className="p-8 space-y-5">
+                    <DialogHeader>
+                      <div className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border} mb-2`}>
+                        <Icon className="w-3 h-3" />
+                        {isArLang ? meta.labelAr : meta.label}
+                      </div>
+                      <DialogTitle className="text-xl md:text-2xl font-bold font-display leading-tight text-start">{title}</DialogTitle>
+                    </DialogHeader>
+
+                    {openItem.contentType === "video" && openItem.url && (
+                      <div className="rounded-xl overflow-hidden aspect-video bg-black">
+                        <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${openItem.url}`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                      </div>
+                    )}
+
+                    {desc && <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">{desc}</p>}
+
+                    {body && (
+                      <div className="space-y-3">
+                        {body.split("\n\n").map((para, pi) => (
+                          <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">{para}</p>
+                        ))}
+                      </div>
+                    )}
+
+                    {openItem.contentType === "pdf" && openItem.url && (
+                      <a href={openItem.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-bold hover:bg-red-100 transition-colors">
+                        <Download className="w-4 h-4" />
+                        {isArLang ? "تنزيل PDF" : "Download PDF"}
+                      </a>
+                    )}
+
+                    {openItem.contentType === "link" && openItem.url && (
+                      <a href={openItem.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-full text-sm font-bold hover:bg-primary/20 transition-colors">
+                        <ExternalLink className="w-4 h-4" />
+                        {isArLang ? "فتح الرابط" : "Open Link"}
+                      </a>
+                    )}
+
+                    <div className="pt-2">
+                      <Button variant="outline" onClick={() => setOpenItem(null)} className="rounded-full">
+                        {t.library.close}
+                      </Button>
+                    </div>
+                  </div>
+                </ScrollArea>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
+
     </Layout>
   );
 }

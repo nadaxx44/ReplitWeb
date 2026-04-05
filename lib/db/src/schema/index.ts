@@ -8,3 +8,5 @@ export * from "./users";
 export * from "./analytics-events";
 export * from "./courses";
 export * from "./content-surveys";
+export * from "./homepage-videos";
+export * from "./hub-content";
