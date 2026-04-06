@@ -55,7 +55,62 @@ function newQuestion(): SurveyQuestion {
   return { id: crypto.randomUUID(), type: "multiple_choice", text: "", textAr: "", options: ["", ""], required: false };
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// ── Standalone section exports for individual admin tabs ─────────────────────
+function makeLbl(isAr: boolean) {
+  return {
+    courses: isAr ? "الدورات" : "Courses",
+    surveys: isAr ? "الاستطلاعات" : "Surveys",
+    newCourse: isAr ? "دورة جديدة" : "New Course",
+    newSurvey: isAr ? "استطلاع جديد" : "New Survey",
+    search: isAr ? "بحث..." : "Search...",
+    edit: isAr ? "تعديل" : "Edit",
+    del: isAr ? "حذف" : "Delete",
+    dup: isAr ? "نسخ" : "Duplicate",
+    pub: isAr ? "نشر" : "Publish",
+    unpub: isAr ? "إلغاء النشر" : "Unpublish",
+    empty: isAr ? "لا يوجد محتوى حتى الآن." : "No content yet.",
+    deleteConfirm: isAr ? "هل أنت متأكد من الحذف؟" : "Delete this item?",
+  };
+}
+
+export function CoursesSection({ isAr }: { isAr: boolean }) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminCourse | null>(null);
+  const [search, setSearch] = useState("");
+  const lbl = makeLbl(isAr);
+  return (
+    <div className="space-y-6">
+      <CourseManager
+        isAr={isAr} lbl={lbl} search={search} onSearchChange={setSearch}
+        onNew={() => { setEditing(null); setFormOpen(true); }}
+        onEdit={c => { setEditing(c); setFormOpen(true); }}
+      />
+      <AnimatePresence>
+        {formOpen && <CourseFormPanel isAr={isAr} editing={editing} onClose={() => setFormOpen(false)} />}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function SurveysSection({ isAr }: { isAr: boolean }) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminSurvey | null>(null);
+  const lbl = makeLbl(isAr);
+  return (
+    <div className="space-y-6">
+      <SurveyManager
+        isAr={isAr} lbl={lbl}
+        onNew={() => { setEditing(null); setFormOpen(true); }}
+        onEdit={s => { setEditing(s); setFormOpen(true); }}
+      />
+      <AnimatePresence>
+        {formOpen && <SurveyFormPanel isAr={isAr} editing={editing} onClose={() => setFormOpen(false)} />}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ── Main combined export (legacy — kept for backward compat) ──────────────────
 export function ContentSection({ isAr }: { isAr: boolean }) {
   const [subTab, setSubTab] = useState<"courses" | "surveys">("courses");
   const [courseFormOpen, setCourseFormOpen] = useState(false);

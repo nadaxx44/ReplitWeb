@@ -590,7 +590,16 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Main export
+// ── Standalone section exports for individual admin tabs ─────────────────────
+export function VideosSection({ isAr }: { isAr: boolean }) {
+  return <HomepageVideosManager isAr={isAr} />;
+}
+
+export function KnowledgeHubSection({ isAr }: { isAr: boolean }) {
+  return <HubContentManager isAr={isAr} />;
+}
+
+// Main combined export (legacy — kept for backward compat)
 // ══════════════════════════════════════════════════════════════════════════════
 export function HubSection({ isAr }: { isAr: boolean }) {
   const [subTab, setSubTab] = useState<"videos" | "content">("videos");

@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { api } from "@/lib/api";
+import type { MaturitySurveyQuestion } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   ChevronRight, ChevronLeft, CheckCircle2, CalendarCheck,
   BarChart3, ShieldCheck, Users, AlertTriangle, FileText, Target,
-  ArrowLeft, ArrowRight,
+  ArrowLeft, ArrowRight, WifiOff,
 } from "lucide-react";
 
 const CATEGORY_ICONS = [ShieldCheck, Target, AlertTriangle, Users, FileText];
@@ -190,6 +192,20 @@ const SURVEY_AR = {
   ],
 };
 
+// ── Build survey data from DB questions ──────────────────────────────────────
+function buildSurveyFromDb(questions: MaturitySurveyQuestion[], isAr: boolean): typeof SURVEY_EN {
+  const domainMap = new Map<string, { title: string; short: string; questions: string[] }>();
+  for (const q of questions) {
+    const domainKey = q.domain ?? "General";
+    const title = isAr ? (q.domainAr ?? domainKey) : domainKey;
+    const short = isAr ? (q.shortDomainAr ?? title) : (q.shortDomain ?? title);
+    if (!domainMap.has(domainKey)) domainMap.set(domainKey, { title, short, questions: [] });
+    domainMap.get(domainKey)!.questions.push(isAr ? (q.textAr ?? q.text) : q.text);
+  }
+  const base = isAr ? SURVEY_AR : SURVEY_EN;
+  return { ...base, categories: Array.from(domainMap.values()) };
+}
+
 type Answers = Record<string, number>;
 
 function getMaturityIndex(score: number): number {
@@ -237,9 +253,24 @@ export default function SurveyPage() {
   const { language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const ar = language === "ar";
-  const s = ar ? SURVEY_AR : SURVEY_EN;
   const scale = ar ? SCALE_AR : SCALE_EN;
   const maturityLevels = ar ? MATURITY_AR : MATURITY_EN;
+
+  // Load survey from DB (falls back to hardcoded if unavailable)
+  const { data: dbSurvey, isLoading: dbLoading } = useQuery({
+    queryKey: ["maturity-survey-db"],
+    queryFn: api.getMaturitySurveyDb,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+
+  // Build survey data: prefer DB questions if available and published
+  const s = (() => {
+    if (dbSurvey?.isPublished && dbSurvey.questions?.length > 0) {
+      return buildSurveyFromDb(dbSurvey.questions, ar);
+    }
+    return ar ? SURVEY_AR : SURVEY_EN;
+  })();
 
   const [phase, setPhase] = useState<"intro" | "survey" | "results">("intro");
   const [step, setStep] = useState(0);
@@ -325,13 +356,48 @@ export default function SurveyPage() {
   const maturityIdx = getMaturityIndex(overallScore);
   const maturity = maturityLevels[maturityIdx];
 
+  // Survey disabled state
+  const isSurveyDisabled = !dbLoading && dbSurvey !== null && dbSurvey !== undefined && dbSurvey.isPublished === false;
+
   return (
     <Layout>
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 py-10 px-4">
         <div className="max-w-3xl mx-auto">
 
+          {/* DISABLED STATE */}
+          {isSurveyDisabled && (
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 pt-8">
+              <div className="text-center space-y-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-slate-600 text-sm font-semibold">
+                  <WifiOff className="w-4 h-4" />
+                  {ar ? "غير متاح حالياً" : "Currently Unavailable"}
+                </div>
+                <h1 className="text-3xl md:text-4xl font-bold font-display text-slate-700">
+                  {ar ? "الاستبيان غير متاح مؤقتاً" : "Survey Temporarily Unavailable"}
+                </h1>
+                <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+                  {ar
+                    ? "استبيان النضج الأمني غير متاح في الوقت الحالي. يمكنك حجز جلسة استشارية مع فريقنا للحصول على تقييم مخصص."
+                    : "The cybersecurity maturity survey is not currently available. You can book a consultation session for a personalized assessment."}
+                </p>
+              </div>
+              <div className="flex justify-center gap-4 flex-wrap">
+                <Button
+                  onClick={() => setLocation("/book-a-session")}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-2xl font-semibold gap-2"
+                >
+                  <CalendarCheck className="w-4 h-4" />
+                  {ar ? "احجز جلسة استشارية" : "Book a Consultation"}
+                </Button>
+                <Button variant="outline" onClick={() => setLocation("/")} className="rounded-2xl border-slate-200 gap-2">
+                  {ar ? "العودة للرئيسية" : "Back to Home"}
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
           {/* INTRO */}
-          {phase === "intro" && (
+          {!isSurveyDisabled && phase === "intro" && (
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
               <div className="text-center space-y-4 pt-8">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
@@ -382,7 +448,7 @@ export default function SurveyPage() {
           )}
 
           {/* SURVEY */}
-          {phase === "survey" && (
+          {!isSurveyDisabled && phase === "survey" && (
             <motion.div key={step} initial={{ opacity: 0, x: isRtl ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
               {/* Progress */}
               <div className="space-y-2">
@@ -476,7 +542,7 @@ export default function SurveyPage() {
           )}
 
           {/* RESULTS */}
-          {phase === "results" && (
+          {!isSurveyDisabled && phase === "results" && (
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="text-center space-y-2 pt-4">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm font-semibold">

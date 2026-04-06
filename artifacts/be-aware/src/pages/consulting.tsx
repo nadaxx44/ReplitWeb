@@ -9,7 +9,24 @@ import {
   ArrowLeft, ArrowRight, CalendarCheck, CheckCircle, ShieldCheck,
   FileText, SearchCode, AlertTriangle, ClipboardCheck, Settings2,
   BarChart2, Users2, Target, TrendingUp, Building2, ChevronRight,
+  BarChart3, ArrowUpRight,
 } from "lucide-react";
+
+const MATURITY_LEVELS = [
+  { en: "Initial",    ar: "أولي",       color: "bg-red-100 text-red-700 border-red-200",    dot: "bg-red-500" },
+  { en: "Developing", ar: "في النشوء",  color: "bg-orange-100 text-orange-700 border-orange-200", dot: "bg-orange-500" },
+  { en: "Defined",    ar: "محدَّد",     color: "bg-yellow-100 text-yellow-700 border-yellow-200", dot: "bg-yellow-500" },
+  { en: "Managed",    ar: "مُدار",      color: "bg-blue-100 text-blue-700 border-blue-200",  dot: "bg-blue-500" },
+  { en: "Optimized",  ar: "مُحسَّن",   color: "bg-green-100 text-green-700 border-green-200", dot: "bg-green-500" },
+];
+
+const SURVEY_DOMAINS = [
+  { en: "Security Governance & Policies", ar: "الحوكمة الأمنية والسياسات", icon: ShieldCheck },
+  { en: "Access Control & Identity",      ar: "التحكم في الوصول والهوية",  icon: Users2 },
+  { en: "Incident Response & Recovery",   ar: "الاستجابة للحوادث والتعافي", icon: AlertTriangle },
+  { en: "Awareness & Training",           ar: "التوعية والتدريب الأمني",    icon: Target },
+  { en: "Compliance & Risk Management",   ar: "الامتثال وإدارة المخاطر",    icon: ClipboardCheck },
+];
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
@@ -419,6 +436,95 @@ export default function ConsultingPage() {
               </motion.div>
             ))}
           </div>
+        </section>
+
+        {/* ── MATURITY SURVEY ── */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 border-t border-slate-100">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.45 }}
+            className="text-center mb-10"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-100 text-cyan-700 font-semibold text-sm mb-4">
+              <BarChart3 className="w-4 h-4" />
+              {ar ? "التقييم الذاتي" : "Self-Assessment"}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold font-display text-slate-800 mb-3">
+              {ar ? "استبيان نضج الأمن السيبراني" : "Security Maturity Survey"}
+            </h2>
+            <p className="text-slate-500 max-w-2xl mx-auto text-base leading-relaxed">
+              {ar
+                ? "قيّم مستوى نضج منظمتك الأمني عبر خمسة محاور رئيسية في أقل من 5 دقائق، واحصل على تقرير فوري مع مستوى نضجك وتوصيات للتحسين."
+                : "Assess your organization's cybersecurity maturity across five key domains in under 5 minutes and receive an instant report with your maturity level and improvement roadmap."}
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-6 mb-10">
+            {/* Maturity levels */}
+            <motion.div
+              initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.4 }}
+              className="rounded-2xl border border-slate-100 bg-white shadow-sm p-6"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-4">
+                {ar ? "مستويات النضج الخمسة" : "5 Maturity Levels"}
+              </p>
+              <div className="space-y-2.5">
+                {MATURITY_LEVELS.map((lvl, i) => (
+                  <div key={i} className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border ${lvl.color}`}>
+                    <div className={`w-2 h-2 rounded-full ${lvl.dot} shrink-0`} />
+                    <span className="text-sm font-semibold">{ar ? lvl.ar : lvl.en}</span>
+                    <span className="ms-auto text-xs font-medium opacity-60">
+                      {i === 0 ? "< 2.0" : i === 1 ? "2.0–2.9" : i === 2 ? "3.0–3.9" : i === 3 ? "4.0–4.4" : "4.5–5.0"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Domains covered */}
+            <motion.div
+              initial={{ opacity: 0, x: 16 }} whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.4 }}
+              className="rounded-2xl border border-slate-100 bg-white shadow-sm p-6"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-4">
+                {ar ? "المحاور المقيَّمة (5 محاور × 4 أسئلة)" : "Domains Assessed (5 domains × 4 questions)"}
+              </p>
+              <div className="space-y-3">
+                {SURVEY_DOMAINS.map((d, i) => {
+                  const Icon = d.icon;
+                  const colors = ["text-blue-600 bg-blue-50 border-blue-100", "text-indigo-600 bg-indigo-50 border-indigo-100", "text-amber-600 bg-amber-50 border-amber-100", "text-green-600 bg-green-50 border-green-100", "text-purple-600 bg-purple-50 border-purple-100"];
+                  return (
+                    <div key={i} className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${colors[i]}`}>
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="text-sm font-medium text-slate-700">{ar ? d.ar : d.en}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.4 }}
+            className="text-center"
+          >
+            <Button
+              onClick={() => setLocation("/survey")}
+              className="rounded-full bg-gradient-to-r from-cyan-600 to-blue-700 text-white font-bold px-10 py-3 text-base shadow-lg shadow-blue-900/20 hover:shadow-xl transition-all gap-2"
+            >
+              <BarChart3 className="w-5 h-5" />
+              {ar ? "ابدأ تقييم النضج" : "Start Maturity Assessment"}
+              <ArrowUpRight className="w-4 h-4" />
+            </Button>
+            <p className="text-xs text-slate-400 mt-3">
+              {ar ? "مجاني • 20 سؤالاً • نتائج فورية" : "Free • 20 questions • Instant results"}
+            </p>
+          </motion.div>
         </section>
 
         {/* ── FINAL CTA ── */}

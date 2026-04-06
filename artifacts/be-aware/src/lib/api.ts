@@ -498,6 +498,17 @@ export const api = {
   getProfileActivity: () =>
     fetch(`${API_ROOT}/profile/activity`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<ProfileActivity>; }),
+
+  // ── Maturity Survey ────────────────────────────────────────────────────────
+  getMaturitySurveyDb: () =>
+    fetch(`${API_ROOT}/surveys/maturity`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return null; return r.json() as Promise<MaturitySurveyRecord>; })
+      .catch(() => null),
+
+  resetMaturitySurveyDefaults: () =>
+    fetch(`${API_ROOT}/content/admin/surveys/maturity/reset`, {
+      method: "POST", credentials: "include",
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<MaturitySurveyRecord>; }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -535,4 +546,30 @@ export interface ProfileActivity {
   bookings: UserBooking[];
   assessments: UserAssessment[];
   surveys: UserSurvey[];
+}
+
+// ── Maturity Survey types ──────────────────────────────────────────────────────
+export interface MaturitySurveyQuestion {
+  id: string;
+  type: string;
+  text: string;
+  textAr?: string;
+  domain?: string;
+  domainAr?: string;
+  shortDomain?: string;
+  shortDomainAr?: string;
+  options?: string[];
+  required?: boolean;
+  scoreWeight?: number;
+}
+
+export interface MaturitySurveyRecord {
+  id: number;
+  title: string;
+  framework: string | null;
+  description: string | null;
+  questions: MaturitySurveyQuestion[];
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
 }

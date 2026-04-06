@@ -430,11 +430,6 @@ export function Services() {
                     <ListChecks className="w-3.5 h-3.5" />
                     {ar ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
                   </Button>
-                  <Button size="sm" variant="outline" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.icon} border-current`}
-                    onClick={() => setLocation("/survey")}>
-                    <BarChart className="w-3.5 h-3.5" />
-                    {ar ? "ابدأ استبيان النضج" : "Take the Maturity Survey"}
-                  </Button>
                 </div>
               )}
             </div>

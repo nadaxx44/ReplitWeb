@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
-import { ContentSection } from "@/components/admin-content-section";
-import { HubSection } from "@/components/admin-hub-section";
+import { ContentSection, CoursesSection, SurveysSection } from "@/components/admin-content-section";
+import { HubSection, VideosSection, KnowledgeHubSection } from "@/components/admin-hub-section";
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
 import {
@@ -1000,7 +1000,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "content" | "hub" | "analytics" | "submissions" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1052,21 +1052,23 @@ export default function AdminPage() {
         <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
-            <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm w-full max-w-3xl">
+            <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm w-full">
               {([
-                { id: "dashboard",   icon: LayoutDashboard, en: "Dashboard",       ar: "الرئيسية"        },
-                { id: "hub",         icon: BookOpen,         en: "Hub & Videos",    ar: "المحتوى والفيديو" },
-                { id: "content",     icon: GraduationCap,   en: "Courses & Surveys",ar: "الدورات والاستطلاعات" },
-                { id: "analytics",   icon: BarChart3,        en: "Analytics",       ar: "التحليلات"       },
-                { id: "submissions", icon: Inbox,            en: "Submissions",     ar: "الطلبات والرسائل" },
-                { id: "settings",    icon: Sliders,          en: "Settings",        ar: "الإعدادات"       },
+                { id: "dashboard",   icon: LayoutDashboard, en: "Dashboard",    ar: "الرئيسية"         },
+                { id: "hub",         icon: BookOpen,         en: "Hub",          ar: "مركز المعرفة"     },
+                { id: "videos",      icon: Film,             en: "Videos",       ar: "الفيديوهات"       },
+                { id: "courses",     icon: GraduationCap,    en: "Courses",      ar: "الدورات"          },
+                { id: "surveys",     icon: ClipboardList,    en: "Surveys",      ar: "الاستطلاعات"      },
+                { id: "analytics",   icon: BarChart3,        en: "Analytics",    ar: "التحليلات"        },
+                { id: "submissions", icon: Inbox,            en: "Submissions",  ar: "الطلبات والرسائل" },
+                { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
               ] as const).map(tab => {
                 const Icon = tab.icon;
                 return (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === tab.id ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === tab.id ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     {isAr ? tab.ar : tab.en}
@@ -1167,52 +1169,86 @@ export default function AdminPage() {
               />
             )}
 
-            {activeTab === "content" && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                    <GraduationCap className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "إدارة المحتوى التعليمي" : "Content Management"}
-                    </h2>
-                    <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة الدورات التدريبية والاستطلاعات" : "Manage courses and surveys"}
-                    </p>
-                  </div>
-                </div>
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                  <ContentSection isAr={isAr} />
-                </div>
-              </motion.div>
-            )}
-
             {activeTab === "hub" && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
-              >
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
                     <BookOpen className="w-4 h-4 text-teal-600" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "إدارة المحتوى والفيديو" : "Hub & Videos Management"}
+                      {isAr ? "مركز المعرفة" : "Knowledge Hub"}
                     </h2>
                     <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة فيديوهات الصفحة الرئيسية ومحتوى مركز المعرفة" : "Manage homepage videos and Knowledge Hub content library"}
+                      {isAr ? "إدارة مقالات وأدلة مركز المعرفة" : "Manage Knowledge Hub articles, guides, and resources"}
                     </p>
                   </div>
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                  <HubSection isAr={isAr} />
+                  <KnowledgeHubSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "videos" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                    <Film className="w-4 h-4 text-violet-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "فيديوهات الصفحة الرئيسية" : "Homepage Videos"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة وترتيب فيديوهات الصفحة الرئيسية" : "Manage and order homepage awareness videos"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <VideosSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "courses" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة الدورات التدريبية" : "Course Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إنشاء وتعديل الدورات التدريبية ومحتواها" : "Create and manage cybersecurity training courses"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <CoursesSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "surveys" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                    <ClipboardList className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة الاستطلاعات" : "Survey Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة استبيان النضج والاستطلاعات الأخرى" : "Manage maturity survey, enable/disable, and edit questions"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <SurveysSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
