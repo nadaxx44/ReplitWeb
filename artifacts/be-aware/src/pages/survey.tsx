@@ -6,219 +6,282 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { api } from "@/lib/api";
-import type { MaturitySurveyQuestion } from "@/lib/api";
+import type { MaturitySurveyQuestion, MaturityScoreConfig } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   ChevronRight, ChevronLeft, CheckCircle2, CalendarCheck,
   BarChart3, ShieldCheck, Users, AlertTriangle, FileText, Target,
-  ArrowLeft, ArrowRight, WifiOff,
+  ArrowLeft, ArrowRight, WifiOff, TrendingUp, TrendingDown,
+  Lightbulb, Clock, Award,
 } from "lucide-react";
 
+// ── Domain Colours & Icons ────────────────────────────────────────────────────
 const CATEGORY_ICONS = [ShieldCheck, Target, AlertTriangle, Users, FileText];
 
 const CATEGORY_COLORS = [
-  { bg: "bg-blue-50", border: "border-blue-200", icon: "text-blue-600", bar: "bg-blue-500", badge: "bg-blue-100 text-blue-700" },
+  { bg: "bg-blue-50",   border: "border-blue-200",   icon: "text-blue-600",   bar: "bg-blue-500",   badge: "bg-blue-100 text-blue-700"   },
   { bg: "bg-indigo-50", border: "border-indigo-200", icon: "text-indigo-600", bar: "bg-indigo-500", badge: "bg-indigo-100 text-indigo-700" },
-  { bg: "bg-amber-50", border: "border-amber-200", icon: "text-amber-600", bar: "bg-amber-500", badge: "bg-amber-100 text-amber-700" },
-  { bg: "bg-green-50", border: "border-green-200", icon: "text-green-600", bar: "bg-green-500", badge: "bg-green-100 text-green-700" },
+  { bg: "bg-amber-50",  border: "border-amber-200",  icon: "text-amber-600",  bar: "bg-amber-500",  badge: "bg-amber-100 text-amber-700"  },
+  { bg: "bg-green-50",  border: "border-green-200",  icon: "text-green-600",  bar: "bg-green-500",  badge: "bg-green-100 text-green-700"  },
   { bg: "bg-purple-50", border: "border-purple-200", icon: "text-purple-600", bar: "bg-purple-500", badge: "bg-purple-100 text-purple-700" },
 ];
 
-const SCALE_EN = ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"];
-const SCALE_AR = ["لا يطبَّق أبداً", "نادراً / مخطط جزئياً", "أحياناً / قيد التنفيذ", "غالباً / مطبَّق بشكل جيد", "دائماً / مُحسَّن بالكامل"];
+// ── Scale Labels (per spec) ───────────────────────────────────────────────────
+const SCALE_EN = [
+  "Not implemented",
+  "Partially implemented",
+  "Defined but inconsistent",
+  "Implemented and monitored",
+  "Fully optimized and continuously improved",
+];
+const SCALE_AR = [
+  "غير مطبَّق",
+  "مطبَّق جزئياً",
+  "محدَّد لكن غير متسق",
+  "مطبَّق ومراقَب",
+  "مُحسَّن بالكامل ومستمر التطوير",
+];
 
+// ── Maturity Level Definitions ────────────────────────────────────────────────
 const MATURITY_EN = [
-  { label: "Initial", desc: "Cybersecurity practices are largely ad-hoc. Immediate attention is recommended.", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
-  { label: "Developing", desc: "Some controls exist but are inconsistent. A structured approach is needed.", color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
-  { label: "Defined", desc: "Documented policies and processes are in place. Focus on consistency and enforcement.", color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
-  { label: "Managed", desc: "Controls are well-implemented and monitored. Continue to refine and measure.", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-200" },
-  { label: "Optimized", desc: "Industry-leading security posture. Maintain continuous improvement.", color: "text-green-700", bg: "bg-green-50", border: "border-green-200" },
+  { label: "Initial",    desc: "Cybersecurity practices are largely ad-hoc. Immediate action is recommended.", color: "text-red-600",    bg: "bg-red-50",    border: "border-red-200"    },
+  { label: "Developing", desc: "Some controls exist but are inconsistent. A structured approach is needed.",   color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
+  { label: "Defined",    desc: "Documented policies and processes are in place. Focus on consistency.",         color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
+  { label: "Managed",    desc: "Controls are well-implemented and monitored. Continue to refine and measure.", color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200"   },
+  { label: "Optimized",  desc: "Industry-leading security posture. Maintain continuous improvement.",          color: "text-green-700",  bg: "bg-green-50",  border: "border-green-200"  },
 ];
-
 const MATURITY_AR = [
-  { label: "أولي", desc: "الممارسات الأمنية غير منهجية إلى حد بعيد. يوصى بمعالجة فورية.", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
-  { label: "في طور النشوء", desc: "بعض الضوابط موجودة لكنها غير متسقة. يُنصح ببناء نهج منظم.", color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
-  { label: "محدَّد", desc: "السياسات والإجراءات موثقة. ركّز على الاتساق والتطبيق الفعلي.", color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
-  { label: "مُدار", desc: "الضوابط مطبقة ومراقبة بشكل جيد. استمر في التحسين والقياس.", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-200" },
-  { label: "مُحسَّن", desc: "مستوى أمني متقدم ورائد في الصناعة. حافظ على التحسين المستمر.", color: "text-green-700", bg: "bg-green-50", border: "border-green-200" },
+  { label: "أولي",            desc: "الممارسات الأمنية غير منهجية إلى حد بعيد. يوصى بمعالجة فورية.",              color: "text-red-600",    bg: "bg-red-50",    border: "border-red-200"    },
+  { label: "في طور النشوء",    desc: "بعض الضوابط موجودة لكنها غير متسقة. يُنصح ببناء نهج منظم.",                 color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200" },
+  { label: "محدَّد",           desc: "السياسات والإجراءات موثقة. ركّز على الاتساق والتطبيق الفعلي.",               color: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-200" },
+  { label: "مُدار",            desc: "الضوابط مطبقة ومراقبة بشكل جيد. استمر في التحسين والقياس.",                 color: "text-blue-700",   bg: "bg-blue-50",   border: "border-blue-200"   },
+  { label: "مُحسَّن",          desc: "مستوى أمني متقدم ورائد في الصناعة. حافظ على التحسين المستمر.",               color: "text-green-700",  bg: "bg-green-50",  border: "border-green-200"  },
 ];
 
-const SURVEY_EN = {
-  title: "Cybersecurity Maturity Survey",
-  subtitle: "Assess your organization's cybersecurity posture across five key domains in under 5 minutes.",
+// ── Default Domain Weights (used as fallback) ─────────────────────────────────
+const DEFAULT_DOMAIN_WEIGHTS: Record<string, number> = {
+  "Governance & Policy":          0.25,
+  "Access Control & Identity":    0.20,
+  "Incident Response & Recovery": 0.25,
+  "Awareness & Training":         0.10,
+  "Risk & Compliance":            0.20,
+};
+
+// ── Survey Type ───────────────────────────────────────────────────────────────
+type SurveyCategory = { title: string; short: string; domainKey: string; questions: string[] };
+type SurveyData = {
+  title: string; subtitle: string; start: string; next: string; back: string;
+  submit: string; retake: string; bookCta: string; bookDesc: string;
+  resultsTitle: string; overallScore: string; maturityLevel: string;
+  categoryBreakdown: string; keyInsights: string; recommendation: string;
+  outOf: string; progress: string; of: string; step: string; domain: string;
+  selectAnswer: string; strongestDomain: string; weakestDomain: string;
+  frameworks: string; timeEst: string;
+  categories: SurveyCategory[];
+};
+
+// ── Hardcoded English Survey ──────────────────────────────────────────────────
+const SURVEY_EN: SurveyData = {
+  title: "Quick Cybersecurity Maturity Assessment",
+  subtitle: "Assess your organization's security posture across 5 key domains in ~2–3 minutes.",
+  frameworks: "Aligned with ISO 27001 · NIST CSF · NCA ECC · SAMA CSF",
+  timeEst: "~2–3 min",
   start: "Start Assessment",
-  next: "Next",
+  next: "Next Domain",
   back: "Back",
   submit: "View My Results",
-  retake: "Retake Survey",
+  retake: "Retake Assessment",
   bookCta: "Book a Consultation Session",
   bookDesc: "Get expert guidance to improve your cybersecurity maturity based on your results.",
   resultsTitle: "Your Maturity Assessment Results",
   overallScore: "Overall Score",
   maturityLevel: "Maturity Level",
-  categoryBreakdown: "Category Breakdown",
+  categoryBreakdown: "Domain Breakdown",
+  keyInsights: "Key Insights",
+  recommendation: "Recommendation",
+  strongestDomain: "Strongest Domain",
+  weakestDomain: "Needs Most Attention",
   outOf: "out of 5",
-  progress: "Question",
+  progress: "Domain",
   of: "of",
   step: "Step",
   domain: "Domain",
-  selectAnswer: "Please select an answer for all questions before continuing.",
+  selectAnswer: "Please answer all questions in this domain before continuing.",
   categories: [
     {
-      title: "Security Governance & Policies",
-      short: "Policy & Leadership",
+      title: "Governance & Policy",
+      short: "Governance",
+      domainKey: "Governance & Policy",
       questions: [
-        "Does your organization have a documented cybersecurity policy?",
-        "Are security roles and responsibilities formally defined across teams?",
-        "Is the cybersecurity policy reviewed and updated at least annually?",
-        "Does leadership actively support and fund cybersecurity initiatives?",
+        "Our organization has a documented and approved cybersecurity policy.",
+        "Security roles and responsibilities are formally defined and communicated across all teams.",
+        "Cybersecurity policies are reviewed, updated, and approved at least annually.",
+        "Leadership actively sponsors and allocates dedicated budget for cybersecurity initiatives.",
       ],
     },
     {
-      title: "Access Control & Identity Management",
+      title: "Access Control & Identity",
       short: "Access & Identity",
+      domainKey: "Access Control & Identity",
       questions: [
-        "Are access controls applied based on the least privilege principle?",
-        "Is multi-factor authentication (MFA) enforced for critical systems?",
-        "Are user accounts reviewed and deprovisioned when employees leave?",
-        "Are privileged accounts separately monitored and restricted?",
+        "Access controls are consistently enforced based on the principle of least privilege.",
+        "Multi-factor authentication (MFA) is enforced for all critical systems and remote access.",
+        "User access rights are periodically reviewed and promptly revoked upon employee departure.",
+        "Privileged accounts are separately managed, monitored, and subject to additional controls.",
       ],
     },
     {
       title: "Incident Response & Recovery",
       short: "Incident Response",
+      domainKey: "Incident Response & Recovery",
       questions: [
-        "Does your organization have a documented incident response plan?",
-        "Is the incident response plan tested regularly (e.g., drills, tabletops)?",
-        "Are security incidents formally logged, tracked, and escalated?",
-        "Does your organization have a business continuity and disaster recovery plan?",
+        "A documented and approved incident response plan is in place and accessible to relevant teams.",
+        "The incident response plan is tested regularly through drills, tabletop exercises, or simulations.",
+        "Security incidents are formally logged, tracked, analyzed, and escalated through defined channels.",
+        "A business continuity and disaster recovery plan exists and has been tested within the past year.",
       ],
     },
     {
-      title: "Employee Awareness & Training",
-      short: "Awareness & Training",
+      title: "Awareness & Training",
+      short: "Awareness",
+      domainKey: "Awareness & Training",
       questions: [
-        "Do employees receive regular cybersecurity awareness training?",
-        "Are employees trained to recognize phishing and social engineering attacks?",
-        "Is security training updated to reflect current threats and trends?",
-        "Are phishing simulations or awareness campaigns regularly conducted?",
+        "All employees receive structured cybersecurity awareness training at least annually.",
+        "Employees are trained to recognize and report phishing, social engineering, and insider threats.",
+        "Security training content is regularly updated to reflect current threats and regulatory changes.",
+        "Phishing simulations and targeted awareness campaigns are conducted regularly and tracked.",
       ],
     },
     {
-      title: "Compliance & Risk Management",
-      short: "Compliance & Risk",
+      title: "Risk & Compliance",
+      short: "Risk & Compliance",
+      domainKey: "Risk & Compliance",
       questions: [
-        "Does your organization conduct formal cybersecurity risk assessments?",
-        "Are controls mapped to compliance frameworks (e.g., NCA, SAMA, ISO 27001)?",
-        "Is there a formal process to track and remediate audit findings?",
-        "Does your organization assess third-party and vendor cybersecurity risks?",
+        "Formal cybersecurity risk assessments are conducted at defined intervals and documented.",
+        "Security controls are mapped and tracked against relevant frameworks (NCA ECC, SAMA CSF, ISO 27001).",
+        "Audit findings are tracked in a formal register and remediated within agreed timelines.",
+        "Third-party and vendor cybersecurity risks are assessed before onboarding and reviewed periodically.",
       ],
     },
   ],
 };
 
-const SURVEY_AR = {
-  title: "استبيان نضج الأمن السيبراني",
-  subtitle: "قيّم وضع منظمتك الأمني عبر خمسة محاور رئيسية في أقل من 5 دقائق.",
+// ── Hardcoded Arabic Survey ───────────────────────────────────────────────────
+const SURVEY_AR: SurveyData = {
+  title: "تقييم سريع لنضج الأمن السيبراني",
+  subtitle: "قيّم وضع منظمتك الأمني عبر 5 محاور رئيسية في دقيقتين إلى ثلاث دقائق.",
+  frameworks: "متوافق مع ISO 27001 · NIST CSF · NCA ECC · SAMA CSF",
+  timeEst: "٢–٣ دقائق",
   start: "ابدأ التقييم",
-  next: "التالي",
+  next: "المحور التالي",
   back: "السابق",
   submit: "عرض نتائجي",
-  retake: "إعادة الاستبيان",
+  retake: "إعادة التقييم",
   bookCta: "احجز جلسة استشارية",
   bookDesc: "احصل على إرشادات خبراء لتحسين نضجك الأمني بناءً على نتائجك.",
   resultsTitle: "نتائج تقييم نضجك الأمني",
   overallScore: "النتيجة الإجمالية",
   maturityLevel: "مستوى النضج",
   categoryBreakdown: "التفصيل حسب المحور",
+  keyInsights: "أبرز النتائج",
+  recommendation: "التوصية",
+  strongestDomain: "أقوى محور",
+  weakestDomain: "يحتاج إلى اهتمام",
   outOf: "من 5",
-  progress: "سؤال",
+  progress: "محور",
   of: "من",
   step: "خطوة",
   domain: "المحور",
-  selectAnswer: "يرجى الإجابة على جميع الأسئلة قبل المتابعة.",
+  selectAnswer: "يرجى الإجابة على جميع أسئلة هذا المحور قبل المتابعة.",
   categories: [
     {
-      title: "الحوكمة الأمنية والسياسات",
-      short: "السياسات والقيادة",
+      title: "الحوكمة والسياسات",
+      short: "الحوكمة",
+      domainKey: "Governance & Policy",
       questions: [
-        "هل تمتلك منظمتك سياسة أمن سيبراني موثقة؟",
-        "هل تم تحديد الأدوار والمسؤوليات الأمنية رسمياً عبر الفرق؟",
-        "هل تُراجع سياسة الأمن السيبراني وتُحدَّث مرة على الأقل سنوياً؟",
-        "هل تدعم القيادة العليا مبادرات الأمن السيبراني وتموّلها بفاعلية؟",
+        "تمتلك منظمتنا سياسة أمن سيبراني موثقة ومعتمدة.",
+        "تم تحديد الأدوار والمسؤوليات الأمنية رسمياً وإيصالها إلى جميع الفرق.",
+        "تُراجع سياسات الأمن السيبراني وتُحدَّث وتُعتمد مرة على الأقل سنوياً.",
+        "تدعم القيادة العليا مبادرات الأمن السيبراني وتخصص لها ميزانية مخصصة.",
       ],
     },
     {
       title: "التحكم في الوصول وإدارة الهوية",
       short: "الوصول والهوية",
+      domainKey: "Access Control & Identity",
       questions: [
-        "هل تُطبَّق ضوابط الوصول وفق مبدأ الحد الأدنى من الصلاحيات؟",
-        "هل يُفرض التحقق متعدد العوامل (MFA) على الأنظمة الحساسة؟",
-        "هل تُراجع حسابات المستخدمين وتُلغى عند انتهاء خدمة الموظفين؟",
-        "هل تُراقَب الحسابات ذات الصلاحيات العليا وتُقيَّد بشكل منفصل؟",
+        "تُطبَّق ضوابط الوصول باستمرار وفق مبدأ الحد الأدنى من الصلاحيات.",
+        "يُفرض التحقق متعدد العوامل (MFA) على جميع الأنظمة الحساسة والوصول عن بُعد.",
+        "تُراجع حقوق وصول المستخدمين دورياً وتُلغى فوراً عند انتهاء خدمة الموظفين.",
+        "تُدار الحسابات ذات الصلاحيات العليا وتُراقَب بشكل منفصل وتخضع لضوابط إضافية.",
       ],
     },
     {
       title: "الاستجابة للحوادث والتعافي",
       short: "الاستجابة للحوادث",
+      domainKey: "Incident Response & Recovery",
       questions: [
-        "هل تمتلك منظمتك خطة استجابة موثقة للحوادث الأمنية؟",
-        "هل تُختبر خطة الاستجابة للحوادث بانتظام (تمارين محاكاة، جلسات طاولة)؟",
-        "هل يتم توثيق الحوادث الأمنية وتتبعها والتصعيد بها رسمياً؟",
-        "هل تمتلك منظمتك خطة استمرارية الأعمال والتعافي من الكوارث؟",
+        "تتوفر خطة استجابة للحوادث موثقة ومعتمدة ومتاحة للفرق المعنية.",
+        "تُختبر خطة الاستجابة للحوادث بانتظام عبر تمارين المحاكاة وجلسات الطاولة.",
+        "توثَّق الحوادث الأمنية وتُتبَع وتُحلَّل وتُصعَّد عبر قنوات رسمية محددة.",
+        "تتوفر خطة استمرارية الأعمال والتعافي من الكوارث وقد اختُبرت خلال العام الماضي.",
       ],
     },
     {
-      title: "التوعية والتدريب الأمني للموظفين",
-      short: "التوعية والتدريب",
+      title: "التوعية والتدريب",
+      short: "التوعية",
+      domainKey: "Awareness & Training",
       questions: [
-        "هل يتلقى الموظفون تدريباً منتظماً على الوعي بالأمن السيبراني؟",
-        "هل يُدرَّب الموظفون على التعرف على هجمات التصيّد والهندسة الاجتماعية؟",
-        "هل يُحدَّث محتوى التدريب الأمني ليعكس التهديدات والاتجاهات الحديثة؟",
-        "هل تُنفَّذ عمليات محاكاة التصيّد أو حملات التوعية بصورة منتظمة؟",
+        "يتلقى جميع الموظفون تدريباً منظماً على الوعي الأمني مرة على الأقل سنوياً.",
+        "يُدرَّب الموظفون على التعرف على التصيّد والهندسة الاجتماعية والتهديدات الداخلية والإبلاغ عنها.",
+        "يُحدَّث محتوى التدريب الأمني بانتظام ليعكس التهديدات والتغييرات التنظيمية الحالية.",
+        "تُنفَّذ محاكاة التصيّد وحملات التوعية المستهدفة بانتظام ويُتتبع أثرها.",
       ],
     },
     {
-      title: "الامتثال وإدارة المخاطر",
-      short: "الامتثال والمخاطر",
+      title: "إدارة المخاطر والامتثال",
+      short: "المخاطر والامتثال",
+      domainKey: "Risk & Compliance",
       questions: [
-        "هل تُجري منظمتك تقييمات رسمية لمخاطر الأمن السيبراني؟",
-        "هل تُربط الضوابط الأمنية بأطر الامتثال (مثل NCA وSAMA وISO 27001)؟",
-        "هل توجد عملية رسمية لتتبع نتائج التدقيق ومعالجتها؟",
-        "هل تُقيِّم منظمتك مخاطر الأمن السيبراني لدى الجهات الخارجية والموردين؟",
+        "تُجرى تقييمات رسمية لمخاطر الأمن السيبراني على فترات محددة وتوثَّق نتائجها.",
+        "ترتبط الضوابط الأمنية بالأطر التنظيمية ذات الصلة وتُتتبع (مثل ECC وSAMA وISO 27001).",
+        "تُتتبع نتائج التدقيق في سجل رسمي وتُعالَج ضمن الجداول الزمنية المتفق عليها.",
+        "تُقيَّم مخاطر الأمن السيبراني للجهات الخارجية والموردين قبل التعاقد وتُراجع دورياً.",
       ],
     },
   ],
 };
 
-// ── Build survey data from DB questions ──────────────────────────────────────
-function buildSurveyFromDb(questions: MaturitySurveyQuestion[], isAr: boolean): typeof SURVEY_EN {
-  const domainMap = new Map<string, { title: string; short: string; questions: string[] }>();
+// ── Build survey from DB questions ────────────────────────────────────────────
+function buildSurveyFromDb(questions: MaturitySurveyQuestion[], isAr: boolean): SurveyData {
+  const domainMap = new Map<string, SurveyCategory>();
   for (const q of questions) {
     const domainKey = q.domain ?? "General";
-    const title = isAr ? (q.domainAr ?? domainKey) : domainKey;
-    const short = isAr ? (q.shortDomainAr ?? title) : (q.shortDomain ?? title);
-    if (!domainMap.has(domainKey)) domainMap.set(domainKey, { title, short, questions: [] });
+    const title    = isAr ? (q.domainAr ?? domainKey) : domainKey;
+    const short    = isAr ? (q.shortDomainAr ?? title) : (q.shortDomain ?? title);
+    if (!domainMap.has(domainKey)) domainMap.set(domainKey, { title, short, domainKey, questions: [] });
     domainMap.get(domainKey)!.questions.push(isAr ? (q.textAr ?? q.text) : q.text);
   }
   const base = isAr ? SURVEY_AR : SURVEY_EN;
   return { ...base, categories: Array.from(domainMap.values()) };
 }
 
+// ── Helpers ───────────────────────────────────────────────────────────────────
 type Answers = Record<string, number>;
 
 function getMaturityIndex(score: number): number {
-  if (score < 2) return 0;
-  if (score < 3) return 1;
-  if (score < 4) return 2;
+  if (score < 2)   return 0;
+  if (score < 3)   return 1;
+  if (score < 4)   return 2;
   if (score < 4.5) return 3;
   return 4;
 }
 
+// ── Score Ring ────────────────────────────────────────────────────────────────
 function ScoreRing({ score }: { score: number }) {
-  const pct = ((score - 1) / 4) * 100;
-  const r = 48;
+  const pct  = ((score - 1) / 4) * 100;
+  const r    = 48;
   const circ = 2 * Math.PI * r;
   const dash = (pct / 100) * circ;
   return (
@@ -249,32 +312,35 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
+// ── Main Page ─────────────────────────────────────────────────────────────────
 export default function SurveyPage() {
   const { language, isRtl } = useLanguage();
-  const [, setLocation] = useLocation();
-  const ar = language === "ar";
-  const scale = ar ? SCALE_AR : SCALE_EN;
-  const maturityLevels = ar ? MATURITY_AR : MATURITY_EN;
+  const [, setLocation]     = useLocation();
+  const ar                  = language === "ar";
+  const scale               = ar ? SCALE_AR : SCALE_EN;
+  const maturityLevels      = ar ? MATURITY_AR : MATURITY_EN;
 
-  // Load survey from DB (falls back to hardcoded if unavailable)
+  // Load survey from DB (auto-seeds + auto-patches scoreConfig)
   const { data: dbSurvey, isLoading: dbLoading } = useQuery({
     queryKey: ["maturity-survey-db"],
-    queryFn: api.getMaturitySurveyDb,
+    queryFn:  api.getMaturitySurveyDb,
     staleTime: 5 * 60_000,
     retry: false,
   });
 
+  const scoreConfig: MaturityScoreConfig | null = dbSurvey?.scoreConfig ?? null;
+
   // Build survey data: prefer DB questions if available and published
-  const s = (() => {
+  const s: SurveyData = (() => {
     if (dbSurvey?.isPublished && dbSurvey.questions?.length > 0) {
       return buildSurveyFromDb(dbSurvey.questions, ar);
     }
     return ar ? SURVEY_AR : SURVEY_EN;
   })();
 
-  const [phase, setPhase] = useState<"intro" | "survey" | "results">("intro");
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [phase, setPhase]           = useState<"intro" | "survey" | "results">("intro");
+  const [step, setStep]             = useState(0);
+  const [answers, setAnswers]       = useState<Answers>({});
   const [showWarning, setShowWarning] = useState(false);
 
   useEffect(() => {
@@ -286,13 +352,11 @@ export default function SurveyPage() {
 
   const totalCategories = s.categories.length;
   const currentCategory = s.categories[step];
-  const ArrowNext = isRtl ? ChevronLeft : ChevronRight;
-  const ArrowPrev = isRtl ? ChevronRight : ChevronLeft;
-  const ArrowIconNav = isRtl ? ArrowLeft : ArrowRight;
+  const ArrowNext    = isRtl ? ChevronLeft  : ChevronRight;
+  const ArrowPrev    = isRtl ? ChevronRight : ChevronLeft;
+  const ArrowIconNav = isRtl ? ArrowLeft    : ArrowRight;
 
-  function answerKey(catIdx: number, qIdx: number) {
-    return `${catIdx}-${qIdx}`;
-  }
+  function answerKey(catIdx: number, qIdx: number) { return `${catIdx}-${qIdx}`; }
 
   function allAnsweredInStep() {
     return currentCategory.questions.every((_, qi) => answers[answerKey(step, qi)] !== undefined);
@@ -303,6 +367,50 @@ export default function SurveyPage() {
     setShowWarning(false);
   }
 
+  // ── Scoring ─────────────────────────────────────────────────────────────────
+  function getCategoryScore(catIdx: number): number {
+    const qs   = s.categories[catIdx].questions;
+    const vals = qs.map((_, qi) => answers[answerKey(catIdx, qi)] ?? 0).filter(v => v > 0);
+    if (vals.length === 0) return 0;
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+
+  function getOverallScore(): number {
+    const weights = scoreConfig?.weights ?? DEFAULT_DOMAIN_WEIGHTS;
+    let totalWeighted = 0;
+    let totalWeight   = 0;
+    s.categories.forEach((cat, i) => {
+      const score = getCategoryScore(i);
+      if (score > 0) {
+        const w = weights[cat.domainKey] ?? (1 / s.categories.length);
+        totalWeighted += score * w;
+        totalWeight   += w;
+      }
+    });
+    return totalWeight > 0 ? totalWeighted / totalWeight : 0;
+  }
+
+  function getDomainRecommendation(catIdx: number, score: number): string {
+    const cat  = s.categories[catIdx];
+    const recs = scoreConfig?.recommendations?.[cat.domainKey];
+    if (recs) {
+      if (score < 2.5) return ar ? recs.lowAr    : recs.low;
+      if (score < 4.0) return ar ? recs.mediumAr : recs.medium;
+      return ar ? recs.highAr : recs.high;
+    }
+    // Fallback generic
+    if (score < 2.5) return ar
+      ? "ابدأ بتأسيس الضوابط الأساسية لهذا المجال فوراً."
+      : "Establish basic controls for this domain immediately.";
+    if (score < 4.0) return ar
+      ? "حسّن الاتساق والتطبيق الفعلي لضوابط هذا المجال."
+      : "Improve consistency and enforcement of controls in this domain.";
+    return ar
+      ? "حسّن وأتمت هذا المجال للوصول إلى مستوى التميز."
+      : "Optimize and automate this domain for continuous excellence.";
+  }
+
+  // ── Navigation ───────────────────────────────────────────────────────────────
   function handleNext() {
     if (!allAnsweredInStep()) { setShowWarning(true); return; }
     setShowWarning(false);
@@ -310,16 +418,12 @@ export default function SurveyPage() {
       setStep(s => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      const overallScore = Math.round(getOverallScore() * 10) / 10;
-      const domainScores = s.categories.reduce((acc: Record<string, number>, _c, i) => {
+      const overallScore  = Math.round(getOverallScore() * 10) / 10;
+      const domainScores  = s.categories.reduce((acc: Record<string, number>, _c, i) => {
         acc[i] = Math.round(getCategoryScore(i) * 10) / 10;
         return acc;
       }, {});
-      api.saveSurveyResponse({
-        answers,
-        overallScore: Math.round(overallScore * 100),
-        domainScores,
-      }).catch(() => {});
+      api.saveSurveyResponse({ answers, overallScore: Math.round(overallScore * 100), domainScores }).catch(() => {});
       track("survey_complete", { score: overallScore });
       setPhase("results");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -332,31 +436,21 @@ export default function SurveyPage() {
   }
 
   function handleRetake() {
-    setPhase("intro");
-    setStep(0);
-    setAnswers({});
-    setShowWarning(false);
+    setPhase("intro"); setStep(0); setAnswers({}); setShowWarning(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function getCategoryScore(catIdx: number) {
-    const qs = s.categories[catIdx].questions;
-    const vals = qs.map((_, qi) => answers[answerKey(catIdx, qi)] ?? 0).filter(v => v > 0);
-    if (vals.length === 0) return 0;
-    return vals.reduce((a, b) => a + b, 0) / vals.length;
-  }
+  // ── Computed values for results ───────────────────────────────────────────────
+  const overallScore  = getOverallScore();
+  const maturityIdx   = getMaturityIndex(overallScore);
+  const maturity      = maturityLevels[maturityIdx];
 
-  function getOverallScore() {
-    const catScores = s.categories.map((_, i) => getCategoryScore(i)).filter(v => v > 0);
-    if (catScores.length === 0) return 0;
-    return catScores.reduce((a, b) => a + b, 0) / catScores.length;
-  }
+  const catScores     = s.categories.map((_, i) => getCategoryScore(i));
+  const validScores   = catScores.filter(v => v > 0);
+  const strongestIdx  = validScores.length > 0 ? catScores.indexOf(Math.max(...validScores)) : -1;
+  const weakestIdx    = validScores.length > 0 ? catScores.indexOf(Math.min(...validScores)) : -1;
 
-  const overallScore = getOverallScore();
-  const maturityIdx = getMaturityIndex(overallScore);
-  const maturity = maturityLevels[maturityIdx];
-
-  // Survey disabled state
+  // ── Disabled State ────────────────────────────────────────────────────────────
   const isSurveyDisabled = !dbLoading && dbSurvey !== null && dbSurvey !== undefined && dbSurvey.isPublished === false;
 
   return (
@@ -364,7 +458,7 @@ export default function SurveyPage() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 py-10 px-4">
         <div className="max-w-3xl mx-auto">
 
-          {/* DISABLED STATE */}
+          {/* ── DISABLED STATE ── */}
           {isSurveyDisabled && (
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 pt-8">
               <div className="text-center space-y-4">
@@ -373,19 +467,16 @@ export default function SurveyPage() {
                   {ar ? "غير متاح حالياً" : "Currently Unavailable"}
                 </div>
                 <h1 className="text-3xl md:text-4xl font-bold font-display text-slate-700">
-                  {ar ? "الاستبيان غير متاح مؤقتاً" : "Survey Temporarily Unavailable"}
+                  {ar ? "التقييم غير متاح مؤقتاً" : "Assessment Temporarily Unavailable"}
                 </h1>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
                   {ar
-                    ? "استبيان النضج الأمني غير متاح في الوقت الحالي. يمكنك حجز جلسة استشارية مع فريقنا للحصول على تقييم مخصص."
-                    : "The cybersecurity maturity survey is not currently available. You can book a consultation session for a personalized assessment."}
+                    ? "تقييم نضج الأمن السيبراني غير متاح في الوقت الحالي. يمكنك حجز جلسة استشارية للحصول على تقييم مخصص."
+                    : "The cybersecurity maturity assessment is not currently available. Book a consultation session for a personalized evaluation."}
                 </p>
               </div>
               <div className="flex justify-center gap-4 flex-wrap">
-                <Button
-                  onClick={() => setLocation("/book-a-session")}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-2xl font-semibold gap-2"
-                >
+                <Button onClick={() => setLocation("/book-a-session")} className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-2xl font-semibold gap-2">
                   <CalendarCheck className="w-4 h-4" />
                   {ar ? "احجز جلسة استشارية" : "Book a Consultation"}
                 </Button>
@@ -396,41 +487,44 @@ export default function SurveyPage() {
             </motion.div>
           )}
 
-          {/* INTRO */}
+          {/* ── INTRO ── */}
           {!isSurveyDisabled && phase === "intro" && (
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
               <div className="text-center space-y-4 pt-8">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
                   <BarChart3 className="w-4 h-4" />
-                  {ar ? "استبيان النضج الأمني" : "Security Maturity Survey"}
+                  {ar ? "تقييم سريع للنضج الأمني" : "Quick Maturity Assessment"}
                 </div>
                 <h1 className="text-3xl md:text-4xl font-bold font-display bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                   {s.title}
                 </h1>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">{s.subtitle}</p>
+                <p className="text-xs text-muted-foreground/70">{s.frameworks}</p>
               </div>
 
               <Card className="border border-blue-100 shadow-lg rounded-3xl overflow-hidden">
                 <CardContent className="p-8 space-y-6">
+                  {/* Domain previews */}
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                     {s.categories.map((cat, i) => {
                       const Icon = CATEGORY_ICONS[i];
-                      const col = CATEGORY_COLORS[i];
+                      const col  = CATEGORY_COLORS[i];
+                      const w    = scoreConfig?.weights?.[cat.domainKey] ?? DEFAULT_DOMAIN_WEIGHTS[cat.domainKey] ?? (1 / s.categories.length);
                       return (
                         <div key={i} className={`flex flex-col items-center gap-2 p-3 rounded-2xl ${col.bg} border ${col.border} text-center`}>
                           <Icon className={`w-5 h-5 ${col.icon}`} />
                           <span className="text-[11px] font-semibold text-foreground leading-tight">{cat.short}</span>
-                          <span className="text-[10px] text-muted-foreground">{cat.questions.length} {ar ? "أسئلة" : "Qs"}</span>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${col.badge}`}>{Math.round(w * 100)}%</span>
                         </div>
                       );
                     })}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-center gap-3 justify-center pt-2">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-green-500" />
-                      {ar ? "20 سؤالاً • 5 محاور • أقل من 5 دقائق" : "20 questions • 5 domains • Under 5 min"}
-                    </div>
+                  {/* Meta row */}
+                  <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground pt-1">
+                    <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-green-500" /> {ar ? "20 سؤالاً" : "20 questions"}</span>
+                    <span className="flex items-center gap-1.5"><BarChart3 className="w-4 h-4 text-blue-500" /> {ar ? "5 محاور" : "5 domains"}</span>
+                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-indigo-500" /> {s.timeEst}</span>
                   </div>
 
                   <div className="flex justify-center">
@@ -447,14 +541,17 @@ export default function SurveyPage() {
             </motion.div>
           )}
 
-          {/* SURVEY */}
+          {/* ── SURVEY ── */}
           {!isSurveyDisabled && phase === "survey" && (
             <motion.div key={step} initial={{ opacity: 0, x: isRtl ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-              {/* Progress */}
+              {/* Progress bar */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>{s.step} {step + 1} {s.of} {totalCategories}</span>
-                  <span>{Math.round(((step) / totalCategories) * 100)}% {ar ? "مكتمل" : "complete"}</span>
+                  <span>{s.domain} {step + 1} {s.of} {totalCategories}</span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5" />
+                    {Math.round(((step) / totalCategories) * 100)}% {ar ? "مكتمل" : "complete"}
+                  </span>
                 </div>
                 <div className="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
                   <motion.div
@@ -474,30 +571,30 @@ export default function SurveyPage() {
                 </div>
               </div>
 
-              {/* Category header */}
+              {/* Domain header */}
               <div className={`flex items-center gap-3 p-4 rounded-2xl ${CATEGORY_COLORS[step].bg} border ${CATEGORY_COLORS[step].border}`}>
                 {(() => { const Icon = CATEGORY_ICONS[step]; return <Icon className={`w-6 h-6 ${CATEGORY_COLORS[step].icon}`} />; })()}
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{s.domain} {step + 1}</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{s.domain} {step + 1} — {Math.round((scoreConfig?.weights?.[currentCategory.domainKey] ?? DEFAULT_DOMAIN_WEIGHTS[currentCategory.domainKey] ?? 0.2) * 100)}% {ar ? "من الوزن الكلي" : "weight"}</p>
                   <h2 className="text-lg font-bold font-display text-foreground">{currentCategory.title}</h2>
                 </div>
               </div>
 
               {/* Questions */}
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {currentCategory.questions.map((q, qi) => {
                   const selected = answers[answerKey(step, qi)];
-                  const col = CATEGORY_COLORS[step];
+                  const col      = CATEGORY_COLORS[step];
                   return (
                     <Card key={qi} className={`border ${selected !== undefined ? col.border : "border-slate-200"} rounded-2xl transition-all shadow-sm`}>
-                      <CardContent className="p-5 space-y-4">
+                      <CardContent className="p-5 space-y-3">
                         <p className="font-semibold text-sm text-foreground leading-relaxed">
                           <span className={`inline-block w-6 h-6 rounded-full text-xs font-bold ${col.badge} text-center leading-6 ${isRtl ? "ml-2" : "mr-2"}`}>{qi + 1}</span>
                           {q}
                         </p>
                         <div className="grid gap-2">
                           {scale.map((label, val) => {
-                            const v = val + 1;
+                            const v          = val + 1;
                             const isSelected = selected === v;
                             return (
                               <button
@@ -541,7 +638,7 @@ export default function SurveyPage() {
             </motion.div>
           )}
 
-          {/* RESULTS */}
+          {/* ── RESULTS ── */}
           {!isSurveyDisabled && phase === "results" && (
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="text-center space-y-2 pt-4">
@@ -566,32 +663,76 @@ export default function SurveyPage() {
                         <p className={`text-3xl font-bold font-display ${maturity.color}`}>{maturity.label}</p>
                       </div>
                       <p className="text-muted-foreground leading-relaxed">{maturity.desc}</p>
+                      <div className="flex flex-wrap gap-2 justify-center md:justify-start">
+                        {["ISO 27001", "NIST CSF", "NCA ECC", "SAMA CSF"].map(f => (
+                          <span key={f} className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/70 border border-slate-200 text-slate-600">{f}</span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Category breakdown */}
+              {/* Key Insights: Strongest + Weakest */}
+              {strongestIdx !== -1 && weakestIdx !== -1 && strongestIdx !== weakestIdx && (
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Card className="border border-green-200 bg-green-50 rounded-2xl shadow-sm">
+                    <CardContent className="p-5 flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-green-100 border border-green-200 flex items-center justify-center shrink-0">
+                        <TrendingUp className="w-5 h-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-0.5">{s.strongestDomain}</p>
+                        <p className="font-bold text-sm text-foreground">{s.categories[strongestIdx].title}</p>
+                        <p className="text-xs text-green-700 font-semibold mt-0.5">{catScores[strongestIdx].toFixed(1)} / 5.0</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border border-red-200 bg-red-50 rounded-2xl shadow-sm">
+                    <CardContent className="p-5 flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
+                        <TrendingDown className="w-5 h-5 text-red-600" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-0.5">{s.weakestDomain}</p>
+                        <p className="font-bold text-sm text-foreground">{s.categories[weakestIdx].title}</p>
+                        <p className="text-xs text-red-700 font-semibold mt-0.5">{catScores[weakestIdx].toFixed(1)} / 5.0</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Domain breakdown with recommendations */}
               <Card className="border border-slate-200 rounded-3xl shadow-sm">
-                <CardContent className="p-6 space-y-5">
+                <CardContent className="p-6 space-y-6">
                   <h3 className="font-bold font-display text-foreground">{s.categoryBreakdown}</h3>
                   {s.categories.map((cat, i) => {
-                    const catScore = getCategoryScore(i);
-                    const pct = ((catScore - 1) / 4) * 100;
-                    const col = CATEGORY_COLORS[i];
-                    const Icon = CATEGORY_ICONS[i];
-                    const mIdx = getMaturityIndex(catScore);
-                    const mLabel = maturityLevels[mIdx].label;
+                    const catScore = catScores[i];
+                    const pct      = ((catScore - 1) / 4) * 100;
+                    const col      = CATEGORY_COLORS[i];
+                    const Icon     = CATEGORY_ICONS[i];
+                    const mIdx     = getMaturityIndex(catScore);
+                    const mLabel   = maturityLevels[mIdx].label;
+                    const rec      = getDomainRecommendation(i, catScore);
+                    const w        = scoreConfig?.weights?.[cat.domainKey] ?? DEFAULT_DOMAIN_WEIGHTS[cat.domainKey] ?? 0.2;
+                    const isStrongest = i === strongestIdx;
+                    const isWeakest   = i === weakestIdx;
                     return (
                       <div key={i} className="space-y-2">
-                        <div className={`flex items-center justify-between gap-2`}>
+                        <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${col.bg} border ${col.border}`}>
+                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${col.bg} border ${col.border} shrink-0`}>
                               <Icon className={`w-4 h-4 ${col.icon}`} />
                             </div>
-                            <span className="text-sm font-semibold text-foreground">{cat.short}</span>
+                            <div>
+                              <span className="text-sm font-semibold text-foreground">{cat.short}</span>
+                              {isStrongest && <span className="ml-1.5 text-[10px] font-bold text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full">▲</span>}
+                              {isWeakest   && <span className="ml-1.5 text-[10px] font-bold text-red-600   bg-red-100   px-1.5 py-0.5 rounded-full">▼</span>}
+                            </div>
                           </div>
-                          <div className={`flex items-center gap-2`}>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground">{Math.round(w * 100)}%</span>
                             <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${col.badge}`}>{mLabel}</span>
                             <span className="text-sm font-bold text-foreground w-10 text-end">{catScore.toFixed(1)}/5</span>
                           </div>
@@ -604,6 +745,11 @@ export default function SurveyPage() {
                             transition={{ duration: 0.8, delay: i * 0.1 }}
                           />
                         </div>
+                        {/* Per-domain recommendation */}
+                        <div className={`flex items-start gap-2 mt-1 p-2.5 rounded-xl ${col.bg} border ${col.border}`}>
+                          <Lightbulb className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${col.icon}`} />
+                          <p className={`text-xs leading-relaxed ${col.icon}`}>{rec}</p>
+                        </div>
                       </div>
                     );
                   })}
@@ -613,15 +759,12 @@ export default function SurveyPage() {
               {/* Book a session CTA */}
               <Card className="border border-blue-200 bg-gradient-to-r from-[#0F4C81] to-indigo-700 rounded-3xl shadow-lg text-white overflow-hidden">
                 <CardContent className="p-8 flex flex-col md:flex-row items-center gap-6">
-                  <CalendarCheck className="w-10 h-10 opacity-80 shrink-0" />
+                  <Award className="w-10 h-10 opacity-80 shrink-0" />
                   <div className="flex-1 text-center md:text-start space-y-2">
                     <h3 className="text-xl font-bold font-display">{s.bookCta}</h3>
                     <p className="text-blue-100 text-sm">{s.bookDesc}</p>
                   </div>
-                  <Button
-                    onClick={() => setLocation("/book-a-session")}
-                    className="bg-white text-[#0F4C81] hover:bg-blue-50 rounded-2xl font-semibold gap-2 px-6 shrink-0"
-                  >
+                  <Button onClick={() => setLocation("/book-a-session")} className="bg-white text-[#0F4C81] hover:bg-blue-50 rounded-2xl font-semibold gap-2 px-6 shrink-0">
                     <CalendarCheck className="w-4 h-4" />
                     {ar ? "احجز الآن" : "Book Now"}
                   </Button>
@@ -637,6 +780,7 @@ export default function SurveyPage() {
               </div>
             </motion.div>
           )}
+
         </div>
       </div>
     </Layout>

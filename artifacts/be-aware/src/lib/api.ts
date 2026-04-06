@@ -82,6 +82,20 @@ export interface SurveyQuestion {
   scoreWeight?: number;
 }
 
+export interface MaturityDomainRecommendation {
+  low: string;
+  lowAr: string;
+  medium: string;
+  mediumAr: string;
+  high: string;
+  highAr: string;
+}
+
+export interface MaturityScoreConfig {
+  weights: Record<string, number>;
+  recommendations: Record<string, MaturityDomainRecommendation>;
+}
+
 export interface AdminSurvey {
   id: number;
   title: string;
@@ -89,6 +103,7 @@ export interface AdminSurvey {
   description: string | null;
   questions: SurveyQuestion[];
   isPublished: boolean;
+  scoreConfig: MaturityScoreConfig | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -570,6 +585,7 @@ export interface MaturitySurveyRecord {
   description: string | null;
   questions: MaturitySurveyQuestion[];
   isPublished: boolean;
+  scoreConfig: MaturityScoreConfig | null;
   createdAt: string;
   updatedAt: string;
 }

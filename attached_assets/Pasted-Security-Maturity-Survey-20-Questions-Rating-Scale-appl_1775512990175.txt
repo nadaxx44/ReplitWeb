@@ -1,0 +1,68 @@
+Security Maturity Survey — 20 Questions
+
+Rating Scale (applies to all questions):
+Score	Label
+1	Never / Not in place
+2	Rarely / Partially planned
+3	Sometimes / In progress
+4	Usually / Well implemented
+5	Always / Fully optimized
+Domain 1: Security Governance & Policies
+
+Q1. Does your organization have a documented cybersecurity policy?
+
+Q2. Are security roles and responsibilities formally defined across teams?
+
+Q3. Is the cybersecurity policy reviewed and updated at least annually?
+
+Q4. Does leadership actively support and fund cybersecurity initiatives?
+Domain 2: Access Control & Identity Management
+
+Q5. Are access controls applied based on the least privilege principle?
+
+Q6. Is multi-factor authentication (MFA) enforced for critical systems?
+
+Q7. Are user accounts reviewed and deprovisioned when employees leave?
+
+Q8. Are privileged accounts separately monitored and restricted?
+Domain 3: Incident Response & Recovery
+
+Q9. Does your organization have a documented incident response plan?
+
+Q10. Is the incident response plan tested regularly (e.g., drills, tabletops)?
+
+Q11. Are security incidents formally logged, tracked, and escalated?
+
+Q12. Does your organization have a business continuity and disaster recovery plan?
+Domain 4: Employee Awareness & Training
+
+Q13. Do employees receive regular cybersecurity awareness training?
+
+Q14. Are employees trained to recognize phishing and social engineering attacks?
+
+Q15. Is security training updated to reflect current threats and trends?
+
+Q16. Are phishing simulations or awareness campaigns regularly conducted?
+Domain 5: Compliance & Risk Management
+
+Q17. Does your organization conduct formal cybersecurity risk assessments?
+
+Q18. Are controls mapped to compliance frameworks (e.g., NCA, SAMA, ISO 27001)?
+
+Q19. Is there a formal process to track and remediate audit findings?
+
+Q20. Does your organization assess third-party and vendor cybersecurity risks?
+Scoring Model
+Maturity Level	Score Range	Description
+Initial	< 2.0	Practices are largely ad-hoc. Immediate attention recommended.
+Developing	2.0 – 2.9	Some controls exist but are inconsistent. Structured approach needed.
+Defined	3.0 – 3.9	Documented policies in place. Focus on consistency and enforcement.
+Managed	4.0 – 4.4	Controls well-implemented and monitored. Continue to refine.
+Optimized	4.5 – 5.0	Industry-leading posture. Maintain continuous improvement.
+
+How scores are calculated:
+
+    Each question is answered on a 1–5 scale
+    Domain score = average of the 4 answers within that domain
+    Overall score = average of all 5 domain scores
+    Each domain contributes equally (20% weight) to the final score

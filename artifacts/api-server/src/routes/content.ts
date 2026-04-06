@@ -324,34 +324,99 @@ router.post("/content/admin/courses/:id/duplicate", requireAdmin, async (req, re
   }
 });
 
+// ── Maturity Survey: standard 5-level scale ───────────────────────────────────
+const MATURITY_SCALE = [
+  "Not implemented",
+  "Partially implemented",
+  "Defined but inconsistent",
+  "Implemented and monitored",
+  "Fully optimized and continuously improved",
+];
+
 // ── Maturity Survey default questions ────────────────────────────────────────
 const DEFAULT_MATURITY_QUESTIONS = [
-  // Domain 1: Security Governance & Policies
-  { id: "gov-1", type: "rating", domain: "Security Governance & Policies", domainAr: "الحوكمة الأمنية والسياسات", shortDomain: "Policy & Leadership", shortDomainAr: "السياسات والقيادة", text: "Does your organization have a documented cybersecurity policy?", textAr: "هل تمتلك منظمتك سياسة أمن سيبراني موثقة؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "gov-2", type: "rating", domain: "Security Governance & Policies", domainAr: "الحوكمة الأمنية والسياسات", shortDomain: "Policy & Leadership", shortDomainAr: "السياسات والقيادة", text: "Are security roles and responsibilities formally defined across teams?", textAr: "هل تم تحديد الأدوار والمسؤوليات الأمنية رسمياً عبر الفرق؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "gov-3", type: "rating", domain: "Security Governance & Policies", domainAr: "الحوكمة الأمنية والسياسات", shortDomain: "Policy & Leadership", shortDomainAr: "السياسات والقيادة", text: "Is the cybersecurity policy reviewed and updated at least annually?", textAr: "هل تُراجع سياسة الأمن السيبراني وتُحدَّث مرة على الأقل سنوياً؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "gov-4", type: "rating", domain: "Security Governance & Policies", domainAr: "الحوكمة الأمنية والسياسات", shortDomain: "Policy & Leadership", shortDomainAr: "السياسات والقيادة", text: "Does leadership actively support and fund cybersecurity initiatives?", textAr: "هل تدعم القيادة العليا مبادرات الأمن السيبراني وتموّلها بفاعلية؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  // Domain 2: Access Control & Identity Management
-  { id: "acc-1", type: "rating", domain: "Access Control & Identity Management", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Are access controls applied based on the least privilege principle?", textAr: "هل تُطبَّق ضوابط الوصول وفق مبدأ الحد الأدنى من الصلاحيات؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "acc-2", type: "rating", domain: "Access Control & Identity Management", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Is multi-factor authentication (MFA) enforced for critical systems?", textAr: "هل يُفرض التحقق متعدد العوامل (MFA) على الأنظمة الحساسة؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "acc-3", type: "rating", domain: "Access Control & Identity Management", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Are user accounts reviewed and deprovisioned when employees leave?", textAr: "هل تُراجع حسابات المستخدمين وتُلغى عند انتهاء خدمة الموظفين؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "acc-4", type: "rating", domain: "Access Control & Identity Management", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Are privileged accounts separately monitored and restricted?", textAr: "هل تُراقَب الحسابات ذات الصلاحيات العليا وتُقيَّد بشكل منفصل؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  // Domain 3: Incident Response & Recovery
-  { id: "ir-1", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "Does your organization have a documented incident response plan?", textAr: "هل تمتلك منظمتك خطة استجابة موثقة للحوادث الأمنية؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "ir-2", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "Is the incident response plan tested regularly (e.g., drills, tabletops)?", textAr: "هل تُختبر خطة الاستجابة للحوادث بانتظام (تمارين محاكاة، جلسات طاولة)؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "ir-3", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "Are security incidents formally logged, tracked, and escalated?", textAr: "هل يتم توثيق الحوادث الأمنية وتتبعها والتصعيد بها رسمياً؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "ir-4", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "Does your organization have a business continuity and disaster recovery plan?", textAr: "هل تمتلك منظمتك خطة استمرارية الأعمال والتعافي من الكوارث؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  // Domain 4: Employee Awareness & Training
-  { id: "aw-1", type: "rating", domain: "Employee Awareness & Training", domainAr: "التوعية والتدريب الأمني للموظفين", shortDomain: "Awareness & Training", shortDomainAr: "التوعية والتدريب", text: "Do employees receive regular cybersecurity awareness training?", textAr: "هل يتلقى الموظفون تدريباً منتظماً على الوعي بالأمن السيبراني؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "aw-2", type: "rating", domain: "Employee Awareness & Training", domainAr: "التوعية والتدريب الأمني للموظفين", shortDomain: "Awareness & Training", shortDomainAr: "التوعية والتدريب", text: "Are employees trained to recognize phishing and social engineering attacks?", textAr: "هل يُدرَّب الموظفون على التعرف على هجمات التصيّد والهندسة الاجتماعية؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "aw-3", type: "rating", domain: "Employee Awareness & Training", domainAr: "التوعية والتدريب الأمني للموظفين", shortDomain: "Awareness & Training", shortDomainAr: "التوعية والتدريب", text: "Is security training updated to reflect current threats and trends?", textAr: "هل يُحدَّث محتوى التدريب الأمني ليعكس التهديدات والاتجاهات الحديثة؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "aw-4", type: "rating", domain: "Employee Awareness & Training", domainAr: "التوعية والتدريب الأمني للموظفين", shortDomain: "Awareness & Training", shortDomainAr: "التوعية والتدريب", text: "Are phishing simulations or awareness campaigns regularly conducted?", textAr: "هل تُنفَّذ عمليات محاكاة التصيّد أو حملات التوعية بصورة منتظمة؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  // Domain 5: Compliance & Risk Management
-  { id: "cr-1", type: "rating", domain: "Compliance & Risk Management", domainAr: "الامتثال وإدارة المخاطر", shortDomain: "Compliance & Risk", shortDomainAr: "الامتثال والمخاطر", text: "Does your organization conduct formal cybersecurity risk assessments?", textAr: "هل تُجري منظمتك تقييمات رسمية لمخاطر الأمن السيبراني؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "cr-2", type: "rating", domain: "Compliance & Risk Management", domainAr: "الامتثال وإدارة المخاطر", shortDomain: "Compliance & Risk", shortDomainAr: "الامتثال والمخاطر", text: "Are controls mapped to compliance frameworks (e.g., NCA, SAMA, ISO 27001)?", textAr: "هل تُربط الضوابط الأمنية بأطر الامتثال (مثل NCA وSAMA وISO 27001)؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "cr-3", type: "rating", domain: "Compliance & Risk Management", domainAr: "الامتثال وإدارة المخاطر", shortDomain: "Compliance & Risk", shortDomainAr: "الامتثال والمخاطر", text: "Is there a formal process to track and remediate audit findings?", textAr: "هل توجد عملية رسمية لتتبع نتائج التدقيق ومعالجتها؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
-  { id: "cr-4", type: "rating", domain: "Compliance & Risk Management", domainAr: "الامتثال وإدارة المخاطر", shortDomain: "Compliance & Risk", shortDomainAr: "الامتثال والمخاطر", text: "Does your organization assess third-party and vendor cybersecurity risks?", textAr: "هل تُقيِّم منظمتك مخاطر الأمن السيبراني لدى الجهات الخارجية والموردين؟", options: ["Never / Not in place", "Rarely / Partially planned", "Sometimes / In progress", "Usually / Well implemented", "Always / Fully optimized"], required: true, scoreWeight: 1 },
+  // Domain 1: Governance & Policy (weight 25%)
+  { id: "gov-1", type: "rating", domain: "Governance & Policy", domainAr: "الحوكمة والسياسات", shortDomain: "Governance", shortDomainAr: "الحوكمة", text: "Our organization has a documented and approved cybersecurity policy.", textAr: "تمتلك منظمتنا سياسة أمن سيبراني موثقة ومعتمدة.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "gov-2", type: "rating", domain: "Governance & Policy", domainAr: "الحوكمة والسياسات", shortDomain: "Governance", shortDomainAr: "الحوكمة", text: "Security roles and responsibilities are formally defined and communicated across all teams.", textAr: "تم تحديد الأدوار والمسؤوليات الأمنية رسمياً وإيصالها إلى جميع الفرق.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "gov-3", type: "rating", domain: "Governance & Policy", domainAr: "الحوكمة والسياسات", shortDomain: "Governance", shortDomainAr: "الحوكمة", text: "Cybersecurity policies are reviewed, updated, and approved at least annually.", textAr: "تُراجع سياسات الأمن السيبراني وتُحدَّث وتُعتمد مرة على الأقل سنوياً.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "gov-4", type: "rating", domain: "Governance & Policy", domainAr: "الحوكمة والسياسات", shortDomain: "Governance", shortDomainAr: "الحوكمة", text: "Leadership actively sponsors and allocates dedicated budget for cybersecurity initiatives.", textAr: "تدعم القيادة العليا مبادرات الأمن السيبراني وتخصص لها ميزانية مخصصة.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  // Domain 2: Access Control & Identity (weight 20%)
+  { id: "acc-1", type: "rating", domain: "Access Control & Identity", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Access controls are consistently enforced based on the principle of least privilege.", textAr: "تُطبَّق ضوابط الوصول باستمرار وفق مبدأ الحد الأدنى من الصلاحيات.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "acc-2", type: "rating", domain: "Access Control & Identity", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Multi-factor authentication (MFA) is enforced for all critical systems and remote access.", textAr: "يُفرض التحقق متعدد العوامل (MFA) على جميع الأنظمة الحساسة والوصول عن بُعد.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "acc-3", type: "rating", domain: "Access Control & Identity", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "User access rights are periodically reviewed and promptly revoked upon employee departure.", textAr: "تُراجع حقوق وصول المستخدمين دورياً وتُلغى فوراً عند انتهاء خدمة الموظفين.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "acc-4", type: "rating", domain: "Access Control & Identity", domainAr: "التحكم في الوصول وإدارة الهوية", shortDomain: "Access & Identity", shortDomainAr: "الوصول والهوية", text: "Privileged accounts are separately managed, monitored, and subject to additional controls.", textAr: "تُدار الحسابات ذات الصلاحيات العليا وتُراقَب بشكل منفصل وتخضع لضوابط إضافية.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  // Domain 3: Incident Response & Recovery (weight 25%)
+  { id: "ir-1", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "A documented and approved incident response plan is in place and accessible to relevant teams.", textAr: "تتوفر خطة استجابة للحوادث موثقة ومعتمدة ومتاحة للفرق المعنية.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "ir-2", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "The incident response plan is tested regularly through drills, tabletop exercises, or simulations.", textAr: "تُختبر خطة الاستجابة للحوادث بانتظام عبر تمارين المحاكاة وجلسات الطاولة.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "ir-3", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "Security incidents are formally logged, tracked, analyzed, and escalated through defined channels.", textAr: "توثَّق الحوادث الأمنية وتُتبَع وتُحلَّل وتُصعَّد عبر قنوات رسمية محددة.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "ir-4", type: "rating", domain: "Incident Response & Recovery", domainAr: "الاستجابة للحوادث والتعافي", shortDomain: "Incident Response", shortDomainAr: "الاستجابة للحوادث", text: "A business continuity and disaster recovery plan exists and has been tested within the past year.", textAr: "تتوفر خطة استمرارية الأعمال والتعافي من الكوارث وقد اختُبرت خلال العام الماضي.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  // Domain 4: Awareness & Training (weight 10%)
+  { id: "aw-1", type: "rating", domain: "Awareness & Training", domainAr: "التوعية والتدريب", shortDomain: "Awareness", shortDomainAr: "التوعية", text: "All employees receive structured cybersecurity awareness training at least annually.", textAr: "يتلقى جميع الموظفون تدريباً منظماً على الوعي الأمني مرة على الأقل سنوياً.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "aw-2", type: "rating", domain: "Awareness & Training", domainAr: "التوعية والتدريب", shortDomain: "Awareness", shortDomainAr: "التوعية", text: "Employees are trained to recognize and report phishing, social engineering, and insider threats.", textAr: "يُدرَّب الموظفون على التعرف على التصيّد والهندسة الاجتماعية والتهديدات الداخلية والإبلاغ عنها.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "aw-3", type: "rating", domain: "Awareness & Training", domainAr: "التوعية والتدريب", shortDomain: "Awareness", shortDomainAr: "التوعية", text: "Security training content is regularly updated to reflect current threats, tactics, and regulatory changes.", textAr: "يُحدَّث محتوى التدريب الأمني بانتظام ليعكس التهديدات والأساليب والتغييرات التنظيمية الحالية.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "aw-4", type: "rating", domain: "Awareness & Training", domainAr: "التوعية والتدريب", shortDomain: "Awareness", shortDomainAr: "التوعية", text: "Phishing simulations and targeted awareness campaigns are conducted regularly and tracked.", textAr: "تُنفَّذ محاكاة التصيّد وحملات التوعية المستهدفة بانتظام ويُتتبع أثرها.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  // Domain 5: Risk & Compliance (weight 20%)
+  { id: "cr-1", type: "rating", domain: "Risk & Compliance", domainAr: "إدارة المخاطر والامتثال", shortDomain: "Risk & Compliance", shortDomainAr: "المخاطر والامتثال", text: "Formal cybersecurity risk assessments are conducted at defined intervals and documented.", textAr: "تُجرى تقييمات رسمية لمخاطر الأمن السيبراني على فترات محددة وتوثَّق نتائجها.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "cr-2", type: "rating", domain: "Risk & Compliance", domainAr: "إدارة المخاطر والامتثال", shortDomain: "Risk & Compliance", shortDomainAr: "المخاطر والامتثال", text: "Security controls are mapped and tracked against relevant frameworks (e.g., NCA ECC, SAMA CSF, ISO 27001).", textAr: "ترتبط الضوابط الأمنية بالأطر التنظيمية ذات الصلة وتُتتبع (مثل ECC وSAMA وISO 27001).", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "cr-3", type: "rating", domain: "Risk & Compliance", domainAr: "إدارة المخاطر والامتثال", shortDomain: "Risk & Compliance", shortDomainAr: "المخاطر والامتثال", text: "Audit findings are tracked in a formal register and remediated within agreed timelines.", textAr: "تُتتبع نتائج التدقيق في سجل رسمي وتُعالَج ضمن الجداول الزمنية المتفق عليها.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
+  { id: "cr-4", type: "rating", domain: "Risk & Compliance", domainAr: "إدارة المخاطر والامتثال", shortDomain: "Risk & Compliance", shortDomainAr: "المخاطر والامتثال", text: "Third-party and vendor cybersecurity risks are assessed before onboarding and reviewed periodically.", textAr: "تُقيَّم مخاطر الأمن السيبراني للجهات الخارجية والموردين قبل التعاقد وتُراجع دورياً.", options: MATURITY_SCALE, required: true, scoreWeight: 1 },
 ];
+
+// ── Maturity Survey default score configuration ───────────────────────────────
+const DEFAULT_MATURITY_SCORE_CONFIG = {
+  weights: {
+    "Governance & Policy": 0.25,
+    "Access Control & Identity": 0.20,
+    "Incident Response & Recovery": 0.25,
+    "Awareness & Training": 0.10,
+    "Risk & Compliance": 0.20,
+  },
+  recommendations: {
+    "Governance & Policy": {
+      low: "Establish formal cybersecurity policies, define leadership roles, and build a governance structure immediately.",
+      lowAr: "أنشئ سياسات أمن سيبراني رسمية، وحدد الأدوار القيادية، وابنِ هيكل حوكمة فوراً.",
+      medium: "Strengthen policy consistency, increase executive engagement, and ensure regular policy reviews.",
+      mediumAr: "عزز اتساق السياسات، وزد مشاركة القيادة العليا، وتأكد من مراجعة السياسات بانتظام.",
+      high: "Optimize governance with advanced metrics, automate compliance reporting, and drive continuous improvement.",
+      highAr: "حسّن الحوكمة بمؤشرات متقدمة، وأتمت تقارير الامتثال، وادفع نحو التحسين المستمر.",
+    },
+    "Access Control & Identity": {
+      low: "Implement least-privilege access controls, enforce MFA on all critical systems, and establish user lifecycle management.",
+      lowAr: "طبّق ضوابط الوصول بالحد الأدنى من الصلاحيات، وفرض MFA على جميع الأنظمة الحساسة، وأسّس دورة حياة حساب المستخدم.",
+      medium: "Improve access review consistency, expand MFA coverage, and enforce least-privilege across the entire organization.",
+      mediumAr: "حسّن اتساق مراجعات الوصول، وسّع نطاق MFA، وطبّق مبدأ الحد الأدنى من الصلاحيات على مستوى المنظمة.",
+      high: "Automate identity governance, adopt zero-trust architecture, and continuously audit privileged access.",
+      highAr: "أتمت حوكمة الهوية، واعتمد بنية الثقة الصفرية، ودقّق الوصول المميز باستمرار.",
+    },
+    "Incident Response & Recovery": {
+      low: "Develop and document an incident response plan, assign clear roles, and conduct your first tabletop exercise.",
+      lowAr: "ضع وثّق خطة استجابة للحوادث، وحدد الأدوار بوضوح، ونفّذ أول تمرين محاكاة.",
+      medium: "Increase test frequency, improve logging and escalation processes, and integrate with your BCP/DR plan.",
+      mediumAr: "زد تكرار الاختبارات، وحسّن عمليات التسجيل والتصعيد، وتكامل مع خطة استمرارية الأعمال والتعافي.",
+      high: "Automate incident detection and response, integrate threat intelligence feeds, and run advanced simulation exercises.",
+      highAr: "أتمت الكشف عن الحوادث والاستجابة لها، وادمج تدفقات استخبارات التهديدات، ونفّذ تمارين محاكاة متقدمة.",
+    },
+    "Awareness & Training": {
+      low: "Launch a basic security awareness program covering phishing recognition, password hygiene, and safe internet practices.",
+      lowAr: "أطلق برنامجاً أساسياً للتوعية الأمنية يشمل التعرف على التصيّد وإدارة كلمات المرور والممارسات الآمنة على الإنترنت.",
+      medium: "Increase training frequency, run phishing simulations, and tailor content to specific role-based risks.",
+      mediumAr: "زد تكرار التدريب، ونفّذ محاكاة التصيّد، وخصّص المحتوى وفق المخاطر المرتبطة بكل دور.",
+      high: "Implement continuous learning programs, measure behavioral security metrics, and cultivate a security-first culture.",
+      highAr: "طبّق برامج التعلم المستمر، وقِس مؤشرات السلوك الأمني، وابنِ ثقافة تُعطي الأولوية للأمن.",
+    },
+    "Risk & Compliance": {
+      low: "Initiate formal risk assessments, map controls to a relevant framework (NCA ECC / SAMA CSF / ISO 27001), and close critical gaps.",
+      lowAr: "ابدأ بتقييمات المخاطر الرسمية، وربط الضوابط بإطار ذي صلة (ECC / SAMA / ISO 27001)، وأغلق الفجوات الحرجة.",
+      medium: "Improve risk tracking processes, expand compliance mapping, and formalize third-party vendor risk management.",
+      mediumAr: "حسّن عمليات تتبع المخاطر، وسّع ربط الامتثال، ورسّم إدارة مخاطر الموردين الخارجيين.",
+      high: "Automate risk monitoring, integrate GRC tooling, and continuously assess supply chain and third-party cyber risks.",
+      highAr: "أتمت مراقبة المخاطر، وادمج أدوات GRC، وقيّم مخاطر سلسلة التوريد والأطراف الثالثة باستمرار.",
+    },
+  },
+};
+
+const MATURITY_SEED_TITLE = "Quick Cybersecurity Maturity Assessment";
+const MATURITY_SEED_DESC = "A quick 20-question assessment across 5 domains, weighted by importance: Governance (25%), Access Control (20%), Incident Response (25%), Awareness (10%), Risk & Compliance (20%). Aligned with ISO 27001, NIST CSF, NCA ECC, and SAMA CSF.";
 
 // ── Public: GET /surveys/maturity — returns (or auto-seeds) the maturity survey
 router.get("/surveys/maturity", async (_req, res) => {
@@ -361,15 +426,30 @@ router.get("/surveys/maturity", async (_req, res) => {
       .from(contentSurveysTable)
       .where(eq(contentSurveysTable.framework, "maturity"))
       .limit(1);
-    if (existing) { res.json(existing); return; }
+
+    if (existing) {
+      // Auto-patch scoreConfig if missing (backward compatibility)
+      if (!existing.scoreConfig) {
+        const [patched] = await db
+          .update(contentSurveysTable)
+          .set({ scoreConfig: DEFAULT_MATURITY_SCORE_CONFIG as any, updatedAt: new Date() })
+          .where(eq(contentSurveysTable.id, existing.id))
+          .returning();
+        res.json(patched);
+      } else {
+        res.json(existing);
+      }
+      return;
+    }
 
     // Auto-seed on first request
     const [created] = await db.insert(contentSurveysTable).values({
-      title: "Cybersecurity Maturity Survey",
+      title: MATURITY_SEED_TITLE,
       framework: "maturity",
-      description: "Assess your organization's cybersecurity posture across 5 key domains using a 5-point scale. Each domain contributes equally to the overall maturity score (1–5). Maturity levels: Initial (<2), Developing (<3), Defined (<4), Managed (<4.5), Optimized (≥4.5).",
+      description: MATURITY_SEED_DESC,
       questions: DEFAULT_MATURITY_QUESTIONS as any,
       isPublished: true,
+      scoreConfig: DEFAULT_MATURITY_SCORE_CONFIG as any,
     }).returning();
     res.json(created);
   } catch (err) {
@@ -383,11 +463,12 @@ router.post("/content/admin/surveys/maturity/reset", requireAdmin, async (_req, 
   try {
     await db.delete(contentSurveysTable).where(eq(contentSurveysTable.framework, "maturity"));
     const [created] = await db.insert(contentSurveysTable).values({
-      title: "Cybersecurity Maturity Survey",
+      title: MATURITY_SEED_TITLE,
       framework: "maturity",
-      description: "Assess your organization's cybersecurity posture across 5 key domains using a 5-point scale. Each domain contributes equally to the overall maturity score (1–5). Maturity levels: Initial (<2), Developing (<3), Defined (<4), Managed (<4.5), Optimized (≥4.5).",
+      description: MATURITY_SEED_DESC,
       questions: DEFAULT_MATURITY_QUESTIONS as any,
       isPublished: true,
+      scoreConfig: DEFAULT_MATURITY_SCORE_CONFIG as any,
     }).returning();
     res.json(created);
   } catch (err) {

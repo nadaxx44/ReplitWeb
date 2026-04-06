@@ -7,9 +7,27 @@ export interface SurveyQuestion {
   type: "multiple_choice" | "text" | "rating";
   text: string;
   textAr?: string;
+  domain?: string;
+  domainAr?: string;
+  shortDomain?: string;
+  shortDomainAr?: string;
   options?: string[];
   required?: boolean;
   scoreWeight?: number;
+}
+
+export interface MaturityDomainRecommendation {
+  low: string;
+  lowAr: string;
+  medium: string;
+  mediumAr: string;
+  high: string;
+  highAr: string;
+}
+
+export interface MaturityScoreConfig {
+  weights: Record<string, number>;
+  recommendations: Record<string, MaturityDomainRecommendation>;
 }
 
 export const contentSurveysTable = pgTable("content_surveys", {
@@ -19,6 +37,7 @@ export const contentSurveysTable = pgTable("content_surveys", {
   description: text("description").default(""),
   questions: jsonb("questions").$type<SurveyQuestion[]>().notNull().default([]),
   isPublished: boolean("is_published").notNull().default(true),
+  scoreConfig: jsonb("score_config").$type<MaturityScoreConfig>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

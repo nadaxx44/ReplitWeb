@@ -1,0 +1,133 @@
+I want to implement a “Quick Cybersecurity Maturity Assessment” as part of the platform.
+
+The goal is to provide a fast, high-level assessment aligned with industry standards (ISO 27001, NIST CSF, NCA ECC, SAMA CSF), without making it too complex for users.
+
+This is NOT a full audit tool — it is a quick assessment for awareness, initial evaluation, and lead generation.
+
+Please implement the following:
+
+1) Assessment Structure
+
+Use 5 core domains:
+
+- Governance & Policy
+- Access Control & Identity
+- Incident Response & Recovery
+- Awareness & Training
+- Risk & Compliance
+
+Each domain should include 4 questions (total = 20 questions).
+
+2) Question Format
+
+- Use statement-based questions (not yes/no)
+- Each question must include 5 maturity levels (score 1–5)
+- Each level must have a clear description
+
+Standard maturity scale:
+
+1 = Not implemented  
+2 = Partially implemented  
+3 = Defined but inconsistent  
+4 = Implemented and monitored  
+5 = Fully optimized and continuously improved  
+
+3) Scoring Model
+
+- Each question = score (1–5)
+- Domain Score = average of its 4 questions
+- Overall Score = weighted average of domain scores
+
+Weights:
+
+- Governance = 25%
+- Access = 20%
+- Incident = 25%
+- Awareness = 10%
+- Risk = 20%
+
+4) Maturity Levels (Final Output)
+
+Map overall score to levels:
+
+- < 2.0 → Initial
+- 2.0 – 2.9 → Developing
+- 3.0 – 3.9 → Defined
+- 4.0 – 4.4 → Managed
+- 4.5 – 5.0 → Optimized
+
+5) Results Output
+
+After completion, display:
+
+- Overall score (numeric)
+- Maturity level (label)
+- Domain-level scores
+- Simple visual (progress bars or chart)
+
+Also include:
+
+- Short recommendation per domain
+- Highlight:
+  - weakest domain
+  - strongest domain
+
+Recommendation logic:
+
+- Low score → basic controls needed
+- Medium → improve consistency
+- High → optimize and automate
+
+6) UX / User Experience
+
+- Keep it simple and fast (Quick Assessment)
+- Prefer:
+  - one question per step OR
+  - grouped by domain (max 4 per page)
+- Show progress indicator (e.g. 20 steps or %)
+- Optional: show estimated completion time (~2–3 minutes)
+
+7) Admin Panel Control
+
+The assessment must be fully manageable from admin:
+
+- Add/edit/delete questions
+- Edit answer descriptions (levels 1–5)
+- Enable/disable questions
+- Adjust domain weights
+- Update recommendation text
+
+8) Data & Storage
+
+- Store all questions and answers in the database (not hardcoded)
+- Store user responses if needed for analytics
+- Ensure structure supports future expansion
+
+9) Future-Ready Design
+
+Prepare the system so it can later support:
+
+- Evidence-based assessment (advanced version)
+- Mapping questions to:
+  - ISO 27001 controls
+  - NCA ECC controls
+  - SAMA CSF
+- Export results (PDF/report)
+- Linking results to consulting services
+
+10) Design Constraints
+
+- Keep the current design system
+- Do not overcomplicate the UI
+- Prioritize clarity and speed
+
+Goal:
+
+Deliver a clean, professional, and scalable “Quick Cybersecurity Maturity Assessment” that:
+
+- is easy to complete (2–3 minutes)
+- provides meaningful insight
+- aligns with industry frameworks
+- and can evolve into a more advanced assessment later
+
+If you see a better structure or simplification, feel free to improve it while keeping the goal of a quick, user-friendly assessment.
