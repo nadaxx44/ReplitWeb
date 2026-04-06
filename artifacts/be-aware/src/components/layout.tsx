@@ -129,7 +129,7 @@ export function Navbar() {
             </Button>
             {isLoaded && isSignedIn ? (
               <>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100">
+                <Link href="/profile" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 hover:bg-blue-100 hover:border-blue-200 transition-colors cursor-pointer" title={ar ? "الملف الشخصي" : "My Profile"}>
                   <div className="w-6 h-6 rounded-full bg-[#0F4C81] flex items-center justify-center overflow-hidden">
                     {user?.imageUrl ? (
                       <img src={user.imageUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
@@ -140,7 +140,7 @@ export function Navbar() {
                   <span className="text-sm font-semibold text-[#0F4C81] max-w-[120px] truncate">
                     {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
                   </span>
-                </div>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -207,7 +207,11 @@ export function Navbar() {
           <div className="flex flex-col gap-2 pt-3 mt-2 border-t border-slate-100">
             {isLoaded && isSignedIn ? (
               <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-blue-50 border border-blue-100 min-h-[52px]">
-                <div className="flex items-center gap-2">
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 flex-1 min-w-0"
+                >
                   <div className="w-8 h-8 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0 overflow-hidden">
                     {user?.imageUrl ? (
                       <img src={user.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
@@ -218,7 +222,7 @@ export function Navbar() {
                   <span className="text-sm font-semibold text-[#0F4C81] truncate max-w-[160px]">
                     {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || (ar ? "مرحباً" : "Hi")}
                   </span>
-                </div>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"

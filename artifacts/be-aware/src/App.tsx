@@ -22,6 +22,7 @@ import VCISOPage from "@/pages/vciso";
 import VAPTPage from "@/pages/vapt";
 import AdminPage from "@/pages/admin";
 import FrameworkAwarenessPage from "@/pages/framework-awareness";
+import ProfilePage from "@/pages/profile";
 
 const queryClient = new QueryClient();
 
@@ -100,6 +101,9 @@ function Router() {
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/admin">
         <ProtectedRoute><AdminPage /></ProtectedRoute>
+      </Route>
+      <Route path="/profile">
+        <ProtectedRoute><ProfilePage /></ProtectedRoute>
       </Route>
       <Route component={NotFound} />
     </Switch>

@@ -1,0 +1,74 @@
+The user avatar/name already exists in the top navigation bar.
+
+I want clicking the user profile area in the navbar (currently showing the logged-in user name/avatar) to open a dedicated Profile page for the user.
+
+Please implement a proper user profile page that fits the current platform and future growth, without changing the current design system unnecessarily.
+
+Requirements:
+
+1) Navigation behavior
+- Make the current user avatar/name in the navbar clickable
+- It should navigate to a dedicated profile page (for example: /profile)
+
+2) Profile page structure
+Create a clean, practical, scalable user profile page that includes:
+
+- Profile Overview
+  - user name
+  - email
+  - avatar/profile image if supported
+  - member since / registration date
+  - account status
+  - preferred language if applicable
+
+- Learning / Activity Summary
+  - enrolled courses
+  - completed courses
+  - started/completed surveys or assessments
+  - recently viewed Knowledge Hub content
+  - booking history
+  - saved/favorited content if supported
+
+- Progress Tracking
+  - learning progress
+  - completion percentages
+  - last activity
+  - in-progress modules
+  - recommended next content or course if practical
+
+- Account Settings
+  - editable personal information if appropriate
+  - password/authentication settings (or redirect to Clerk account/account portal if that is the correct approach)
+  - preferred language
+  - notification preferences if supported
+
+3) Best-practice scope
+Please use best practices and only show information that gives real value to the user.
+Do not expose admin-only or internal analytics data.
+
+4) Design / UX
+- Keep the current design style
+- Make it simple and uncluttered
+- Prioritize the most useful sections first
+- If a tabbed layout is better, you may use it
+- If a card-based layout is better, you may use it
+
+5) Future-ready structure
+Please structure it so it can later support:
+- certificates
+- badges / achievements
+- labs / CTF progress
+- subscriptions / purchases
+- role-based profile experiences
+
+6) Recommendation
+Do not just mirror assumptions.
+Based on the current platform, implement the best version of the profile page.
+If some data is not yet available, design the page so it can gracefully support it later.
+
+After implementation, please explain:
+- what sections were added
+- what is currently shown with real data
+- what is editable by the user
+- what redirects to Clerk
+- and what can be expanded later

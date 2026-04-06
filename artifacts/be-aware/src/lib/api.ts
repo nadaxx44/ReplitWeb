@@ -493,4 +493,46 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isRead }),
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<ContactSubmission>; }),
+
+  // ── Profile ────────────────────────────────────────────────────────────────
+  getProfileActivity: () =>
+    fetch(`${API_ROOT}/profile/activity`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<ProfileActivity>; }),
 };
+
+// ── Profile types ──────────────────────────────────────────────────────────────
+export interface UserBooking {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  service: string | null;
+  date: string;
+  time: string;
+  notes: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface UserAssessment {
+  id: number;
+  difficulty: string;
+  score: number;
+  total: number;
+  percentage: number;
+  categoryBreakdown: Record<string, unknown> | null;
+  completedAt: string;
+}
+
+export interface UserSurvey {
+  id: number;
+  overallScore: number | null;
+  domainScores: Record<string, number> | null;
+  completedAt: string;
+}
+
+export interface ProfileActivity {
+  bookings: UserBooking[];
+  assessments: UserAssessment[];
+  surveys: UserSurvey[];
+}

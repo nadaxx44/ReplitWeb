@@ -1,0 +1,94 @@
+I want to add a proper user profile area for registered users, designed to fit the current platform and its future growth.
+
+Please review the website context and build the best-practice user profile structure based on the platform’s current modules and expected expansion.
+
+The platform currently includes or is expected to include:
+- Knowledge Hub
+- Videos
+- Courses
+- Surveys / Assessments
+- Bookings
+- Analytics / engagement tracking
+- Future learning features such as labs or interactive modules
+
+Please design and/or implement a user profile that is practical, clean, and scalable.
+
+Key requirements:
+
+1) Profile Overview
+The user profile should include a simple overview/dashboard showing:
+- user name
+- email
+- profile image/avatar if supported
+- member since / registration date
+- account status
+- preferred language if applicable
+
+2) Learning / Activity Summary
+The profile should show relevant activity such as:
+- enrolled courses
+- completed courses
+- started/completed surveys or assessments
+- recent viewed content from Knowledge Hub
+- saved/favorited content if supported
+- booking history
+- certificates or achievements if added later
+
+3) Progress Tracking
+If applicable, include:
+- learning progress
+- completion percentages
+- last activity
+- in-progress modules
+- recommended next content or course
+
+4) Account Settings
+Allow the user to manage:
+- personal info
+- password / authentication settings (or redirect to Clerk account settings if auth is managed there)
+- preferred language
+- notification preferences if applicable
+
+5) Content Interaction
+If relevant to the platform, the profile should support:
+- saved resources
+- liked/favorited items
+- recently viewed items
+- downloaded resources history if available
+
+6) Future-Ready Structure
+Design the profile so it can support future features such as:
+- labs / CTF progress
+- badges / achievements
+- certificates
+- subscriptions / purchases
+- role-based experiences
+
+7) Security / Best Practices
+Please follow best practices:
+- do not expose sensitive internal data
+- keep the profile user-specific and secure
+- separate user-facing profile data from admin-only data
+- only display data that provides clear value to the user
+
+8) UX / Design
+- keep the current design system
+- make it simple and clean
+- do not overload the page
+- prioritize the most useful information first
+
+9) Recommendation
+Do not just mirror assumptions.
+Based on the current website and its future direction, recommend the most important profile sections and implement the best structure.
+
+Deliverable:
+Please either:
+- propose the ideal profile structure first
+or
+- directly implement the best version if the direction is already clear
+
+Also explain:
+- what sections the profile includes
+- what data is shown
+- what is editable by the user
+- and what can be added later as the platform grows
