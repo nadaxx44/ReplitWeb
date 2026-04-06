@@ -1,0 +1,81 @@
+I want to upgrade the admin panel into a full control system for the entire website, not just individual sections.
+
+The goal is to make the whole platform admin-manageable in a clean, scalable, and secure way.
+
+Please review the current system and propose (or implement) the best structure based on best practices.
+
+Key requirements:
+
+1) Full Admin Structure
+- Define clear sections such as:
+  - Dashboard
+  - Content (Knowledge Hub)
+  - Videos (homepage videos managed separately)
+  - Courses
+  - Surveys / Assessments
+  - Services
+  - Analytics
+  - Bookings
+  - Settings
+- Organize everything in a logical and scalable way
+
+2) Content System (Important)
+- Use a unified content model instead of separate hardcoded systems
+- Support dynamic:
+  - content types (article, video, pdf, guide, etc.)
+  - topics (phishing, awareness, etc.)
+  - frameworks (NCA, SAMA, ISO, PDPL)
+  - audience (general, employees, GRC, etc.)
+- All managed from the admin panel
+
+3) Full-Site Editability
+- I want to control most of the website content from the admin panel
+- Avoid hardcoded content wherever possible
+- However, keep critical layout/design elements stable
+
+4) Homepage Management
+- Allow editing of:
+  - sections
+  - service cards
+  - videos
+  - CTAs
+- But keep the design system intact
+
+5) Knowledge Hub
+- Support multiple content types:
+  - articles
+  - videos
+  - PDFs
+  - guides
+- Add proper filtering:
+  - by type
+  - by topic
+  - by framework
+  - by audience
+
+6) Courses & Surveys
+- Structure courses by frameworks (NCA, ISO, SAMA, etc.)
+- Allow dynamic creation/editing from admin
+- Surveys should support dynamic questions and tracking
+
+7) Admin UX
+- Keep it simple and fast
+- Minimize steps to create/edit content
+- Prefer structured forms and clean tables
+- Optional: prepare for inline editing in future
+
+8) Security & Governance
+- Keep role-based access (admin)
+- Log important actions (audit log)
+- Ensure sensitive actions are protected
+
+9) Best-Practice Direction
+- Do not just follow my assumptions
+- If there is a better architecture, suggest and apply it
+
+Goal:
+Turn the website into a scalable, admin-managed platform, not just a static site.
+
+If possible:
+- Provide a clear structure (sections / tabs)
+- Or directly implement the best version

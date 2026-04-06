@@ -6,6 +6,8 @@ import metricsRouter from "./metrics";
 import analyticsRouter from "./analytics";
 import contentRouter from "./content";
 import hubRouter from "./hub";
+import settingsRouter from "./settings";
+import submissionsRouter from "./submissions";
 
 const router: IRouter = Router();
 
@@ -16,5 +18,7 @@ router.use(metricsRouter);
 router.use("/analytics", analyticsRouter);
 router.use(contentRouter);
 router.use(hubRouter);
+router.use(settingsRouter);
+router.use(submissionsRouter);
 
 export default router;

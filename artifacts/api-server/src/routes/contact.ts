@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { Resend } from "resend";
+import { db } from "@workspace/db";
+import { contactSubmissions } from "@workspace/db/schema";
 
 const router = Router();
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -94,6 +96,13 @@ router.post("/contact", async (req, res) => {
         </p>
       </div>
     `;
+
+    await db.insert(contactSubmissions).values({
+      firstName, lastName, email,
+      phone: phone || null,
+      type: type || null,
+      message,
+    }).catch(e => console.error("Failed to store contact submission:", e));
 
     const [businessResult, userResult] = await Promise.allSettled([
       resend.emails.send({

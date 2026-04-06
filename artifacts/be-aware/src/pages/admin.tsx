@@ -11,12 +11,15 @@ import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
 import { ContentSection } from "@/components/admin-content-section";
 import { HubSection } from "@/components/admin-hub-section";
+import { SubmissionsSection } from "@/components/admin-submissions-section";
+import { SettingsSection } from "@/components/admin-settings-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
+  Inbox, Sliders, LayoutDashboard,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -997,7 +1000,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"metrics" | "analytics" | "content" | "hub">("metrics");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "content" | "hub" | "analytics" | "submissions" | "settings">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1008,6 +1011,7 @@ export default function AdminPage() {
     staleTime: 30_000,
     enabled: isAdmin && activeTab === "analytics",
   });
+
 
   if (!isLoaded) return null;
   if (!isAdmin) return <AccessDenied />;
@@ -1029,12 +1033,12 @@ export default function AdminPage() {
               {isAr ? "لوحة الإدارة" : "Admin Panel"}
             </div>
             <h1 className="text-4xl md:text-5xl font-bold font-display mb-4">
-              {isAr ? "إدارة مؤشرات الموقع" : "Site Metrics Management"}
+              {isAr ? "لوحة التحكم" : "Control Panel"}
             </h1>
             <p className="text-white/70 text-lg max-w-2xl">
               {isAr
-                ? "تحديث الأرقام المعروضة على الصفحة الرئيسية مباشرةً دون الحاجة لتعديل الكود."
-                : "Edit the numbers displayed on the homepage in real-time without touching any code."}
+                ? "إدارة كامل المنصة — المحتوى والفيديوهات والدورات والحجوزات والإعدادات."
+                : "Manage the full platform — content, videos, courses, bookings, and settings."}
             </p>
             {user && (
               <div className="mt-6 inline-flex items-center gap-2 text-white/60 text-sm bg-white/10 px-3 py-1.5 rounded-full">
@@ -1048,38 +1052,30 @@ export default function AdminPage() {
         <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
-            <div className="flex gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl w-fit shadow-sm">
-              <button
-                onClick={() => setActiveTab("metrics")}
-                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "metrics" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
-              >
-                <Settings className="w-3.5 h-3.5" />
-                {isAr ? "المؤشرات" : "Metrics"}
-              </button>
-              <button
-                onClick={() => setActiveTab("analytics")}
-                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "analytics" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                {isAr ? "التحليلات" : "Analytics"}
-              </button>
-              <button
-                onClick={() => setActiveTab("content")}
-                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "content" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                {isAr ? "المحتوى" : "Content"}
-              </button>
-              <button
-                onClick={() => setActiveTab("hub")}
-                className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === "hub" ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
-              >
-                <Film className="w-3.5 h-3.5" />
-                {isAr ? "مركز المعرفة" : "Hub"}
-              </button>
+            <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm w-full max-w-3xl">
+              {([
+                { id: "dashboard",   icon: LayoutDashboard, en: "Dashboard",       ar: "الرئيسية"        },
+                { id: "hub",         icon: BookOpen,         en: "Hub & Videos",    ar: "المحتوى والفيديو" },
+                { id: "content",     icon: GraduationCap,   en: "Courses & Surveys",ar: "الدورات والاستطلاعات" },
+                { id: "analytics",   icon: BarChart3,        en: "Analytics",       ar: "التحليلات"       },
+                { id: "submissions", icon: Inbox,            en: "Submissions",     ar: "الطلبات والرسائل" },
+                { id: "settings",    icon: Sliders,          en: "Settings",        ar: "الإعدادات"       },
+              ] as const).map(tab => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === tab.id ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {isAr ? tab.ar : tab.en}
+                  </button>
+                );
+              })}
             </div>
 
-            {activeTab === "metrics" && (<>
+            {activeTab === "dashboard" && (<>
 
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp} className="flex items-center gap-3 mb-6">
@@ -1204,19 +1200,69 @@ export default function AdminPage() {
               >
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
-                    <Film className="w-4 h-4 text-teal-600" />
+                    <BookOpen className="w-4 h-4 text-teal-600" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "إدارة مركز المعرفة" : "Hub Content Management"}
+                      {isAr ? "إدارة المحتوى والفيديو" : "Hub & Videos Management"}
                     </h2>
                     <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة فيديوهات الصفحة الرئيسية ومحتوى مركز المعرفة" : "Manage homepage videos and Knowledge Hub content"}
+                      {isAr ? "إدارة فيديوهات الصفحة الرئيسية ومحتوى مركز المعرفة" : "Manage homepage videos and Knowledge Hub content library"}
                     </p>
                   </div>
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <HubSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "submissions" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                    <Inbox className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "الطلبات والرسائل" : "Submissions Inbox"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "متابعة الحجوزات ورسائل التواصل الواردة" : "Manage incoming bookings and contact form messages"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <SubmissionsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "settings" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                    <Sliders className="w-4 h-4 text-violet-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إعدادات الموقع" : "Site Settings"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "تخصيص نصوص الصفحة الرئيسية والإعدادات العامة" : "Customize homepage text, CTAs, and global configuration"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <SettingsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

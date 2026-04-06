@@ -10,3 +10,5 @@ export * from "./courses";
 export * from "./content-surveys";
 export * from "./homepage-videos";
 export * from "./hub-content";
+export * from "./contact-submissions";
+export * from "./site-settings";

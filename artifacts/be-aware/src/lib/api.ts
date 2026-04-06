@@ -132,6 +132,40 @@ export interface AnalyticsSummary {
   };
 }
 
+export interface SiteSetting {
+  key: string;
+  value: string;
+  labelEn: string;
+  labelAr: string;
+  updatedAt: string;
+}
+
+export interface AdminBooking {
+  id: number;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  service: string | null;
+  date: string;
+  time: string;
+  notes: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface ContactSubmission {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  type: string | null;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export interface SiteMetric {
   key: string;
   value: number;
@@ -424,4 +458,39 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isFeatured }),
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent>; }),
+
+  // ── Settings ──────────────────────────────────────────────────────────────
+  getSettings: () =>
+    fetch(`${API_ROOT}/settings`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<SiteSetting[]>; }),
+
+  updateSetting: (key: string, value: string) =>
+    fetch(`${API_ROOT}/settings/${key}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ value }),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<SiteSetting>; }),
+
+  // ── Submissions ────────────────────────────────────────────────────────────
+  getAdminBookings: () =>
+    fetch(`${API_ROOT}/submissions/bookings`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminBooking[]>; }),
+
+  updateBookingStatus: (id: number, status: string) =>
+    fetch(`${API_ROOT}/submissions/bookings/${id}/status`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminBooking>; }),
+
+  getAdminContacts: () =>
+    fetch(`${API_ROOT}/submissions/contacts`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<ContactSubmission[]>; }),
+
+  markContactRead: (id: number, isRead: boolean) =>
+    fetch(`${API_ROOT}/submissions/contacts/${id}/read`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isRead }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<ContactSubmission>; }),
 };
