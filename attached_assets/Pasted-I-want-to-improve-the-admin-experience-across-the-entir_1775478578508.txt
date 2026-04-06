@@ -1,0 +1,86 @@
+I want to improve the admin experience across the entire website, not just for one section.
+
+My goal is to understand the best admin/content management approach for the full platform, and if there is a better implementation pattern than what I describe, please recommend it and proceed with the best-practice approach.
+
+Please review the whole site and define the best admin/control model for it, based on scalability, usability, and maintainability.
+
+I want you to think about the full website, including:
+- homepage sections
+- services
+- Knowledge Hub
+- videos
+- courses
+- surveys / assessments
+- analytics
+- bookings
+- future expansions such as labs or additional content modules
+
+Please answer and/or implement based on what you believe is the strongest structure.
+
+Key things I want you to clarify or design:
+
+1) Overall Admin Architecture
+- What should the full admin panel structure look like for the whole website?
+- What main sections/tabs should exist?
+- Which parts of the site should be admin-managed vs static?
+
+2) Best Content Management Model
+- Should the site use separate managers for services, videos, courses, surveys, hub content, etc.?
+- Or should it use one unified content model with structured types/taxonomy?
+- Which approach is better here, and why?
+
+3) Full-Site Editability
+- As an admin, can I manage the whole website content from the control panel?
+- If not currently, what is the best-practice way to make the website broadly editable from admin without making the system messy or risky?
+
+4) Homepage + Core Pages
+- What is the best way to manage homepage sections, featured blocks, service cards, CTAs, videos, and static marketing content?
+- Should these be editable from admin, partially editable, or intentionally fixed?
+
+5) Knowledge Hub / Media / Content
+- What is the best way to manage mixed content types such as:
+  - articles
+  - videos
+  - PDFs
+  - guides
+  - awareness resources
+  - external links
+- How should filtering, taxonomy, and publishing be structured?
+
+6) Courses / Surveys / Interactive Modules
+- What is the best structure to manage:
+  - framework-based courses
+  - surveys and assessments
+  - future interactive modules like labs or CTF
+- I want a future-ready approach, even if implementation is phased
+
+7) Admin UX
+- What should the admin experience look like in practice?
+- How can it stay simple, fast, and scalable?
+- Should some areas support inline editing in the future, or is a central admin panel better for now?
+
+8) Permissions / Governance / Audit
+- What permissions model do you recommend for the future?
+- What actions should be audited?
+- What admin best practices should be built in now so the platform remains secure and manageable?
+
+9) Best-Practice Direction
+Please do not just mirror my assumptions.
+If there is a better architecture, content model, or admin strategy, recommend it clearly and explain why.
+
+10) Deliverable
+Please provide one of the following:
+- either a clear proposed admin structure / site management model
+- or directly implement the best version if the direction is already clear
+
+Guiding principles:
+- keep the current design system intact unless change is necessary
+- avoid overengineering
+- make the platform scalable
+- make content management practical
+- preserve security and governance controls
+- prefer clean, structured, admin-manageable systems over hardcoded content
+
+In short:
+I want the whole website to move toward a well-structured, admin-manageable platform.
+If you think there is a better way than my assumptions, please recommend and apply it.
