@@ -1,0 +1,73 @@
+I want to improve the “Stats / cybersecurity facts” section to make it dynamic, trustworthy, and based on official sources.
+
+Currently, the stats are hardcoded. I want to upgrade this into a controlled, data-driven system.
+
+Please implement the following:
+
+1) Dynamic Stats System
+- Replace hardcoded stats with a dynamic system
+- Each stat should include:
+  - title / short text (e.g. "Average cost of a data breach")
+  - value (e.g. $4.45M)
+  - source name (e.g. IBM Security)
+  - source link (URL)
+  - year
+  - status (draft / approved / published)
+
+2) Source-based Content
+- Stats should come from trusted sources such as:
+  - IBM Security
+  - Verizon DBIR
+  - NIST
+  - ENISA
+  - World Economic Forum
+  - official cybersecurity reports
+
+3) Admin Review Workflow (Important)
+- New stats should NOT go live automatically
+- They should first appear in the admin panel as:
+  "Pending / Draft"
+
+- From admin panel, I can:
+  - review the stat
+  - edit text if needed
+  - verify the source
+  - approve / reject
+
+- Only approved stats appear on the website
+
+4) Optional Auto-Fetch (if feasible)
+- If possible, implement a way to:
+  - periodically fetch new cybersecurity statistics (manual trigger or scheduled)
+- But still require admin approval before publishing
+
+5) Live Source Link
+- Each stat displayed on the website must:
+  - include the source name
+  - be clickable (opens original report/article)
+
+6) UI Behavior
+- Keep the current visual style (scrolling ticker / stats bar)
+- But make content dynamic
+- Avoid breaking the design
+
+7) Admin Panel Control
+- Add a “Stats Management” section in admin:
+  - add new stat manually
+  - edit existing stats
+  - approve/reject
+  - activate/deactivate
+
+8) Data Quality
+- Do not display stats without a valid source
+- Ensure each stat has:
+  - source name
+  - valid link
+  - year
+
+9) Recommendation
+If fully automated fetching is complex or unreliable,
+prioritize a clean admin-controlled system with manual input + approval.
+
+Goal:
+Turn the stats section into a trusted, dynamic, source-backed cybersecurity insight component — not static text.

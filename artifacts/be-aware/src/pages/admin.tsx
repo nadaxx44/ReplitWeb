@@ -13,6 +13,7 @@ import { ContentSection, CoursesSection, SurveysSection } from "@/components/adm
 import { HubSection, VideosSection, KnowledgeHubSection } from "@/components/admin-hub-section";
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
+import { StatsSection } from "@/components/admin-stats-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -1000,7 +1001,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1059,6 +1060,7 @@ export default function AdminPage() {
                 { id: "videos",      icon: Film,             en: "Videos",       ar: "الفيديوهات"       },
                 { id: "courses",     icon: GraduationCap,    en: "Courses",      ar: "الدورات"          },
                 { id: "surveys",     icon: ClipboardList,    en: "Surveys",      ar: "الاستطلاعات"      },
+                { id: "stats",       icon: TrendingUp,       en: "Stats",        ar: "الإحصائيات"       },
                 { id: "analytics",   icon: BarChart3,        en: "Analytics",    ar: "التحليلات"        },
                 { id: "submissions", icon: Inbox,            en: "Submissions",  ar: "الطلبات والرسائل" },
                 { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
@@ -1249,6 +1251,14 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <SurveysSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "stats" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <StatsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

@@ -524,6 +524,40 @@ export const api = {
     fetch(`${API_ROOT}/content/admin/surveys/maturity/reset`, {
       method: "POST", credentials: "include",
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<MaturitySurveyRecord>; }),
+
+  // ── Cyber Stats ─────────────────────────────────────────────────────────────
+  getPublicStats: () =>
+    fetch(`${API_ROOT}/stats`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CyberStat[]>; }),
+
+  getAdminStats: () =>
+    fetch(`${API_ROOT}/admin/stats`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CyberStat[]>; }),
+
+  createStat: (data: Omit<CyberStat, "id" | "status" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/admin/stats`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CyberStat>; }),
+
+  updateStat: (id: number, data: Omit<CyberStat, "id" | "status" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/admin/stats/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CyberStat>; }),
+
+  updateStatStatus: (id: number, status: string) =>
+    fetch(`${API_ROOT}/admin/stats/${id}/status`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CyberStat>; }),
+
+  deleteStat: (id: number) =>
+    fetch(`${API_ROOT}/admin/stats/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -586,6 +620,19 @@ export interface MaturitySurveyRecord {
   questions: MaturitySurveyQuestion[];
   isPublished: boolean;
   scoreConfig: MaturityScoreConfig | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CyberStat {
+  id: number;
+  textEn: string;
+  textAr: string;
+  value: string;
+  sourceName: string;
+  sourceUrl: string;
+  year: number;
+  status: "draft" | "approved" | "published";
   createdAt: string;
   updatedAt: string;
 }

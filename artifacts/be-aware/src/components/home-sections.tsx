@@ -72,18 +72,35 @@ const staggerContainer = {
 };
 
 function ThreatTicker() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [current, setCurrent] = useState(0);
-  const ticker = t.hero.ticker as string[];
+  const fallbackTicker = t.hero.ticker as string[];
+
+  const { data: apiStats } = useQuery({
+    queryKey: ["public-stats"],
+    queryFn: api.getPublicStats,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const items: Array<{ text: string; sourceName?: string; sourceUrl?: string }> = (apiStats && apiStats.length > 0)
+    ? apiStats.map(s => ({
+        text: `${s.value} ${language === "ar" && s.textAr ? s.textAr : s.textEn}`,
+        sourceName: s.sourceName,
+        sourceUrl: s.sourceUrl,
+      }))
+    : fallbackTicker.map(txt => ({ text: txt }));
 
   useEffect(() => {
-    const id = setInterval(() => setCurrent(c => (c + 1) % ticker.length), 4000);
+    if (items.length === 0) return;
+    const id = setInterval(() => setCurrent(c => (c + 1) % items.length), 5000);
     return () => clearInterval(id);
-  }, [ticker.length]);
+  }, [items.length]);
+
+  const active = items[current % items.length];
 
   return (
     <div className="bg-blue-50 border-b border-blue-100 text-blue-700 text-xs py-2 overflow-hidden relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3">
         <span className="flex items-center gap-1.5 shrink-0 font-bold uppercase tracking-widest text-[10px] text-[#0F4C81] bg-blue-100 px-2 py-0.5 rounded-full">
           <Radio className="w-3 h-3 animate-pulse" />
           STATS
@@ -95,10 +112,20 @@ function ThreatTicker() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
-          className="font-medium text-blue-700"
+          className="font-medium text-blue-700 flex-1 min-w-0 truncate"
         >
-          {ticker[current]}
+          {active?.text}
         </motion.span>
+        {active?.sourceName && active.sourceUrl && (
+          <a
+            href={active.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 text-[10px] text-[#0F4C81]/60 hover:text-[#0F4C81] hover:underline transition-colors font-medium hidden sm:block"
+          >
+            {active.sourceName} ↗
+          </a>
+        )}
       </div>
     </div>
   );

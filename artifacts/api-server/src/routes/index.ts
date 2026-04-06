@@ -9,6 +9,7 @@ import hubRouter from "./hub";
 import settingsRouter from "./settings";
 import submissionsRouter from "./submissions";
 import profileRouter from "./profile";
+import statsRouter from "./stats";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(hubRouter);
 router.use(settingsRouter);
 router.use(submissionsRouter);
 router.use(profileRouter);
+router.use(statsRouter);
 
 export default router;
