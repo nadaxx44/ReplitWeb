@@ -7,6 +7,8 @@ export * from "./metric-audit-log";
 export * from "./users";
 export * from "./analytics-events";
 export * from "./courses";
+export * from "./course-sessions";
+export * from "./course-bookings";
 export * from "./content-surveys";
 export * from "./homepage-videos";
 export * from "./hub-content";

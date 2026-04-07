@@ -72,6 +72,36 @@ export interface AdminCourse {
   updatedAt: string;
 }
 
+export interface CourseSession {
+  id: number;
+  courseId: number;
+  date: string;
+  time: string;
+  endTime: string;
+  mode: string;
+  location: string;
+  capacity: number;
+  registeredCount: number;
+  isActive: boolean;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCourseBooking {
+  id: number;
+  sessionId: number;
+  courseId: number;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  notes: string;
+  status: string;
+  createdAt: string;
+}
+
 export interface SurveyQuestion {
   id: string;
   type: "multiple_choice" | "text" | "rating";
@@ -359,6 +389,52 @@ export const api = {
   duplicateCourse: (id: number) =>
     fetch(`${API_ROOT}/content/admin/courses/${id}/duplicate`, { method: "POST", credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourse>; }),
+
+  // ── Sessions ──────────────────────────────────────────────────────────────
+  getCourseSessions: (courseId: number) =>
+    fetch(`${API_ROOT}/courses/${courseId}/sessions`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CourseSession[]>; }),
+
+  getAdminSessions: (courseId?: number) => {
+    const url = courseId ? `${API_ROOT}/admin/sessions?courseId=${courseId}` : `${API_ROOT}/admin/sessions`;
+    return fetch(url, { credentials: "include" }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CourseSession[]>; });
+  },
+
+  createCourseSession: (courseId: number, data: { date: string; time: string; endTime?: string; mode?: string; location?: string; capacity?: number; notes?: string }) =>
+    fetch(`${API_ROOT}/admin/courses/${courseId}/sessions`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<CourseSession>; }),
+
+  updateCourseSession: (id: number, data: Partial<CourseSession>) =>
+    fetch(`${API_ROOT}/admin/sessions/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CourseSession>; }),
+
+  deleteCourseSession: (id: number) =>
+    fetch(`${API_ROOT}/admin/sessions/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  bookCourse: (data: { sessionId: number; courseId: number; name: string; email: string; phone?: string; organization?: string; notes?: string }) =>
+    fetch(`${API_ROOT}/courses/book`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<AdminCourseBooking>; }),
+
+  getAdminCourseBookings: () =>
+    fetch(`${API_ROOT}/admin/course-bookings`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourseBooking[]>; }),
+
+  updateCourseBookingStatus: (id: number, status: string) =>
+    fetch(`${API_ROOT}/admin/course-bookings/${id}`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourseBooking>; }),
 
   // ── Content: Surveys ──────────────────────────────────────────────────────
   getAdminSurveys: () =>

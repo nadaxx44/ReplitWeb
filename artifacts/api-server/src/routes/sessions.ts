@@ -1,0 +1,181 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  courseSessionsTable,
+  courseBookingsTable,
+  type InsertCourseSession,
+  type InsertCourseBooking,
+} from "@workspace/db/schema";
+import { requireAdmin } from "../middlewares/requireAdmin";
+import { eq, asc, desc, gte } from "drizzle-orm";
+
+const router = Router();
+
+// ── Public: get upcoming active sessions for a course ─────────────────────────
+router.get("/courses/:courseId/sessions", async (req, res) => {
+  try {
+    const courseId = parseInt(req.params.courseId);
+    if (isNaN(courseId)) return res.status(400).json({ error: "Invalid course id" });
+
+    const today = new Date().toISOString().split("T")[0];
+    const sessions = await db
+      .select()
+      .from(courseSessionsTable)
+      .where(eq(courseSessionsTable.courseId, courseId))
+      .orderBy(asc(courseSessionsTable.date));
+
+    const upcoming = sessions.filter(s => s.isActive && s.date >= today);
+    res.json(upcoming);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch sessions" });
+  }
+});
+
+// ── Public: create a course booking ──────────────────────────────────────────
+router.post("/courses/book", async (req, res) => {
+  try {
+    const { sessionId, courseId, name, email, phone, organization, notes } = req.body;
+    if (!sessionId || !courseId || !name || !email) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const [session] = await db
+      .select()
+      .from(courseSessionsTable)
+      .where(eq(courseSessionsTable.id, sessionId))
+      .limit(1);
+
+    if (!session || !session.isActive) {
+      return res.status(400).json({ error: "Session not available" });
+    }
+    if (session.capacity > 0 && session.registeredCount >= session.capacity) {
+      return res.status(400).json({ error: "Session is full" });
+    }
+
+    const userId = (req as any).auth?.userId ?? "";
+
+    const [booking] = await db
+      .insert(courseBookingsTable)
+      .values({ sessionId, courseId, userId, name, email, phone: phone ?? "", organization: organization ?? "", notes: notes ?? "" })
+      .returning();
+
+    await db
+      .update(courseSessionsTable)
+      .set({ registeredCount: session.registeredCount + 1 })
+      .where(eq(courseSessionsTable.id, sessionId));
+
+    res.json(booking);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to create booking" });
+  }
+});
+
+// ── Admin: get ALL sessions (optionally filtered by courseId) ─────────────────
+router.get("/admin/sessions", requireAdmin, async (req, res) => {
+  try {
+    const courseId = req.query.courseId ? parseInt(req.query.courseId as string) : null;
+    const rows = courseId
+      ? await db.select().from(courseSessionsTable).where(eq(courseSessionsTable.courseId, courseId)).orderBy(asc(courseSessionsTable.date))
+      : await db.select().from(courseSessionsTable).orderBy(asc(courseSessionsTable.date));
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch sessions" });
+  }
+});
+
+// ── Admin: create session for a course ───────────────────────────────────────
+router.post("/admin/courses/:courseId/sessions", requireAdmin, async (req, res) => {
+  try {
+    const courseId = parseInt(req.params.courseId);
+    const { date, time, endTime, mode, location, capacity, notes } = req.body;
+    if (!date || !time) return res.status(400).json({ error: "date and time are required" });
+
+    const [session] = await db
+      .insert(courseSessionsTable)
+      .values({ courseId, date, time, endTime: endTime ?? "", mode: mode ?? "online", location: location ?? "", capacity: capacity ?? 0, notes: notes ?? "" })
+      .returning();
+
+    res.json(session);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to create session" });
+  }
+});
+
+// ── Admin: update session ─────────────────────────────────────────────────────
+router.put("/admin/sessions/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { date, time, endTime, mode, location, capacity, isActive, notes } = req.body;
+
+    const [updated] = await db
+      .update(courseSessionsTable)
+      .set({
+        ...(date !== undefined && { date }),
+        ...(time !== undefined && { time }),
+        ...(endTime !== undefined && { endTime }),
+        ...(mode !== undefined && { mode }),
+        ...(location !== undefined && { location }),
+        ...(capacity !== undefined && { capacity }),
+        ...(isActive !== undefined && { isActive }),
+        ...(notes !== undefined && { notes }),
+        updatedAt: new Date(),
+      })
+      .where(eq(courseSessionsTable.id, id))
+      .returning();
+
+    if (!updated) return res.status(404).json({ error: "Session not found" });
+    res.json(updated);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to update session" });
+  }
+});
+
+// ── Admin: delete session ─────────────────────────────────────────────────────
+router.delete("/admin/sessions/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(courseSessionsTable).where(eq(courseSessionsTable.id, id));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to delete session" });
+  }
+});
+
+// ── Admin: get all course bookings ────────────────────────────────────────────
+router.get("/admin/course-bookings", requireAdmin, async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(courseBookingsTable)
+      .orderBy(desc(courseBookingsTable.createdAt));
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch course bookings" });
+  }
+});
+
+// ── Admin: update course booking status ──────────────────────────────────────
+router.patch("/admin/course-bookings/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { status } = req.body;
+    const [updated] = await db
+      .update(courseBookingsTable)
+      .set({ status })
+      .where(eq(courseBookingsTable.id, id))
+      .returning();
+    res.json(updated);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to update booking" });
+  }
+});
+
+export default router;

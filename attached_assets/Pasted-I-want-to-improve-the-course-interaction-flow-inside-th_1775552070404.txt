@@ -1,0 +1,81 @@
+I want to improve the course interaction flow inside the "Cybersecurity Framework Awareness" section.
+
+Each course card currently has two actions:
+- Enroll
+- View Details
+
+I want these actions to behave differently and more professionally, based on the fact that each course has its own available schedule/session dates that I will manage from the admin panel.
+
+Please implement the following:
+
+1) Action behavior
+- "View Details" should open a dedicated course details view (page, modal, or drawer — use the best UX approach)
+- This details view should include:
+  - course title
+  - description
+  - learning outcomes
+  - duration
+  - level
+  - number of modules
+  - available sessions / upcoming dates
+  - a CTA such as:
+    - Book This Course
+    - Select Session
+
+- "Enroll" should NOT behave the same as View Details
+- "Enroll" should take the user directly into the booking/enrollment flow for that specific course
+
+2) Course-specific booking
+- The booking flow for a course must be separate from the general site-wide "Book a Session" button used elsewhere on the website
+- This course booking should be specific to the selected course and its available sessions
+
+3) Session management from admin
+I want to manage course sessions from the admin panel.
+
+For each course, I need to be able to:
+- add available session dates
+- define session time
+- define delivery mode if needed (online / in-person / hybrid)
+- define capacity if applicable
+- enable / disable sessions
+- manage sessions across the year
+
+4) Booking flow
+When a user clicks "Enroll":
+- show available sessions for that course
+- let the user select a session
+- then continue to a booking form
+- then show confirmation
+
+When a user clicks "View Details":
+- show course details first
+- and from there allow booking that specific course
+
+5) Design / UX
+- Keep the current design system
+- Do not redesign the full page unnecessarily
+- Make the experience clean and intuitive
+- Clearly separate:
+  - general website booking
+  - course-specific booking
+
+6) Admin panel
+Please add the necessary admin controls so I can manage:
+- courses
+- course sessions
+- availability
+- publish/unpublish session dates
+
+7) Recommendation
+If you think there is a better UX pattern than this, feel free to recommend and implement it, but keep the core principle:
+
+- View Details = explore the course
+- Enroll = move directly toward booking that course
+- course sessions must be controlled from admin
+- this must be separate from the generic booking flow used elsewhere on the site
+
+After implementation, please explain:
+- what happens when clicking Enroll
+- what happens when clicking View Details
+- how course sessions are managed in admin
+- and how this differs from the site-wide general booking button

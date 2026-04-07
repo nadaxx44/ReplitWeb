@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLanguage } from "@/lib/i18n";
-import { api, AdminCourse } from "@/lib/api";
+import { api, AdminCourse, CourseSession } from "@/lib/api";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   ArrowLeft, ArrowRight, X, Clock, BarChart2, BookOpen,
   CheckCircle, ChevronRight, Star, Sparkles, CalendarCheck,
-  GraduationCap, Layers, ShieldCheck, Filter,
+  GraduationCap, Layers, ShieldCheck, Filter, Calendar,
+  MapPin, Users, Wifi, Building2, Globe, ChevronLeft,
+  CheckCircle2, AlertCircle, Loader2, Phone, Mail, User,
+  Briefcase, FileText,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
@@ -32,6 +36,36 @@ const LEVEL_COLORS: Record<string, string> = {
   Advanced:     "bg-rose-50  text-rose-700  border border-rose-200",
 };
 
+const MODE_ICONS: Record<string, React.ReactNode> = {
+  online:     <Wifi className="w-3.5 h-3.5" />,
+  "in-person":<Building2 className="w-3.5 h-3.5" />,
+  hybrid:     <Globe className="w-3.5 h-3.5" />,
+};
+
+const MODE_COLORS: Record<string, string> = {
+  online:      "bg-blue-50 text-blue-700 border-blue-200",
+  "in-person": "bg-emerald-50 text-emerald-700 border-emerald-200",
+  hybrid:      "bg-violet-50 text-violet-700 border-violet-200",
+};
+
+function formatDate(dateStr: string, isAr: boolean): string {
+  try {
+    const d = new Date(dateStr + "T00:00:00");
+    return d.toLocaleDateString(isAr ? "ar-SA" : "en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  } catch { return dateStr; }
+}
+
+// ── Enrollment modal step types ───────────────────────────────────────────────
+type EnrollStep = "sessions" | "form" | "confirm";
+
+interface BookingForm {
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  notes: string;
+}
+
 export default function FrameworkAwarenessPage() {
   const [, setLocation] = useLocation();
   const { language, isRtl } = useLanguage();
@@ -40,6 +74,7 @@ export default function FrameworkAwarenessPage() {
   const [activeFramework, setActiveFramework] = useState<FrameworkKey>("nca");
   const [levelFilter, setLevelFilter] = useState<Level | "all">("all");
   const [selectedCourse, setSelectedCourse] = useState<AdminCourse | null>(null);
+  const [enrollCourse, setEnrollCourse] = useState<AdminCourse | null>(null);
 
   const { data: allCourses = [], isLoading } = useQuery({
     queryKey: ["courses"],
@@ -48,27 +83,53 @@ export default function FrameworkAwarenessPage() {
   });
 
   const lbl = {
-    backHome:     isAr ? "الرئيسية" : "Back to Home",
-    badge:        isAr ? "مجموعة الدورات التدريبية" : "Course Catalog",
-    title:        isAr ? "التوعية بأطر الأمن السيبراني" : "Cybersecurity Framework Awareness",
-    subtitle:     isAr
+    backHome:       isAr ? "الرئيسية" : "Back to Home",
+    badge:          isAr ? "مجموعة الدورات التدريبية" : "Course Catalog",
+    title:          isAr ? "التوعية بأطر الأمن السيبراني" : "Cybersecurity Framework Awareness",
+    subtitle:       isAr
       ? "دورات تدريبية متخصصة تُترجم الأطر التنظيمية المعقدة — NCA وSDAIA وISO وSAMA — إلى محتوى قابل للتطبيق."
       : "Specialized courses that translate complex regulatory frameworks — NCA, SDAIA, ISO, and SAMA — into clear, actionable understanding.",
-    filterLevel:  isAr ? "المستوى:" : "Level:",
-    allLevels:    isAr ? "الكل" : "All",
-    beginner:     isAr ? "مبتدئ" : "Beginner",
-    intermediate: isAr ? "متوسط" : "Intermediate",
-    advanced:     isAr ? "متقدم" : "Advanced",
-    viewDetails:  isAr ? "التفاصيل" : "View Details",
-    enroll:       isAr ? "سجّل الآن" : "Enroll",
-    popular:      isAr ? "الأكثر طلباً" : "Popular",
-    recommended:  isAr ? "موصى به" : "Recommended",
-    noResults:    isAr ? "لا توجد دورات بهذا المستوى في هذا الإطار." : "No courses at this level for the selected framework.",
-    close:        isAr ? "إغلاق" : "Close",
-    outcomes:     isAr ? "مخرجات التعلم" : "Learning Outcomes",
-    courseModules:isAr ? "محاور الدورة" : "Course Modules",
-    enroll2:      isAr ? "احجز جلسة" : "Book a Session",
-    loading:      isAr ? "جارٍ التحميل..." : "Loading courses...",
+    filterLevel:    isAr ? "المستوى:" : "Level:",
+    allLevels:      isAr ? "الكل" : "All",
+    beginner:       isAr ? "مبتدئ" : "Beginner",
+    intermediate:   isAr ? "متوسط" : "Intermediate",
+    advanced:       isAr ? "متقدم" : "Advanced",
+    viewDetails:    isAr ? "التفاصيل" : "View Details",
+    enroll:         isAr ? "سجّل الآن" : "Enroll",
+    popular:        isAr ? "الأكثر طلباً" : "Popular",
+    recommended:    isAr ? "موصى به" : "Recommended",
+    noResults:      isAr ? "لا توجد دورات بهذا المستوى في هذا الإطار." : "No courses at this level for the selected framework.",
+    close:          isAr ? "إغلاق" : "Close",
+    outcomes:       isAr ? "مخرجات التعلم" : "Learning Outcomes",
+    courseModules:  isAr ? "محاور الدورة" : "Course Modules",
+    loading:        isAr ? "جارٍ التحميل..." : "Loading courses...",
+    sessions:       isAr ? "الجلسات المتاحة" : "Available Sessions",
+    noSessions:     isAr ? "لا توجد جلسات قادمة حالياً. تواصل معنا لمعرفة المزيد." : "No upcoming sessions at the moment. Contact us to learn more.",
+    bookThisCourse: isAr ? "احجز هذه الدورة" : "Book This Course",
+    selectSession:  isAr ? "اختر جلسة" : "Select a Session",
+    capacity:       isAr ? "سعة الجلسة" : "Capacity",
+    spotsLeft:      isAr ? "مقاعد متبقية" : "spots left",
+    full:           isAr ? "مكتمل" : "Full",
+    online:         isAr ? "عبر الإنترنت" : "Online",
+    inPerson:       isAr ? "حضوري" : "In-Person",
+    hybrid:         isAr ? "مختلط" : "Hybrid",
+    location:       isAr ? "الموقع" : "Location",
+    stepSessions:   isAr ? "اختر جلسة" : "Select Session",
+    stepForm:       isAr ? "بيانات التسجيل" : "Your Details",
+    stepConfirm:    isAr ? "تم التسجيل" : "Booking Confirmed",
+    next:           isAr ? "التالي" : "Next",
+    back:           isAr ? "رجوع" : "Back",
+    confirm:        isAr ? "تأكيد الحجز" : "Confirm Booking",
+    nameLabel:      isAr ? "الاسم الكامل" : "Full Name",
+    emailLabel:     isAr ? "البريد الإلكتروني" : "Email",
+    phoneLabel:     isAr ? "رقم الجوال" : "Phone Number",
+    orgLabel:       isAr ? "الجهة / المنظمة" : "Organization",
+    notesLabel:     isAr ? "ملاحظات (اختياري)" : "Notes (optional)",
+    required:       isAr ? "حقل مطلوب" : "Required field",
+    confirmTitle:   isAr ? "تم تسجيلك بنجاح!" : "You're booked!",
+    confirmDesc:    isAr ? "سنتواصل معك قريباً لتأكيد حجزك وتزويدك بتفاصيل الدورة." : "We'll be in touch soon to confirm your booking and send course details.",
+    done:           isAr ? "رائع، شكراً" : "Great, thanks!",
+    modules:        isAr ? "محاور" : "modules",
   };
 
   const levelOptions: { key: Level | "all"; label: string }[] = [
@@ -103,12 +164,8 @@ export default function FrameworkAwarenessPage() {
               <GraduationCap className="w-4 h-4" />
               {lbl.badge}
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold font-display mb-4 max-w-3xl">
-              {lbl.title}
-            </h1>
-            <p className="text-white/70 text-lg max-w-2xl leading-relaxed">
-              {lbl.subtitle}
-            </p>
+            <h1 className="text-4xl md:text-5xl font-bold font-display mb-4 max-w-3xl">{lbl.title}</h1>
+            <p className="text-white/70 text-lg max-w-2xl leading-relaxed">{lbl.subtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {FRAMEWORKS.map(fw => (
                 <div key={fw.key} className="flex items-center gap-1.5 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-sm text-white/80">
@@ -129,8 +186,7 @@ export default function FrameworkAwarenessPage() {
               {FRAMEWORKS.map(fw => {
                 const count = allCourses.filter(c => c.framework === fw.key).length;
                 return (
-                  <button
-                    key={fw.key}
+                  <button key={fw.key}
                     onClick={() => { setActiveFramework(fw.key); setLevelFilter("all"); }}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 border ${
                       activeFramework === fw.key
@@ -154,9 +210,7 @@ export default function FrameworkAwarenessPage() {
                 <Filter className="w-3.5 h-3.5 text-slate-400" />
                 <span className="text-xs text-slate-400 font-medium">{lbl.filterLevel}</span>
                 {levelOptions.map(({ key, label }) => (
-                  <button
-                    key={key}
-                    onClick={() => setLevelFilter(key)}
+                  <button key={key} onClick={() => setLevelFilter(key)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
                       levelFilter === key
                         ? "bg-[#0F4C81] text-white border-[#0F4C81]"
@@ -177,30 +231,19 @@ export default function FrameworkAwarenessPage() {
             ) : (
               <AnimatePresence mode="wait">
                 {filteredCourses.length === 0 ? (
-                  <motion.div
-                    key="empty"
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    className="py-16 text-center text-slate-400 text-sm"
-                  >
+                  <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    className="py-16 text-center text-slate-400 text-sm">
                     {lbl.noResults}
                   </motion.div>
                 ) : (
-                  <motion.div
-                    key={activeFramework + levelFilter}
-                    variants={stagger}
-                    initial="hidden"
-                    animate="visible"
-                    className="grid sm:grid-cols-2 gap-5"
-                  >
+                  <motion.div key={activeFramework + levelFilter} variants={stagger} initial="hidden" animate="visible"
+                    className="grid sm:grid-cols-2 gap-5">
                     {filteredCourses.map(course => (
                       <motion.div key={course.id} variants={fadeUp}>
                         <CourseCard
-                          course={course}
-                          isAr={isAr}
-                          fw={currentFw}
-                          lbl={lbl}
+                          course={course} isAr={isAr} fw={currentFw} lbl={lbl}
                           onViewDetails={() => setSelectedCourse(course)}
-                          onEnroll={() => setLocation("/book-a-session")}
+                          onEnroll={() => setEnrollCourse(course)}
                         />
                       </motion.div>
                     ))}
@@ -208,21 +251,32 @@ export default function FrameworkAwarenessPage() {
                 )}
               </AnimatePresence>
             )}
-
           </div>
         </section>
 
-        {/* ── Course Detail Modal ── */}
+        {/* ── Course Detail Drawer ── */}
         <AnimatePresence>
           {selectedCourse && (
-            <CourseDetailModal
+            <CourseDetailDrawer
               course={selectedCourse}
-              isAr={isAr}
-              isRtl={isRtl}
+              isAr={isAr} isRtl={isRtl}
               fw={FRAMEWORKS.find(f => f.key === selectedCourse.framework) ?? FRAMEWORKS[0]}
               lbl={lbl}
               onClose={() => setSelectedCourse(null)}
-              onEnroll={() => { setSelectedCourse(null); setLocation("/book-a-session"); }}
+              onEnroll={() => { setSelectedCourse(null); setEnrollCourse(selectedCourse); }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* ── Enrollment Modal ── */}
+        <AnimatePresence>
+          {enrollCourse && (
+            <EnrollmentModal
+              course={enrollCourse}
+              isAr={isAr} isRtl={isRtl}
+              fw={FRAMEWORKS.find(f => f.key === enrollCourse.framework) ?? FRAMEWORKS[0]}
+              lbl={lbl}
+              onClose={() => setEnrollCourse(null)}
             />
           )}
         </AnimatePresence>
@@ -232,16 +286,11 @@ export default function FrameworkAwarenessPage() {
   );
 }
 
-// ── Course Card ──────────────────────────────────────────────────────────────
-function CourseCard({
-  course, isAr, fw, lbl, onViewDetails, onEnroll,
-}: {
-  course: AdminCourse;
-  isAr: boolean;
-  fw: typeof FRAMEWORKS[number];
-  lbl: Record<string, string>;
-  onViewDetails: () => void;
-  onEnroll: () => void;
+// ── Course Card ───────────────────────────────────────────────────────────────
+function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
+  course: AdminCourse; isAr: boolean;
+  fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
+  onViewDetails: () => void; onEnroll: () => void;
 }) {
   return (
     <Card className="border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200 rounded-3xl overflow-hidden group">
@@ -268,23 +317,17 @@ function CourseCard({
               </div>
               <h3 className="text-lg font-bold text-slate-800 leading-tight">
                 {course.nameEn}{" "}
-                <span className="text-slate-400 font-medium text-sm">
-                  — {isAr ? course.fullNameAr : course.fullNameEn}
-                </span>
+                <span className="text-slate-400 font-medium text-sm">— {isAr ? course.fullNameAr : course.fullNameEn}</span>
               </h3>
             </div>
           </div>
 
-          {/* Short desc */}
-          <p className="text-sm text-slate-500 leading-relaxed">
-            {isAr ? course.shortDescAr : course.shortDescEn}
-          </p>
+          <p className="text-sm text-slate-500 leading-relaxed">{isAr ? course.shortDescAr : course.shortDescEn}</p>
 
           {/* Meta row */}
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              {course.duration}
+              <Clock className="w-3.5 h-3.5 text-slate-400" /> {course.duration}
             </span>
             <span className="flex items-center gap-1">
               <BarChart2 className="w-3.5 h-3.5 text-slate-400" />
@@ -293,8 +336,7 @@ function CourseCard({
               </span>
             </span>
             <span className="flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-slate-400" />
-              {(course.modules ?? []).length} {isAr ? "محاور" : "modules"}
+              <Layers className="w-3.5 h-3.5 text-slate-400" /> {(course.modules ?? []).length} {lbl.modules}
             </span>
           </div>
 
@@ -315,22 +357,15 @@ function CourseCard({
 
           {/* CTAs */}
           <div className="flex gap-2 pt-1">
-            <Button
-              variant="outline"
-              size="sm"
+            <Button variant="outline" size="sm"
               className="flex-1 rounded-xl text-xs border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
-              onClick={onViewDetails}
-            >
-              <BookOpen className="w-3.5 h-3.5 me-1.5" />
-              {lbl.viewDetails}
+              onClick={onViewDetails}>
+              <BookOpen className="w-3.5 h-3.5 me-1.5" /> {lbl.viewDetails}
             </Button>
-            <Button
-              size="sm"
+            <Button size="sm"
               className="flex-1 rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white"
-              onClick={onEnroll}
-            >
-              <CalendarCheck className="w-3.5 h-3.5 me-1.5" />
-              {lbl.enroll}
+              onClick={onEnroll}>
+              <CalendarCheck className="w-3.5 h-3.5 me-1.5" /> {lbl.enroll}
             </Button>
           </div>
         </div>
@@ -339,46 +374,36 @@ function CourseCard({
   );
 }
 
-// ── Course Detail Modal ──────────────────────────────────────────────────────
-function CourseDetailModal({
-  course, isAr, isRtl, fw, lbl, onClose, onEnroll,
-}: {
-  course: AdminCourse;
-  isAr: boolean;
-  isRtl: boolean;
-  fw: typeof FRAMEWORKS[number];
-  lbl: Record<string, string>;
-  onClose: () => void;
-  onEnroll: () => void;
+// ── Course Detail Drawer ──────────────────────────────────────────────────────
+function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }: {
+  course: AdminCourse; isAr: boolean; isRtl: boolean;
+  fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
+  onClose: () => void; onEnroll: () => void;
 }) {
+  const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
+    queryKey: ["course-sessions", course.id],
+    queryFn: () => api.getCourseSessions(course.id),
+    staleTime: 60_000,
+  });
+
   return (
     <>
-      <motion.div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        onClick={onClose}
-      />
+      <motion.div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
       <motion.div
         className={`fixed inset-y-0 ${isRtl ? "left-0" : "right-0"} z-50 w-full max-w-xl bg-white shadow-2xl overflow-y-auto`}
-        initial={{ x: isRtl ? "-100%" : "100%" }}
-        animate={{ x: 0 }}
-        exit={{ x: isRtl ? "-100%" : "100%" }}
+        initial={{ x: isRtl ? "-100%" : "100%" }} animate={{ x: 0 }} exit={{ x: isRtl ? "-100%" : "100%" }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
       >
         {/* Sticky header */}
         <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${fw.badgeBg}`}>
-              {isAr ? fw.nameAr : fw.nameEn}
-            </span>
+            <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${fw.badgeBg}`}>{isAr ? fw.nameAr : fw.nameEn}</span>
             <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${LEVEL_COLORS[course.level] ?? ""}`}>
               {course.level === "Beginner" ? lbl.beginner : course.level === "Intermediate" ? lbl.intermediate : lbl.advanced}
             </span>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"
-          >
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
             <X className="w-4 h-4 text-slate-600" />
           </button>
         </div>
@@ -399,7 +424,7 @@ function CourseDetailModal({
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Layers className="w-4 h-4 text-slate-400" />
-              <span>{(course.modules ?? []).length} {isAr ? "محاور" : "modules"}</span>
+              <span>{(course.modules ?? []).length} {lbl.modules}</span>
             </div>
             {course.isPopular && (
               <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
@@ -414,15 +439,12 @@ function CourseDetailModal({
           </div>
 
           {/* Full description */}
-          <p className="text-sm text-slate-600 leading-relaxed">
-            {isAr ? course.descAr : course.descEn}
-          </p>
+          <p className="text-sm text-slate-600 leading-relaxed">{isAr ? course.descAr : course.descEn}</p>
 
           {/* Learning Outcomes */}
           <div>
             <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-green-500" />
-              {lbl.outcomes}
+              <CheckCircle className="w-4 h-4 text-green-500" /> {lbl.outcomes}
             </h3>
             <div className="space-y-2">
               {(isAr ? course.learnAr : course.learnEn).map((item, i) => (
@@ -438,8 +460,7 @@ function CourseDetailModal({
           {(course.modules ?? []).length > 0 && (
             <div>
               <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#0F4C81]" />
-                {lbl.courseModules}
+                <Layers className="w-4 h-4 text-[#0F4C81]" /> {lbl.courseModules}
               </h3>
               <div className="space-y-2">
                 {(course.modules ?? []).map((mod, i) => (
@@ -457,24 +478,353 @@ function CourseDetailModal({
             </div>
           )}
 
-          {/* CTA */}
+          {/* Available Sessions */}
+          <div>
+            <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#0F4C81]" /> {lbl.sessions}
+            </h3>
+            {sessionsLoading ? (
+              <div className="space-y-2">
+                {[0,1].map(i => <div key={i} className="h-16 rounded-xl bg-slate-100 animate-pulse" />)}
+              </div>
+            ) : sessions.length === 0 ? (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-500 text-center">
+                {lbl.noSessions}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {sessions.map(s => {
+                  const spotsLeft = s.capacity > 0 ? s.capacity - s.registeredCount : null;
+                  const isFull = spotsLeft !== null && spotsLeft <= 0;
+                  return (
+                    <div key={s.id} className={`p-3.5 rounded-xl border ${isFull ? "bg-slate-50 border-slate-200 opacity-60" : "bg-blue-50/40 border-blue-100"}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <p className="text-sm font-semibold text-slate-800">{formatDate(s.date, isAr)}</p>
+                          <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</p>
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                            <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${MODE_COLORS[s.mode] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                              {MODE_ICONS[s.mode]} {s.mode === "online" ? lbl.online : s.mode === "in-person" ? lbl.inPerson : lbl.hybrid}
+                            </span>
+                            {s.location && (
+                              <span className="flex items-center gap-1 text-[10px] text-slate-500">
+                                <MapPin className="w-3 h-3" /> {s.location}
+                              </span>
+                            )}
+                            {spotsLeft !== null && (
+                              <span className={`flex items-center gap-1 text-[10px] font-semibold ${isFull ? "text-rose-600" : "text-emerald-700"}`}>
+                                <Users className="w-3 h-3" />
+                                {isFull ? lbl.full : `${spotsLeft} ${lbl.spotsLeft}`}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* CTAs */}
           <div className="flex gap-3 pt-2 pb-4">
-            <Button
-              className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2"
-              onClick={onEnroll}
-            >
-              <CalendarCheck className="w-4 h-4" />
-              {lbl.enroll2}
+            <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
+              <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
             </Button>
-            <Button
-              variant="outline"
-              className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
-              onClick={onClose}
-            >
+            <Button variant="outline" className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]" onClick={onClose}>
               {lbl.close}
             </Button>
           </div>
         </div>
+      </motion.div>
+    </>
+  );
+}
+
+// ── Enrollment Modal (multi-step) ─────────────────────────────────────────────
+function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
+  course: AdminCourse; isAr: boolean; isRtl: boolean;
+  fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
+  onClose: () => void;
+}) {
+  const [step, setStep] = useState<EnrollStep>("sessions");
+  const [selectedSession, setSelectedSession] = useState<CourseSession | null>(null);
+  const [form, setForm] = useState<BookingForm>({ name: "", email: "", phone: "", organization: "", notes: "" });
+  const [errors, setErrors] = useState<Partial<BookingForm>>({});
+
+  const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
+    queryKey: ["course-sessions", course.id],
+    queryFn: () => api.getCourseSessions(course.id),
+    staleTime: 60_000,
+  });
+
+  const bookMutation = useMutation({
+    mutationFn: () => api.bookCourse({
+      sessionId: selectedSession!.id,
+      courseId: course.id,
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      organization: form.organization,
+      notes: form.notes,
+    }),
+    onSuccess: () => setStep("confirm"),
+  });
+
+  const STEPS: EnrollStep[] = ["sessions", "form", "confirm"];
+  const stepIdx = STEPS.indexOf(step);
+
+  function validateForm(): boolean {
+    const e: Partial<BookingForm> = {};
+    if (!form.name.trim()) e.name = lbl.required;
+    if (!form.email.trim() || !form.email.includes("@")) e.email = lbl.required;
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function handleNext() {
+    if (step === "sessions" && selectedSession) setStep("form");
+    if (step === "form" && validateForm()) bookMutation.mutate();
+  }
+
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+  return (
+    <>
+      <motion.div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+      <motion.div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <motion.div
+          className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+          initial={{ scale: 0.92, opacity: 0, y: 24 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.92, opacity: 0, y: 24 }}
+          transition={{ type: "spring", damping: 28, stiffness: 300 }}
+        >
+          {/* Header */}
+          <div className="px-6 pt-6 pb-4 border-b border-slate-100">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${fw.badgeBg}`}>{isAr ? fw.nameAr : fw.nameEn}</span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900">{course.nameEn}</h2>
+                <p className="text-sm text-slate-500">{isAr ? course.fullNameAr : course.fullNameEn}</p>
+              </div>
+              <button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0">
+                <X className="w-4 h-4 text-slate-600" />
+              </button>
+            </div>
+
+            {/* Step progress */}
+            {step !== "confirm" && (
+              <div className="flex items-center gap-2 mt-4">
+                {[
+                  { key: "sessions", label: lbl.stepSessions },
+                  { key: "form",     label: lbl.stepForm },
+                ].map((s, i) => (
+                  <div key={s.key} className="flex items-center gap-2">
+                    <div className={`flex items-center gap-1.5 text-xs font-semibold ${stepIdx >= i ? "text-[#0F4C81]" : "text-slate-400"}`}>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${stepIdx > i ? "bg-[#0F4C81] text-white" : stepIdx === i ? "bg-[#0F4C81] text-white" : "bg-slate-200 text-slate-500"}`}>
+                        {stepIdx > i ? <CheckCircle2 className="w-3 h-3" /> : i + 1}
+                      </div>
+                      {s.label}
+                    </div>
+                    {i < 1 && <div className={`h-px w-8 ${stepIdx > i ? "bg-[#0F4C81]" : "bg-slate-200"}`} />}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Body */}
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            <AnimatePresence mode="wait">
+
+              {/* Step 1: Session Selection */}
+              {step === "sessions" && (
+                <motion.div key="sessions" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-3">
+                  <p className="text-sm text-slate-500 mb-4">{lbl.selectSession}</p>
+                  {sessionsLoading ? (
+                    <div className="space-y-3">
+                      {[0,1,2].map(i => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
+                    </div>
+                  ) : sessions.length === 0 ? (
+                    <div className="py-12 text-center space-y-3">
+                      <AlertCircle className="w-10 h-10 text-slate-300 mx-auto" />
+                      <p className="text-sm text-slate-500">{lbl.noSessions}</p>
+                    </div>
+                  ) : (
+                    sessions.map(s => {
+                      const spotsLeft = s.capacity > 0 ? s.capacity - s.registeredCount : null;
+                      const isFull = spotsLeft !== null && spotsLeft <= 0;
+                      const isSelected = selectedSession?.id === s.id;
+                      return (
+                        <button
+                          key={s.id}
+                          disabled={isFull}
+                          onClick={() => !isFull && setSelectedSession(s)}
+                          className={`w-full text-start p-4 rounded-2xl border-2 transition-all duration-150 ${
+                            isFull ? "opacity-50 cursor-not-allowed bg-slate-50 border-slate-200" :
+                            isSelected ? "border-[#0F4C81] bg-blue-50/60 shadow-sm" : "border-slate-200 hover:border-[#0F4C81]/50 bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="space-y-1.5">
+                              <p className="text-sm font-bold text-slate-800">{formatDate(s.date, isAr)}</p>
+                              <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${MODE_COLORS[s.mode] ?? ""}`}>
+                                  {MODE_ICONS[s.mode]} {s.mode === "online" ? lbl.online : s.mode === "in-person" ? lbl.inPerson : lbl.hybrid}
+                                </span>
+                                {s.location && (
+                                  <span className="flex items-center gap-1 text-[10px] text-slate-500">
+                                    <MapPin className="w-3 h-3" /> {s.location}
+                                  </span>
+                                )}
+                                {spotsLeft !== null && (
+                                  <span className={`flex items-center gap-1 text-[10px] font-semibold ${isFull ? "text-rose-600" : "text-emerald-700"}`}>
+                                    <Users className="w-3 h-3" /> {isFull ? lbl.full : `${spotsLeft} ${lbl.spotsLeft}`}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {isSelected && (
+                              <div className="w-5 h-5 rounded-full bg-[#0F4C81] flex items-center justify-center shrink-0 mt-0.5">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </motion.div>
+              )}
+
+              {/* Step 2: Booking Form */}
+              {step === "form" && (
+                <motion.div key="form" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-4">
+                  {/* Selected session recap */}
+                  {selectedSession && (
+                    <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-sm">
+                      <p className="font-semibold text-[#0F4C81]">{formatDate(selectedSession.date, isAr)}</p>
+                      <p className="text-xs text-slate-500">{selectedSession.time}{selectedSession.endTime ? ` – ${selectedSession.endTime}` : ""} · {selectedSession.mode === "online" ? lbl.online : selectedSession.mode === "in-person" ? lbl.inPerson : lbl.hybrid}</p>
+                    </div>
+                  )}
+
+                  {/* Form fields */}
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-slate-400" /> {lbl.nameLabel} <span className="text-rose-500">*</span>
+                      </label>
+                      <Input value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))}
+                        className={`rounded-xl ${errors.name ? "border-rose-400" : ""}`} />
+                      {errors.name && <p className="text-[10px] text-rose-500 mt-1">{errors.name}</p>}
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-slate-400" /> {lbl.emailLabel} <span className="text-rose-500">*</span>
+                      </label>
+                      <Input type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))}
+                        className={`rounded-xl ${errors.email ? "border-rose-400" : ""}`} />
+                      {errors.email && <p className="text-[10px] text-rose-500 mt-1">{errors.email}</p>}
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-slate-400" /> {lbl.phoneLabel}
+                      </label>
+                      <Input type="tel" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} className="rounded-xl" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <Briefcase className="w-3.5 h-3.5 text-slate-400" /> {lbl.orgLabel}
+                      </label>
+                      <Input value={form.organization} onChange={e => setForm(f => ({...f, organization: e.target.value}))} className="rounded-xl" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-slate-400" /> {lbl.notesLabel}
+                      </label>
+                      <textarea
+                        value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))}
+                        rows={3}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 focus:border-[#0F4C81] resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  {bookMutation.isError && (
+                    <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      {(bookMutation.error as Error).message}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Step 3: Confirmation */}
+              {step === "confirm" && (
+                <motion.div key="confirm" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="py-8 text-center space-y-5">
+                  <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8 text-green-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900">{lbl.confirmTitle}</h3>
+                    <p className="text-sm text-slate-500 mt-2 leading-relaxed">{lbl.confirmDesc}</p>
+                  </div>
+                  {selectedSession && (
+                    <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-sm text-start max-w-xs mx-auto space-y-1">
+                      <p className="font-bold text-[#0F4C81]">{course.nameEn}</p>
+                      <p className="text-slate-600">{formatDate(selectedSession.date, isAr)}</p>
+                      <p className="text-slate-500 text-xs">{selectedSession.time} · {selectedSession.mode === "online" ? lbl.online : selectedSession.mode === "in-person" ? lbl.inPerson : lbl.hybrid}</p>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+            </AnimatePresence>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="px-6 py-4 border-t border-slate-100 flex justify-between items-center gap-3">
+            {step === "confirm" ? (
+              <Button className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white" onClick={onClose}>
+                {lbl.done}
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" className="rounded-xl border-slate-200" onClick={() => {
+                  if (step === "form") setStep("sessions");
+                  else onClose();
+                }}>
+                  {step === "form" ? (
+                    <><BackIcon className="w-4 h-4 me-1.5" /> {lbl.back}</>
+                  ) : lbl.close}
+                </Button>
+                <Button
+                  className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white min-w-[120px]"
+                  disabled={(step === "sessions" && !selectedSession) || bookMutation.isPending}
+                  onClick={handleNext}
+                >
+                  {bookMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : step === "form" ? (
+                    <><CalendarCheck className="w-4 h-4 me-1.5" /> {lbl.confirm}</>
+                  ) : (
+                    <>{lbl.next} <ChevronRight className="w-4 h-4 ms-1.5" /></>
+                  )}
+                </Button>
+              </>
+            )}
+          </div>
+        </motion.div>
       </motion.div>
     </>
   );

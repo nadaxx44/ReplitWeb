@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import {
   Plus, Pencil, Trash2, Copy, X, Check, BookOpen,
   ClipboardList, ChevronDown, ChevronUp, Star, Sparkles,
   Eye, EyeOff, Search, GraduationCap, Settings2, Info,
+  Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -212,6 +213,7 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
+  const [expandedSessionsId, setExpandedSessionsId] = useState<number | null>(null);
   const { data: courses = [], isLoading } = useQuery({ queryKey: ["admin-courses"], queryFn: api.getAdminCourses });
 
   const deleteMut = useMutation({
@@ -263,8 +265,9 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
         <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
           {filtered.map(c => {
             const fw = FW_LABELS[c.framework] ?? { label: c.framework, color: "text-slate-600", bg: "bg-slate-50 border-slate-200" };
+            const sessionsExpanded = expandedSessionsId === c.id;
             return (
-              <motion.div key={c.id} variants={fadeUp}>
+              <motion.div key={c.id} variants={fadeUp} className="space-y-1">
                 <Card className={`border ${c.isPublished ? "border-slate-100" : "border-dashed border-slate-300 opacity-70"} shadow-none hover:shadow-sm transition-all`}>
                   <CardContent className="px-4 py-3 flex items-center gap-3 flex-wrap">
                     {/* Framework badge */}
@@ -278,6 +281,16 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
                     {/* Badges */}
                     {c.isPopular && <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                     {c.isRecommended && <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+                    {/* Sessions toggle */}
+                    <button
+                      onClick={() => setExpandedSessionsId(sessionsExpanded ? null : c.id)}
+                      className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${sessionsExpanded ? "bg-[#0F4C81] text-white" : "bg-blue-50 text-[#0F4C81] hover:bg-blue-100"}`}
+                      title={isAr ? "إدارة الجلسات" : "Manage Sessions"}
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      {isAr ? "الجلسات" : "Sessions"}
+                      {sessionsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    </button>
                     {/* Published toggle */}
                     <button
                       onClick={() => toggleMut.mutate({ id: c.id, val: !c.isPublished })}
@@ -296,12 +309,224 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
                     ><Trash2 className="w-3.5 h-3.5" /></button>
                   </CardContent>
                 </Card>
+                {/* Session Panel */}
+                <AnimatePresence>
+                  {sessionsExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <SessionPanel courseId={c.id} isAr={isAr} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             );
           })}
         </motion.div>
       )}
       <p className="text-xs text-slate-400 text-end">{filtered.length} {isAr ? "دورة" : "courses"}</p>
+    </div>
+  );
+}
+
+// ── Session Panel (inline session management per course) ──────────────────────
+const MODE_COLORS_ADMIN: Record<string, string> = {
+  online:      "bg-blue-50 text-blue-700 border-blue-200",
+  "in-person": "bg-emerald-50 text-emerald-700 border-emerald-200",
+  hybrid:      "bg-violet-50 text-violet-700 border-violet-200",
+};
+const MODE_ICONS_ADMIN: Record<string, React.ReactNode> = {
+  online:      <Wifi className="w-3 h-3" />,
+  "in-person": <Building2 className="w-3 h-3" />,
+  hybrid:      <Globe className="w-3 h-3" />,
+};
+
+function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [editingSession, setEditingSession] = useState<CourseSession | null>(null);
+  const blankForm = { date: "", time: "", endTime: "", mode: "online", location: "", capacity: 0, notes: "" };
+  const [form, setForm] = useState(blankForm);
+
+  const { data: sessions = [], isLoading } = useQuery({
+    queryKey: ["admin-sessions", courseId],
+    queryFn: () => api.getAdminSessions(courseId),
+    staleTime: 30_000,
+  });
+
+  const createMut = useMutation({
+    mutationFn: () => api.createCourseSession(courseId, form),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-sessions", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-sessions", courseId] });
+      setForm(blankForm); setShowForm(false);
+      toast({ title: isAr ? "تمت إضافة الجلسة" : "Session added" });
+    },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const updateMut = useMutation({
+    mutationFn: (s: CourseSession) => api.updateCourseSession(s.id, form),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-sessions", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-sessions", courseId] });
+      setEditingSession(null); setShowForm(false); setForm(blankForm);
+      toast({ title: isAr ? "تم التحديث" : "Updated" });
+    },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  });
+
+  const toggleMut = useMutation({
+    mutationFn: ({ id, val }: { id: number; val: boolean }) => api.updateCourseSession(id, { isActive: val }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-sessions", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-sessions", courseId] });
+    },
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: number) => api.deleteCourseSession(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-sessions", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-sessions", courseId] });
+      toast({ title: isAr ? "تم الحذف" : "Deleted" });
+    },
+  });
+
+  function startEdit(s: CourseSession) {
+    setEditingSession(s);
+    setForm({ date: s.date, time: s.time, endTime: s.endTime, mode: s.mode, location: s.location, capacity: s.capacity, notes: s.notes });
+    setShowForm(true);
+  }
+  function cancelForm() { setShowForm(false); setEditingSession(null); setForm(blankForm); }
+
+  return (
+    <div className="ms-4 me-1 border border-blue-100 rounded-2xl bg-blue-50/30 p-4 space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-bold text-[#0F4C81] flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5" />
+          {isAr ? "جلسات الدورة" : "Course Sessions"}
+          <span className="bg-[#0F4C81] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{sessions.length}</span>
+        </p>
+        <Button size="sm" className="h-7 text-xs rounded-lg bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1"
+          onClick={() => { setShowForm(!showForm); setEditingSession(null); setForm(blankForm); }}>
+          <Plus className="w-3.5 h-3.5" /> {isAr ? "إضافة جلسة" : "Add Session"}
+        </Button>
+      </div>
+
+      {/* Add/Edit Form */}
+      <AnimatePresence>
+        {showForm && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+              <p className="text-xs font-bold text-slate-700">{editingSession ? (isAr ? "تعديل الجلسة" : "Edit Session") : (isAr ? "جلسة جديدة" : "New Session")}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "التاريخ" : "Date"} *</label>
+                  <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0F4C81]/40" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "وقت البداية" : "Start Time"} *</label>
+                  <input type="time" value={form.time} onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0F4C81]/40" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "وقت النهاية" : "End Time"}</label>
+                  <input type="time" value={form.endTime} onChange={e => setForm(f => ({ ...f, endTime: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0F4C81]/40" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "نوع التوصيل" : "Mode"}</label>
+                  <select value={form.mode} onChange={e => setForm(f => ({ ...f, mode: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0F4C81]/40 bg-white">
+                    <option value="online">{isAr ? "عبر الإنترنت" : "Online"}</option>
+                    <option value="in-person">{isAr ? "حضوري" : "In-Person"}</option>
+                    <option value="hybrid">{isAr ? "مختلط" : "Hybrid"}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "الموقع" : "Location"}</label>
+                  <Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
+                    placeholder={isAr ? "مثال: الرياض" : "e.g. Riyadh"} className="h-7 text-xs rounded-lg" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "السعة (0 = غير محدود)" : "Capacity (0 = unlimited)"}</label>
+                  <Input type="number" min={0} value={form.capacity} onChange={e => setForm(f => ({ ...f, capacity: parseInt(e.target.value) || 0 }))}
+                    className="h-7 text-xs rounded-lg" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "ملاحظات" : "Notes"}</label>
+                <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                  placeholder={isAr ? "ملاحظات اختيارية..." : "Optional notes..."} className="h-7 text-xs rounded-lg" />
+              </div>
+              <div className="flex gap-2 pt-1">
+                <Button size="sm" className="h-7 text-xs rounded-lg bg-[#0F4C81] hover:bg-[#0a3a6b] text-white flex-1"
+                  disabled={!form.date || !form.time || createMut.isPending || updateMut.isPending}
+                  onClick={() => editingSession ? updateMut.mutate(editingSession) : createMut.mutate()}>
+                  <Check className="w-3.5 h-3.5 me-1" /> {isAr ? "حفظ" : "Save"}
+                </Button>
+                <Button size="sm" variant="outline" className="h-7 text-xs rounded-lg" onClick={cancelForm}>
+                  {isAr ? "إلغاء" : "Cancel"}
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sessions list */}
+      {isLoading ? (
+        <div className="space-y-1">{[0,1].map(i => <div key={i} className="h-10 rounded-lg bg-slate-200/60 animate-pulse" />)}</div>
+      ) : sessions.length === 0 ? (
+        <p className="text-center text-xs text-slate-400 py-3">{isAr ? "لا توجد جلسات بعد" : "No sessions yet"}</p>
+      ) : (
+        <div className="space-y-1.5">
+          {sessions.map(s => {
+            const spotsLeft = s.capacity > 0 ? s.capacity - s.registeredCount : null;
+            return (
+              <div key={s.id} className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs ${s.isActive ? "bg-white border-slate-100" : "bg-slate-50 border-slate-200 opacity-60"}`}>
+                {/* Date & Time */}
+                <div className="flex-1 min-w-0">
+                  <span className="font-semibold text-slate-800">{s.date}</span>
+                  <span className="text-slate-400 ms-2">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</span>
+                </div>
+                {/* Mode badge */}
+                <span className={`shrink-0 flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${MODE_COLORS_ADMIN[s.mode] ?? ""}`}>
+                  {MODE_ICONS_ADMIN[s.mode]} {s.mode}
+                </span>
+                {/* Capacity */}
+                {spotsLeft !== null && (
+                  <span className="shrink-0 flex items-center gap-1 text-[10px] text-slate-500">
+                    <Users className="w-3 h-3" /> {s.registeredCount}/{s.capacity}
+                  </span>
+                )}
+                {/* Location */}
+                {s.location && (
+                  <span className="shrink-0 flex items-center gap-1 text-[10px] text-slate-400">
+                    <MapPin className="w-3 h-3" /> {s.location}
+                  </span>
+                )}
+                {/* Active toggle */}
+                <button onClick={() => toggleMut.mutate({ id: s.id, val: !s.isActive })}
+                  className={`shrink-0 transition-colors ${s.isActive ? "text-green-600" : "text-slate-400"}`}
+                  title={s.isActive ? (isAr ? "تعطيل" : "Disable") : (isAr ? "تفعيل" : "Enable")}>
+                  {s.isActive ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
+                </button>
+                <button onClick={() => startEdit(s)} className="shrink-0 p-0.5 rounded text-slate-400 hover:text-[#0F4C81] transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
+                <button onClick={() => { if (window.confirm(isAr ? "حذف الجلسة؟" : "Delete this session?")) deleteMut.mutate(s.id); }}
+                  className="shrink-0 p-0.5 rounded text-slate-400 hover:text-red-600 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
