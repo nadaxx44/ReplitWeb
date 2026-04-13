@@ -463,7 +463,7 @@ export function Services() {
                   <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
                     onClick={() => setLocation("/question-bank")}>
                     <ListChecks className="w-3.5 h-3.5" />
-                    {ar ? "ابدأ اختبار المعرفة" : "Take the Knowledge Quiz"}
+                    {ar ? "ابدأ تقييمك" : "Start Your Assessment"}
                   </Button>
                 </div>
               )}

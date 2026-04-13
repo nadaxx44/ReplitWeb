@@ -122,10 +122,10 @@ const translations = {
           points: ["Phishing awareness", "Safe browsing & password hygiene", "Social engineering defense", "Awareness campaigns (#BeAware)"],
         },
         {
-          title: "Assessments & Surveys",
-          short: "Measure your cybersecurity knowledge and identify your growth areas.",
-          desc: "We offer structured self-assessments and surveys to help individuals gauge their cybersecurity knowledge and identify areas for personal growth and improvement.",
-          points: ["Cybersecurity knowledge quizzes", "Security maturity surveys", "Personalized results & recommendations", "Skill gap identification"],
+          title: "Cybersecurity Assessments",
+          short: "Evaluate your cybersecurity knowledge and security maturity through structured assessments.",
+          desc: "Evaluate your cybersecurity knowledge and gain insights into your security maturity through structured assessments and expert-designed tests.",
+          points: ["Knowledge-based cybersecurity assessments", "Maturity evaluation aligned with industry frameworks", "Personalized insights and recommendations", "Identify strengths and improvement areas"],
         },
         {
           title: "Cybersecurity Roadmap",
@@ -710,10 +710,10 @@ const translations = {
           points: ["الوعي بالتصيد الاحتيالي", "التصفح الآمن وإدارة كلمات المرور", "الدفاع ضد الهندسة الاجتماعية", "حملات توعوية (#كن_نبيه)"],
         },
         {
-          title: "الاختبارات والاستبيانات",
-          short: "قِس معرفتك الأمنية وحدد مجالات نموك الشخصي.",
-          desc: "نوفر تقييمات ذاتية واستبيانات منظمة تساعد الأفراد على قياس مستوى وعيهم الأمني وتحديد مجالات التطوير والتحسين.",
-          points: ["اختبارات المعرفة السيبرانية", "استبيانات نضج الأمن", "نتائج وتوصيات مخصصة", "تحديد فجوات المهارات"],
+          title: "تقييمات الأمن السيبراني",
+          short: "قيّم معرفتك السيبرانية ومستوى نضجك الأمني عبر تقييمات منظمة واختبارات مُصممة باحترافية.",
+          desc: "قيّم معرفتك بالأمن السيبراني واكتشف رؤى حول مستوى نضجك الأمني من خلال تقييمات منظمة واختبارات مُصممة باحترافية.",
+          points: ["تقييمات سيبرانية قائمة على المعرفة", "تقييم النضج وفق أطر الصناعة", "رؤى وتوصيات مخصصة", "تحديد نقاط القوة ومجالات التحسين"],
         },
         {
           title: "خارطة الطريق السيبرانية",
