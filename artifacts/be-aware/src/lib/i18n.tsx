@@ -7,7 +7,6 @@ const translations = {
     nav: {
       explore: "Explore",
       services: "Services",
-      content: "Visual & Awareness Content",
       hub: "Knowledge Hub",
       about: "About",
       contact: "Contact",
@@ -19,7 +18,7 @@ const translations = {
       subtitle: "Stronger awareness for a safer future",
       desc: "A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys.",
       ctaServices: "Explore Services",
-      ctaContent: "Visual & Awareness Content",
+      ctaContent: "Knowledge Hub",
       threatTitle: "Cyber Threat Landscape",
       threatSub: "Industry statistics (Verizon DBIR & IBM Security, 2023)",
       ticker: [
@@ -83,7 +82,7 @@ const translations = {
     },
     services: {
       title: "Our Services",
-      subtitle: "Comprehensive cybersecurity expertise for organizations and individuals",
+      subtitle: "Comprehensive cybersecurity expertise for individuals",
       learnMore: "Learn More",
       orgLabel: "For Organizations",
       indLabel: "For Individuals",
@@ -134,10 +133,10 @@ const translations = {
           points: ["Clear cybersecurity career path guidance", "Curated learning resources and platforms", "Certifications aligned with real industry demand", "Identify your skill gaps and growth areas"],
         },
         {
-          title: "Visual & Awareness Content",
+          title: "Knowledge Hub",
           short: "Professional content that makes cybersecurity accessible for all audiences.",
-          desc: "We produce high-quality visual and educational content — from infographics and posters to awareness videos and social campaigns — designed for both organizations and individuals.",
-          points: ["Awareness videos & infographics", "Posters & campaign material", "Social media content", "Tailored for organizations and individuals"],
+          desc: "We produce high-quality visual and educational content — from infographics and posters to awareness videos and social campaigns — designed for individuals.",
+          points: ["Awareness videos & infographics", "Posters & campaign material", "Social media content", "Tailored for individuals"],
         },
         {
           title: "Cybersecurity Framework Awareness",
@@ -427,11 +426,11 @@ const translations = {
     about: {
       title: "Nabeeh Cybersecurity",
       companyName: "Nabeeh Cybersecurity",
-      desc: "Nabeeh Cybersecurity is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower organizations and individuals to make informed cybersecurity decisions aligned with local and international standards.",
-      model: "Our model integrates cybersecurity awareness and consulting services to create a sustainable impact across individuals and organizations.",
+      desc: "Nabeeh Cybersecurity is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower individuals to make informed cybersecurity decisions aligned with local and international standards.",
+      model: "Our model integrates cybersecurity awareness and consulting services to create a sustainable impact across individuals.",
       vision: {
         label: "Vision",
-        text: "To become a leading company in cybersecurity awareness and culture, empowering organizations and individuals to make informed security decisions.",
+        text: "To become a leading company in cybersecurity awareness and culture, empowering individuals to make informed security decisions.",
       },
       mission: {
         label: "Mission",
@@ -595,7 +594,6 @@ const translations = {
     nav: {
       explore: "استكشف",
       services: "الخدمات",
-      content: "المحتوى البصري والتوعوي",
       hub: "مركز المعرفة",
       about: "من نحن",
       contact: "اتصل بنا",
@@ -607,7 +605,7 @@ const translations = {
       subtitle: "وعي أقوى لمستقبل أكثر أمانًا",
       desc: "منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في الحوكمة والمخاطر والامتثال مع محتوى توعوي واختبارات واستبيانات تفاعلية.",
       ctaServices: "استكشف الخدمات",
-      ctaContent: "المحتوى البصري والتوعوي",
+      ctaContent: "مركز المعرفة",
       threatTitle: "مشهد التهديدات السيبرانية",
       threatSub: "إحصاءات الصناعة (Verizon DBIR وIBM Security، 2023)",
       ticker: [
@@ -671,7 +669,7 @@ const translations = {
     },
     services: {
       title: "خدماتنا",
-      subtitle: "خبرة سيبرانية شاملة للمؤسسات والأفراد",
+      subtitle: "خبرة سيبرانية شاملة للأفراد",
       learnMore: "اعرف أكثر",
       orgLabel: "للمؤسسات",
       indLabel: "للأفراد",
@@ -722,10 +720,10 @@ const translations = {
           points: ["إرشاد واضح لمسارات مهنة الأمن السيبراني", "موارد ومنصات تعليمية منتقاة بعناية", "شهادات متوافقة مع متطلبات سوق العمل الحقيقية", "تحديد فجوات مهاراتك ومجالات النمو"],
         },
         {
-          title: "المحتوى المرئي والتوعوي",
+          title: "مركز المعرفة",
           short: "محتوى احترافي يجعل الأمن السيبراني في متناول الجميع.",
-          desc: "ننتج محتوى بصرياً وتعليمياً عالي الجودة — من الإنفوجرافيك والبوسترات إلى فيديوهات التوعية وحملات السوشيال ميديا — مصمماً للمؤسسات والأفراد على حد سواء.",
-          points: ["فيديوهات توعوية وإنفوجرافيك", "بوسترات ومواد الحملات", "محتوى سوشيال ميديا", "محتوى مخصص للمؤسسات والأفراد"],
+          desc: "ننتج محتوى بصرياً وتعليمياً عالي الجودة — من الإنفوجرافيك والبوسترات إلى فيديوهات التوعية وحملات السوشيال ميديا — مصمماً للأفراد.",
+          points: ["فيديوهات توعوية وإنفوجرافيك", "بوسترات ومواد الحملات", "محتوى سوشيال ميديا", "محتوى مخصص للأفراد"],
         },
         {
           title: "التوعية بالأطر السيبرانية",
@@ -1019,7 +1017,7 @@ const translations = {
       model: "نموذجنا يدمج التوعية بالأمن السيبراني مع الاستشارات المتخصصة لتحقيق أثر مستدام على المستويين الفردي والمؤسسي.",
       vision: {
         label: "الرؤية",
-        text: "أن نكون شركة رائدة في مجال الوعي والثقافة السيبرانية، نُمكّن المؤسسات والأفراد من اتخاذ قرارات أمنية واعية.",
+        text: "أن نكون شركة رائدة في مجال الوعي والثقافة السيبرانية، نُمكّن الأفراد من اتخاذ قرارات أمنية واعية.",
       },
       mission: {
         label: "الرسالة",

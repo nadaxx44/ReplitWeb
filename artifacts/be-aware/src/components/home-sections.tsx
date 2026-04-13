@@ -448,7 +448,7 @@ export function Services() {
                 <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
                   onClick={(e) => { e.stopPropagation(); setLocation("/knowledge-hub"); }}>
                   <BookOpen className="w-3.5 h-3.5" />
-                  {ar ? "استعرض المحتوى البصري والتوعوي" : "Explore Visual & Awareness Content"}
+                  {ar ? "استعرض مركز المعرفة" : "Explore Knowledge Hub"}
                 </Button>
               )}
               {idx === 5 && (
