@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Layout } from "@/components/layout";
+import { useUser } from "@clerk/react";
 import {
   Shield, ShieldCheck, BookOpen, Eye, Cloud, BarChart3,
   ClipboardList, FileCheck, ChevronRight, ChevronLeft,
@@ -72,10 +73,18 @@ export default function QuestionBankPage() {
   const { language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const ar = language === "ar";
+  const { user, isLoaded } = useUser();
 
   const [screen, setScreen] = useState<Screen>("builder");
   const [quizMode, setQuizMode] = useState<QuizMode>("endOfQuiz");
   const [userName, setUserName] = useState("");
+
+  useEffect(() => {
+    if (isLoaded && user?.fullName && userName === "") {
+      setUserName(user.fullName);
+    }
+  }, [isLoaded, user?.fullName]);
+
   const [difficulty, setDifficulty] = useState<Difficulty>("Easy");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [testQuestions, setTestQuestions] = useState<Question[]>([]);
@@ -170,6 +179,7 @@ export default function QuestionBankPage() {
             <BuilderScreen
               key="builder"
               ar={ar} isRtl={isRtl}
+              isSignedIn={!!user}
               difficulty={difficulty} onDifficultyChange={handleDifficultyChange}
               counts={counts} onCount={handleCount}
               userName={userName} onUserName={setUserName}
@@ -299,8 +309,8 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
 }
 
 /* ── BUILDER SCREEN ── */
-function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
-  ar: boolean; isRtl: boolean;
+function BuilderScreen({ ar, isRtl, isSignedIn, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
+  ar: boolean; isRtl: boolean; isSignedIn: boolean;
   difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void;
   counts: Record<string, number>; onCount: (cat: string, delta: number) => void;
   userName: string; onUserName: (v: string) => void;
@@ -335,7 +345,9 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
           {ar ? "اسمك" : "Your Name"} <span className="text-red-500">*</span>
         </label>
         <p className="text-xs text-slate-400 mb-2">
-          {ar ? "مطلوب لتسجيل نتيجتك" : "Required to record your result"}
+          {isSignedIn
+            ? (ar ? "تم تعبئته تلقائيًا من ملفك الشخصي — يمكنك تعديله" : "Auto-filled from your profile — you can still edit it")
+            : (ar ? "يُستخدم لإنشاء تقرير التقييم الشخصي الخاص بك" : "Used to generate your personalized assessment report")}
         </p>
         <Input
           value={userName}
@@ -355,7 +367,7 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
       {/* Difficulty */}
       <motion.div variants={fadeUp} className="mb-10">
         <h2 className="text-lg font-bold text-slate-800 mb-4">
-          {ar ? "١. مستوى الصعوبة" : "1. Difficulty Level"}
+          {ar ? "١. اختر مستوى الصعوبة" : "1. Select Difficulty Level"}
         </h2>
         <div className="flex flex-wrap gap-3">
           {DIFFICULTIES.map(d => (
@@ -374,8 +386,8 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
         </div>
         <p className="text-xs text-slate-400 mt-2">
           {ar
-            ? "* كل مستوى يشمل أسئلة المستويات الأسهل منه — مستوى الخبير يشمل جميع الأسئلة"
-            : "* Each level includes all questions from easier levels — Expert includes all questions"}
+            ? "* المستويات الأعلى تتضمن أسئلة أكثر تقدمًا قائمة على السيناريوهات والتحليل."
+            : "* Higher levels include more advanced, scenario-based, and analytical questions."}
         </p>
       </motion.div>
 
@@ -477,7 +489,7 @@ function BuilderScreen({ ar, isRtl, difficulty, onDifficultyChange, counts, onCo
           disabled={totalSelected === 0 || userName.trim() === ""}
           className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-12 font-bold shadow-lg disabled:opacity-40 hover:-translate-y-0.5 transition-all"
         >
-          {ar ? "التالي" : "Next"}
+          {ar ? "المتابعة إلى إعداد التقييم" : "Continue to Assessment Setup"}
           {isRtl ? <ChevronLeft className="w-4 h-4 ms-1" /> : <ChevronRight className="w-4 h-4 ms-1" />}
         </Button>
       </motion.div>
