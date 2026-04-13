@@ -258,17 +258,17 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
           {ar ? "مركز التقييم" : "Assessment Hub"}
         </div>
         <h1 className="text-3xl md:text-4xl font-bold font-display text-transparent bg-clip-text bg-gradient-to-br from-[#0F4C81] via-[#2E86C1] to-indigo-600 mb-3">
-          {ar ? "اختر طريقة الاختبار" : "Choose Your Quiz Mode"}
+          {ar ? "اختر تجربة التقييم" : "Choose Your Assessment Experience"}
         </h1>
         <p className="text-slate-500">
           {ar
-            ? `${questionCount} سؤال جاهز — كيف تريد أن تستقبل التغذية الراجعة؟`
-            : `${questionCount} questions ready — how would you like to receive feedback?`}
+            ? "اختر الطريقة التي تريد من خلالها خوض تقييمك واستقبال التغذية الراجعة."
+            : "Select how you want to experience your assessment and receive feedback."}
         </p>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-5">
-        {/* Immediate */}
+        {/* Training Mode */}
         <button
           onClick={() => onSelect("immediate")}
           className="group text-start p-7 rounded-3xl border-2 border-slate-200 bg-white hover:border-[#0F4C81] hover:shadow-lg hover:shadow-blue-900/8 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
@@ -277,16 +277,16 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
             <Zap className="w-6 h-6 text-[#0F4C81]" />
           </div>
           <h3 className="text-slate-800 font-bold text-lg mb-2">
-            {ar ? "التغذية الراجعة الفورية" : "Immediate Feedback"}
+            {ar ? "وضع التدريب" : "Training Mode"}
           </h3>
           <p className="text-slate-500 text-sm leading-relaxed">
             {ar
-              ? "اعرف إجابتك مباشرة بعد كل سؤال — صحيح أم خاطئ — ثم انتقل للسؤال التالي"
-              : "See if your answer is correct right after each question, then move to the next"}
+              ? "تلقَّ تغذية راجعة فورية بعد كل سؤال لتتعلم وتتحسن مع تقدمك."
+              : "Receive instant feedback after each question to learn and improve as you progress."}
           </p>
         </button>
 
-        {/* End of quiz */}
+        {/* Assessment Mode */}
         <button
           onClick={() => onSelect("endOfQuiz")}
           className="group text-start p-7 rounded-3xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-900/8 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
@@ -295,12 +295,12 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
             <ClipboardList className="w-6 h-6 text-indigo-600" />
           </div>
           <h3 className="text-slate-800 font-bold text-lg mb-2">
-            {ar ? "المراجعة في النهاية" : "Review at the End"}
+            {ar ? "وضع التقييم" : "Assessment Mode"}
           </h3>
           <p className="text-slate-500 text-sm leading-relaxed">
             {ar
-              ? "أجب على جميع الأسئلة أولاً، ثم أرسل وشاهد نتائجك الكاملة دفعة واحدة"
-              : "Answer all questions first, then submit to see your full results at once"}
+              ? "أكمل التقييم كاملاً واستقبل تقييمًا تفصيليًا شاملاً في النهاية."
+              : "Complete the full assessment and receive a detailed evaluation at the end."}
           </p>
         </button>
       </div>
