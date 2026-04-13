@@ -129,9 +129,9 @@ const translations = {
         },
         {
           title: "Cybersecurity Roadmap",
-          short: "Your step-by-step guide to building a cybersecurity career or knowledge base.",
-          desc: "A curated, structured roadmap to guide individuals through the essential knowledge, certifications, and skills needed to start or advance in the cybersecurity field.",
-          points: ["Career path planning", "Learning resource recommendations", "Certification guidance", "Skill gap analysis"],
+          short: "A structured, real-world roadmap to build your cybersecurity skills and grow into a professional role.",
+          desc: "A structured, real-world roadmap designed to help you build cybersecurity skills, choose your specialization, and grow into a professional role.",
+          points: ["Clear cybersecurity career path guidance", "Curated learning resources and platforms", "Certifications aligned with real industry demand", "Identify your skill gaps and growth areas"],
         },
         {
           title: "Visual & Awareness Content",
@@ -717,9 +717,9 @@ const translations = {
         },
         {
           title: "خارطة الطريق السيبرانية",
-          short: "دليلك خطوة بخطوة لبناء مسيرتك في الأمن السيبراني.",
-          desc: "خارطة طريق منظمة تُرشد الأفراد عبر المعرفة الأساسية والشهادات والمهارات اللازمة لبدء مسيرة في الأمن السيبراني أو تطويرها.",
-          points: ["تخطيط المسار الوظيفي", "توصيات الموارد التعليمية", "إرشادات الشهادات المهنية", "تحليل فجوات المهارات"],
+          short: "خارطة طريق واقعية ومنظمة لبناء مهاراتك السيبرانية والنمو نحو دور احترافي.",
+          desc: "خارطة طريق واقعية ومنظمة مصممة لمساعدتك على بناء مهارات الأمن السيبراني، واختيار تخصصك، والنمو نحو دور احترافي.",
+          points: ["إرشاد واضح لمسارات مهنة الأمن السيبراني", "موارد ومنصات تعليمية منتقاة بعناية", "شهادات متوافقة مع متطلبات سوق العمل الحقيقية", "تحديد فجوات مهاراتك ومجالات النمو"],
         },
         {
           title: "المحتوى المرئي والتوعوي",
