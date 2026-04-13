@@ -25,7 +25,7 @@ const SERVICES_EN = [
   { title: "Penetration Testing & Vulnerability Assessment", short: "Identify vulnerabilities through real-world attack simulations.", icon: Target, bg: "bg-violet-50", border: "border-violet-200", iconBg: "bg-violet-100", iconColor: "text-violet-600" },
   { title: "Cybersecurity Awareness & Training", short: "Enhancing employee awareness to reduce human-related risks.", icon: GraduationCap, bg: "bg-teal-50", border: "border-teal-200", iconBg: "bg-teal-100", iconColor: "text-teal-600" },
   { title: "Assessments & Surveys", short: "Measuring security maturity and identifying gaps.", icon: ClipboardList, bg: "bg-cyan-50", border: "border-cyan-200", iconBg: "bg-cyan-100", iconColor: "text-cyan-700" },
-  { title: "Knowledge Hub", short: "Professional awareness content to strengthen security culture.", icon: Palette, bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
+  { title: "Cyber Knowledge Hub", short: "Professional awareness content to strengthen security culture.", icon: Palette, bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
   { title: "Cybersecurity Framework Awareness", short: "Simplifying cybersecurity frameworks into practical understanding.", icon: BookOpen, bg: "bg-green-50", border: "border-green-200", iconBg: "bg-green-100", iconColor: "text-green-600" },
 ];
 
@@ -35,7 +35,7 @@ const SERVICES_AR = [
   { title: "اختبار الاختراق وتقييم الثغرات", short: "اكتشف الثغرات من خلال محاكاة هجمات واقعية." },
   { title: "التوعية والتدريب الأمني", short: "رفع وعي الموظفين للحد من المخاطر البشرية." },
   { title: "الاختبارات والاستبيانات", short: "قياس نضج الأمن السيبراني وتحديد الفجوات." },
-  { title: "مركز المعرفة", short: "محتوى توعوي احترافي يعزز الثقافة الأمنية." },
+  { title: "مركز المعرفة السيبراني", short: "محتوى توعوي احترافي يعزز الثقافة الأمنية." },
   { title: "التوعية بالأطر السيبرانية", short: "تبسيط الأطر السيبرانية إلى فهم عملي." },
 ];
 

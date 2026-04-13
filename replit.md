@@ -99,7 +99,7 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 
 **Tech**: React + Vite, Framer Motion, Radix UI, Tailwind CSS, shadcn/ui, react-hook-form + zod, wouter router. No third-party auth platform.
 
-**Auth**: Self-hosted JWT auth (httpOnly cookies). `AuthProvider` + `useAuth`/`useUser` hooks in `src/lib/auth-context.tsx`. Home (`/`) and Knowledge Hub (`/knowledge-hub`) are publicly accessible. All other service pages require login and redirect to `/sign-in`. The Navbar shows user name + sign-out when authenticated, or a Sign In button when not.
+**Auth**: Clerk (`@clerk/react` v6 + `@clerk/express` v2). Admin role: `user.publicMetadata.role === "admin"`. Home (`/`) and Cyber Knowledge Hub (`/knowledge-hub`) are publicly accessible. All other service pages require login. The Navbar shows `user.fullName` + sign-out when authenticated, or a Sign In button when not.
 
 **Protected routes**: `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap`
 
@@ -129,7 +129,9 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 
 **Design**: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Roboto Condensed + Cairo/Tajawal fonts.
 
-**Services (7)**: Cybersecurity Consulting (→/consulting), vCISO (→/vciso), Penetration Testing (→/vapt), Awareness & Training, Assessments & Surveys, Visual Content, Framework Awareness (→/frameworks) — idx 0,1,2,7 navigate to dedicated pages; others expand accordion.
+**Services (7)**: Cybersecurity Consulting (→/consulting), vCISO (→/vciso), Penetration Testing (→/vapt), Awareness & Training, Assessments & Surveys, **Cyber Knowledge Hub** (→/knowledge-hub), Cybersecurity Roadmap (→/roadmap), Framework Awareness (→/frameworks).
+
+**Admin panel** (`/admin`, admin-only): 9 tabs — Dashboard (metrics + audit log), Hub (Cyber Knowledge Hub articles/guides), Videos (homepage awareness videos), Courses, Surveys (maturity survey), Stats (cyber statistics), Analytics, Submissions (bookings inbox + contact messages), Settings (hero text/CTAs/section visibility). All tabs backed by API routes + DB tables.
 
 **Routes**: `/` home, `/consulting`, `/vciso`, `/vapt`, `/frameworks` (public); `/knowledge-hub` (public); `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap` (protected); `/admin` (admin-only); `/sign-in`, `/sign-up`.
 

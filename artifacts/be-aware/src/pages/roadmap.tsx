@@ -1087,7 +1087,7 @@ export default function RoadmapPage() {
                     <ArrowRight className={`inline w-4 h-4 ml-1.5 text-primary group-hover:translate-x-1 transition-transform ${isRtl ? "rotate-180 mr-1.5 ml-0" : ""}`} />
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {isAr ? "استكشف MITRE ATT&CK، Zero Trust، Kill Chain، وأطر الأمن الأساسية في مركز المعرفة" : "Explore MITRE ATT&CK, Zero Trust, Kill Chain, and core security frameworks in the Knowledge Hub"}
+                    {isAr ? "استكشف MITRE ATT&CK، Zero Trust، Kill Chain، وأطر الأمن الأساسية في مركز المعرفة السيبراني" : "Explore MITRE ATT&CK, Zero Trust, Kill Chain, and core security frameworks in the Cyber Knowledge Hub"}
                   </p>
                 </div>
               </div>

@@ -84,7 +84,7 @@ router.post("/contact", async (req, res) => {
             <p style="margin: 4px 0; color: #1e293b; font-size: 14px;"><strong>Message:</strong> ${message.length > 120 ? message.slice(0, 120) + "..." : message}</p>
           </div>
           <p style="color: #334155; line-height: 1.7;">
-            In the meantime, feel free to explore our <a href="https://beaware-cybersecurity.com" style="color: #2563eb;">website</a> or visit our Knowledge Hub for cybersecurity awareness resources.
+            In the meantime, feel free to explore our <a href="https://beaware-cybersecurity.com" style="color: #2563eb;">website</a> or visit our Cyber Knowledge Hub for cybersecurity awareness resources.
           </p>
           <p style="color: #334155; line-height: 1.7; margin-top: 24px;">
             Best regards,<br>

@@ -606,7 +606,7 @@ export function HubSection({ isAr }: { isAr: boolean }) {
 
   const tabs = [
     { key: "videos" as const, label: isAr ? "فيديوهات الصفحة الرئيسية" : "Homepage Videos", icon: Film },
-    { key: "content" as const, label: isAr ? "محتوى مركز المعرفة" : "Knowledge Hub Content", icon: Layers },
+    { key: "content" as const, label: isAr ? "محتوى مركز المعرفة السيبراني" : "Cyber Knowledge Hub Content", icon: Layers },
   ];
 
   return (

@@ -1056,7 +1056,7 @@ export default function AdminPage() {
             <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm w-full">
               {([
                 { id: "dashboard",   icon: LayoutDashboard, en: "Dashboard",    ar: "الرئيسية"         },
-                { id: "hub",         icon: BookOpen,         en: "Hub",          ar: "مركز المعرفة"     },
+                { id: "hub",         icon: BookOpen,         en: "Hub",          ar: "مركز المعرفة السيبراني" },
                 { id: "videos",      icon: Film,             en: "Videos",       ar: "الفيديوهات"       },
                 { id: "courses",     icon: GraduationCap,    en: "Courses",      ar: "الدورات"          },
                 { id: "surveys",     icon: ClipboardList,    en: "Surveys",      ar: "الاستطلاعات"      },
@@ -1179,10 +1179,10 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "مركز المعرفة" : "Knowledge Hub"}
+                      {isAr ? "مركز المعرفة السيبراني" : "Cyber Knowledge Hub"}
                     </h2>
                     <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة مقالات وأدلة مركز المعرفة" : "Manage Knowledge Hub articles, guides, and resources"}
+                      {isAr ? "إدارة مقالات وأدلة مركز المعرفة السيبراني" : "Manage Cyber Knowledge Hub articles, guides, and resources"}
                     </p>
                   </div>
                 </div>

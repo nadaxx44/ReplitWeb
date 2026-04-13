@@ -448,7 +448,7 @@ export function Services() {
                 <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
                   onClick={(e) => { e.stopPropagation(); setLocation("/knowledge-hub"); }}>
                   <BookOpen className="w-3.5 h-3.5" />
-                  {ar ? "استعرض مركز المعرفة" : "Explore Knowledge Hub"}
+                  {ar ? "استعرض مركز المعرفة السيبراني" : "Explore Cyber Knowledge Hub"}
                 </Button>
               )}
               {idx === 5 && (
@@ -555,7 +555,7 @@ export function UnifiedHub() {
         {/* Section Header */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
-            {language === "ar" ? "مركز المعرفة والتوعية" : "Knowledge & Awareness Hub"}
+            {language === "ar" ? "مركز المعرفة السيبراني" : "Cyber Knowledge Hub"}
           </h2>
           <div className="w-24 h-1 bg-primary mx-auto rounded-full" />
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">

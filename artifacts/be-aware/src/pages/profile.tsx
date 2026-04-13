@@ -511,7 +511,7 @@ export default function ProfilePage() {
             >
               {[
                 { href: "/question-bank", icon: ClipboardCheck, en: "Take Assessment",     ar: "ابدأ تقييماً"       },
-                { href: "/knowledge-hub", icon: BookOpen,       en: "Knowledge Hub",       ar: "مركز المعرفة"       },
+                { href: "/knowledge-hub", icon: BookOpen,       en: "Cyber Knowledge Hub", ar: "مركز المعرفة السيبراني" },
                 { href: "/book-a-session", icon: CalendarDays,  en: "Book a Session",      ar: "احجز جلسة"          },
                 { href: "/roadmap",       icon: TrendingUp,     en: "Cyber Roadmap",       ar: "خارطة الطريق الأمنية" },
               ].map(({ href, icon: Icon, en, ar: arLabel }) => (

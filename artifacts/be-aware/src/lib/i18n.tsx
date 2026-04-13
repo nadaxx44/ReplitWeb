@@ -7,7 +7,7 @@ const translations = {
     nav: {
       explore: "Explore",
       services: "Services",
-      hub: "Knowledge Hub",
+      hub: "Cyber Knowledge Hub",
       about: "About",
       contact: "Contact",
       quiz: "Take the Quiz",
@@ -18,7 +18,7 @@ const translations = {
       subtitle: "Stronger awareness for a safer future",
       desc: "A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys.",
       ctaServices: "Explore Services",
-      ctaContent: "Knowledge Hub",
+      ctaContent: "Cyber Knowledge Hub",
       threatTitle: "Cyber Threat Landscape",
       threatSub: "Industry statistics (Verizon DBIR & IBM Security, 2023)",
       ticker: [
@@ -133,7 +133,7 @@ const translations = {
           points: ["Clear cybersecurity career path guidance", "Curated learning resources and platforms", "Certifications aligned with real industry demand", "Identify your skill gaps and growth areas"],
         },
         {
-          title: "Knowledge Hub",
+          title: "Cyber Knowledge Hub",
           short: "Professional content that makes cybersecurity accessible for all audiences.",
           desc: "We produce high-quality visual and educational content — from infographics and posters to awareness videos and social campaigns — designed for individuals.",
           points: ["Awareness videos & infographics", "Posters & campaign material", "Social media content", "Tailored for individuals"],
@@ -305,7 +305,7 @@ const translations = {
       subtitle: "Watch this video to build a strong foundation before taking the exam",
     },
     hub: {
-      title: "Knowledge Hub",
+      title: "Cyber Knowledge Hub",
       a1: "Raising Cyber Maturity Without Losing Sight of Compliance",
       a2: "Safe Transformation and Building a Digitally Aware Culture",
       readMore: "Read Article",
@@ -371,7 +371,7 @@ const translations = {
           conclusion: "Safe digital transformation is not about slowing down — it is about ensuring that every step forward is taken with awareness. Invest in your people as much as your technology, and you will build an organization that can grow confidently in the digital age.",
         },
       ],
-      viewAll: "Explore Knowledge Hub",
+      viewAll: "Explore Cyber Knowledge Hub",
       tagCompliance: "Compliance",
       tagCulture: "Culture",
     },
@@ -594,7 +594,7 @@ const translations = {
     nav: {
       explore: "استكشف",
       services: "الخدمات",
-      hub: "مركز المعرفة",
+      hub: "مركز المعرفة السيبراني",
       about: "من نحن",
       contact: "اتصل بنا",
       quiz: "ابدأ الاختبار",
@@ -605,7 +605,7 @@ const translations = {
       subtitle: "وعي أقوى لمستقبل أكثر أمانًا",
       desc: "منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في الحوكمة والمخاطر والامتثال مع محتوى توعوي واختبارات واستبيانات تفاعلية.",
       ctaServices: "استكشف الخدمات",
-      ctaContent: "مركز المعرفة",
+      ctaContent: "مركز المعرفة السيبراني",
       threatTitle: "مشهد التهديدات السيبرانية",
       threatSub: "إحصاءات الصناعة (Verizon DBIR وIBM Security، 2023)",
       ticker: [
@@ -720,7 +720,7 @@ const translations = {
           points: ["إرشاد واضح لمسارات مهنة الأمن السيبراني", "موارد ومنصات تعليمية منتقاة بعناية", "شهادات متوافقة مع متطلبات سوق العمل الحقيقية", "تحديد فجوات مهاراتك ومجالات النمو"],
         },
         {
-          title: "مركز المعرفة",
+          title: "مركز المعرفة السيبراني",
           short: "محتوى احترافي يجعل الأمن السيبراني في متناول الجميع.",
           desc: "ننتج محتوى بصرياً وتعليمياً عالي الجودة — من الإنفوجرافيك والبوسترات إلى فيديوهات التوعية وحملات السوشيال ميديا — مصمماً للأفراد.",
           points: ["فيديوهات توعوية وإنفوجرافيك", "بوسترات ومواد الحملات", "محتوى سوشيال ميديا", "محتوى مخصص للأفراد"],
@@ -892,7 +892,7 @@ const translations = {
       subtitle: "شاهد هذا الفيديو لبناء أساس قوي قبل خوض الاختبار",
     },
     hub: {
-      title: "مركز المعرفة",
+      title: "مركز المعرفة السيبراني",
       a1: "رفع النضج السيبراني دون فقدان التركيز على الامتثال",
       a2: "التحول الآمن وبناء ثقافة رقمية واعية داخل الجهات",
       readMore: "اقرأ المقال",
@@ -958,7 +958,7 @@ const translations = {
           conclusion: "التحول الرقمي الآمن لا يعني التباطؤ — بل يعني ضمان أن كل خطوة للأمام تُتخذ بوعي. استثمر في أفرادك بقدر استثمارك في التكنولوجيا، وستبني مؤسسة قادرة على النمو بثقة في العصر الرقمي.",
         },
       ],
-      viewAll: "استكشف مركز المعرفة",
+      viewAll: "استكشف مركز المعرفة السيبراني",
       tagCompliance: "الامتثال",
       tagCulture: "الثقافة",
     },
