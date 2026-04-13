@@ -4,7 +4,7 @@ import { api, SiteSetting } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Check, Globe, Mail, Sparkles, Info } from "lucide-react";
+import { Check, Globe, Mail, Sparkles, Info, Eye, EyeOff, LayoutGrid } from "lucide-react";
 
 const SETTING_GROUPS = [
   {
@@ -103,6 +103,58 @@ function SettingRow({
   );
 }
 
+// ── Visibility Toggle Row ─────────────────────────────────────────────────────
+function VisibilityToggleRow({ setting, isAr }: { setting: SiteSetting; isAr: boolean }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const isPublished = setting.value === "published";
+
+  const mutation = useMutation({
+    mutationFn: (value: string) => api.updateSetting(setting.key, value),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["site-settings"] });
+      toast({ title: isAr ? "تم الحفظ" : "Saved" });
+    },
+    onError: (e: Error) =>
+      toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
+  });
+
+  const label = isAr ? setting.labelAr : setting.labelEn;
+
+  return (
+    <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100">
+      <div className="flex items-center gap-3">
+        <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isPublished ? "bg-green-100" : "bg-slate-100"}`}>
+          {isPublished
+            ? <Eye className="w-4 h-4 text-green-600" />
+            : <EyeOff className="w-4 h-4 text-slate-400" />
+          }
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-slate-800">{label}</p>
+          <p className={`text-xs font-medium mt-0.5 ${isPublished ? "text-green-600" : "text-slate-400"}`}>
+            {isPublished
+              ? (isAr ? "مرئي للزوار" : "Visible to visitors")
+              : (isAr ? "مخفي عن الزوار" : "Hidden from visitors")}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 shrink-0">
+        <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${isPublished ? "bg-green-50 text-green-700 border-green-200" : "bg-slate-50 text-slate-500 border-slate-200"}`}>
+          {isPublished ? (isAr ? "منشور" : "Published") : (isAr ? "مخفي" : "Hidden")}
+        </span>
+        <button
+          onClick={() => mutation.mutate(isPublished ? "hidden" : "published")}
+          disabled={mutation.isPending}
+          className={`relative w-11 h-6 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 ${isPublished ? "bg-green-500 focus:ring-green-400" : "bg-slate-300 focus:ring-slate-400"}`}
+        >
+          <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200 ${isPublished ? "translate-x-5" : "translate-x-0"}`} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsSection({ isAr }: { isAr: boolean }) {
   const { data: settings = [], isLoading } = useQuery({
     queryKey: ["site-settings"],
@@ -122,6 +174,8 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
     );
   }
 
+  const orgSetting = settingMap["section_org_visibility"];
+
   return (
     <div className="space-y-8">
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -132,6 +186,24 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
             : "Empty values use the site's built-in default text. Set a value to override it for that language."}
         </p>
       </div>
+
+      {/* Content Visibility Controls */}
+      {orgSetting && (
+        <div className="border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center">
+              <LayoutGrid className="w-4 h-4 text-slate-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-800 text-sm">{isAr ? "إظهار / إخفاء الأقسام" : "Section Visibility"}</h3>
+              <p className="text-xs text-slate-500">{isAr ? "تحكم في ظهور الأقسام للزوار" : "Control which sections are visible to visitors"}</p>
+            </div>
+          </div>
+          <div className="p-4 bg-white space-y-2">
+            <VisibilityToggleRow setting={orgSetting} isAr={isAr} />
+          </div>
+        </div>
+      )}
 
       {SETTING_GROUPS.map(group => {
         const Icon = group.icon;

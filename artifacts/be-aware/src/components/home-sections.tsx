@@ -328,6 +328,14 @@ export function Services() {
   const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const [expanded, setExpanded] = useState<number | null>(null);
+
+  const { data: settings = [] } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => api.getSettings(),
+    staleTime: 60_000,
+  });
+  const orgVisibility = (settings as { key: string; value: string }[]).find(s => s.key === "section_org_visibility")?.value ?? "hidden";
+  const showOrg = orgVisibility === "published";
   const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const ar = language === "ar";
@@ -478,15 +486,17 @@ export function Services() {
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t.services.subtitle}</p>
         </motion.div>
 
-        {/* Organizations */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
-          <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
-            {[0, 1, 2].map(i => (
-              <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
-            ))}
+        {/* Organizations — admin-controlled visibility */}
+        {showOrg && (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
+            <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
+              {[0, 1, 2].map(i => (
+                <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
+              ))}
+            </motion.div>
           </motion.div>
-        </motion.div>
+        )}
 
         {/* Individuals */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
