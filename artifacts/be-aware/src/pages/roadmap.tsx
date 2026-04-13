@@ -1004,8 +1004,8 @@ export default function RoadmapPage() {
                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
                         <ul className="space-y-1">
                           {(isAr
-                            ? ["اختبار تطبيق DVWA ضد OWASP Top 10", "أجرِ مراجعة كود لتطبيق مفتوح المصدر", "ابنِ سيناريو CI/CD آمن مع فحص تلقائي للثغرات", "وثّق نتائج اختبار API باستخدام Burp Suite"]
-                            : ["Test DVWA against the OWASP Top 10 vulnerabilities", "Perform a code review on an open-source application", "Build a secure CI/CD pipeline with automated SAST scanning", "Document API security test findings using Burp Suite"]
+                            ? ["أجرِ تقييماً أمنياً لتطبيق ويب وفق منهجية OWASP Top 10", "نفّذ مراجعة كود آمن لتطبيق مفتوح المصدر وحدّد الثغرات", "ابنِ واختبر خط CI/CD مدمج مع أدوات SAST وDASTtools", "وثّق نتائج اختبار API باستخدام Burp Suite"]
+                            : ["Perform a web application security assessment aligned with OWASP Top 10", "Conduct a secure code review on an open-source application and document findings", "Build and test a CI/CD pipeline with integrated SAST and DAST tools", "Document API security test findings using Burp Suite"]
                           ).map((proj, i) => (
                             <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
                               <FlaskConical className="w-3 h-3 text-violet-500 shrink-0 mt-0.5" /><SmartText text={proj} />
