@@ -11,7 +11,7 @@ import {
   Terminal, Monitor, Cpu, Network, FileText, Zap,
   Target, Map, ChevronRight, GraduationCap, FlaskConical,
   Bug, Database, ShieldAlert, TrendingUp,
-  Play, ExternalLink, Crosshair, X, CalendarDays, ArrowRight, RefreshCw,
+  Play, ExternalLink, Crosshair, X, CalendarDays, ArrowRight,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } } };
@@ -461,14 +461,13 @@ function PhaseCard({ title, items, icon: Icon, color, learnUrl }: {
 }
 
 function TrackCard({
-  track, color, bg, border, icon: Icon, description, learn, tools, certs, roles, projects, note
+  track, color, bg, border, icon: Icon, description, learn, tools, certs, roles, projects, note, extra
 }: {
   track: string; color: string; bg: string; border: string; icon: React.ElementType;
   description: string; learn: string[]; tools: string[]; certs: { level: string; items: string[] }[];
-  roles: string[]; projects: string[]; note?: string;
+  roles: string[]; projects: string[]; note?: string; extra?: React.ReactNode;
 }) {
-  const { language, isRtl } = useLanguage();
-  const [, setLocation] = useLocation();
+  const { language } = useLanguage();
   const isAr = language === "ar";
   const [completedProjects, setCompletedProjects] = useState<Set<number>>(new Set());
 
@@ -585,27 +584,7 @@ function TrackCard({
             </div>
           )}
 
-          {/* Track CTAs */}
-          <div className="mt-5 pt-5 border-t border-white/60 flex flex-wrap gap-2">
-            <Button size="sm"
-              className="rounded-xl gap-1.5 text-xs font-bold bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white hover:opacity-90 shadow-sm"
-              onClick={() => setLocation("/question-bank")}>
-              <Play className="w-3 h-3" />
-              {isAr ? "ابدأ هذا المسار" : "Start This Path"}
-            </Button>
-            <Button size="sm" variant="outline"
-              className="rounded-xl gap-1.5 text-xs font-semibold border-slate-300 hover:bg-slate-50"
-              onClick={() => setLocation("/question-bank")}>
-              <Target className="w-3 h-3" />
-              {isAr ? "اختبر مهاراتك" : "Take Skill Assessment"}
-            </Button>
-            <Button size="sm" variant="outline"
-              className="rounded-xl gap-1.5 text-xs font-semibold border-slate-300 hover:bg-slate-50"
-              onClick={() => setLocation("/book-a-session")}>
-              <CalendarDays className="w-3 h-3" />
-              {isAr ? "احجز جلسة توجيه" : "Book Guidance Session"}
-            </Button>
-          </div>
+          {extra}
         </CardContent>
       </Card>
     </motion.div>
@@ -839,7 +818,7 @@ export default function RoadmapPage() {
 
               {/* ── Purple Team ── */}
               <TrackCard
-                track={isAr ? "Purple Team – التحقق الأمني والتحسين المستمر" : "Purple Team – Security Validation & Continuous Improvement"}
+                track={isAr ? "الفريق البنفسجي (Purple Team)" : "Purple Team"}
                 color="text-purple-700" bg="bg-purple-50/60" border="border-purple-200" icon={Crosshair}
                 description={isAr
                   ? "Purple Team ليس فريقاً مستقلاً، بل هو نموذج تشغيلي يدمج قدرات الفريق الأحمر (الهجومي) والفريق الأزرق (الدفاعي) في حلقة تغذية راجعة مستمرة. يركز على التحقق من فاعلية الضوابط الأمنية، وتحسين قدرات الاكتشاف والاستجابة، وقياس مدى صمود الدفاعات عبر دورة حياة الهجوم الكاملة."
@@ -873,116 +852,51 @@ export default function RoadmapPage() {
                 projects={isAr
                   ? ["تنفيذ محاكاة هجوم باستخدام Atomic Red Team وقياس نسبة اكتشافها بالـ SIEM", "تعديل قواعد كشف Splunk استناداً إلى نتائج تمرين Red Team", "بناء لوحة تغطية اكتشاف مرتبطة بتكتيكات MITRE ATT&CK", "توثيق تمرين Purple Team متكامل مع التوصيات المشتركة"]
                   : ["Run an Atomic Red Team simulation and measure SIEM detection coverage", "Tune Splunk detection rules based on Red Team exercise findings", "Build a detection coverage dashboard mapped to MITRE ATT&CK tactics", "Document a full Purple Team exercise with joint Red/Blue recommendations"]}
-              />
-
-              {/* ── Purple Team: Validation Loop + Capabilities + Insight ── */}
-              <motion.div variants={fadeUp}>
-                <Card className="border border-purple-200 bg-white shadow-sm">
-                  <CardContent className="p-8">
-                    <div className="grid md:grid-cols-2 gap-8">
-
-                      {/* Continuous Security Validation Loop */}
+                extra={
+                  <div className="mt-5 pt-5 border-t border-white/60">
+                    <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
-                          <RefreshCw className="w-4 h-4" />
+                        <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
                           {isAr ? "حلقة التحقق الأمني المستمر" : "Continuous Security Validation Loop"}
-                        </h4>
-                        <ol className="space-y-2.5">
+                        </h5>
+                        <ol className="space-y-1.5">
                           {(isAr
-                            ? [
-                                "الفريق الأحمر ينفّذ محاكاة الهجوم",
-                                "الفريق الأزرق يراقب ويكتشف في الوقت الفعلي",
-                                "رصد ثغرات الاكتشاف والاستجابة",
-                                "تحسين قواعد الكشف في SIEM / EDR",
-                                "إعادة اختبار نفس السيناريو",
-                                "قياس مستوى التحسين",
-                              ]
-                            : [
-                                "Red Team executes attack simulation",
-                                "Blue Team monitors and detects in real-time",
-                                "Identify detection and response gaps",
-                                "Improve SIEM / EDR detection rules",
-                                "Re-test the same scenario",
-                                "Measure improvement",
-                              ]
+                            ? ["الفريق الأحمر ينفّذ محاكاة الهجوم", "الفريق الأزرق يراقب ويكتشف في الوقت الفعلي", "رصد ثغرات الاكتشاف والاستجابة", "تحسين قواعد الكشف في SIEM / EDR", "إعادة اختبار نفس السيناريو", "قياس مستوى التحسين"]
+                            : ["Red Team executes attack simulation", "Blue Team monitors and detects in real-time", "Identify detection and response gaps", "Improve SIEM / EDR detection rules", "Re-test the same scenario", "Measure improvement"]
                           ).map((step, i) => (
-                            <li key={i} className="flex items-start gap-3">
-                              <span className="w-6 h-6 rounded-full bg-purple-100 border border-purple-300 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                                {i + 1}
-                              </span>
-                              <span className="text-sm text-foreground">{step}</span>
-                              {i < 5 && (
-                                <div className="absolute" />
-                              )}
+                            <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                              <span className="w-4 h-4 rounded-full bg-purple-100 border border-purple-200 text-purple-700 text-[9px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                              {step}
                             </li>
                           ))}
                         </ol>
                       </div>
-
-                      {/* Core Capabilities */}
                       <div>
-                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
-                          <Crosshair className="w-4 h-4" />
+                        <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
                           {isAr ? "القدرات الأساسية" : "Core Capabilities"}
-                        </h4>
-                        <ul className="space-y-2 mb-6">
+                        </h5>
+                        <ul className="space-y-1.5">
                           {(isAr
                             ? ["هندسة الاكتشاف", "محاكاة الخصم والتحقق منها", "تمكين صيد التهديدات", "تحسين الضوابط الأمنية", "الاختبار الأمني المستمر"]
                             : ["Detection Engineering", "Adversary Simulation & Validation", "Threat Hunting Enablement", "Security Control Optimization", "Continuous Security Testing"]
                           ).map((cap, i) => (
-                            <li key={i} className="flex items-center gap-2 text-sm text-foreground">
-                              <CheckCircle className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                            <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <CheckCircle className="w-3 h-3 text-purple-500 shrink-0" />
                               {cap}
                             </li>
                           ))}
                         </ul>
-
-                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-3 flex items-center gap-2">
-                          <Terminal className="w-4 h-4" />
-                          {isAr ? "الأدوات الرئيسية" : "Key Tools"}
-                        </h4>
-                        <div className="space-y-1.5 text-xs text-muted-foreground">
-                          <div className="flex gap-2">
-                            <span className="font-bold text-purple-700 w-28 shrink-0">SIEM:</span>
-                            <span>Microsoft Sentinel, Splunk</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <span className="font-bold text-purple-700 w-28 shrink-0">EDR:</span>
-                            <span>CrowdStrike, Defender</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <span className="font-bold text-purple-700 w-28 shrink-0">{isAr ? "المحاكاة:" : "BAS / Simulation:"}</span>
-                            <span>Atomic Red Team</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <span className="font-bold text-purple-700 w-28 shrink-0">{isAr ? "الإطار:" : "Framework:"}</span>
-                            <span>MITRE ATT&CK</span>
-                          </div>
-                        </div>
                       </div>
                     </div>
-
-                    {/* Key Insight */}
-                    <div className="mt-6 p-4 rounded-2xl bg-purple-50 border border-purple-200">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center shrink-0 mt-0.5">
-                          <Crosshair className="w-4 h-4 text-purple-700" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-black uppercase tracking-wider text-purple-700 mb-1">
-                            {isAr ? "المبدأ الأساسي" : "Key Insight"}
-                          </p>
-                          <p className="text-sm text-purple-900 leading-relaxed">
-                            {isAr
-                              ? "يبلغ الأمن أعلى مستوياته حين تعمل محاكاة الهجوم (الفريق الأحمر) والتحقق الدفاعي (الفريق الأزرق) معاً في إطار تعاون مستمر."
-                              : "Security is strongest when attack simulation (Red Team) and defense validation (Blue Team) operate together through continuous collaboration."}
-                          </p>
-                        </div>
-                      </div>
+                    <div className="mt-4 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-800">
+                      <span className="font-bold">{isAr ? "المبدأ الأساسي: " : "Key Insight: "}</span>
+                      {isAr
+                        ? "يبلغ الأمن أعلى مستوياته حين تعمل محاكاة الهجوم (الفريق الأحمر) والتحقق الدفاعي (الفريق الأزرق) معاً في إطار تعاون مستمر."
+                        : "Security is strongest when attack simulation (Red Team) and defense validation (Blue Team) operate together through continuous collaboration."}
                     </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                }
+              />
             </motion.div>
           </div>
         </section>
