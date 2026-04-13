@@ -52,6 +52,14 @@ function PageTracker() {
   return null;
 }
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location]);
+  return null;
+}
+
 function ClerkQueryCacheInvalidator() {
   const { addListener } = useClerk();
   const qc = useQueryClient();
@@ -75,6 +83,7 @@ function Router() {
   return (
     <>
       <PageTracker />
+      <ScrollToTop />
       <Switch>
       <Route path="/" component={Home} />
       <Route path="/sign-in/*?" component={SignInPage} />
