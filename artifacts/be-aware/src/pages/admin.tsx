@@ -14,6 +14,7 @@ import { HubSection, VideosSection, KnowledgeHubSection } from "@/components/adm
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
 import { StatsSection } from "@/components/admin-stats-section";
+import { LmsSection } from "@/components/admin-lms-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -1001,7 +1002,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");

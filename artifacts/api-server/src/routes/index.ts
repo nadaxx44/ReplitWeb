@@ -11,6 +11,7 @@ import submissionsRouter from "./submissions";
 import profileRouter from "./profile";
 import statsRouter from "./stats";
 import sessionsRouter from "./sessions";
+import lmsRouter from "./lms";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(submissionsRouter);
 router.use(profileRouter);
 router.use(statsRouter);
 router.use(sessionsRouter);
+router.use(lmsRouter);
 
 export default router;

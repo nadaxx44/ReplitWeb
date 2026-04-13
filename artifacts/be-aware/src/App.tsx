@@ -23,6 +23,7 @@ import VAPTPage from "@/pages/vapt";
 import AdminPage from "@/pages/admin";
 import FrameworkAwarenessPage from "@/pages/framework-awareness";
 import ProfilePage from "@/pages/profile";
+import LmsCoursePage from "@/pages/lms-course";
 
 const queryClient = new QueryClient();
 

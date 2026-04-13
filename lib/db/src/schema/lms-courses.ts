@@ -1,0 +1,27 @@
+import { pgTable, serial, text, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+
+export const lmsCoursesTable = pgTable("lms_courses", {
+  id:               serial("id").primaryKey(),
+  titleEn:          text("title_en").notNull().default(""),
+  titleAr:          text("title_ar").notNull().default(""),
+  descEn:           text("desc_en").notNull().default(""),
+  descAr:           text("desc_ar").notNull().default(""),
+  thumbnailUrl:     text("thumbnail_url").notNull().default(""),
+  videoUrl:         text("video_url").notNull().default(""),
+  videoProvider:    text("video_provider").notNull().default("youtube"),
+  passingScore:     integer("passing_score").notNull().default(70),
+  maxAttempts:      integer("max_attempts").notNull().default(3),
+  estimatedMinutes: integer("estimated_minutes").notNull().default(30),
+  category:         text("category").notNull().default("awareness"),
+  framework:        text("framework").notNull().default(""),
+  audience:         text("audience").notNull().default("general"),
+  tags:             jsonb("tags").$type<string[]>().notNull().default([]),
+  tagsAr:           jsonb("tags_ar").$type<string[]>().notNull().default([]),
+  isPublished:      boolean("is_published").notNull().default(false),
+  sortOrder:        integer("sort_order").notNull().default(0),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+  updatedAt:        timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type LmsCourse = typeof lmsCoursesTable.$inferSelect;
+export type InsertLmsCourse = typeof lmsCoursesTable.$inferInsert;

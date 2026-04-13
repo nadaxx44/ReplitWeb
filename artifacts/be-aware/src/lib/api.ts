@@ -634,6 +634,120 @@ export const api = {
   deleteStat: (id: number) =>
     fetch(`${API_ROOT}/admin/stats/${id}`, { method: "DELETE", credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  // ── LMS (public) ─────────────────────────────────────────────────────────────
+  getLmsCourses: () =>
+    fetch(`${API_ROOT}/lms/courses`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse[]>; }),
+
+  getLmsCourse: (id: number) =>
+    fetch(`${API_ROOT}/lms/courses/${id}`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourseDetail>; }),
+
+  getLmsMyCourseProgress: (courseId: number) =>
+    fetch(`${API_ROOT}/lms/courses/${courseId}/my-progress`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return null; return r.json() as Promise<LmsUserProgress | null>; }),
+
+  updateLmsVideoProgress: (courseId: number, percent: number) =>
+    fetch(`${API_ROOT}/lms/courses/${courseId}/video-progress`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ percent }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsUserProgress>; }),
+
+  submitLmsQuiz: (courseId: number, answers: number[]) =>
+    fetch(`${API_ROOT}/lms/courses/${courseId}/quiz`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers }),
+    }).then(async r => {
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error ?? "Failed");
+      return data as LmsQuizResult;
+    }),
+
+  getLmsCertificate: (token: string) =>
+    fetch(`${API_ROOT}/lms/certificate/${token}`)
+      .then(async r => { if (!r.ok) throw new Error("Not found"); return r.json() as Promise<{ progress: LmsUserProgress; course: LmsCourse }>; }),
+
+  getLmsMyProgress: () =>
+    fetch(`${API_ROOT}/lms/my-progress`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return []; return r.json() as Promise<LmsUserProgress[]>; }),
+
+  // ── LMS Admin ────────────────────────────────────────────────────────────────
+  getLmsAdminCourses: () =>
+    fetch(`${API_ROOT}/lms/admin/courses`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse[]>; }),
+
+  createLmsCourse: (data: Partial<LmsCourse>) =>
+    fetch(`${API_ROOT}/lms/admin/courses`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse>; }),
+
+  updateLmsCourse: (id: number, data: Partial<LmsCourse>) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse>; }),
+
+  deleteLmsCourse: (id: number) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  toggleLmsCoursePublish: (id: number, isPublished: boolean) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${id}/publish`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublished }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse>; }),
+
+  getLmsAdminQuestions: (courseId: number) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/questions`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsQuizQuestion[]>; }),
+
+  createLmsQuestion: (courseId: number, data: Omit<LmsQuizQuestion, "id" | "courseId">) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/questions`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsQuizQuestion>; }),
+
+  updateLmsQuestion: (qid: number, data: Omit<LmsQuizQuestion, "id" | "courseId">) =>
+    fetch(`${API_ROOT}/lms/admin/questions/${qid}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsQuizQuestion>; }),
+
+  deleteLmsQuestion: (qid: number) =>
+    fetch(`${API_ROOT}/lms/admin/questions/${qid}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  getLmsAdminCompletions: (courseId: number) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/completions`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsUserProgress[]>; }),
+
+  getLmsAdminAssignments: () =>
+    fetch(`${API_ROOT}/lms/admin/assignments`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsAssignment[]>; }),
+
+  createLmsAssignment: (data: { userId: string; courseId: number; deadline?: string }) =>
+    fetch(`${API_ROOT}/lms/admin/assignments`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsAssignment>; }),
+
+  deleteLmsAssignment: (id: number) =>
+    fetch(`${API_ROOT}/lms/admin/assignments/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  getLmsAdminProgress: () =>
+    fetch(`${API_ROOT}/lms/admin/progress`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsUserProgress[]>; }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -711,4 +825,79 @@ export interface CyberStat {
   status: "draft" | "approved" | "published";
   createdAt: string;
   updatedAt: string;
+}
+
+// ── LMS Types ───────────────────────────────────────────────────────────────────
+export interface LmsCourse {
+  id: number;
+  titleEn: string;
+  titleAr: string;
+  descEn: string;
+  descAr: string;
+  thumbnailUrl: string;
+  videoUrl: string;
+  videoProvider: string;
+  passingScore: number;
+  maxAttempts: number;
+  estimatedMinutes: number;
+  category: string;
+  framework: string;
+  audience: string;
+  tags: string[];
+  tagsAr: string[];
+  isPublished: boolean;
+  sortOrder: number;
+  questionCount?: number;
+  completionCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LmsQuizQuestion {
+  id: number;
+  courseId: number;
+  questionEn: string;
+  questionAr: string;
+  options: { en: string; ar: string }[];
+  correctIndex?: number;
+  sortOrder: number;
+}
+
+export interface LmsCourseDetail extends LmsCourse {
+  questions: Omit<LmsQuizQuestion, "correctIndex">[];
+}
+
+export interface LmsUserProgress {
+  id: number;
+  userId: string;
+  courseId: number;
+  videoProgress: number;
+  quizAttempts: number;
+  lastScore: number | null;
+  passed: boolean;
+  startedAt: string;
+  completedAt: string | null;
+  certificateToken: string | null;
+}
+
+export interface LmsQuizResult {
+  score: number;
+  passed: boolean;
+  correct: number;
+  total: number;
+  attemptsUsed: number;
+  maxAttempts: number;
+  passingScore: number;
+  certificateToken: string | null;
+  progress: LmsUserProgress;
+  already?: boolean;
+}
+
+export interface LmsAssignment {
+  id: number;
+  userId: string;
+  courseId: number;
+  assignedBy: string;
+  deadline: string | null;
+  createdAt: string;
 }

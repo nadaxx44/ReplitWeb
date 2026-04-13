@@ -1,0 +1,212 @@
+I want to evolve the "Cyber Knowledge Hub" into a structured Learning Management System (LMS) while preserving the CURRENT page structure exactly as it is.
+
+This is the most important requirement:
+- Do NOT change the current order of sections
+- Do NOT change the current page flow
+- Do NOT move any existing blocks
+- Do NOT redesign the layout
+- Do NOT replace the current visual structure with a new LMS layout
+- Keep the existing structure and extend it with functionality only
+
+If there is any conflict between the requested LMS features and the current structure/order, ask me before changing anything.
+
+Please implement the following features and architecture:
+
+---
+
+1) Course Structure
+
+Each course should support:
+- Title
+- Description
+- Video content (single video or multiple modules)
+- Quiz linked to the course
+- Completion logic
+
+Course flow:
+Video → Quiz → Pass → Completion
+
+Important:
+- This must be added within the current structure
+- Do not change the way the page is currently organized
+
+---
+
+2) Completion Logic
+
+- Users must complete the video (or a defined completion percentage)
+- Users must pass the quiz (configurable passing score, e.g. 70%)
+- Only then the course is marked as completed
+
+Important:
+- Handle this through logic and subtle UI indicators only
+- Do not add heavy new sections or change the page sequence
+
+---
+
+3) Certificate System
+
+- Generate a certificate upon successful completion
+- Certificate should include:
+  - user name
+  - course name
+  - completion date
+
+Future-ready:
+- support verification link or QR code later
+
+Important:
+- Keep certificate actions lightweight in UI
+- For example: a simple "Download Certificate" button is enough
+- Do not redesign course pages around certificates
+
+---
+
+4) User Roles
+
+Support these roles:
+- User → takes courses
+- Admin → manages content
+- Manager → assigns courses to users
+
+Important:
+- Do not expose unnecessary role complexity in the UI
+- Keep role-specific controls mainly in admin
+
+---
+
+5) Course Assignment System
+
+Allow Admin/Manager to:
+- Assign courses to specific users
+- Set optional deadline
+- Track completion status
+
+Important:
+- This should be managed from the admin panel
+- Do not change the public-facing page structure to support this
+
+---
+
+6) Progress Tracking
+
+For each user, support:
+- enrolled courses
+- completed courses
+- progress percentage
+- last activity
+
+Important:
+- Display this subtly
+- Examples: small progress bar, status label, completion badge
+- Do not change layout or reorder sections
+
+---
+
+7) Quiz System
+
+- Questions linked to courses
+- Optional randomized questions
+- Configurable:
+  - passing score
+  - number of attempts
+
+Important:
+- Quiz should appear naturally within the existing flow
+- Do not create a separate redesigned LMS page unless the current structure already supports it
+
+---
+
+8) Admin Panel Control
+
+From admin panel, allow:
+- Create/edit/delete courses
+- Upload video files or links
+- Add/edit quiz questions
+- Set passing score
+- Set number of attempts
+- Assign courses to users
+- View completion status
+
+Important:
+- Extend the current admin system
+- Do not redesign admin unnecessarily
+- Keep it aligned with the current control panel structure
+
+---
+
+9) Content Types Integration
+
+Keep Cyber Knowledge Hub flexible.
+Not all content should become courses.
+
+Support these content types:
+- articles
+- videos
+- courses (with quiz + completion + certificate)
+
+Important:
+- Courses should behave differently in logic
+- But the overall page structure and ordering should remain unchanged
+
+---
+
+10) Future-Ready Design
+
+Structure the system so it can later support:
+- certification tracking
+- skill-based learning paths
+- SCyWF role mapping
+- lab / CTF integration
+
+Important:
+- Prepare the backend/data model for this
+- Do not force these features into the current UI now
+
+---
+
+11) UI/UX Constraints (Critical)
+
+- Keep the current design intact
+- Keep the current section order intact
+- Keep the current page structure intact
+- Do not move sections
+- Do not introduce a completely new LMS layout
+- Do not overcomplicate the interface
+- Add only subtle indicators and lightweight actions where needed
+
+Examples of acceptable additions:
+- progress bar
+- completed badge
+- start / continue button
+- download certificate button
+
+Examples of unacceptable changes:
+- reordering the page
+- changing the existing structure
+- replacing the current page with a dashboard-style LMS redesign
+
+---
+
+12) Clarification Rule
+
+If any requested LMS feature would require changing:
+- the current order
+- the current structure
+- the current layout
+- or the current user flow
+
+Do NOT assume.
+Ask me first before making that change.
+
+---
+
+Final Goal
+
+Transform Cyber Knowledge Hub into a scalable learning platform with:
+- structured courses
+- assessment-driven completion
+- certificate capability
+- admin-controlled assignments
+
+while preserving the current page order, structure, and design exactly as they are.
