@@ -11,7 +11,7 @@ import {
   Terminal, Monitor, Cpu, Network, FileText, Zap,
   Target, Map, ChevronRight, GraduationCap, FlaskConical,
   Bug, Database, ShieldAlert, TrendingUp,
-  Play, ExternalLink, Crosshair, X, CalendarDays, ArrowRight,
+  Play, ExternalLink, Crosshair, X, CalendarDays, ArrowRight, RefreshCw,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } } };
@@ -837,29 +837,152 @@ export default function RoadmapPage() {
                   : ["Build a Risk Register in Excel with likelihood, impact, and treatment columns", "Conduct a Gap Assessment against ISO 27001 or NCA ECC controls", "Write a complete Information Security Policy for a fictional organization", "Build a Compliance Matrix mapping ISO 27001, NCA, and SAMA controls", "Map ISO 27001, NCA ECC, and SAMA CSF controls to identify shared gaps", "Prepare a board-level security risk summary presentation"]}
               />
 
-              {/* ── Purple Team (NEW) ── */}
+              {/* ── Purple Team ── */}
               <TrackCard
-                track={isAr ? "الفريق البنفسجي (Purple Team)" : "Purple Team"}
+                track={isAr ? "Purple Team – التحقق الأمني والتحسين المستمر" : "Purple Team – Security Validation & Continuous Improvement"}
                 color="text-purple-700" bg="bg-purple-50/60" border="border-purple-200" icon={Crosshair}
                 description={isAr
-                  ? "يجسر الفجوة بين الفرق الهجومية والدفاعية من خلال تحسين الاكتشاف، والاستجابة، والتعاون. يتطلب فهماً عميقاً لكلا الجانبين ويُمثّل اتجاهاً متناميًا في سوق العمل السيبراني."
-                  : "Bridges the gap between offensive and defensive teams by improving detection, response, and collaboration. Requires deep understanding of both sides and represents a growing demand in the cybersecurity job market."}
+                  ? "Purple Team ليس فريقاً مستقلاً، بل هو نموذج تشغيلي يدمج قدرات الفريق الأحمر (الهجومي) والفريق الأزرق (الدفاعي) في حلقة تغذية راجعة مستمرة. يركز على التحقق من فاعلية الضوابط الأمنية، وتحسين قدرات الاكتشاف والاستجابة، وقياس مدى صمود الدفاعات عبر دورة حياة الهجوم الكاملة."
+                  : "Purple Team is not a standalone team, but an operational model that integrates Red Team (offensive) and Blue Team (defensive) capabilities into a continuous feedback loop. It focuses on validating security controls, improving detection and response capabilities, and measuring the effectiveness of cybersecurity defenses across the full attack lifecycle."}
                 learn={isAr
-                  ? ["تحسين هندسة الاكتشاف — بناء وتطوير قواعد SIEM الفعّالة", "التحقق من صحة محاكاة الهجوم — اختبار الضوابط الدفاعية بسيناريوهات هجومية", "ضبط SIEM وتحسين التنبيهات — تقليل الإيجابيات الكاذبة ورفع جودة التنبيهات", "الدفاع القائم على معلومات التهديدات — ربط تكتيكات المهاجمين بالاكتشاف", "التعاون بين الفريقين الأحمر والأزرق — تحويل نتائج الهجوم إلى تحسينات دفاعية"]
-                  : ["Detection engineering improvement — build and refine effective SIEM rules", "Attack simulation validation — test defensive controls with offensive scenarios", "SIEM tuning and alert optimization — reduce false positives and raise alert quality", "Threat-informed defense — map attacker tactics directly to detection logic", "Red/Blue collaboration — turn offensive findings into defensive improvements"]}
-                tools={["MITRE ATT&CK", "Atomic Red Team", "CALDERA", "Splunk", "EDR / XDR"]}
+                  ? [
+                      "تيسير التعاون الفوري بين الفريقين الأحمر والأزرق خلال محاكاة الهجوم",
+                      "رصد ثغرات الاكتشاف عبر Cyber Kill Chain وفق إطار MITRE ATT&CK",
+                      "تحويل تقنيات الهجوم (TTPs) إلى قواعد كشف قابلة للتنفيذ في SIEM وEDR",
+                      "التحقق المستمر من الضوابط الأمنية وتحسينها عبر اختبارات دورية",
+                      "دعم عمليات صيد التهديدات باستخدام سيناريوهات مبنية على سلوك المهاجمين",
+                      "قياس فاعلية الأمن بمؤشرات أداء: MTTD وMTTR ونسبة تغطية الاكتشاف",
+                    ]
+                  : [
+                      "Facilitate real-time collaboration between Red Team and Blue Team during attack simulations",
+                      "Identify detection gaps across the Cyber Kill Chain (MITRE ATT&CK aligned)",
+                      "Translate attack techniques (TTPs) into actionable detection rules (SIEM / EDR)",
+                      "Continuously validate and improve security controls through iterative testing",
+                      "Support threat hunting activities using adversary-informed scenarios",
+                      "Measure security effectiveness using KPIs: MTTD, MTTR, and detection coverage",
+                    ]}
+                tools={["Microsoft Sentinel", "Splunk", "CrowdStrike", "Defender for Endpoint", "Atomic Red Team", "MITRE ATT&CK"]}
                 certs={[
                   { level: isAr ? "مبتدئ" : "Beginner", items: ["ISC2 CC", "CompTIA Security+"] },
                   { level: isAr ? "متوسط" : "Intermediate", items: ["CompTIA CySA+", "GSEC", "GPEN"] },
                   { level: isAr ? "متقدم" : "Advanced", items: ["GCIH", "OSCP", "GCIA", "Specialized SIEM / DFIR / Threat Hunting"] },
                 ]}
                 roles={isAr
-                  ? ["مهندس Purple Team", "مهندس الاكتشاف", "متخصص التحقق من التهديدات"]
-                  : ["Purple Team Engineer", "Detection Engineer", "Threat Validation Specialist"]}
+                  ? ["محلل أمن سيبراني", "صائد التهديدات", "متخصص عمليات أمنية", "مهندس الاكتشاف", "مختبر اختراق (Purple-aligned)", "مهندس أمن سيبراني", "معماري أمن", "متخصص مخاطر سيبرانية"]
+                  : ["Cybersecurity Analyst", "Threat Hunter", "Security Operations Specialist", "Detection Engineer", "Penetration Tester (Purple-aligned)", "Cybersecurity Engineer", "Security Architect", "Cybersecurity Risk Specialist"]}
                 projects={isAr
                   ? ["تنفيذ محاكاة هجوم باستخدام Atomic Red Team وقياس نسبة اكتشافها بالـ SIEM", "تعديل قواعد كشف Splunk استناداً إلى نتائج تمرين Red Team", "بناء لوحة تغطية اكتشاف مرتبطة بتكتيكات MITRE ATT&CK", "توثيق تمرين Purple Team متكامل مع التوصيات المشتركة"]
                   : ["Run an Atomic Red Team simulation and measure SIEM detection coverage", "Tune Splunk detection rules based on Red Team exercise findings", "Build a detection coverage dashboard mapped to MITRE ATT&CK tactics", "Document a full Purple Team exercise with joint Red/Blue recommendations"]}
               />
+
+              {/* ── Purple Team: Validation Loop + Capabilities + Insight ── */}
+              <motion.div variants={fadeUp}>
+                <Card className="border border-purple-200 bg-white shadow-sm">
+                  <CardContent className="p-8">
+                    <div className="grid md:grid-cols-2 gap-8">
+
+                      {/* Continuous Security Validation Loop */}
+                      <div>
+                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
+                          <RefreshCw className="w-4 h-4" />
+                          {isAr ? "حلقة التحقق الأمني المستمر" : "Continuous Security Validation Loop"}
+                        </h4>
+                        <ol className="space-y-2.5">
+                          {(isAr
+                            ? [
+                                "الفريق الأحمر ينفّذ محاكاة الهجوم",
+                                "الفريق الأزرق يراقب ويكتشف في الوقت الفعلي",
+                                "رصد ثغرات الاكتشاف والاستجابة",
+                                "تحسين قواعد الكشف في SIEM / EDR",
+                                "إعادة اختبار نفس السيناريو",
+                                "قياس مستوى التحسين",
+                              ]
+                            : [
+                                "Red Team executes attack simulation",
+                                "Blue Team monitors and detects in real-time",
+                                "Identify detection and response gaps",
+                                "Improve SIEM / EDR detection rules",
+                                "Re-test the same scenario",
+                                "Measure improvement",
+                              ]
+                          ).map((step, i) => (
+                            <li key={i} className="flex items-start gap-3">
+                              <span className="w-6 h-6 rounded-full bg-purple-100 border border-purple-300 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                {i + 1}
+                              </span>
+                              <span className="text-sm text-foreground">{step}</span>
+                              {i < 5 && (
+                                <div className="absolute" />
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+
+                      {/* Core Capabilities */}
+                      <div>
+                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
+                          <Crosshair className="w-4 h-4" />
+                          {isAr ? "القدرات الأساسية" : "Core Capabilities"}
+                        </h4>
+                        <ul className="space-y-2 mb-6">
+                          {(isAr
+                            ? ["هندسة الاكتشاف", "محاكاة الخصم والتحقق منها", "تمكين صيد التهديدات", "تحسين الضوابط الأمنية", "الاختبار الأمني المستمر"]
+                            : ["Detection Engineering", "Adversary Simulation & Validation", "Threat Hunting Enablement", "Security Control Optimization", "Continuous Security Testing"]
+                          ).map((cap, i) => (
+                            <li key={i} className="flex items-center gap-2 text-sm text-foreground">
+                              <CheckCircle className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                              {cap}
+                            </li>
+                          ))}
+                        </ul>
+
+                        <h4 className="text-sm font-black uppercase tracking-wider text-purple-700 mb-3 flex items-center gap-2">
+                          <Terminal className="w-4 h-4" />
+                          {isAr ? "الأدوات الرئيسية" : "Key Tools"}
+                        </h4>
+                        <div className="space-y-1.5 text-xs text-muted-foreground">
+                          <div className="flex gap-2">
+                            <span className="font-bold text-purple-700 w-28 shrink-0">SIEM:</span>
+                            <span>Microsoft Sentinel, Splunk</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold text-purple-700 w-28 shrink-0">EDR:</span>
+                            <span>CrowdStrike, Defender</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold text-purple-700 w-28 shrink-0">{isAr ? "المحاكاة:" : "BAS / Simulation:"}</span>
+                            <span>Atomic Red Team</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold text-purple-700 w-28 shrink-0">{isAr ? "الإطار:" : "Framework:"}</span>
+                            <span>MITRE ATT&CK</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Key Insight */}
+                    <div className="mt-6 p-4 rounded-2xl bg-purple-50 border border-purple-200">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center shrink-0 mt-0.5">
+                          <Crosshair className="w-4 h-4 text-purple-700" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-black uppercase tracking-wider text-purple-700 mb-1">
+                            {isAr ? "المبدأ الأساسي" : "Key Insight"}
+                          </p>
+                          <p className="text-sm text-purple-900 leading-relaxed">
+                            {isAr
+                              ? "يبلغ الأمن أعلى مستوياته حين تعمل محاكاة الهجوم (الفريق الأحمر) والتحقق الدفاعي (الفريق الأزرق) معاً في إطار تعاون مستمر."
+                              : "Security is strongest when attack simulation (Red Team) and defense validation (Blue Team) operate together through continuous collaboration."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
             </motion.div>
           </div>
         </section>
