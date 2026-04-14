@@ -5,8 +5,9 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/lib/i18n";
-import { ClerkProvider, useClerk } from "@clerk/react";
+import { ClerkProvider, useClerk, useUser } from "@clerk/react";
 import { ProtectedRoute } from "@/components/protected-route";
+import { api } from "@/lib/api";
 import Home from "@/pages/home";
 import ExamPage from "@/pages/exam";
 import KnowledgeHubPage from "@/pages/knowledge-hub";
@@ -80,10 +81,41 @@ function ClerkQueryCacheInvalidator() {
   return null;
 }
 
+function BeneficiaryTracker() {
+  const { user, isLoaded } = useUser();
+  const firedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isLoaded || firedRef.current) return;
+
+    const sessionKey = "baw_be_tracked";
+    if (sessionStorage.getItem(sessionKey)) return;
+
+    sessionStorage.setItem(sessionKey, "1");
+    firedRef.current = true;
+
+    const sessionId = (() => {
+      const k = "baw_sid";
+      let s = localStorage.getItem(k);
+      if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, s); }
+      return s;
+    })();
+
+    api.trackBeneficiaryEvent({
+      userId: user?.id ?? undefined,
+      sessionId: user?.id ? undefined : sessionId,
+      eventType: user?.id ? "user_registered" : "content_viewed",
+    }).catch(() => {});
+  }, [isLoaded, user?.id]);
+
+  return null;
+}
+
 function Router() {
   return (
     <>
       <PageTracker />
+      <BeneficiaryTracker />
       <ScrollToTop />
       <Switch>
       <Route path="/" component={Home} />

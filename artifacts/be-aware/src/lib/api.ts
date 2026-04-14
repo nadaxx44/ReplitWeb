@@ -309,6 +309,17 @@ export const api = {
         return res.json() as Promise<MetricAuditLog[]>;
       }),
 
+  getBeneficiaries: () =>
+    fetch(`${API_ROOT}/metrics/beneficiaries`)
+      .then(r => r.json()) as Promise<{ total: number; last7Days: number; last30Days: number }>,
+
+  trackBeneficiaryEvent: (payload: { userId?: string; sessionId?: string; eventType: string }) =>
+    fetch(`${API_ROOT}/events/beneficiary`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(r => r.json()),
+
   rollbackMetric: (key: string, auditId: number) =>
     fetch(`${API_ROOT}/metrics/${key}/rollback`, {
       method: "POST",

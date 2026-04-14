@@ -1,0 +1,140 @@
+I want to replace the current manually entered "Beneficiaries" metric with a fully automated, system-calculated value across the entire platform.
+
+IMPORTANT:
+- Do NOT keep manual input for Beneficiaries
+- The value must be calculated dynamically from real user activity
+- The same value must be used consistently across:
+  - Homepage
+  - Statistics section
+  - Admin panel (Metrics tab)
+  - Any future dashboards
+
+---
+
+1) Definition of Beneficiaries (CRITICAL)
+
+Define Beneficiaries as:
+
+"Unique users who performed a meaningful action on the platform"
+
+A user is counted as a Beneficiary if they do ANY of the following:
+
+- Registered an account
+- Started or completed an assessment
+- Viewed or started a course
+- Completed a quiz
+- Downloaded a resource (PDF, guide, etc.)
+- Interacted with learning content (Knowledge Hub)
+
+---
+
+2) Unique Counting Logic (VERY IMPORTANT)
+
+- Each user must be counted ONLY ONCE
+- Use:
+  - user_id (for registered users)
+  - session_id (for guest users)
+
+- If a user performs multiple actions → still counted once
+
+---
+
+3) Event Tracking System
+
+Create a tracking system to capture meaningful events:
+
+Events should include:
+
+- user_registered
+- quiz_started
+- quiz_completed
+- course_started
+- course_completed
+- content_viewed
+- resource_downloaded
+
+Store these in a table like:
+
+beneficiary_events:
+- id
+- user_id (nullable)
+- session_id (nullable)
+- event_type
+- timestamp
+
+---
+
+4) Beneficiaries Calculation Logic
+
+Beneficiaries =
+
+COUNT DISTINCT:
+- user_id
+- OR session_id (if user_id is not available)
+
+---
+
+5) Admin Panel Update (CRITICAL)
+
+- Remove manual input field for "Beneficiaries"
+- Replace it with:
+
+  - Read-only dynamic value
+  - Label: "Auto-calculated"
+
+- Show additional insights (optional but recommended):
+  - Total Beneficiaries
+  - New Beneficiaries (last 7 / 30 days)
+
+---
+
+6) Frontend Synchronization
+
+Ensure ALL places in the site that display Beneficiaries:
+
+- Use the SAME API / calculation
+- Do NOT hardcode values anywhere
+
+---
+
+7) API Layer
+
+Create endpoint:
+
+GET /api/metrics/beneficiaries
+
+Response example:
+
+{
+  total: 1250,
+  last_30_days: 230
+}
+
+---
+
+8) Performance Optimization
+
+- Cache the result (e.g. 30–60 seconds)
+- Avoid recalculating on every request
+
+---
+
+9) Backward Compatibility
+
+- If no data exists yet:
+  - Show "0" or fallback safely
+  - Do NOT crash UI
+
+---
+
+10) Do NOT change
+
+- Do NOT modify UI design
+- Do NOT change layout
+- Only change the data source and logic
+
+---
+
+FINAL GOAL:
+
+Transform "Beneficiaries" from a manually entered number into a real, trustworthy KPI that reflects actual user engagement, and ensure it is automatically calculated and consistently displayed across the entire platform.

@@ -20,3 +20,4 @@ export * from "./lms-quiz-questions";
 export * from "./lms-user-progress";
 export * from "./lms-assignments";
 export * from "./roadmap-tracks";
+export * from "./beneficiary-events";

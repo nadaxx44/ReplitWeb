@@ -234,6 +234,79 @@ function MetricCard({ metric, onSave }: { metric: SiteMetric; onSave: (key: stri
   );
 }
 
+function BeneficiaryMetricCard() {
+  const { language } = useLanguage();
+  const isAr = language === "ar";
+  const meta = METRIC_META["beneficiaries"];
+  const Icon = meta.icon;
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["beneficiaries"],
+    queryFn: () => api.getBeneficiaries(),
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const total = data?.total ?? 0;
+  const last7 = data?.last7Days ?? 0;
+  const last30 = data?.last30Days ?? 0;
+
+  return (
+    <Card className={`border ${meta.border} ${meta.bg} shadow-sm hover:shadow-md transition-all`}>
+      <CardContent className="p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className={`w-11 h-11 rounded-2xl bg-white border ${meta.border} flex items-center justify-center shadow-sm shrink-0`}>
+              <Icon className={`w-5 h-5 ${meta.color}`} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {isAr ? "المستفيدون" : "Beneficiaries"}
+                </p>
+              </div>
+              {isLoading ? (
+                <div className="h-10 w-24 bg-violet-100 animate-pulse rounded-xl mt-1" />
+              ) : (
+                <div className={`text-4xl font-black font-display ${meta.color}`}>
+                  {total.toLocaleString()}+
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="shrink-0 mt-1">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
+              <Zap className="w-2.5 h-2.5" />
+              {isAr ? "محسوب تلقائياً" : "Auto-calculated"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {[
+            { label: isAr ? "آخر 7 أيام" : "Last 7 days", value: last7 },
+            { label: isAr ? "آخر 30 يوماً" : "Last 30 days", value: last30 },
+          ].map(({ label, value }) => (
+            <div key={label} className="bg-white/70 rounded-xl px-3 py-2 text-center border border-violet-100">
+              <div className={`text-lg font-black ${meta.color}`}>{isLoading ? "—" : `+${value}`}</div>
+              <div className="text-[10px] text-slate-500 font-medium">{label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-white/60 flex items-center gap-1.5 text-xs text-slate-400">
+          <Activity className="w-3 h-3 shrink-0" />
+          <span>
+            {isAr
+              ? "يُحسب من الإجراءات الفعلية للمستخدمين عبر المنصة"
+              : "Calculated from real user actions across the platform"}
+          </span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AuditTable({
   logs,
   onRollback,
@@ -1122,10 +1195,14 @@ export default function AdminPage() {
                 <motion.div variants={stagger} className="grid sm:grid-cols-3 gap-5">
                   {metrics.map(m => (
                     <motion.div key={m.key} variants={fadeUp}>
-                      <MetricCard
-                        metric={m}
-                        onSave={(key, value, note) => mutation.mutate({ key, value, note })}
-                      />
+                      {m.key === "beneficiaries" ? (
+                        <BeneficiaryMetricCard />
+                      ) : (
+                        <MetricCard
+                          metric={m}
+                          onSave={(key, value, note) => mutation.mutate({ key, value, note })}
+                        />
+                      )}
                     </motion.div>
                   ))}
                 </motion.div>

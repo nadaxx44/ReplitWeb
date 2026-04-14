@@ -258,7 +258,6 @@ function AnimatedNumber({ end, suffix = "" }: { end: number, suffix?: string }) 
 const METRIC_DEFAULTS: Record<string, { value: number; suffix: string }> = {
   service_areas: { value: 15, suffix: "+" },
   content_pieces: { value: 100, suffix: "+" },
-  beneficiaries: { value: 50, suffix: "+" },
 };
 
 export function Stats() {
@@ -272,6 +271,13 @@ export function Stats() {
     retry: false,
   });
 
+  const { data: beneficiaryData } = useQuery({
+    queryKey: ["beneficiaries"],
+    queryFn: () => api.getBeneficiaries(),
+    staleTime: 60_000,
+    retry: false,
+  });
+
   const get = (key: string) => {
     const m = metrics?.find(x => x.key === key);
     return m
@@ -281,12 +287,17 @@ export function Stats() {
 
   const serviceAreas = get("service_areas");
   const contentPieces = get("content_pieces");
-  const beneficiaries = get("beneficiaries");
+  const beneficiaryValue = beneficiaryData?.total ?? 0;
+
+  const beneficiariesMetric = metrics?.find(x => x.key === "beneficiaries");
+  const beneficiaryLabel = beneficiariesMetric
+    ? (isAr ? beneficiariesMetric.labelAr : beneficiariesMetric.labelEn)
+    : "";
 
   const cards = [
     { ...serviceAreas, label: serviceAreas.label || t.stats.s1Label, color: "text-[#0F4C81]", bg: "bg-blue-50", border: "border-blue-100", delay: 0 },
     { ...contentPieces, label: contentPieces.label || t.stats.s2Label, color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-100", delay: 0.1 },
-    { ...beneficiaries, label: beneficiaries.label || t.stats.s3Label, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100", delay: 0.2 },
+    { value: beneficiaryValue, suffix: "+", label: beneficiaryLabel || t.stats.s3Label, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100", delay: 0.2 },
   ];
 
   return (

@@ -1,10 +1,63 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { db } from "@workspace/db";
-import { siteMetricsTable, metricAuditLogTable } from "@workspace/db/schema";
+import { siteMetricsTable, metricAuditLogTable, beneficiaryEventsTable } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { securityLog } from "../middlewares/requireAdmin";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, gt, countDistinct, sql } from "drizzle-orm";
+
+const VALID_EVENTS = new Set([
+  "user_registered",
+  "quiz_started",
+  "quiz_completed",
+  "course_started",
+  "course_completed",
+  "content_viewed",
+  "resource_downloaded",
+]);
+
+interface BeneficiaryStats {
+  total: number;
+  last7Days: number;
+  last30Days: number;
+  cachedAt: number;
+}
+
+let beneficiaryCache: BeneficiaryStats | null = null;
+const CACHE_TTL_MS = 60_000;
+
+async function computeBeneficiaries(): Promise<BeneficiaryStats> {
+  const now = Date.now();
+  if (beneficiaryCache && now - beneficiaryCache.cachedAt < CACHE_TTL_MS) {
+    return beneficiaryCache;
+  }
+
+  const [totalRow] = await db
+    .select({ count: countDistinct(sql`COALESCE(${beneficiaryEventsTable.userId}, ${beneficiaryEventsTable.sessionId})`) })
+    .from(beneficiaryEventsTable);
+
+  const ago7 = new Date(now - 7 * 24 * 60 * 60 * 1000);
+  const ago30 = new Date(now - 30 * 24 * 60 * 60 * 1000);
+
+  const [row7] = await db
+    .select({ count: countDistinct(sql`COALESCE(${beneficiaryEventsTable.userId}, ${beneficiaryEventsTable.sessionId})`) })
+    .from(beneficiaryEventsTable)
+    .where(gt(beneficiaryEventsTable.createdAt, ago7));
+
+  const [row30] = await db
+    .select({ count: countDistinct(sql`COALESCE(${beneficiaryEventsTable.userId}, ${beneficiaryEventsTable.sessionId})`) })
+    .from(beneficiaryEventsTable)
+    .where(gt(beneficiaryEventsTable.createdAt, ago30));
+
+  beneficiaryCache = {
+    total: Number(totalRow?.count ?? 0),
+    last7Days: Number(row7?.count ?? 0),
+    last30Days: Number(row30?.count ?? 0),
+    cachedAt: now,
+  };
+
+  return beneficiaryCache;
+}
 
 const MAX_METRIC_VALUE = 999_999;
 const MAX_NOTE_LENGTH = 500;
@@ -39,6 +92,50 @@ const rollbackLimiter = rateLimit({
 });
 
 const router = Router();
+
+router.get("/metrics/beneficiaries", async (_req, res) => {
+  try {
+    const stats = await computeBeneficiaries();
+    res.json({ total: stats.total, last7Days: stats.last7Days, last30Days: stats.last30Days });
+  } catch (err) {
+    console.error("beneficiaries GET error", err);
+    res.json({ total: 0, last7Days: 0, last30Days: 0 });
+  }
+});
+
+const eventLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many event requests." },
+});
+
+router.post("/events/beneficiary", eventLimiter, async (req, res) => {
+  const { userId, sessionId, eventType } = req.body ?? {};
+
+  if (!eventType || !VALID_EVENTS.has(eventType)) {
+    res.status(400).json({ error: "Invalid or missing eventType" });
+    return;
+  }
+  if (!userId && !sessionId) {
+    res.status(400).json({ error: "userId or sessionId is required" });
+    return;
+  }
+
+  try {
+    await db.insert(beneficiaryEventsTable).values({
+      userId: userId ?? null,
+      sessionId: sessionId ?? null,
+      eventType,
+    });
+    beneficiaryCache = null;
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("beneficiary event POST error", err);
+    res.status(500).json({ error: "Failed to record event" });
+  }
+});
 
 router.get("/metrics", async (_req, res) => {
   try {
