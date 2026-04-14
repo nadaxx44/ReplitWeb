@@ -256,6 +256,38 @@ export interface ContentVersion {
   submissionId: number | null;
 }
 
+export type SodRole = "user" | "reviewer" | "approver" | "auditor" | "admin";
+
+export interface ManagedUser {
+  userId: string;
+  email: string;
+  displayName: string;
+  imageUrl: string | null;
+  role: SodRole;
+  isActive: boolean;
+  assignedBy: string | null;
+  assignedAt: string | null;
+  lastActiveAt: string | null;
+  createdAt: string;
+}
+
+export interface RoleAuditEntry {
+  id: number;
+  targetUserId: string;
+  targetUserEmail: string | null;
+  changedBy: string;
+  changedByEmail: string | null;
+  action: string;
+  oldRole: string | null;
+  newRole: string | null;
+  changedAt: string;
+}
+
+export interface MyRole {
+  role: SodRole;
+  isActive: boolean;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -892,6 +924,47 @@ export const api = {
       if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
       return r.json();
     }),
+
+  listUsers: () =>
+    fetch(`${API_ROOT}/roles/users`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<ManagedUser[]>;
+      }),
+
+  setUserRole: (userId: string, role: SodRole) =>
+    fetch(`${API_ROOT}/roles/users/${userId}/role`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json();
+    }),
+
+  setUserStatus: (userId: string, isActive: boolean) =>
+    fetch(`${API_ROOT}/roles/users/${userId}/status`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive }),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json();
+    }),
+
+  getRoleAuditLog: (limit = 100) =>
+    fetch(`${API_ROOT}/roles/audit?limit=${limit}`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<RoleAuditEntry[]>;
+      }),
+
+  getMyRole: () =>
+    fetch(`${API_ROOT}/roles/my-role`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) return { role: "user" as const, isActive: true };
+        return r.json() as Promise<MyRole>;
+      }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────

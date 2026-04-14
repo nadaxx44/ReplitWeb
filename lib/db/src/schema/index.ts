@@ -23,3 +23,5 @@ export * from "./roadmap-tracks";
 export * from "./beneficiary-events";
 export * from "./content-submissions";
 export * from "./content-versions";
+export * from "./user-roles";
+export * from "./role-audit-log";

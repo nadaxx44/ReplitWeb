@@ -14,6 +14,7 @@ import sessionsRouter from "./sessions";
 import lmsRouter from "./lms";
 import roadmapRouter from "./roadmap";
 import approvalsRouter from "./approvals";
+import { rolesRouter } from "./roles";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(sessionsRouter);
 router.use(lmsRouter);
 router.use(roadmapRouter);
 router.use(approvalsRouter);
+router.use(rolesRouter);
 
 export default router;
