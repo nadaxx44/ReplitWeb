@@ -1215,22 +1215,42 @@ export default function AdminPage() {
             )}
 
             {activeTab === "courses" && (
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                    <GraduationCap className="w-4 h-4 text-primary" />
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="space-y-8">
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                      <GraduationCap className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-foreground">
+                        {isAr ? "الدورات الاستشارية" : "Consulting Courses"}
+                      </h2>
+                      <p className="text-sm text-slate-500">
+                        {isAr ? "إنشاء وتعديل الدورات التدريبية ومحتواها" : "Create and manage cybersecurity training courses"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "إدارة الدورات التدريبية" : "Course Management"}
-                    </h2>
-                    <p className="text-sm text-slate-500">
-                      {isAr ? "إنشاء وتعديل الدورات التدريبية ومحتواها" : "Create and manage cybersecurity training courses"}
-                    </p>
+                  <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                    <CoursesSection isAr={isAr} />
                   </div>
                 </div>
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                  <CoursesSection isAr={isAr} />
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                      <GraduationCap className="w-4 h-4 text-violet-600" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-foreground">
+                        {isAr ? "نظام إدارة التعلم (LMS)" : "Learning Management System (LMS)"}
+                      </h2>
+                      <p className="text-sm text-slate-500">
+                        {isAr ? "إدارة الدورات الفيديو والاختبارات والشهادات" : "Manage video courses, quizzes, and certificates"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                    <LmsSection isAr={isAr} />
+                  </div>
                 </div>
               </motion.div>
             )}

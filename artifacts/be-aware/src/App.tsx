@@ -109,6 +109,9 @@ function Router() {
       <Route path="/vciso" component={VCISOPage} />
       <Route path="/vapt" component={VAPTPage} />
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
+      <Route path="/lms/:id">
+        <ProtectedRoute><LmsCoursePage /></ProtectedRoute>
+      </Route>
       <Route path="/admin">
         <ProtectedRoute><AdminPage /></ProtectedRoute>
       </Route>

@@ -1,0 +1,177 @@
+I want to enhance the Cybersecurity Roadmap by:
+
+1) Adding a new advanced track (Industrial Control Systems - ICS)
+2) Standardizing and upgrading certifications across all tracks using advanced GIAC certifications
+
+IMPORTANT (CRITICAL):
+- Do NOT change the layout
+- Do NOT change the page structure
+- Do NOT reorder any sections
+- Do NOT redesign any UI components
+- Do NOT move tracks or modify their placement
+- Only extend and refine content within the existing structure
+
+If any change conflicts with the current structure, ask before proceeding.
+
+---
+
+PART 1: ADD NEW TRACK (ICS)
+
+Add a new track under:
+"Complementary & Advanced Tracks"
+
+---
+
+1) Track Title
+
+Industrial Control Systems (ICS) Security
+
+---
+
+2) Description
+
+Focuses on securing industrial environments such as SCADA and OT systems, including monitoring, threat detection, and protection of critical infrastructure.
+
+---
+
+3) What You’ll Learn
+
+- Fundamentals of ICS / OT environments (SCADA, PLCs)
+- Industrial network architecture and protocols
+- Threats targeting critical infrastructure
+- Monitoring and anomaly detection in OT environments
+- Incident response in industrial systems
+
+---
+
+4) Certifications (GIAC-based)
+
+Use:
+
+https://www.giac.org/get-certified/
+
+Add:
+
+- GICSP (Global Industrial Cyber Security Professional)
+- GRID (GIAC Response and Industrial Defense)
+- GCIP (GIAC Critical Infrastructure Protection)
+
+Rules:
+- Each certification must be clickable
+- Open in a new tab
+- Add hover tooltip:
+  "View official certification details →"
+
+---
+
+5) Example Roles (SCyWF-aligned)
+
+- ICS Security Specialist
+- OT Security Engineer
+- Critical Infrastructure Security Analyst
+- Industrial Incident Responder
+
+---
+
+6) Design Consistency
+
+- Match EXACTLY the format of existing tracks
+- Use same:
+  - typography
+  - spacing
+  - bullet style
+  - section headings
+
+---
+
+PART 2: IMPROVE CERTIFICATIONS ACROSS ALL TRACKS
+
+Update certifications in ALL tracks using advanced GIAC certifications.
+
+---
+
+General Rules:
+
+- Use ONLY 2–3 certifications per track
+- Certifications must be advanced and relevant
+- All must be clickable (open official GIAC page)
+- Add hover tooltip:
+  "View official certification details →"
+- Format:
+  Certification Code + Full Name
+
+---
+
+Blue Team / SOC
+
+- GCIA (GIAC Certified Intrusion Analyst)
+- GCDA (GIAC Certified Detection Analyst)
+- GCED (GIAC Certified Enterprise Defender)
+
+---
+
+Red Team
+
+- GPEN (GIAC Penetration Tester)
+- GXPN (GIAC Exploit Researcher & Advanced Penetration Tester)
+- GWAPT (GIAC Web Application Penetration Tester)
+
+---
+
+Purple Team
+
+- GDAT (GIAC Defending Advanced Threats)
+- GCIA (GIAC Intrusion Analyst)
+- GCIH (GIAC Incident Handler)
+
+---
+
+DFIR / Threat Hunting
+
+- GCFA (GIAC Forensic Analyst)
+- GNFA (GIAC Network Forensic Analyst)
+- GREM (GIAC Reverse Engineering Malware)
+
+---
+
+Cloud Security
+
+- GCSA (GIAC Cloud Security Automation)
+- GPCS (GIAC Public Cloud Security)
+- GCPN (GIAC Cloud Penetration Tester)
+
+---
+
+GRC / Governance
+
+- GSLC (GIAC Security Leadership)
+- GCCC (GIAC Critical Controls Certification)
+- GSTRT (GIAC Strategic Planning, Policy & Leadership)
+
+---
+
+ICS Track (ensure consistency)
+
+- GICSP (Global Industrial Cyber Security Professional)
+- GRID (GIAC Response and Industrial Defense)
+- GCIP (GIAC Critical Infrastructure Protection)
+
+---
+
+PART 3: DO NOT CHANGE
+
+- Do NOT modify Blue / Red / Purple content
+- Do NOT change CTA placement
+- Do NOT add new UI components
+- Do NOT reorder tracks
+- Do NOT change section order
+
+---
+
+FINAL GOAL:
+
+Enhance the roadmap by:
+- Adding ICS as a professional advanced track
+- Aligning all certifications with industry-recognized GIAC standards
+
+while preserving the existing structure, layout, and design completely.
