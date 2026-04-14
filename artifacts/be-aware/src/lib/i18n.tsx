@@ -14,7 +14,7 @@ const translations = {
       toggleLang: "عربي",
     },
     hero: {
-      title: "Be Aware Cybersecurity",
+      title: "BeAware",
       subtitle: "Stronger awareness for a safer future",
       desc: "A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys.",
       ctaServices: "Explore Services",
@@ -424,9 +424,9 @@ const translations = {
       a2Desc: "Building a digitally aware culture within organizations for safe digital transformation",
     },
     about: {
-      title: "Nabeeh Cybersecurity",
-      companyName: "Nabeeh Cybersecurity",
-      desc: "Nabeeh Cybersecurity is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower individuals to make informed cybersecurity decisions aligned with local and international standards.",
+      title: "BeAware",
+      companyName: "BeAware",
+      desc: "BeAware is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower individuals to make informed cybersecurity decisions aligned with local and international standards.",
       model: "Our model integrates cybersecurity awareness and consulting services to create a sustainable impact across individuals.",
       vision: {
         label: "Vision",
@@ -587,7 +587,7 @@ const translations = {
       newsletterSub: "Subscribe",
       linksTitle: "Quick Links",
       contactTitle: "Connect With Us",
-      rights: "© 2025 Nabeeh Cybersecurity. All rights reserved.",
+      rights: "© 2025 BeAware. All rights reserved.",
     },
   },
   ar: {
