@@ -496,12 +496,13 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
                 {sessions.map(s => {
                   const spotsLeft = s.capacity > 0 ? s.capacity - s.registeredCount : null;
                   const isFull = spotsLeft !== null && spotsLeft <= 0;
+                  const regClosed = s.registrationOpen === false;
                   return (
-                    <div key={s.id} className={`p-3.5 rounded-xl border ${isFull ? "bg-slate-50 border-slate-200 opacity-60" : "bg-blue-50/40 border-blue-100"}`}>
+                    <div key={s.id} className={`p-3.5 rounded-xl border ${isFull || regClosed ? "bg-slate-50 border-slate-200 opacity-60" : "bg-blue-50/40 border-blue-100"}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
                           <p className="text-sm font-semibold text-slate-800">{formatDate(s.date, isAr)}</p>
-                          <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</p>
+                          <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}{s.timezone && s.timezone !== "Asia/Riyadh" ? ` (${s.timezone.split("/")[1]})` : ""}</p>
                           <div className="flex flex-wrap items-center gap-2 mt-1.5">
                             <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${MODE_COLORS[s.mode] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
                               {MODE_ICONS[s.mode]} {s.mode === "online" ? lbl.online : s.mode === "in-person" ? lbl.inPerson : lbl.hybrid}
@@ -515,6 +516,11 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
                               <span className={`flex items-center gap-1 text-[10px] font-semibold ${isFull ? "text-rose-600" : "text-emerald-700"}`}>
                                 <Users className="w-3 h-3" />
                                 {isFull ? lbl.full : `${spotsLeft} ${lbl.spotsLeft}`}
+                              </span>
+                            )}
+                            {regClosed && (
+                              <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                                {isAr ? "التسجيل مغلق" : "Registration Closed"}
                               </span>
                             )}
                           </div>
@@ -663,21 +669,23 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                     sessions.map(s => {
                       const spotsLeft = s.capacity > 0 ? s.capacity - s.registeredCount : null;
                       const isFull = spotsLeft !== null && spotsLeft <= 0;
+                      const regClosed = s.registrationOpen === false;
+                      const isDisabled = isFull || regClosed;
                       const isSelected = selectedSession?.id === s.id;
                       return (
                         <button
                           key={s.id}
-                          disabled={isFull}
-                          onClick={() => !isFull && setSelectedSession(s)}
+                          disabled={isDisabled}
+                          onClick={() => !isDisabled && setSelectedSession(s)}
                           className={`w-full text-start p-4 rounded-2xl border-2 transition-all duration-150 ${
-                            isFull ? "opacity-50 cursor-not-allowed bg-slate-50 border-slate-200" :
+                            isDisabled ? "opacity-50 cursor-not-allowed bg-slate-50 border-slate-200" :
                             isSelected ? "border-[#0F4C81] bg-blue-50/60 shadow-sm" : "border-slate-200 hover:border-[#0F4C81]/50 bg-white"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="space-y-1.5">
                               <p className="text-sm font-bold text-slate-800">{formatDate(s.date, isAr)}</p>
-                              <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</p>
+                              <p className="text-xs text-slate-500">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}{s.timezone && s.timezone !== "Asia/Riyadh" ? ` (${s.timezone.split("/")[1]})` : ""}</p>
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${MODE_COLORS[s.mode] ?? ""}`}>
                                   {MODE_ICONS[s.mode]} {s.mode === "online" ? lbl.online : s.mode === "in-person" ? lbl.inPerson : lbl.hybrid}
@@ -690,6 +698,11 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                                 {spotsLeft !== null && (
                                   <span className={`flex items-center gap-1 text-[10px] font-semibold ${isFull ? "text-rose-600" : "text-emerald-700"}`}>
                                     <Users className="w-3 h-3" /> {isFull ? lbl.full : `${spotsLeft} ${lbl.spotsLeft}`}
+                                  </span>
+                                )}
+                                {regClosed && (
+                                  <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                                    {isAr ? "التسجيل مغلق" : "Registration Closed"}
                                   </span>
                                 )}
                               </div>

@@ -1,0 +1,86 @@
+I want to improve the admin control and session management for the "Cybersecurity Framework Awareness" courses section.
+
+IMPORTANT:
+- Do NOT change the current UI design or layout
+- Do NOT modify the existing content structure or visual presentation
+- Only enhance admin capabilities and session management
+
+---
+
+1) Admin Content Management (Enhancement)
+
+I want to ensure that all course data in this section is fully manageable from the admin panel.
+
+For each course, admin should be able to:
+
+- edit title
+- edit short description
+- edit full description
+- update framework category (NCA / SAMA / ISO / SDAIA)
+- update level (Beginner / Intermediate / Advanced)
+- update duration
+- update number of modules
+- update learning outcomes
+- update course modules
+- enable / disable course
+- control display order
+
+If any of these are currently hardcoded, migrate them to be fully dynamic and editable from the admin panel.
+
+---
+
+2) Session Management (CRITICAL)
+
+I want a clear and easy way to manage course sessions from the admin panel.
+
+For each course, admin must be able to:
+
+- add new session
+- set session date
+- set session time
+- define timezone
+- select delivery mode (Online / In-person / Hybrid)
+- set maximum capacity (optional)
+- enable / disable session
+- close or open registration
+- edit existing sessions easily
+- delete sessions if needed
+
+---
+
+3) Frontend Behavior
+
+- Each course must display only its linked sessions
+- If no sessions exist, show:
+  "No upcoming sessions at the moment"
+
+- The Enroll button must use the sessions created in admin
+- Session updates must reflect immediately on the frontend
+
+---
+
+4) Usability (Important)
+
+The admin experience must be:
+
+- simple and fast
+- structured (form-based, not free text)
+- easy to update without breaking layout
+- consistent with the current admin panel style
+
+---
+
+5) Verification
+
+Please confirm clearly:
+
+- which course fields are already editable from admin
+- which fields are still hardcoded
+- whether session management is already implemented
+- and what improvements were applied
+
+---
+
+FINAL GOAL:
+
+Make course content and session availability fully manageable from the admin panel, while keeping the current UI unchanged.

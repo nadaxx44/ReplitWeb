@@ -82,6 +82,8 @@ export interface CourseSession {
   location: string;
   capacity: number;
   registeredCount: number;
+  timezone: string;
+  registrationOpen: boolean;
   isActive: boolean;
   notes: string;
   createdAt: string;
@@ -469,7 +471,7 @@ export const api = {
     return fetch(url, { credentials: "include" }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<CourseSession[]>; });
   },
 
-  createCourseSession: (courseId: number, data: { date: string; time: string; endTime?: string; mode?: string; location?: string; capacity?: number; notes?: string }) =>
+  createCourseSession: (courseId: number, data: { date: string; time: string; endTime?: string; mode?: string; location?: string; capacity?: number; timezone?: string; registrationOpen?: boolean; notes?: string }) =>
     fetch(`${API_ROOT}/admin/courses/${courseId}/sessions`, {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },

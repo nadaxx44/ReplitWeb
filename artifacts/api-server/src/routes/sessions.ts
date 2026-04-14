@@ -49,6 +49,9 @@ router.post("/courses/book", async (req, res) => {
     if (!session || !session.isActive) {
       return res.status(400).json({ error: "Session not available" });
     }
+    if (!session.registrationOpen) {
+      return res.status(400).json({ error: "Registration is closed for this session" });
+    }
     if (session.capacity > 0 && session.registeredCount >= session.capacity) {
       return res.status(400).json({ error: "Session is full" });
     }
@@ -90,12 +93,18 @@ router.get("/admin/sessions", requireAdmin, async (req, res) => {
 router.post("/admin/courses/:courseId/sessions", requireAdmin, async (req, res) => {
   try {
     const courseId = parseInt(req.params.courseId);
-    const { date, time, endTime, mode, location, capacity, notes } = req.body;
+    const { date, time, endTime, mode, location, capacity, timezone, registrationOpen, notes } = req.body;
     if (!date || !time) return res.status(400).json({ error: "date and time are required" });
 
     const [session] = await db
       .insert(courseSessionsTable)
-      .values({ courseId, date, time, endTime: endTime ?? "", mode: mode ?? "online", location: location ?? "", capacity: capacity ?? 0, notes: notes ?? "" })
+      .values({
+        courseId, date, time, endTime: endTime ?? "", mode: mode ?? "online",
+        location: location ?? "", capacity: capacity ?? 0,
+        timezone: timezone ?? "Asia/Riyadh",
+        registrationOpen: registrationOpen !== undefined ? registrationOpen : true,
+        notes: notes ?? "",
+      })
       .returning();
 
     res.json(session);
@@ -109,7 +118,7 @@ router.post("/admin/courses/:courseId/sessions", requireAdmin, async (req, res) 
 router.put("/admin/sessions/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const { date, time, endTime, mode, location, capacity, isActive, notes } = req.body;
+    const { date, time, endTime, mode, location, capacity, isActive, timezone, registrationOpen, notes } = req.body;
 
     const [updated] = await db
       .update(courseSessionsTable)
@@ -121,6 +130,8 @@ router.put("/admin/sessions/:id", requireAdmin, async (req, res) => {
         ...(location !== undefined && { location }),
         ...(capacity !== undefined && { capacity }),
         ...(isActive !== undefined && { isActive }),
+        ...(timezone !== undefined && { timezone }),
+        ...(registrationOpen !== undefined && { registrationOpen }),
         ...(notes !== undefined && { notes }),
         updatedAt: new Date(),
       })

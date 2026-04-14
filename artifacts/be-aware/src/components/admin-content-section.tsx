@@ -348,7 +348,7 @@ function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [editingSession, setEditingSession] = useState<CourseSession | null>(null);
-  const blankForm = { date: "", time: "", endTime: "", mode: "online", location: "", capacity: 0, notes: "" };
+  const blankForm = { date: "", time: "", endTime: "", mode: "online", location: "", capacity: 0, timezone: "Asia/Riyadh", registrationOpen: true, notes: "" };
   const [form, setForm] = useState(blankForm);
 
   const { data: sessions = [], isLoading } = useQuery({
@@ -398,7 +398,7 @@ function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
 
   function startEdit(s: CourseSession) {
     setEditingSession(s);
-    setForm({ date: s.date, time: s.time, endTime: s.endTime, mode: s.mode, location: s.location, capacity: s.capacity, notes: s.notes });
+    setForm({ date: s.date, time: s.time, endTime: s.endTime, mode: s.mode, location: s.location, capacity: s.capacity, timezone: s.timezone ?? "Asia/Riyadh", registrationOpen: s.registrationOpen !== false, notes: s.notes });
     setShowForm(true);
   }
   function cancelForm() { setShowForm(false); setEditingSession(null); setForm(blankForm); }
@@ -460,6 +460,34 @@ function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
                   <Input type="number" min={0} value={form.capacity} onChange={e => setForm(f => ({ ...f, capacity: parseInt(e.target.value) || 0 }))}
                     className="h-7 text-xs rounded-lg" />
                 </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "المنطقة الزمنية" : "Timezone"}</label>
+                  <select value={form.timezone} onChange={e => setForm(f => ({ ...f, timezone: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0F4C81]/40 bg-white">
+                    <option value="Asia/Riyadh">Asia/Riyadh (AST)</option>
+                    <option value="Asia/Dubai">Asia/Dubai (GST)</option>
+                    <option value="Asia/Kuwait">Asia/Kuwait (AST)</option>
+                    <option value="Africa/Cairo">Africa/Cairo (EET)</option>
+                    <option value="Europe/London">Europe/London (GMT/BST)</option>
+                    <option value="UTC">UTC</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={form.registrationOpen}
+                    onChange={e => setForm(f => ({ ...f, registrationOpen: e.target.checked }))}
+                    className="w-3.5 h-3.5 rounded accent-[#0F4C81]"
+                  />
+                  <span className="text-xs font-semibold text-slate-700">{isAr ? "التسجيل مفتوح" : "Registration Open"}</span>
+                </label>
+                {!form.registrationOpen && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    {isAr ? "مغلق" : "Closed"}
+                  </span>
+                )}
               </div>
               <div>
                 <label className="text-[10px] font-semibold text-slate-600 mb-1 block">{isAr ? "ملاحظات" : "Notes"}</label>
@@ -496,7 +524,16 @@ function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
                 <div className="flex-1 min-w-0">
                   <span className="font-semibold text-slate-800">{s.date}</span>
                   <span className="text-slate-400 ms-2">{s.time}{s.endTime ? ` – ${s.endTime}` : ""}</span>
+                  {s.timezone && s.timezone !== "Asia/Riyadh" && (
+                    <span className="text-slate-300 ms-1 text-[10px]">({s.timezone.split("/")[1]})</span>
+                  )}
                 </div>
+                {/* Registration badge */}
+                {!s.registrationOpen && (
+                  <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+                    {isAr ? "مغلق" : "Closed"}
+                  </span>
+                )}
                 {/* Mode badge */}
                 <span className={`shrink-0 flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${MODE_COLORS_ADMIN[s.mode] ?? ""}`}>
                   {MODE_ICONS_ADMIN[s.mode]} {s.mode}
@@ -739,8 +776,8 @@ function CourseFormPanel({ isAr, editing, onClose }: {
             </div>
           </div>
 
-          {/* Toggles */}
-          <div className="flex flex-wrap gap-4">
+          {/* Toggles + Sort Order */}
+          <div className="flex flex-wrap items-center gap-4">
             {([["isPopular", lbl.popular], ["isRecommended", lbl.recommended], ["isPublished", lbl.published]] as const).map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -752,6 +789,16 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                 <span className="text-sm text-slate-700">{label}</span>
               </label>
             ))}
+            <div className="flex items-center gap-2 ms-auto">
+              <label className="text-[11px] font-semibold text-slate-500 shrink-0">{isAr ? "ترتيب العرض" : "Sort Order"}</label>
+              <Input
+                type="number"
+                min={0}
+                value={form.sortOrder}
+                onChange={e => set("sortOrder", parseInt(e.target.value) || 0)}
+                className="h-7 w-20 text-sm rounded-lg border-slate-200"
+              />
+            </div>
           </div>
 
           {/* EN / AR two-column fields */}
