@@ -3,10 +3,50 @@ import { db } from "@workspace/db";
 import {
   homepageVideosTable, type InsertHomepageVideo,
   hubContentTable, type InsertHubContent,
+  lmsCoursesTable,
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, ilike, and, or } from "drizzle-orm";
 import { saveVersion } from "./approvals";
+
+async function syncHubLmsCourse(hub: typeof hubContentTable.$inferSelect) {
+  const [existing] = await db
+    .select({ id: lmsCoursesTable.id })
+    .from(lmsCoursesTable)
+    .where(eq(lmsCoursesTable.hubContentId, hub.id));
+
+  if (hub.lmsEnabled) {
+    const courseData = {
+      titleEn:            hub.titleEn,
+      titleAr:            hub.titleAr,
+      descEn:             hub.descEn,
+      descAr:             hub.descAr,
+      videoUrl:           hub.lmsVideoUrl,
+      completionMode:     hub.lmsCompletionMode,
+      quizEnabled:        hub.lmsQuizEnabled,
+      certificateEnabled: hub.lmsCertEnabled,
+      passingScore:       hub.lmsPassingScore,
+      maxAttempts:        hub.lmsMaxAttempts,
+      isPublished:        hub.isPublished,
+      hubContentId:       hub.id,
+      category:           hub.category,
+      framework:          hub.framework,
+      audience:           hub.audience,
+      tags:               hub.tags,
+      tagsAr:             hub.tagsAr,
+      updatedAt:          new Date(),
+    };
+    if (existing) {
+      await db.update(lmsCoursesTable).set(courseData).where(eq(lmsCoursesTable.id, existing.id));
+    } else {
+      await db.insert(lmsCoursesTable).values({ ...courseData, thumbnailUrl: hub.img ?? "" });
+    }
+  } else if (existing) {
+    await db.update(lmsCoursesTable)
+      .set({ isPublished: false, updatedAt: new Date() })
+      .where(eq(lmsCoursesTable.id, existing.id));
+  }
+}
 
 const router = Router();
 
@@ -755,6 +795,7 @@ router.post("/hub/admin/content", requireAdmin, async (req, res) => {
       ...req.body,
       sortOrder: req.body.sortOrder ?? count,
     }).returning();
+    await syncHubLmsCourse(created).catch(e => console.error("LMS sync error:", e));
     res.json(created);
   } catch (err) {
     console.error("POST /hub/admin/content error", err);
@@ -775,6 +816,7 @@ router.put("/hub/admin/content/:id", requireAdmin, async (req, res) => {
       .where(eq(hubContentTable.id, id))
       .returning();
     if (!updated) return res.status(404).json({ error: "Content not found" });
+    await syncHubLmsCourse(updated).catch(e => console.error("LMS sync error:", e));
     res.json(updated);
   } catch (err) {
     console.error("PUT /hub/admin/content/:id error", err);

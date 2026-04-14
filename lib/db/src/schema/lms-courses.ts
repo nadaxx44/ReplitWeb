@@ -22,6 +22,9 @@ export const lmsCoursesTable = pgTable("lms_courses", {
   tagsAr:             jsonb("tags_ar").$type<string[]>().notNull().default([]),
   isPublished:        boolean("is_published").notNull().default(false),
   sortOrder:          integer("sort_order").notNull().default(0),
+  // ── Hub content link (nullable — null means standalone LMS course) ──────────
+  hubContentId:       integer("hub_content_id"),
+  // ───────────────────────────────────────────────────────────────────────────
   createdAt:          timestamp("created_at").defaultNow().notNull(),
   updatedAt:          timestamp("updated_at").defaultNow().notNull(),
 });

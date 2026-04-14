@@ -1,0 +1,98 @@
+I want to connect the LMS course selection and assignment system directly with the content inside Cyber Knowledge Hub.
+
+Right now, the LMS "Select a course" dropdown is empty, and I want it to be populated by the appropriate content from Cyber Knowledge Hub.
+
+IMPORTANT:
+- Do NOT create a disconnected LMS catalog separate from Cyber Knowledge Hub
+- The Cyber Knowledge Hub should remain the main content source
+- Some content items in Cyber Knowledge Hub should be able to function as LMS courses
+
+Please implement the following:
+
+1) Connect LMS to Cyber Knowledge Hub
+
+- Courses shown in:
+  LMS → Assignments → "Select a course"
+  must come from Cyber Knowledge Hub content
+
+- Specifically, only Hub content marked as LMS-enabled should appear there
+
+---
+
+2) Add LMS Controls to Hub Content
+
+For content items inside Cyber Knowledge Hub, add admin controls such as:
+
+- Enable as LMS Course (yes/no)
+- Completion mode:
+  - Video Only
+  - Video + Quiz
+- Quiz enabled (yes/no)
+- Certificate enabled (yes/no)
+- Assignable (yes/no)
+- Passing score (default 75 if blank)
+
+Only content marked appropriately should appear in LMS assignment/course lists.
+
+---
+
+3) Test Course for Verification
+
+Create one test course and make sure it is fully connected end-to-end.
+
+Example test content:
+
+Title:
+Cybersecurity Fundamentals – Test Course
+
+Description:
+A simple training course for validating the LMS workflow.
+
+Include:
+- video content
+- quiz questions
+- passing score
+- certificate enabled
+- assignable = yes
+- visible in Cyber Knowledge Hub
+- visible in LMS → Courses
+- visible in LMS → Assignments dropdown
+
+---
+
+4) End-to-End Behavior
+
+The test course must:
+
+- appear in Cyber Knowledge Hub
+- be classified as LMS-enabled
+- appear in LMS course list
+- appear in LMS assignment dropdown
+- support assignment by email
+- support completion flow
+- support certificate generation
+
+---
+
+5) Do NOT duplicate content unnecessarily
+
+- Do NOT maintain one version in Hub and another separate version in LMS if avoidable
+- Use Cyber Knowledge Hub as the main source of truth
+- LMS should extend selected Hub content with tracking, quiz, certificate, and assignment logic
+
+---
+
+6) Verification
+
+Please confirm clearly:
+
+- whether LMS courses are currently separate from Hub content
+- whether the dropdown is empty because no Hub content is LMS-enabled
+- what exact changes were made to connect them
+- and where in admin I can enable a Hub item to become an LMS course
+
+---
+
+FINAL GOAL:
+
+I want Cyber Knowledge Hub to remain the main content repository, while selected items inside it can be elevated into LMS courses with quiz, certificate, and assignment capabilities.

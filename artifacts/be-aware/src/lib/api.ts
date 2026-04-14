@@ -43,6 +43,15 @@ export interface HubContent {
   sortOrder: number;
   readTime: string;
   duration: string;
+  // LMS elevation fields
+  lmsEnabled: boolean;
+  lmsVideoUrl: string;
+  lmsCompletionMode: string;
+  lmsQuizEnabled: boolean;
+  lmsCertEnabled: boolean;
+  lmsAssignable: boolean;
+  lmsPassingScore: number;
+  lmsMaxAttempts: number;
   createdAt: string;
   updatedAt: string;
 }

@@ -25,6 +25,16 @@ export const hubContentTable = pgTable("hub_content", {
   sortOrder: integer("sort_order").notNull().default(0),
   readTime: text("read_time").notNull().default(""),
   duration: text("duration").notNull().default(""),
+  // ── LMS elevation fields ────────────────────────────────────────────────────
+  lmsEnabled:        boolean("lms_enabled").notNull().default(false),
+  lmsVideoUrl:       text("lms_video_url").notNull().default(""),
+  lmsCompletionMode: text("lms_completion_mode").notNull().default("video_quiz"),
+  lmsQuizEnabled:    boolean("lms_quiz_enabled").notNull().default(true),
+  lmsCertEnabled:    boolean("lms_cert_enabled").notNull().default(true),
+  lmsAssignable:     boolean("lms_assignable").notNull().default(true),
+  lmsPassingScore:   integer("lms_passing_score").notNull().default(75),
+  lmsMaxAttempts:    integer("lms_max_attempts").notNull().default(3),
+  // ───────────────────────────────────────────────────────────────────────────
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

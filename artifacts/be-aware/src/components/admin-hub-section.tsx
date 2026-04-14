@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Plus, Pencil, Trash2, X, Eye, EyeOff, Video,
   FileText, BookOpen, Link2, Star, StarOff, ChevronUp, ChevronDown,
-  Search, Film, Layers, Filter,
+  Search, Film, Layers, Filter, Award,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -58,6 +58,9 @@ function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
     bodyEn: "", bodyAr: "", category: "awareness",
     tags: [], tagsAr: [], audience: "general", framework: "", language: "both",
     isFeatured: false, isPublished: true, sortOrder: 0, readTime: "", duration: "",
+    lmsEnabled: false, lmsVideoUrl: "", lmsCompletionMode: "video_quiz",
+    lmsQuizEnabled: true, lmsCertEnabled: true, lmsAssignable: true,
+    lmsPassingScore: 75, lmsMaxAttempts: 3,
   };
 }
 
@@ -391,10 +394,14 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
       </div>
 
       {/* Stats bar */}
-      <div className="flex gap-4 text-sm text-muted-foreground">
+      <div className="flex gap-4 text-sm text-muted-foreground flex-wrap">
         <span><strong>{items.length}</strong> {isAr ? "إجمالي" : "total"}</span>
         <span><strong>{items.filter(i => i.isPublished).length}</strong> {isAr ? "منشور" : "published"}</span>
         <span><strong>{items.filter(i => i.isFeatured).length}</strong> {isAr ? "مميز" : "featured"}</span>
+        <span className="flex items-center gap-1">
+          <Award className="w-3.5 h-3.5 text-amber-500" />
+          <strong>{items.filter(i => i.lmsEnabled).length}</strong> {isAr ? "دورة LMS" : "LMS"}
+        </span>
         <span><strong>{filtered.length}</strong> {isAr ? "نتيجة" : "shown"}</span>
       </div>
 
@@ -512,6 +519,91 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                   </div>
                 )}
 
+                {/* ── LMS Settings Panel ──────────────────────────────────────────────── */}
+                <div className="pt-2 border-t border-border">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
+                      <Award className="w-3.5 h-3.5 text-amber-600" />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground">{isAr ? "إعدادات نظام التعلم (LMS)" : "LMS Settings"}</span>
+                    <label className="ms-auto flex items-center gap-2 cursor-pointer select-none">
+                      <span className="text-xs text-muted-foreground">{isAr ? "تفعيل كدورة LMS" : "Enable as LMS Course"}</span>
+                      <button
+                        type="button"
+                        onClick={() => setForm(f => ({ ...f, lmsEnabled: !f.lmsEnabled }))}
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${form.lmsEnabled ? "bg-amber-500" : "bg-slate-200"}`}
+                      >
+                        <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${form.lmsEnabled ? "translate-x-4.5" : "translate-x-0.5"}`} />
+                      </button>
+                    </label>
+                  </div>
+
+                  {form.lmsEnabled && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/50 rounded-xl p-4 border border-amber-100">
+                      <div className="md:col-span-2">
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "رابط فيديو LMS (YouTube ID أو URL)" : "LMS Video URL (YouTube ID or URL)"}</label>
+                        <Input
+                          value={form.lmsVideoUrl}
+                          onChange={e => setForm(f => ({ ...f, lmsVideoUrl: e.target.value }))}
+                          placeholder="e.g. dQw4w9WgXcQ or https://..."
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "نمط الإتمام" : "Completion Mode"}</label>
+                        <select
+                          value={form.lmsCompletionMode}
+                          onChange={e => setForm(f => ({ ...f, lmsCompletionMode: e.target.value }))}
+                          className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                        >
+                          <option value="video_only">{isAr ? "فيديو فقط" : "Video Only"}</option>
+                          <option value="video_quiz">{isAr ? "فيديو + اختبار" : "Video + Quiz"}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "درجة النجاح (%)" : "Passing Score (%)"}</label>
+                        <Input
+                          type="number"
+                          min={1} max={100}
+                          value={form.lmsPassingScore}
+                          onChange={e => setForm(f => ({ ...f, lmsPassingScore: Number(e.target.value) }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الحد الأقصى للمحاولات" : "Max Quiz Attempts"}</label>
+                        <Input
+                          type="number"
+                          min={1} max={10}
+                          value={form.lmsMaxAttempts}
+                          onChange={e => setForm(f => ({ ...f, lmsMaxAttempts: Number(e.target.value) }))}
+                        />
+                      </div>
+                      <div className="flex flex-wrap gap-4 md:col-span-2">
+                        {[
+                          { key: "lmsQuizEnabled" as const,  label: isAr ? "اختبار مفعّل"    : "Quiz Enabled" },
+                          { key: "lmsCertEnabled" as const,  label: isAr ? "شهادة مفعّلة"   : "Certificate Enabled" },
+                          { key: "lmsAssignable" as const,   label: isAr ? "قابل للتعيين"   : "Assignable" },
+                        ].map(({ key, label }) => (
+                          <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={form[key] as boolean}
+                              onChange={e => setForm(f => ({ ...f, [key]: e.target.checked }))}
+                              className="w-4 h-4 accent-amber-500"
+                            />
+                            <span>{label}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <p className="md:col-span-2 text-xs text-amber-700 bg-amber-100 rounded-lg px-3 py-2">
+                        {isAr
+                          ? "عند الحفظ، سيظهر هذا المحتوى تلقائياً في قائمة دورات LMS وفي قائمة التعيين."
+                          : "On save, this content will automatically appear in the LMS course list and the assignment dropdown."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                {/* ─────────────────────────────────────────────────────────────────── */}
+
                 <div className="flex gap-3 pt-2">
                   <Button onClick={handleSubmit} disabled={createMut.isPending || updateMut.isPending}>
                     {editing ? (isAr ? "حفظ التغييرات" : "Save Changes") : (isAr ? "إنشاء المحتوى" : "Create Content")}
@@ -554,6 +646,7 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                         <span className="font-semibold text-sm">{item.titleEn || item.titleAr}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${meta.bg} ${meta.color}`}>{meta.label}</span>
                         {item.isFeatured && <span className="bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><Star className="w-3 h-3" />{isAr ? "مميز" : "Featured"}</span>}
+                        {item.lmsEnabled && <span className="bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><Award className="w-3 h-3" />{isAr ? "دورة LMS" : "LMS Course"}</span>}
                         <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${item.isPublished ? "bg-green-50 text-green-700 border-green-200" : "bg-muted text-muted-foreground border-muted-foreground/30"}`}>
                           {item.isPublished ? (isAr ? "منشور" : "Published") : (isAr ? "مخفي" : "Hidden")}
                         </span>
