@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { RoadmapTrack } from "@/lib/api";
+import { STATIC_TRACKS } from "@/lib/roadmap-fallback";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
@@ -764,8 +765,9 @@ export default function RoadmapPage() {
   const [, setLocation] = useLocation();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
-  const coreTracks = tracksData.filter(t => t.sectionKey === "core").sort((a, b) => a.sortOrder - b.sortOrder);
-  const complementaryTracks = tracksData.filter(t => t.sectionKey === "complementary").sort((a, b) => a.sortOrder - b.sortOrder);
+  const tracks = tracksData.length > 0 ? tracksData : (!tracksLoading ? STATIC_TRACKS : []);
+  const coreTracks = tracks.filter(t => t.sectionKey === "core").sort((a, b) => a.sortOrder - b.sortOrder);
+  const complementaryTracks = tracks.filter(t => t.sectionKey === "complementary").sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <Layout>
@@ -941,7 +943,9 @@ export default function RoadmapPage() {
 
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
               className="grid md:grid-cols-3 gap-6">
-              {complementaryTracks.map(t => <ComplementaryTrackCard key={t.id} track={t} isAr={isAr} />)}
+              {tracksLoading
+                ? [0, 1, 2].map(i => <div key={i} className="h-64 rounded-3xl bg-slate-100 animate-pulse" />)
+                : complementaryTracks.map(t => <ComplementaryTrackCard key={t.id} track={t} isAr={isAr} />)}
             </motion.div>
           </div>
         </section>

@@ -217,11 +217,8 @@ let seeded = false;
 
 async function ensureSeeded() {
   if (seeded) return;
-  const existing = await db.select({ id: roadmapTracks.id }).from(roadmapTracks).limit(1);
-  if (existing.length === 0) {
-    for (const t of DEFAULT_TRACKS) {
-      await db.insert(roadmapTracks).values(t as any).onConflictDoNothing();
-    }
+  for (const t of DEFAULT_TRACKS) {
+    await db.insert(roadmapTracks).values(t as any).onConflictDoNothing();
   }
   seeded = true;
 }
