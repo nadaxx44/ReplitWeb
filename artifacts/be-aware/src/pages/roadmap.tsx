@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { RoadmapTrack } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
@@ -75,6 +78,9 @@ const CERT_LINKS: Record<string, string> = {
   "CCISO": "https://www.eccouncil.org/train-certify/cciso/",
   "SABSA SCF/SCP/SCM": "https://sabsa.org/sabsa-qualification-levels/",
   "GSE": "https://www.giac.org/certifications/security-expert-gse/",
+  "GICSP": "https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/",
+  "GRID": "https://www.giac.org/certifications/response-industrial-defense-grid/",
+  "IEC 62443 Cybersecurity Expert": "https://www.isa.org/training-and-certification/isa-certification/isa99-iec-62443",
 };
 
 /* ── ROLE TOOLTIPS ─────────────────────────────────────────────────────────── */
@@ -310,6 +316,146 @@ function SmartText({ text }: { text: string }) {
     pos = best.idx + best.name.length;
   }
   return <>{parts}</>;
+}
+
+/* ── DYNAMIC ROADMAP HELPERS ───────────────────────────────────────────────── */
+const ICON_MAP: Record<string, React.ElementType> = {
+  Shield, Bug, BarChart3, Crosshair, Cloud, Code2, Globe, Cpu,
+  Network, Database, ShieldAlert, Zap, Target, Lock, Terminal,
+};
+
+function translateLevel(level: string): string {
+  const map: Record<string, string> = {
+    "Beginner": "مبتدئ",
+    "Intermediate": "متوسط",
+    "Advanced": "متقدم",
+    "Beginner / Transition": "مبتدئ / انتقالي",
+    "Beginner / Intermediate": "مبتدئ / متوسط",
+    "Certifications": "الشهادات",
+    "Suggested Paths": "المسارات",
+  };
+  return map[level] ?? level;
+}
+
+function PurpleTeamExtra({ isAr }: { isAr: boolean }) {
+  return (
+    <div className="mt-5 pt-5 border-t border-white/60">
+      <div className="grid md:grid-cols-2 gap-6">
+        <div>
+          <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
+            {isAr ? "حلقة التحقق الأمني المستمر" : "Continuous Security Validation Loop"}
+          </h5>
+          <ol className="space-y-1.5">
+            {(isAr
+              ? ["الفريق الأحمر ينفّذ محاكاة الهجوم", "الفريق الأزرق يراقب ويكتشف في الوقت الفعلي", "رصد ثغرات الاكتشاف والاستجابة", "تحسين قواعد الكشف في SIEM / EDR", "إعادة اختبار نفس السيناريو", "قياس مستوى التحسين"]
+              : ["Red Team executes attack simulation", "Blue Team monitors and detects in real-time", "Identify detection and response gaps", "Improve SIEM / EDR detection rules", "Re-test the same scenario", "Measure improvement"]
+            ).map((step, i) => (
+              <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                <span className="w-4 h-4 rounded-full bg-purple-100 border border-purple-200 text-purple-700 text-[9px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
+            {isAr ? "القدرات الأساسية" : "Core Capabilities"}
+          </h5>
+          <ul className="space-y-1.5">
+            {(isAr
+              ? ["هندسة الاكتشاف", "محاكاة الخصم والتحقق منها", "تمكين صيد التهديدات", "تحسين الضوابط الأمنية", "الاختبار الأمني المستمر"]
+              : ["Detection Engineering", "Adversary Simulation & Validation", "Threat Hunting Enablement", "Security Control Optimization", "Continuous Security Testing"]
+            ).map((cap, i) => (
+              <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                <CheckCircle className="w-3 h-3 text-purple-500 shrink-0" />
+                {cap}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="mt-4 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-800">
+        <span className="font-bold">{isAr ? "المبدأ الأساسي: " : "Key Insight: "}</span>
+        {isAr
+          ? "يبلغ الأمن أعلى مستوياته حين تعمل محاكاة الهجوم (الفريق الأحمر) والتحقق الدفاعي (الفريق الأزرق) معاً في إطار تعاون مستمر."
+          : "Security is strongest when attack simulation (Red Team) and defense validation (Blue Team) operate together through continuous collaboration."}
+      </div>
+    </div>
+  );
+}
+
+function ComplementaryTrackCard({ track, isAr }: { track: RoadmapTrack; isAr: boolean }) {
+  const Icon = ICON_MAP[track.iconName] ?? Shield;
+  const iconColorBig = track.colorClass.replace("-700", "-600").replace("-800", "-700");
+  const iconColorSmall = track.colorClass.replace("-700", "-500").replace("-800", "-600");
+  const platforms = (track.tools ?? []) as string[];
+  const topics = ((isAr ? track.learnAr : track.learnEn) ?? []) as string[];
+  const allCerts = ((track.certs ?? []) as { level: string; items: string[] }[]).flatMap(c => c.items);
+  const projects = ((isAr ? track.projectsAr : track.projectsEn) ?? []) as string[];
+  return (
+    <motion.div variants={fadeUp}>
+      <Card className={`border ${track.borderClass} ${track.bgClass} hover:shadow-lg transition-all duration-300 h-full`}>
+        <CardContent className="p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className={`w-11 h-11 rounded-2xl bg-white border ${track.borderClass} flex items-center justify-center shadow-sm`}>
+              <Icon className={`w-5 h-5 ${iconColorBig}`} />
+            </div>
+            <h3 className={`font-bold ${track.colorClass} font-display`}>{isAr ? track.labelAr : track.labelEn}</h3>
+          </div>
+          <div className="space-y-3">
+            {platforms.length > 0 && (
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المنصات" : "Platforms"}</p>
+                <div className="flex gap-1.5 flex-wrap">
+                  {platforms.map((p, i) => (
+                    <span key={i} className={`text-xs px-2 py-0.5 rounded-full bg-white border ${track.borderClass} ${track.colorClass} font-medium`}>{p}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {topics.length > 0 && (
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                  {isAr ? "المواضيع" : (platforms.length > 0 ? "Topics" : "Focus Areas")}
+                </p>
+                <ul className="space-y-1">
+                  {topics.map((t, i) => (
+                    <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <CheckCircle className={`w-3 h-3 ${iconColorSmall} shrink-0`} />{t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {allCerts.length > 0 && (
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "الشهادات" : "Certifications"}</p>
+                <ul className="space-y-0.5">
+                  {allCerts.map((c, i) => (
+                    <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <Award className={`w-3 h-3 ${iconColorSmall} shrink-0`} /><CertLink name={c} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {projects.length > 0 && (
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
+                <ul className="space-y-1">
+                  {projects.map((proj, i) => (
+                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
+                      <FlaskConical className={`w-3 h-3 ${iconColorSmall} shrink-0 mt-0.5`} /><SmartText text={proj} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
 }
 
 function CertLink({ name }: { name: string }) {
@@ -610,9 +756,16 @@ function JourneyStep({ step, title, description }: { step: number; title: string
 
 /* ── PAGE ──────────────────────────────────────────────────────────────────── */
 export default function RoadmapPage() {
+  const { data: tracksData = [], isLoading: tracksLoading } = useQuery<RoadmapTrack[]>({
+    queryKey: ["roadmap-tracks"],
+    queryFn: () => api.getRoadmapTracks(),
+    staleTime: 60_000,
+  });
   const [, setLocation] = useLocation();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
+  const coreTracks = tracksData.filter(t => t.sectionKey === "core").sort((a, b) => a.sortOrder - b.sortOrder);
+  const complementaryTracks = tracksData.filter(t => t.sectionKey === "complementary").sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <Layout>
@@ -744,159 +897,33 @@ export default function RoadmapPage() {
             </motion.div>
 
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="space-y-8">
-              <TrackCard
-                track={isAr ? "الفريق الأزرق (Blue Team)" : "Blue Team"}
-                color="text-blue-700" bg="bg-blue-50/60" border="border-blue-200" icon={Shield}
-                description={isAr
-                  ? "يركز على حماية الأنظمة، مراقبة الأحداث، اكتشاف التهديدات، والاستجابة للحوادث. أحد أفضل نقاط الدخول للمبتدئين لأنه يجمع بين الفهم العملي وعمليات الأمن اليومية."
-                  : "Focuses on protecting systems, monitoring events, detecting threats, and responding to incidents. One of the best entry points for beginners because it combines practical understanding with daily security operations."}
-                learn={isAr
-                  ? ["مركز عمليات الأمن (SOC) — مراقبة التنبيهات ومعالجة الحوادث الأمنية", "تحليل السجلات — قراءة وتفسير سجلات الأنظمة والشبكات", "اكتشاف التهديدات — رصد الأنماط الخبيثة والسلوك الشاذ", "الاستجابة للحوادث — الاحتواء والاستئصال والاسترداد", "إدارة الثغرات — تحديد الأولويات ومعالجة ثغرات الأنظمة", "فرز التنبيهات — تصنيف التنبيهات وترتيبها حسب الخطورة", "هندسة الاكتشاف — بناء قواعد SIEM وحالات استخدام الكشف"]
-                  : ["SOC Operations — monitor alerts and handle security incidents", "Log Analysis — parse and interpret system and network logs", "Threat Detection — identify malicious patterns and anomalies", "Incident Response — contain, eradicate, and recover from incidents", "Vulnerability Management — identify and remediate system weaknesses", "Alert Triage — filter and prioritize security alerts by severity", "Detection Engineering — build SIEM rules and detection use cases"]}
-                tools={["Splunk", "QRadar", "EDR / XDR", "Wireshark", "IDS / IPS", "Firewall", "Threat Intel Portals"]}
-                certs={[
-                  { level: isAr ? "مبتدئ" : "Beginner", items: ["ISC2 CC", "CompTIA Security+"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["CompTIA CySA+", "GSEC", "SSCP", "CND", "PCNSA", "NSE 4/5/6"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["GCIH", "GCIA", "GCFA", "GREM", "ECIH", "CHFI", "PCNSE", "CRT (CREST)", "CCT (CREST)", "Specialized SIEM / DFIR / Threat Hunting"] },
-                ]}
-                roles={isAr
-                  ? ["محلل SOC", "محلل أمني", "مستجيب للحوادث", "صائد التهديدات", "محلل DFIR"]
-                  : ["SOC Analyst", "Security Analyst", "Incident Responder", "Threat Hunter", "DFIR Analyst"]}
-                projects={isAr
-                  ? ["تحليل سجلات من حادثة محاكاة باستخدام Splunk أو SIEM", "إكمال مسار محلل SOC على TryHackMe", "بناء مختبر منزلي: Windows + Linux + Sysmon + Wazuh", "إنشاء قواعد كشف SIEM وتقليل التنبيهات الخاطئة", "كتابة تقرير حادثة متكامل مع الجدول الزمني والتوصيات", "إجراء مراجعة ثغرات وإعداد خطة المعالجة"]
-                  : ["Analyze logs from a simulated incident using Splunk or a SIEM", "Complete the TryHackMe SOC Analyst learning path", "Build a home lab with Windows + Linux + Sysmon + Wazuh", "Create SIEM detection rules and reduce false positives", "Write a full incident report with timeline and recommendations", "Perform a vulnerability review and write a remediation plan"]}
-              />
-
-              <TrackCard
-                track={isAr ? "الفريق الأحمر (Red Team)" : "Red Team"}
-                color="text-red-700" bg="bg-red-50/60" border="border-red-200" icon={Bug}
-                description={isAr
-                  ? "يركز على محاكاة المهاجمين وتحديد الثغرات قبل استغلالها. مناسب لمن يستمتعون بالتحدي والإبداع والتحليل العميق للأنظمة."
-                  : "Focuses on simulating attackers and identifying vulnerabilities before they are exploited. Suitable for people who enjoy challenge, creativity, and deep system analysis."}
-                learn={isAr
-                  ? ["اختبار الاختراق — تقييمات أمنية منهجية للأنظمة والشبكات", "أمن تطبيقات الويب — اختبار التطبيقات وفق منهجية OWASP", "تقنيات الاستغلال — اكتشاف الثغرات واستغلالها بطريقة أخلاقية", "تصعيد الصلاحيات — الانتقال من صلاحيات محدودة إلى إدارية", "هجمات Active Directory — استغلال الإعدادات الخاطئة وعلاقات الثقة", "الهندسة الاجتماعية — محاكاة هجمات التصيد والاستهداف البشري", "Red Teaming — تنفيذ تمارين محاكاة خصم متكاملة", "كتابة التقارير — توثيق النتائج للجمهور التقني والإداري"]
-                  : ["Penetration Testing — structured security assessments of systems and networks", "Web Application Security — test apps using the OWASP methodology", "Exploitation Techniques — identify and exploit vulnerabilities ethically", "Privilege Escalation — move from limited to administrative access", "Active Directory Attacks — exploit AD misconfigurations and trust relationships", "Social Engineering — simulate phishing and human-based attack scenarios", "Red Teaming — execute full adversary simulation exercises", "Report Writing — document findings clearly for technical and executive audiences"]}
-                tools={["Kali Linux", "Burp Suite", "Metasploit", "Nmap", "OWASP ZAP", "BloodHound", "Hashcat"]}
-                certs={[
-                  { level: isAr ? "مبتدئ" : "Beginner", items: ["eJPT", "PenTest+"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["PNPT", "GPEN", "GWAPT", "CEH", "CPENT", "CPSA (CREST)", "CRT (CREST)"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["OSCP", "OSWE", "OSEP", "OSED", "OSCE3", "GPXN", "OSCE or equivalent advanced certifications"] },
-                ]}
-                roles={isAr
-                  ? ["مختبر اختراق", "هاكر أخلاقي", "مشغل Red Team", "مقيّم ثغرات", "متخصص محاكاة الخصم"]
-                  : ["Penetration Tester", "Ethical Hacker", "Red Team Operator", "Vulnerability Assessor", "Adversary Simulation Specialist"]}
-                projects={isAr
-                  ? ["إكمال مسار اختبار الاختراق المبتدئ على TryHackMe", "حل 10 آلات على Hack The Box وتوثيق منهجيتك", "اختبار تطبيق ويب ضد OWASP Top 10 باستخدام DVWA", "كتابة تقرير اختراق احترافي مع ملخص تنفيذي", "بناء مختبر Active Directory والتدرب على تقنيات الهجوم", "المشاركة في مسابقة CTF على picoCTF أو منصة مماثلة"]
-                  : ["Complete the TryHackMe Jr. Penetration Tester learning path", "Solve 10 Hack The Box machines and document your methodology", "Test a web application against OWASP Top 10 on DVWA", "Write a professional pentest report with executive summary", "Build an Active Directory lab and practice attack techniques", "Participate in a CTF competition on picoCTF or similar platform"]}
-                note={isAr
-                  ? "شهادة CEH قد تكون مطلوبة من قِبل HR أو الامتثال في بعض الجهات، لكنها ليست الأقوى من الناحية العملية مقارنةً بمسارات مثل eJPT أو OSCP."
-                  : "CEH may help when required by HR or compliance, but it is not always the strongest option in practical depth compared to paths like eJPT or OSCP."}
-              />
-
-              <TrackCard
-                track={isAr ? "الحوكمة والمخاطر والامتثال (GRC)" : "GRC — Governance, Risk & Compliance"}
-                color="text-indigo-700" bg="bg-indigo-50/60" border="border-indigo-200" icon={BarChart3}
-                description={isAr
-                  ? "يمثل الجانب الإداري والتنظيمي للأمن السيبراني. يركز على المخاطر والسياسات والامتثال والحوكمة والتدقيق. بالغ الأهمية في المملكة العربية السعودية نظراً للتركيز التنظيمي القوي."
-                  : "Represents the governance and management side of cybersecurity. Focuses on risk, policies, compliance, governance, and audit. Especially important in Saudi Arabia due to strong regulatory focus."}
-                learn={isAr
-                  ? ["حوكمة الأمن السيبراني — تحديد الاتجاه والمسؤوليات والسياسات الأمنية", "تقييم المخاطر — تحديد مخاطر أمن المعلومات وتحليلها وترتيب أولوياتها", "تطوير السياسات — صياغة سياسات وإجراءات أمنية واضحة وقابلة للتطبيق", "إدارة الامتثال — ربط الضوابط بمتطلبات NCA وSAMA وISO", "التدقيق واختبار الضوابط — تقييم تطبيق الضوابط وفاعليتها", "تقييم النضج — قياس الوضع الأمني مقارنةً بالأطر المعتمدة", "ربط الضوابط — محاذاة معايير متعددة للقضاء على الثغرات والتداخل"]
-                  : ["Cybersecurity Governance — establish direction, accountability, and security policies", "Risk Assessment — identify, analyze, and prioritize information security risks", "Policy Development — write enforceable security policies and procedures", "Compliance Management — map controls to NCA, SAMA, and ISO requirements", "Audit & Control Testing — assess whether controls are implemented and effective", "Maturity Assessment — benchmark security posture against recognized frameworks", "Control Mapping — align multiple standards to eliminate gaps and overlaps"]}
-                tools={["Excel / Risk Register", "GRC Platforms", "Power BI", "Policy Libraries", "Audit Working Papers", "Compliance Dashboards"]}
-                certs={[
-                  { level: isAr ? "مبتدئ / انتقالي" : "Beginner / Transition", items: ["ISO 27001 Foundation"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["CISA", "CGRC", "AAIA", "ISO 27001 Lead Implementer", "ISO 27001 Lead Auditor"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["CISM", "CRISC", "CGEIT", "CISSP", "ISSAP", "ISSEP", "ISSMP", "CCISO", "SABSA SCF/SCP/SCM"] },
-                ]}
-                roles={isAr
-                  ? ["محلل GRC", "مسؤول الامتثال", "مدقق أمن المعلومات", "متخصص مخاطر سيبرانية", "مدير أمن المعلومات"]
-                  : ["GRC Analyst", "Compliance Officer", "Information Security Auditor", "Cyber Risk Specialist", "Information Security Manager"]}
-                projects={isAr
-                  ? ["بناء سجل مخاطر في Excel مع أعمدة الاحتمالية والأثر والمعالجة", "إجراء تقييم فجوات مقابل ضوابط ISO 27001 أو NCA ECC", "كتابة سياسة أمن معلومات شاملة لمنظمة افتراضية", "بناء مصفوفة امتثال تربط ISO 27001 وNCA وSAMA", "ربط ضوابط ISO وNCA ECC وSAMA CSF لتحديد الثغرات", "إعداد ملخص مخاطر أمني للقيادة العليا"]
-                  : ["Build a Risk Register in Excel with likelihood, impact, and treatment columns", "Conduct a Gap Assessment against ISO 27001 or NCA ECC controls", "Write a complete Information Security Policy for a fictional organization", "Build a Compliance Matrix mapping ISO 27001, NCA, and SAMA controls", "Map ISO 27001, NCA ECC, and SAMA CSF controls to identify shared gaps", "Prepare a board-level security risk summary presentation"]}
-              />
-
-              {/* ── Purple Team ── */}
-              <TrackCard
-                track={isAr ? "الفريق البنفسجي (Purple Team)" : "Purple Team"}
-                color="text-purple-700" bg="bg-purple-50/60" border="border-purple-200" icon={Crosshair}
-                description={isAr
-                  ? "Purple Team ليس فريقاً مستقلاً، بل هو نموذج تشغيلي يدمج قدرات الفريق الأحمر (الهجومي) والفريق الأزرق (الدفاعي) في حلقة تغذية راجعة مستمرة. يركز على التحقق من فاعلية الضوابط الأمنية، وتحسين قدرات الاكتشاف والاستجابة، وقياس مدى صمود الدفاعات عبر دورة حياة الهجوم الكاملة."
-                  : "Purple Team is not a standalone team, but an operational model that integrates Red Team (offensive) and Blue Team (defensive) capabilities into a continuous feedback loop. It focuses on validating security controls, improving detection and response capabilities, and measuring the effectiveness of cybersecurity defenses across the full attack lifecycle."}
-                learn={isAr
-                  ? [
-                      "تيسير التعاون الفوري بين الفريقين الأحمر والأزرق خلال محاكاة الهجوم",
-                      "رصد ثغرات الاكتشاف عبر Cyber Kill Chain وفق إطار MITRE ATT&CK",
-                      "تحويل تقنيات الهجوم (TTPs) إلى قواعد كشف قابلة للتنفيذ في SIEM وEDR",
-                      "التحقق المستمر من الضوابط الأمنية وتحسينها عبر اختبارات دورية",
-                      "دعم عمليات صيد التهديدات باستخدام سيناريوهات مبنية على سلوك المهاجمين",
-                      "قياس فاعلية الأمن بمؤشرات أداء: MTTD وMTTR ونسبة تغطية الاكتشاف",
-                    ]
-                  : [
-                      "Facilitate real-time collaboration between Red Team and Blue Team during attack simulations",
-                      "Identify detection gaps across the Cyber Kill Chain (MITRE ATT&CK aligned)",
-                      "Translate attack techniques (TTPs) into actionable detection rules (SIEM / EDR)",
-                      "Continuously validate and improve security controls through iterative testing",
-                      "Support threat hunting activities using adversary-informed scenarios",
-                      "Measure security effectiveness using KPIs: MTTD, MTTR, and detection coverage",
-                    ]}
-                tools={["Microsoft Sentinel", "Splunk", "CrowdStrike", "Defender for Endpoint", "Atomic Red Team", "MITRE ATT&CK"]}
-                certs={[
-                  { level: isAr ? "مبتدئ" : "Beginner", items: ["ISC2 CC", "CompTIA Security+"] },
-                  { level: isAr ? "متوسط" : "Intermediate", items: ["CompTIA CySA+", "GSEC", "GPEN"] },
-                  { level: isAr ? "متقدم" : "Advanced", items: ["GCIH", "OSCP", "GCIA", "Specialized SIEM / DFIR / Threat Hunting"] },
-                ]}
-                roles={isAr
-                  ? ["محلل أمن سيبراني", "صائد التهديدات", "متخصص عمليات أمنية", "مهندس الاكتشاف", "مختبر اختراق (Purple-aligned)", "مهندس أمن سيبراني", "معماري أمن", "متخصص مخاطر سيبرانية"]
-                  : ["Cybersecurity Analyst", "Threat Hunter", "Security Operations Specialist", "Detection Engineer", "Penetration Tester (Purple-aligned)", "Cybersecurity Engineer", "Security Architect", "Cybersecurity Risk Specialist"]}
-                projects={isAr
-                  ? ["تنفيذ محاكاة هجوم باستخدام Atomic Red Team وقياس نسبة اكتشافها بالـ SIEM", "تعديل قواعد كشف Splunk استناداً إلى نتائج تمرين Red Team", "بناء لوحة تغطية اكتشاف مرتبطة بتكتيكات MITRE ATT&CK", "توثيق تمرين Purple Team متكامل مع التوصيات المشتركة"]
-                  : ["Run an Atomic Red Team simulation and measure SIEM detection coverage", "Tune Splunk detection rules based on Red Team exercise findings", "Build a detection coverage dashboard mapped to MITRE ATT&CK tactics", "Document a full Purple Team exercise with joint Red/Blue recommendations"]}
-                extra={
-                  <div className="mt-5 pt-5 border-t border-white/60">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div>
-                        <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
-                          {isAr ? "حلقة التحقق الأمني المستمر" : "Continuous Security Validation Loop"}
-                        </h5>
-                        <ol className="space-y-1.5">
-                          {(isAr
-                            ? ["الفريق الأحمر ينفّذ محاكاة الهجوم", "الفريق الأزرق يراقب ويكتشف في الوقت الفعلي", "رصد ثغرات الاكتشاف والاستجابة", "تحسين قواعد الكشف في SIEM / EDR", "إعادة اختبار نفس السيناريو", "قياس مستوى التحسين"]
-                            : ["Red Team executes attack simulation", "Blue Team monitors and detects in real-time", "Identify detection and response gaps", "Improve SIEM / EDR detection rules", "Re-test the same scenario", "Measure improvement"]
-                          ).map((step, i) => (
-                            <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                              <span className="w-4 h-4 rounded-full bg-purple-100 border border-purple-200 text-purple-700 text-[9px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
-                              {step}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                      <div>
-                        <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
-                          {isAr ? "القدرات الأساسية" : "Core Capabilities"}
-                        </h5>
-                        <ul className="space-y-1.5">
-                          {(isAr
-                            ? ["هندسة الاكتشاف", "محاكاة الخصم والتحقق منها", "تمكين صيد التهديدات", "تحسين الضوابط الأمنية", "الاختبار الأمني المستمر"]
-                            : ["Detection Engineering", "Adversary Simulation & Validation", "Threat Hunting Enablement", "Security Control Optimization", "Continuous Security Testing"]
-                          ).map((cap, i) => (
-                            <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <CheckCircle className="w-3 h-3 text-purple-500 shrink-0" />
-                              {cap}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                    <div className="mt-4 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-800">
-                      <span className="font-bold">{isAr ? "المبدأ الأساسي: " : "Key Insight: "}</span>
-                      {isAr
-                        ? "يبلغ الأمن أعلى مستوياته حين تعمل محاكاة الهجوم (الفريق الأحمر) والتحقق الدفاعي (الفريق الأزرق) معاً في إطار تعاون مستمر."
-                        : "Security is strongest when attack simulation (Red Team) and defense validation (Blue Team) operate together through continuous collaboration."}
-                    </div>
-                  </div>
-                }
-              />
+              {tracksLoading ? (
+                [0, 1, 2, 3].map(i => <div key={i} className="h-48 rounded-3xl bg-slate-100 animate-pulse" />)
+              ) : coreTracks.map(t => {
+                const Icon = ICON_MAP[t.iconName] ?? Shield;
+                const mappedCerts = ((t.certs ?? []) as { level: string; items: string[] }[]).map(c => ({
+                  level: isAr ? translateLevel(c.level) : c.level,
+                  items: c.items,
+                }));
+                return (
+                  <TrackCard
+                    key={t.id}
+                    track={isAr ? t.labelAr : t.labelEn}
+                    color={t.colorClass}
+                    bg={t.bgClass}
+                    border={t.borderClass}
+                    icon={Icon}
+                    description={isAr ? t.descriptionAr : t.descriptionEn}
+                    learn={(isAr ? t.learnAr : t.learnEn) as string[]}
+                    tools={(t.tools ?? []) as string[]}
+                    certs={mappedCerts}
+                    roles={(isAr ? t.rolesAr : t.rolesEn) as string[]}
+                    projects={(isAr ? t.projectsAr : t.projectsEn) as string[]}
+                    note={isAr ? (t.noteAr ?? undefined) : (t.noteEn ?? undefined)}
+                    extra={t.slug === "purple-team" ? <PurpleTeamExtra isAr={isAr} /> : undefined}
+                  />
+                );
+              })}
             </motion.div>
           </div>
         </section>
@@ -914,157 +941,7 @@ export default function RoadmapPage() {
 
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
               className="grid md:grid-cols-3 gap-6">
-              <motion.div variants={fadeUp}>
-                <Card className="border border-cyan-200 bg-cyan-50/40 hover:shadow-lg transition-all duration-300 h-full">
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-11 h-11 rounded-2xl bg-white border border-cyan-200 flex items-center justify-center shadow-sm">
-                        <Cloud className="w-5 h-5 text-cyan-600" />
-                      </div>
-                      <h3 className="font-bold text-cyan-700 font-display">{isAr ? "أمن السحابة" : "Cloud Security"}</h3>
-                    </div>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المنصات" : "Platforms"}</p>
-                        <div className="flex gap-1.5 flex-wrap">
-                          {["AWS", "Azure", "GCP"].map(p => (
-                            <span key={p} className="text-xs px-2 py-0.5 rounded-full bg-white border border-cyan-200 text-cyan-700 font-medium">{p}</span>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المواضيع" : "Topics"}</p>
-                        <ul className="space-y-1">
-                          {(isAr ? ["IAM والهوية", "التسجيل والمراقبة", "التكوينات الخاطئة", "نموذج المسؤولية المشتركة", "أمن الحاويات وKubernetes"] : ["IAM & Identity", "Logging & Monitoring", "Cloud Misconfigurations", "Shared Responsibility Model", "Container & Kubernetes Security"]).map((t, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <CheckCircle className="w-3 h-3 text-cyan-500 shrink-0" />{t}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "الشهادات" : "Certifications"}</p>
-                        <ul className="space-y-0.5">
-                          {["AWS Security Specialty", "Azure Security Engineer Associate", "CCSP (Advanced)"].map((c, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <Award className="w-3 h-3 text-cyan-500 shrink-0" /><CertLink name={c} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
-                        <ul className="space-y-1">
-                          {(isAr
-                            ? ["إعداد AWS IAM Roles وسياسات الحد الأدنى من الصلاحيات", "الكشف عن التكوينات الخاطئة في S3 وتأمينها", "بناء لوحة مراقبة CloudTrail وتنبيهات الأمان", "فحص حاوية Docker بحثاً عن ثغرات باستخدام Trivy"]
-                            : ["Configure AWS IAM roles with least-privilege policies", "Detect and remediate S3 bucket misconfigurations", "Build a CloudTrail monitoring dashboard with security alerts", "Scan a Docker container for vulnerabilities using Trivy"]
-                          ).map((proj, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <FlaskConical className="w-3 h-3 text-cyan-500 shrink-0 mt-0.5" /><SmartText text={proj} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={fadeUp}>
-                <Card className="border border-violet-200 bg-violet-50/40 hover:shadow-lg transition-all duration-300 h-full">
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-11 h-11 rounded-2xl bg-white border border-violet-200 flex items-center justify-center shadow-sm">
-                        <Code2 className="w-5 h-5 text-violet-600" />
-                      </div>
-                      <h3 className="font-bold text-violet-700 font-display">{isAr ? "أمن التطبيقات" : "Application Security"}</h3>
-                    </div>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المواضيع" : "Focus Areas"}</p>
-                        <ul className="space-y-1">
-                          {(isAr ? ["OWASP Top 10", "دورة SDLC الآمنة", "مراجعة الكود", "DevSecOps", "أمن APIs"] : ["OWASP Top 10", "Secure SDLC", "Code Review", "DevSecOps", "API Security"]).map((t, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <CheckCircle className="w-3 h-3 text-violet-500 shrink-0" />{t}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المسارات" : "Suggested Paths"}</p>
-                        <ul className="space-y-0.5">
-                          {["CSSLP (Advanced)", "OSWE", "GWAPT", "Practical DevSecOps", "OWASP Testing Guide"].map((c, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <BookOpen className="w-3 h-3 text-violet-500 shrink-0" /><CertLink name={c} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
-                        <ul className="space-y-1">
-                          {(isAr
-                            ? ["أجرِ تقييماً أمنياً لتطبيق ويب وفق منهجية OWASP Top 10", "نفّذ مراجعة كود آمن لتطبيق مفتوح المصدر وحدّد الثغرات", "ابنِ واختبر خط CI/CD مدمج مع أدوات SAST وDASTtools", "وثّق نتائج اختبار API باستخدام Burp Suite"]
-                            : ["Perform a web application security assessment aligned with OWASP Top 10", "Conduct a secure code review on an open-source application and document findings", "Build and test a CI/CD pipeline with integrated SAST and DAST tools", "Document API security test findings using Burp Suite"]
-                          ).map((proj, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <FlaskConical className="w-3 h-3 text-violet-500 shrink-0 mt-0.5" /><SmartText text={proj} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={fadeUp}>
-                <Card className="border border-orange-200 bg-orange-50/40 hover:shadow-lg transition-all duration-300 h-full">
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-11 h-11 rounded-2xl bg-white border border-orange-200 flex items-center justify-center shadow-sm">
-                        <Globe className="w-5 h-5 text-orange-600" />
-                      </div>
-                      <h3 className="font-bold text-orange-700 font-display">{isAr ? "الأمن السيبراني للشبكات" : "Network Security"}</h3>
-                    </div>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "المواضيع" : "Focus Areas"}</p>
-                        <ul className="space-y-1">
-                          {(isAr ? ["جدران الحماية والـ IDS/IPS", "بنية الشبكات الآمنة", "الـ VPN والوصول عن بُعد الآمن", "تجزئة الشبكات (Segmentation)", "مراقبة حركة الشبكة"] : ["Firewalls & IDS/IPS", "Secure Network Architecture", "VPN & Secure Remote Access", "Network Segmentation", "Traffic Analysis & Monitoring"]).map((t, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <CheckCircle className="w-3 h-3 text-orange-500 shrink-0" />{t}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "الشهادات" : "Certifications"}</p>
-                        <ul className="space-y-0.5">
-                          {["PCNSA", "PCNSE", "NSE 4/5/6", "CND"].map((c, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                              <Award className="w-3 h-3 text-orange-500 shrink-0" /><CertLink name={c} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{isAr ? "مشاريع مقترحة" : "Suggested Projects"}</p>
-                        <ul className="space-y-1">
-                          {(isAr
-                            ? ["تصميم بنية شبكة مجزأة ومؤمنة في GNS3 أو Packet Tracer", "تكوين قواعد Firewall وقوائم التحكم بالوصول", "تحليل حركة الشبكة باستخدام Wireshark وتحديد الشذوذ", "إعداد VPN آمن واختبار اتصاله عن بعد"]
-                            : ["Design a segmented and secured network architecture in GNS3 or Packet Tracer", "Configure Firewall rules and access control lists", "Analyze network traffic using Wireshark and identify anomalies", "Set up a secure VPN and test remote connectivity"]
-                          ).map((proj, i) => (
-                            <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <FlaskConical className="w-3 h-3 text-orange-500 shrink-0 mt-0.5" /><SmartText text={proj} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+              {complementaryTracks.map(t => <ComplementaryTrackCard key={t.id} track={t} isAr={isAr} />)}
             </motion.div>
           </div>
         </section>

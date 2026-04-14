@@ -1,0 +1,114 @@
+I want to make the "Your Cybersecurity Career Roadmap" page fully manageable from the admin panel, while keeping the current layout and design exactly as it is.
+
+IMPORTANT:
+- Do NOT change the layout
+- Do NOT change the page structure
+- Do NOT reorder sections
+- Only make the content dynamic and editable from the admin panel
+
+---
+
+1) Roadmap Content Management
+
+Create an admin section called:
+"Roadmap Manager"
+
+This will allow managing all content displayed on the roadmap page.
+
+---
+
+2) Hero Section Control
+
+Allow admin to edit:
+
+- Title (e.g. "Your Cybersecurity Career Roadmap")
+- Description
+- CTA buttons text
+
+---
+
+3) Tracks Management
+
+Each track (Blue Team, Red Team, Purple Team, Cloud, GRC, ICS, etc.) should be manageable.
+
+For each track, allow admin to:
+
+- Edit track title
+- Edit description
+- Edit "What You’ll Learn" bullets
+- Add/edit/remove certifications
+- Add/edit/remove roles
+- Enable / disable the track
+
+---
+
+4) Certifications Control
+
+For each certification:
+
+- Name (e.g. GCIA)
+- Full title
+- URL (official link)
+- Tooltip text
+
+---
+
+5) Roles Control
+
+For each track:
+
+- Add/edit/remove roles
+- Keep consistent formatting
+
+---
+
+6) Content Structure Rules (CRITICAL)
+
+- Layout must remain fixed
+- Only content changes are allowed
+- Do NOT allow admin to break UI structure
+- Use predefined fields (not free-form page editing)
+
+---
+
+7) Section-Based Editing
+
+Divide admin controls into sections:
+
+- Hero Section
+- Tracks
+- Certifications
+- Roles
+
+---
+
+8) Future-Ready Design
+
+Prepare the system to support later:
+
+- adding new tracks
+- SCyWF mapping
+- linking tracks to courses
+- linking tracks to assessments
+
+---
+
+9) UI/UX Constraints
+
+- Keep admin panel simple and clean
+- Use forms (not raw JSON)
+- Do NOT overcomplicate
+
+---
+
+10) Do NOT change
+
+- Do NOT redesign roadmap page
+- Do NOT move sections
+- Do NOT change user-facing layout
+
+---
+
+Final Goal:
+
+Turn the roadmap page into a dynamic, admin-controlled system where content can be updated easily, while preserving the existing structure and design completely.

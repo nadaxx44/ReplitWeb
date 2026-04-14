@@ -12,6 +12,7 @@ import profileRouter from "./profile";
 import statsRouter from "./stats";
 import sessionsRouter from "./sessions";
 import lmsRouter from "./lms";
+import roadmapRouter from "./roadmap";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(profileRouter);
 router.use(statsRouter);
 router.use(sessionsRouter);
 router.use(lmsRouter);
+router.use(roadmapRouter);
 
 export default router;

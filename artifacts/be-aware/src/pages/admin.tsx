@@ -15,13 +15,14 @@ import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
 import { StatsSection } from "@/components/admin-stats-section";
 import { LmsSection } from "@/components/admin-lms-section";
+import AdminRoadmapSection from "@/components/admin-roadmap-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
-  Inbox, Sliders, LayoutDashboard,
+  Inbox, Sliders, LayoutDashboard, Map,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -1002,7 +1003,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1064,6 +1065,7 @@ export default function AdminPage() {
                 { id: "stats",       icon: TrendingUp,       en: "Stats",        ar: "الإحصائيات"       },
                 { id: "analytics",   icon: BarChart3,        en: "Analytics",    ar: "التحليلات"        },
                 { id: "submissions", icon: Inbox,            en: "Submissions",  ar: "الطلبات والرسائل" },
+                { id: "roadmap",     icon: Map,              en: "Roadmap",      ar: "خارطة الطريق"     },
                 { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
               ] as const).map(tab => {
                 const Icon = tab.icon;
@@ -1305,6 +1307,18 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <SubmissionsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "roadmap" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminRoadmapSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

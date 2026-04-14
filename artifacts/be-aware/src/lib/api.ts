@@ -748,6 +748,41 @@ export const api = {
   getLmsAdminProgress: () =>
     fetch(`${API_ROOT}/lms/admin/progress`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsUserProgress[]>; }),
+
+  // ── Roadmap Tracks ──────────────────────────────────────────────────────────
+  getRoadmapTracks: () =>
+    fetch(`${API_ROOT}/roadmap/tracks`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack[]>; }),
+
+  getRoadmapTracksAdmin: () =>
+    fetch(`${API_ROOT}/roadmap/tracks/admin`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack[]>; }),
+
+  createRoadmapTrack: (data: Partial<RoadmapTrack>) =>
+    fetch(`${API_ROOT}/roadmap/tracks`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack>; }),
+
+  updateRoadmapTrack: (id: number, data: Partial<RoadmapTrack>) =>
+    fetch(`${API_ROOT}/roadmap/tracks/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack>; }),
+
+  toggleRoadmapTrack: (id: number, isEnabled: boolean) =>
+    fetch(`${API_ROOT}/roadmap/tracks/${id}/toggle`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isEnabled }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack>; }),
+
+  deleteRoadmapTrack: (id: number) =>
+    fetch(`${API_ROOT}/roadmap/tracks/${id}`, {
+      method: "DELETE", credentials: "include",
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -900,4 +935,32 @@ export interface LmsAssignment {
   assignedBy: string;
   deadline: string | null;
   createdAt: string;
+}
+
+export interface RoadmapTrack {
+  id: number;
+  slug: string;
+  sectionKey: string;
+  iconName: string;
+  colorClass: string;
+  bgClass: string;
+  borderClass: string;
+  labelEn: string;
+  labelAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  learnEn: string[];
+  learnAr: string[];
+  tools: string[];
+  certs: { level: string; items: string[] }[];
+  rolesEn: string[];
+  rolesAr: string[];
+  projectsEn: string[];
+  projectsAr: string[];
+  noteEn: string | null;
+  noteAr: string | null;
+  isEnabled: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }
