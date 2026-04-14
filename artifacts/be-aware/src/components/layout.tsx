@@ -36,8 +36,6 @@ export function Navbar() {
   const navLinks: NavLink[] = [
     { href: "#explore", label: t.nav.explore },
     { href: "#services", label: t.nav.services },
-    { href: "/knowledge-hub", label: t.nav.hub, isRoute: true },
-    { href: "/question-bank", label: language === "ar" ? "مركز التقييم" : "Assessment Hub", isRoute: true },
     { href: "#about", label: t.nav.about },
     { href: "#contact", label: t.nav.contact },
   ];
