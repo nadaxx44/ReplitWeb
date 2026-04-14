@@ -128,9 +128,7 @@ function Router() {
       <Route path="/question-bank">
         <ProtectedRoute><QuestionBankPage /></ProtectedRoute>
       </Route>
-      <Route path="/book-a-session">
-        <ProtectedRoute><BookASessionPage /></ProtectedRoute>
-      </Route>
+      <Route path="/book-a-session" component={BookASessionPage} />
       <Route path="/survey">
         <ProtectedRoute><SurveyPage /></ProtectedRoute>
       </Route>

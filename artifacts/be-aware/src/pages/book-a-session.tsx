@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
+import { useUser } from "@clerk/react";
 import { track } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 import { api } from "@/lib/api";
@@ -13,7 +14,7 @@ import {
   Shield, Users, Target, GraduationCap, ClipboardList,
   Palette, BookOpen, ChevronRight, ChevronLeft, CheckCircle,
   Calendar, Clock, User, Mail, Phone, Building2, FileText,
-  ArrowLeft, CalendarCheck, Home, Sparkles
+  ArrowLeft, CalendarCheck, Home, Sparkles, Pencil, UserCheck
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45 } } };
@@ -69,8 +70,10 @@ function formatDateLong(d: Date, ar: boolean) {
   return d.toLocaleDateString(ar ? "ar-SA" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 }
 
-const STEPS_EN = ["Select Service", "Date & Time", "Your Details", "Confirmed"];
-const STEPS_AR = ["اختر الخدمة", "التاريخ والوقت", "بياناتك", "تم الحجز"];
+const STEPS_EN_GUEST  = ["Select Service", "Date & Time", "Your Details", "Confirmed"];
+const STEPS_EN_AUTH   = ["Select Service", "Date & Time", "Confirm",       "Confirmed"];
+const STEPS_AR_GUEST  = ["اختر الخدمة",   "التاريخ والوقت", "بياناتك",   "تم الحجز"];
+const STEPS_AR_AUTH   = ["اختر الخدمة",   "التاريخ والوقت", "تأكيد الحجز", "تم الحجز"];
 
 interface BookingState {
   serviceIdx: number | null;
@@ -87,6 +90,7 @@ export default function BookASessionPage() {
   const { language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
   const ar = language === "ar";
+  const { user, isLoaded, isSignedIn } = useUser();
 
   const [step, setStep] = useState(0);
   const [booking, setBooking] = useState<BookingState>({
@@ -94,15 +98,34 @@ export default function BookASessionPage() {
     name: "", email: "", phone: "", org: "", notes: "",
   });
 
+  // Pre-fill from Clerk profile when user data loads
   useEffect(() => {
-    setStep(0);
-    setBooking({ serviceIdx: null, date: null, time: null, name: "", email: "", phone: "", org: "", notes: "" });
+    if (isLoaded && isSignedIn && user) {
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
+      const primaryEmail = user.primaryEmailAddress?.emailAddress ?? "";
+      const primaryPhone = user.primaryPhoneNumber?.phoneNumber ?? "";
+      setBooking(b => ({
+        ...b,
+        name:  b.name  || fullName,
+        email: b.email || primaryEmail,
+        phone: b.phone || primaryPhone,
+      }));
+    }
+  }, [isLoaded, isSignedIn, user]);
+
+  // Reset on unmount (page re-mount)
+  useEffect(() => {
+    return () => {
+      setStep(0);
+    };
   }, []);
 
   const workingDays = useMemo(() => getWorkingDays(14), []);
   const services = SERVICES_EN.map((s, i) => ({ ...s, ...(ar ? SERVICES_AR[i] : {}) }));
   const timeSlots = ar ? TIME_SLOTS_AR : TIME_SLOTS_EN;
-  const steps = ar ? STEPS_AR : STEPS_EN;
+  const steps = ar
+    ? (isSignedIn ? STEPS_AR_AUTH : STEPS_AR_GUEST)
+    : (isSignedIn ? STEPS_EN_AUTH : STEPS_EN_GUEST);
 
   const canNext = [
     booking.serviceIdx !== null,
@@ -202,7 +225,9 @@ export default function BookASessionPage() {
                 onChange={(k, v) => setBooking(b => ({ ...b, [k]: v }))}
                 onSubmit={submit} canSubmit={canNext[2]}
                 selectedService={selectedService}
-                selectedDate={booking.date} selectedTime={booking.time} />
+                selectedDate={booking.date} selectedTime={booking.time}
+                isSignedIn={!!isSignedIn}
+                userAvatar={user?.imageUrl} />
             )}
             {step === 3 && (
               <StepConfirmed key="s3" ar={ar} isRtl={isRtl}
@@ -351,41 +376,45 @@ function StepDateTime({ ar, isRtl, workingDays, timeSlots, selectedDate, selecte
 }
 
 /* ── STEP 3: CONTACT DETAILS ── */
-function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, selectedService, selectedDate, selectedTime }: {
+function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, selectedService, selectedDate, selectedTime, isSignedIn, userAvatar }: {
   ar: boolean; isRtl: boolean;
   booking: BookingState;
   onChange: (key: string, val: string) => void;
   onSubmit: () => void; canSubmit: boolean;
   selectedService: (typeof SERVICES_EN[0] & { short: string }) | null;
   selectedDate: Date | null; selectedTime: string | null;
+  isSignedIn: boolean;
+  userAvatar?: string;
 }) {
-  return (
-    <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
-      {/* Booking summary */}
-      <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-8">
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">{ar ? "ملخص الحجز" : "Booking Summary"}</p>
-        <div className="flex flex-wrap gap-3">
-          {selectedService && (
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${selectedService.bg} ${selectedService.iconColor} border ${selectedService.border}`}>
-              <selectedService.icon className="w-3.5 h-3.5" />
-              {selectedService.title}
-            </span>
-          )}
-          {selectedDate && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-[#0F4C81] border border-blue-200">
-              <Calendar className="w-3.5 h-3.5" />
-              {formatDate(selectedDate, ar)}
-            </span>
-          )}
-          {selectedTime && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-[#0F4C81] border border-blue-200">
-              <Clock className="w-3.5 h-3.5" />
-              {selectedTime}
-            </span>
-          )}
-        </div>
-      </motion.div>
+  const [showEditForm, setShowEditForm] = useState(false);
 
+  /* ── Booking summary chips (shared) ── */
+  const summaryChips = (
+    <div className="flex flex-wrap gap-3">
+      {selectedService && (
+        <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${selectedService.bg} ${selectedService.iconColor} border ${selectedService.border}`}>
+          <selectedService.icon className="w-3.5 h-3.5" />
+          {selectedService.title}
+        </span>
+      )}
+      {selectedDate && (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-[#0F4C81] border border-blue-200">
+          <Calendar className="w-3.5 h-3.5" />
+          {formatDate(selectedDate, ar)}
+        </span>
+      )}
+      {selectedTime && (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-[#0F4C81] border border-blue-200">
+          <Clock className="w-3.5 h-3.5" />
+          {selectedTime}
+        </span>
+      )}
+    </div>
+  );
+
+  /* ── Full form (guests always, signed-in users optionally) ── */
+  const fullForm = (
+    <>
       <motion.div variants={stagger} className="grid sm:grid-cols-2 gap-4 mb-6">
         <motion.div variants={fadeUp}>
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -450,6 +479,134 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
           <CalendarCheck className="w-5 h-5 ms-2" />
         </Button>
       </motion.div>
+    </>
+  );
+
+  /* ────────────────────────────────────────
+     SIGNED-IN: compact confirmation view
+  ──────────────────────────────────────── */
+  if (isSignedIn && !showEditForm) {
+    return (
+      <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger} className="space-y-5">
+
+        {/* Session summary */}
+        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+            {ar ? "الجلسة المختارة" : "Selected Session"}
+          </p>
+          {summaryChips}
+          {selectedDate && selectedTime && (
+            <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-green-700 bg-green-50 border border-green-200 rounded-2xl px-4 py-2.5">
+              <CheckCircle className="w-4 h-4 shrink-0" />
+              {ar
+                ? `${formatDateLong(selectedDate, ar)} — ${selectedTime}`
+                : `${formatDateLong(selectedDate, ar)} at ${selectedTime}`}
+            </div>
+          )}
+        </motion.div>
+
+        {/* User info (read-only) */}
+        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              {ar ? "بياناتك" : "Your Details"}
+            </p>
+            <button
+              onClick={() => setShowEditForm(true)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F4C81] hover:text-indigo-600 transition-colors px-3 py-1.5 rounded-xl hover:bg-blue-50 border border-transparent hover:border-blue-200"
+            >
+              <Pencil className="w-3 h-3" />
+              {ar ? "تعديل البيانات" : "Edit Details"}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {userAvatar ? (
+              <img src={userAvatar} alt="" className="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center shrink-0">
+                <UserCheck className="w-6 h-6 text-[#0F4C81]" />
+              </div>
+            )}
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center gap-2">
+                <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="text-sm font-bold text-slate-800 truncate">{booking.name || "—"}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="text-sm text-slate-600 truncate">{booking.email || "—"}</span>
+              </div>
+              {booking.phone && (
+                <div className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="text-sm text-slate-600 truncate">{booking.phone}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Optional notes for signed-in users */}
+        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
+          <label className="block text-xs font-bold text-slate-700 mb-2">
+            <FileText className="w-3.5 h-3.5 inline me-1" />
+            {ar ? "ملاحظات إضافية" : "Additional Notes"} <span className="text-xs font-normal text-slate-400">({ar ? "اختياري" : "optional"})</span>
+          </label>
+          <Textarea
+            value={booking.notes}
+            onChange={e => onChange("notes", e.target.value)}
+            placeholder={ar ? "أي معلومات إضافية تودّ مشاركتها..." : "Any additional context or questions..."}
+            rows={2}
+            className="bg-slate-50 border-slate-200 rounded-2xl resize-none focus:border-[#0F4C81]"
+          />
+        </motion.div>
+
+        {/* Confirm button */}
+        <motion.div variants={fadeUp} className="pt-1">
+          <p className="text-xs text-slate-400 mb-4">
+            {ar ? "* سيتم التواصل معك لتأكيد موعد الجلسة خلال يوم عمل واحد."
+                 : "* We'll reach out to confirm your session within one business day."}
+          </p>
+          <Button
+            onClick={onSubmit}
+            disabled={!canSubmit}
+            className="w-full sm:w-auto bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-12 h-13 font-bold shadow-lg shadow-blue-900/20 disabled:opacity-40 text-base"
+          >
+            {ar ? "تأكيد الحجز" : "Confirm Booking"}
+            <CalendarCheck className="w-5 h-5 ms-2" />
+          </Button>
+        </motion.div>
+      </motion.div>
+    );
+  }
+
+  /* ────────────────────────────────────────
+     GUEST or "Edit Details" mode: full form
+  ──────────────────────────────────────── */
+  return (
+    <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
+      {/* Booking summary */}
+      <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            {ar ? "ملخص الحجز" : "Booking Summary"}
+          </p>
+          {/* Back to confirm view for signed-in users */}
+          {isSignedIn && (
+            <button
+              onClick={() => setShowEditForm(false)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0F4C81] transition-colors px-3 py-1.5 rounded-xl hover:bg-blue-50"
+            >
+              <ChevronLeft className="w-3 h-3" />
+              {ar ? "العودة للتأكيد" : "Back to Confirm"}
+            </button>
+          )}
+        </div>
+        {summaryChips}
+      </motion.div>
+
+      {fullForm}
     </motion.div>
   );
 }
