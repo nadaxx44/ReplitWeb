@@ -799,28 +799,11 @@ export default function RoadmapPage() {
                   ? "خارطة طريق منظمة مصممة لمساعدتك على بناء مهارات أمن سيبراني حقيقية، واختيار تخصصك، والنمو نحو دور احترافي."
                   : "A structured roadmap designed to help you build real cybersecurity skills, choose your specialization, and grow into a professional role."}
               </motion.p>
-              <motion.p variants={fadeUp} className="text-white/60 text-sm max-w-3xl leading-relaxed mb-10">
+              <motion.p variants={fadeUp} className="text-white/60 text-sm max-w-3xl leading-relaxed">
                 {isAr
                   ? "الأمن السيبراني ليس مجرد اختراق أو أدوات — إنه منظومة متكاملة من المهارات والأطر والشهادات والخبرة العملية، متوافقة مع إطار القوى العاملة السيبرانية السعودية (SCyWF)."
                   : "Cybersecurity is not just about hacking or tools. It is a complete ecosystem that combines skills, frameworks, certifications, and practical experience — aligned with the Saudi Cybersecurity Workforce Framework (SCyWF)."}
               </motion.p>
-              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 flex-wrap">
-                <Button onClick={() => setLocation("/question-bank")}
-                  className="bg-white text-[#0F4C81] hover:bg-blue-50 rounded-full px-7 h-12 font-bold shadow-lg gap-2">
-                  <Play className="w-4 h-4" />
-                  {isAr ? "ابدأ رحلتك" : "Start Your Journey"}
-                </Button>
-                <Button onClick={() => setLocation("/question-bank")}
-                  className="bg-white/10 hover:bg-white/20 border border-white/30 text-white rounded-full px-7 h-12 font-semibold gap-2 backdrop-blur-sm">
-                  <Target className="w-4 h-4" />
-                  {isAr ? "اختبر مهاراتك" : "Take Skill Assessment"}
-                </Button>
-                <Button onClick={() => setLocation("/book-a-session")}
-                  className="bg-white/10 hover:bg-white/20 border border-white/30 text-white rounded-full px-7 h-12 font-semibold gap-2 backdrop-blur-sm">
-                  <CalendarDays className="w-4 h-4" />
-                  {isAr ? "احجز جلسة توجيه" : "Book a Guidance Session"}
-                </Button>
-              </motion.div>
             </motion.div>
           </div>
         </section>
