@@ -16,6 +16,7 @@ import roadmapRouter from "./roadmap";
 import approvalsRouter from "./approvals";
 import { rolesRouter } from "./roles";
 import notificationsRouter from "./notifications";
+import accountDeletionRouter from "./account-deletion";
 
 const router: IRouter = Router();
 
@@ -36,5 +37,6 @@ router.use(roadmapRouter);
 router.use(approvalsRouter);
 router.use(rolesRouter);
 router.use(notificationsRouter);
+router.use(accountDeletionRouter);
 
 export default router;

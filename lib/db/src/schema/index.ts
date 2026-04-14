@@ -26,3 +26,4 @@ export * from "./content-versions";
 export * from "./user-roles";
 export * from "./role-audit-log";
 export * from "./notifications";
+export * from "./account-deletion";

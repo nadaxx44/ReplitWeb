@@ -1001,6 +1001,52 @@ export const api = {
     fetch(`${API_ROOT}/notifications/read-all`, {
       method: "PATCH", credentials: "include",
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  // ── Account Deletion ────────────────────────────────────────────────────────
+  getDeletionStatus: () =>
+    fetch(`${API_ROOT}/account-deletion/status`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return { status: null }; return r.json() as Promise<DeletionStatus>; })
+      .catch(() => ({ status: null } as DeletionStatus)),
+
+  requestAccountDeletion: () =>
+    fetch(`${API_ROOT}/account-deletion/request`, {
+      method: "POST", credentials: "include",
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Failed");
+      return j as { ok: true; email: string };
+    }),
+
+  verifyDeletionOtp: (otp: string) =>
+    fetch(`${API_ROOT}/account-deletion/verify-otp`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ otp }),
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw Object.assign(new Error(j.error || "Failed"), { code: j.code, remaining: j.remaining });
+      return j as { ok: true; gracePeriodEndsAt: string };
+    }),
+
+  resendDeletionOtp: () =>
+    fetch(`${API_ROOT}/account-deletion/resend-otp`, {
+      method: "POST", credentials: "include",
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Failed");
+      return j as { ok: true; email: string };
+    }),
+
+  cancelAccountDeletion: () =>
+    fetch(`${API_ROOT}/account-deletion/cancel`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: "User cancelled" }),
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Failed");
+      return j as { ok: true };
+    }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1208,4 +1254,11 @@ export interface RoadmapTrack {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DeletionStatus {
+  status: "pending_otp" | "grace_period" | "completed" | "cancelled" | null;
+  gracePeriodEndsAt?: string | null;
+  requestedAt?: string;
+  cancelledAt?: string | null;
 }

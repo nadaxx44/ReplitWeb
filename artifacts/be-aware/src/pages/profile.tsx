@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useUser, useClerk } from "@clerk/react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { api, UserBooking, UserAssessment, UserSurvey, UserNotification } from "@/lib/api";
+import { DeleteAccountModal } from "@/components/delete-account-modal";
 import {
   User, Mail, Calendar, Shield, Globe, Settings,
   BookOpen, ClipboardCheck, CalendarDays, ExternalLink,
   ChevronRight, Award, Lock, TrendingUp, CheckCircle,
   Clock, AlertCircle, Star, Zap, GraduationCap,
   Bell, BellOff, CheckCheck, GraduationCap as CourseIcon,
-  CalendarCheck, FileText, Info,
+  CalendarCheck, FileText, Info, Trash2, RotateCcw, Loader2,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -94,6 +95,7 @@ export default function ProfilePage() {
   const { openUserProfile } = useClerk();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const { data: activity, isLoading: activityLoading } = useQuery({
     queryKey: ["profile-activity"],
@@ -110,6 +112,20 @@ export default function ProfilePage() {
   });
 
   const unread = notifications.filter(n => !n.isRead);
+
+  const { data: deletionStatus } = useQuery({
+    queryKey: ["deletion-status"],
+    queryFn: () => api.getDeletionStatus(),
+    staleTime: 60_000,
+    enabled: isLoaded && !!user,
+  });
+
+  const cancelDeletionMut = useMutation({
+    mutationFn: () => api.cancelAccountDeletion(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["deletion-status"] });
+    },
+  });
 
   async function handleMarkRead(id: number) {
     await api.markNotificationRead(id);
@@ -606,6 +622,50 @@ export default function ProfilePage() {
                     </button>
                   </Link>
                 </div>
+
+                {/* Deletion status notice (grace period) */}
+                {deletionStatus?.status === "grace_period" && (
+                  <div className="mt-4 bg-red-50 border border-red-200 rounded-2xl p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-red-700 text-sm font-semibold">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      {ar ? "الحساب مجدول للحذف" : "Account Scheduled for Deletion"}
+                    </div>
+                    <p className="text-xs text-red-600">
+                      {ar
+                        ? `سيتم الحذف النهائي في: ${deletionStatus.gracePeriodEndsAt ? new Date(deletionStatus.gracePeriodEndsAt).toLocaleDateString("ar-SA", { day: "2-digit", month: "long", year: "numeric" }) : "—"}`
+                        : `Permanent deletion on: ${deletionStatus.gracePeriodEndsAt ? new Date(deletionStatus.gracePeriodEndsAt).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : "—"}`}
+                    </p>
+                    <button
+                      onClick={() => cancelDeletionMut.mutate()}
+                      disabled={cancelDeletionMut.isPending}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition-colors"
+                    >
+                      {cancelDeletionMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+                      {ar ? "استعادة الحساب" : "Restore Account"}
+                    </button>
+                  </div>
+                )}
+
+                {/* Delete Account — only show if not already in deletion flow */}
+                {(!deletionStatus?.status || deletionStatus.status === "cancelled" || deletionStatus.status === "completed") && (
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <button
+                      onClick={() => setShowDeleteModal(true)}
+                      className="w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-red-100 hover:border-red-200 hover:bg-red-50/40 transition-all group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Trash2 className="w-4 h-4 text-red-400 group-hover:text-red-500" />
+                        <div className="text-start">
+                          <p className="text-sm font-semibold text-red-500 group-hover:text-red-600">
+                            {ar ? "حذف الحساب" : "Delete Account"}
+                          </p>
+                          <p className="text-xs text-slate-400">{ar ? "فترة سماح 30 يوماً قبل الحذف النهائي" : "30-day grace period before permanent deletion"}</p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-red-300 group-hover:text-red-400" />
+                    </button>
+                  </div>
+                )}
               </motion.div>
 
               {/* Coming soon — Future features */}
@@ -668,6 +728,14 @@ export default function ProfilePage() {
           </div>
         </section>
       </div>
+
+      {/* Delete Account Modal */}
+      {showDeleteModal && (
+        <DeleteAccountModal
+          isAr={ar}
+          onClose={() => setShowDeleteModal(false)}
+        />
+      )}
     </Layout>
   );
 }
