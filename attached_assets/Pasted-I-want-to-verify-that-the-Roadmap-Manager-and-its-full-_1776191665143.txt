@@ -1,0 +1,103 @@
+I want to verify that the Roadmap Manager and its full functionality are properly implemented and fully connected across the system.
+
+Right now, the admin panel shows "0 tracks", so I need a full validation of the implementation.
+
+Please answer clearly and verify the following:
+
+---
+
+1) Data Layer (Database)
+
+- Is there a database table or collection for roadmap tracks?
+- What is its exact schema?
+- Does it include:
+
+  - title
+  - description
+  - category (Core / Complementary)
+  - enabled (true/false)
+  - learning_points (array)
+  - certifications (name + URL)
+  - roles (array)
+  - projects (optional)
+
+- Are there currently any records stored?
+- If not, why is it empty?
+
+---
+
+2) Backend / API
+
+- Is there an API endpoint that fetches roadmap tracks?
+  Example: GET /api/roadmap
+
+- Does the admin panel call this API?
+- Does the frontend roadmap page use this API?
+
+- What does the API currently return?
+  (Please log or show the response)
+
+---
+
+3) Migration Status
+
+- Was the migration from hardcoded content to database actually implemented?
+- If yes:
+  - When does it run?
+  - Where is the code?
+- If no:
+  - What is missing?
+
+---
+
+4) Admin Panel Functionality
+
+Verify each feature:
+
+- Can I create a new track?
+- Can I edit a track?
+- Can I enable/disable a track?
+- Can I delete a track?
+- Are changes saved in the database or just local state?
+
+---
+
+5) Frontend Connection
+
+- Is the roadmap page still using hardcoded content?
+- Or is it already connected to the database?
+
+- If connected:
+  - Why is no data showing?
+
+---
+
+6) Missing Pieces (IMPORTANT)
+
+If something is not implemented yet, clearly list:
+
+- What is already working
+- What is partially implemented
+- What is missing completely
+
+---
+
+7) Required Action Plan
+
+If the system is incomplete, provide:
+
+- Exact steps required to complete:
+  - Data seeding
+  - API connection
+  - Frontend integration
+
+---
+
+FINAL GOAL:
+
+I want a clear, honest system status:
+
+- Is the Roadmap Manager fully functional?
+- Or is it only UI without real data integration?
+
+Do NOT assume — verify each part and explain clearly.

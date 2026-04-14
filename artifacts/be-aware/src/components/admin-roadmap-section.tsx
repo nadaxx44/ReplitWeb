@@ -387,9 +387,10 @@ function NewTrackForm({ onClose }: { onClose: () => void }) {
 
 export default function AdminRoadmapSection({ isAr }: { isAr: boolean }) {
   const qc = useQueryClient();
-  const { data: tracks = [], isLoading } = useQuery<RoadmapTrack[]>({
+  const { data: tracks = [], isLoading, isError, error, refetch } = useQuery<RoadmapTrack[]>({
     queryKey: ["roadmap-tracks-admin"],
     queryFn: () => api.getRoadmapTracksAdmin(),
+    retry: 1,
   });
 
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -442,11 +443,34 @@ export default function AdminRoadmapSection({ isAr }: { isAr: boolean }) {
             Manage all tracks displayed on the Cybersecurity Roadmap page
           </p>
         </div>
-        <Button onClick={() => { setShowNewForm(v => !v); }} className="flex items-center gap-1.5 text-sm">
-          <Plus className="w-4 h-4" />
-          New Track
-        </Button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => refetch()}
+            className="text-xs text-slate-500 hover:text-primary border border-slate-200 rounded-lg px-3 py-1.5 flex items-center gap-1.5 transition-colors">
+            ↻ Refresh
+          </button>
+          <Button onClick={() => { setShowNewForm(v => !v); }} className="flex items-center gap-1.5 text-sm">
+            <Plus className="w-4 h-4" />
+            New Track
+          </Button>
+        </div>
       </div>
+
+      {/* Error banner */}
+      {isError && (
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+            <span className="text-red-600 text-sm font-bold">!</span>
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-red-700">Failed to load tracks</p>
+            <p className="text-xs text-red-600 mt-0.5">{(error as Error)?.message ?? "Unknown error"}</p>
+            <button onClick={() => refetch()}
+              className="mt-2 text-xs font-semibold text-red-700 underline hover:no-underline">
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">

@@ -756,7 +756,13 @@ export const api = {
 
   getRoadmapTracksAdmin: () =>
     fetch(`${API_ROOT}/roadmap/tracks/admin`, { credentials: "include" })
-      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<RoadmapTrack[]>; }),
+      .then(async r => {
+        if (!r.ok) {
+          const body = await r.json().catch(() => ({}));
+          throw new Error(`HTTP ${r.status}: ${(body as any).error ?? r.statusText}`);
+        }
+        return r.json() as Promise<RoadmapTrack[]>;
+      }),
 
   createRoadmapTrack: (data: Partial<RoadmapTrack>) =>
     fetch(`${API_ROOT}/roadmap/tracks`, {
