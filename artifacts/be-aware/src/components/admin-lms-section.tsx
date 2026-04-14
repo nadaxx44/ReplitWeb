@@ -16,7 +16,8 @@ interface Props { isAr: boolean }
 const BLANK_COURSE: Partial<LmsCourse> = {
   titleEn: "", titleAr: "", descEn: "", descAr: "",
   thumbnailUrl: "", videoUrl: "", videoProvider: "youtube",
-  passingScore: 70, maxAttempts: 3, estimatedMinutes: 30,
+  completionMode: "video_quiz", quizEnabled: true, certificateEnabled: true,
+  passingScore: 75, maxAttempts: 3, estimatedMinutes: 30,
   category: "awareness", audience: "general", framework: "",
   tags: [], tagsAr: [], isPublished: false, sortOrder: 0,
 };
@@ -160,10 +161,46 @@ function CourseModal({
             <label className="text-xs font-medium text-muted-foreground mb-1 block">Video URL (YouTube link or direct URL)</label>
             <Input value={form.videoUrl ?? ""} onChange={e => set("videoUrl", e.target.value)} placeholder="https://youtube.com/watch?v=..." />
           </div>
+          {/* Completion Mode */}
+          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-3">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Completion Settings</p>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Completion Mode</label>
+              <select
+                value={form.completionMode ?? "video_quiz"}
+                onChange={e => set("completionMode", e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
+              >
+                <option value="video_only">Video Only — Watch video → Complete → Certificate</option>
+                <option value="video_quiz">Video + Quiz — Watch video → Pass quiz → Certificate</option>
+                <option value="multi_module">Multi-Module — Modules + optional final quiz → Certificate</option>
+              </select>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={form.quizEnabled ?? true}
+                  onChange={e => set("quizEnabled", e.target.checked)}
+                  className="w-4 h-4 rounded accent-primary"
+                />
+                <span className="text-sm font-medium">Quiz Required</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={form.certificateEnabled ?? true}
+                  onChange={e => set("certificateEnabled", e.target.checked)}
+                  className="w-4 h-4 rounded accent-primary"
+                />
+                <span className="text-sm font-medium">Issue Certificate</span>
+              </label>
+            </div>
+          </div>
           <div className="grid sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Passing Score (%)</label>
-              <Input type="number" min={0} max={100} value={form.passingScore ?? 70} onChange={e => set("passingScore", parseInt(e.target.value))} />
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Passing Score (%) <span className="text-slate-400">default 75</span></label>
+              <Input type="number" min={0} max={100} value={form.passingScore ?? 75} onChange={e => set("passingScore", parseInt(e.target.value))} />
             </div>
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Max Attempts</label>
@@ -273,9 +310,18 @@ function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean
                 <h3 className="font-bold text-base line-clamp-1">{title}</h3>
                 <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{course.estimatedMinutes}m</span>
-                  <span className="flex items-center gap-1"><Target className="w-3 h-3" />{course.passingScore}%</span>
+                  {course.quizEnabled && <span className="flex items-center gap-1"><Target className="w-3 h-3" />{course.passingScore}%</span>}
                   <span className="flex items-center gap-1"><BookOpen className="w-3 h-3" />{course.questionCount ?? 0} Q</span>
                   <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-green-500" />{course.completionCount ?? 0} {isAr ? "اكتمال" : "completions"}</span>
+                  <span className={`px-2 py-0.5 rounded-full font-medium text-xs ${
+                    course.completionMode === "video_only" ? "bg-teal-50 text-teal-700" :
+                    course.completionMode === "multi_module" ? "bg-violet-50 text-violet-700" :
+                    "bg-blue-50 text-blue-700"
+                  }`}>
+                    {course.completionMode === "video_only" ? "Video Only" :
+                     course.completionMode === "multi_module" ? "Multi-Module" : "Video + Quiz"}
+                  </span>
+                  {course.certificateEnabled && <span className="text-amber-600">🏅 Cert</span>}
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">

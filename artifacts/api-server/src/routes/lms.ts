@@ -79,6 +79,7 @@ router.get("/lms/courses/:id/my-progress", requireAuth, async (req, res) => {
 });
 
 // ── Auth: update video progress ────────────────────────────────────────────────
+// For video_only mode: automatically marks complete + issues certificate at 100%
 router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId as string;
@@ -88,23 +89,49 @@ router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => 
       return res.status(400).json({ error: "percent must be 0–100" });
     }
 
+    const [course] = await db.select().from(lmsCoursesTable).where(eq(lmsCoursesTable.id, courseId));
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
     const [existing] = await db
       .select()
       .from(lmsUserProgressTable)
       .where(and(eq(lmsUserProgressTable.userId, userId), eq(lmsUserProgressTable.courseId, courseId)));
 
+    const newPct = existing ? Math.max(existing.videoProgress, percent) : percent;
+
+    // For video_only mode (or quiz-disabled): auto-complete when video reaches 100%
+    const isVideoOnly = course.completionMode === "video_only" || !course.quizEnabled;
+    const shouldAutoComplete = isVideoOnly && newPct >= 100 && !(existing?.passed);
+
+    const certToken = shouldAutoComplete && course.certificateEnabled ? randomUUID() : undefined;
+
     if (existing) {
-      const newPct = Math.max(existing.videoProgress, percent);
       const [updated] = await db
         .update(lmsUserProgressTable)
-        .set({ videoProgress: newPct })
+        .set({
+          videoProgress: newPct,
+          ...(shouldAutoComplete ? {
+            passed: true,
+            completedAt: new Date(),
+            ...(certToken ? { certificateToken: certToken } : {}),
+          } : {}),
+        })
         .where(eq(lmsUserProgressTable.id, existing.id))
         .returning();
       return res.json(updated);
     } else {
       const [created] = await db
         .insert(lmsUserProgressTable)
-        .values({ userId, courseId, videoProgress: percent })
+        .values({
+          userId,
+          courseId,
+          videoProgress: newPct,
+          ...(shouldAutoComplete ? {
+            passed: true,
+            completedAt: new Date(),
+            ...(certToken ? { certificateToken: certToken } : {}),
+          } : {}),
+        })
         .returning();
       return res.json(created);
     }
@@ -155,7 +182,7 @@ router.post("/lms/courses/:id/quiz", requireAuth, async (req, res) => {
     const passed = scorePercent >= course.passingScore;
 
     let certificateToken: string | null = null;
-    if (passed) certificateToken = randomUUID();
+    if (passed && course.certificateEnabled) certificateToken = randomUUID();
 
     const completedAt = passed ? new Date() : undefined;
 

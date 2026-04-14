@@ -1054,6 +1054,9 @@ export interface LmsCourse {
   thumbnailUrl: string;
   videoUrl: string;
   videoProvider: string;
+  completionMode: "video_only" | "video_quiz" | "multi_module";
+  quizEnabled: boolean;
+  certificateEnabled: boolean;
   passingScore: number;
   maxAttempts: number;
   estimatedMinutes: number;

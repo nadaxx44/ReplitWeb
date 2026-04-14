@@ -12,7 +12,7 @@ import { api, LmsQuizResult } from "@/lib/api";
 import {
   GraduationCap, Play, CheckCircle2, XCircle, Clock, Trophy,
   ArrowLeft, ArrowRight, Download, AlertCircle, RefreshCw,
-  BookOpen, Target, Award, ChevronRight, Loader2,
+  BookOpen, Target, Award, ChevronRight, Loader2, Layers,
 } from "lucide-react";
 
 const fade = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -123,7 +123,10 @@ export default function LmsCoursePage() {
     if (isSignedIn) {
       videoProgressMut.mutate(100);
     }
-    setShowQuiz(true);
+    // Only show quiz if quiz is enabled and mode requires it
+    if (course && course.quizEnabled && course.completionMode !== "video_only") {
+      setShowQuiz(true);
+    }
   };
 
   const handleAnswerSelect = (qIdx: number, optIdx: number) => {
@@ -168,15 +171,42 @@ export default function LmsCoursePage() {
   const desc = isAr && course.descAr ? course.descAr : course.descEn;
   const youtubeId = course.videoProvider === "youtube" ? getYouTubeId(course.videoUrl) : null;
 
+  // Derive completion mode flags
+  const mode = course.completionMode ?? "video_quiz";
+  const isVideoOnly = mode === "video_only" || !course.quizEnabled;
+  const isMultiModule = mode === "multi_module";
+  const quizEnabled = course.quizEnabled && !isVideoOnly;
+  const certEnabled = course.certificateEnabled;
+
   const alreadyPassed = progress?.passed || quizResult?.passed;
-  const certToken = progress?.certificateToken || quizResult?.certificateToken;
+  const certToken = certEnabled ? (progress?.certificateToken || quizResult?.certificateToken) : null;
   const attemptsLeft = Math.max(0, course.maxAttempts - (progress?.quizAttempts ?? 0));
   const videoProgress = progress?.videoProgress ?? 0;
 
   const isVideoWatched = videoWatched || videoProgress >= 100;
-  const canTakeQuiz = isVideoWatched && isSignedIn;
+  const canTakeQuiz = isVideoWatched && isSignedIn && quizEnabled;
   const questionsAnswered = Object.keys(selectedAnswers).length;
   const allAnswered = course.questions.length > 0 && questionsAnswered === course.questions.length;
+
+  // Step indicator config based on mode
+  const steps = isVideoOnly
+    ? [
+        { label: isAr ? "الفيديو" : "Video", icon: Play, done: isVideoWatched },
+        { label: isAr ? "الإتمام" : "Complete", icon: CheckCircle2, done: alreadyPassed },
+        ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
+      ]
+    : isMultiModule
+    ? [
+        { label: isAr ? "الوحدات" : "Modules", icon: Layers, done: isVideoWatched },
+        ...(quizEnabled ? [{ label: isAr ? "الاختبار" : "Final Quiz", icon: Target, done: alreadyPassed }] : []),
+        { label: isAr ? "الإتمام" : "Complete", icon: CheckCircle2, done: alreadyPassed },
+        ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
+      ]
+    : [
+        { label: isAr ? "الفيديو" : "Video", icon: Play, done: isVideoWatched },
+        { label: isAr ? "الاختبار" : "Quiz", icon: Target, done: alreadyPassed },
+        ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
+      ];
 
   return (
     <Layout>
@@ -196,38 +226,46 @@ export default function LmsCoursePage() {
               <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-3 py-1.5 rounded-full text-xs font-semibold mb-4">
                 <GraduationCap className="w-3.5 h-3.5" />
                 {isAr ? "دورة تدريبية" : "Training Course"}
+                {isMultiModule && <span className="ms-1 opacity-70">• {isAr ? "متعدد الوحدات" : "Multi-Module"}</span>}
               </div>
               <h1 className="text-2xl md:text-4xl font-bold font-display mb-4">{title}</h1>
               <p className="text-slate-400 max-w-2xl text-base mb-6">{desc}</p>
               <div className="flex flex-wrap gap-4 text-sm text-slate-300">
                 <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" />{course.estimatedMinutes} {isAr ? "دقيقة" : "min"}</span>
-                <span className="flex items-center gap-1.5"><Target className="w-4 h-4 text-amber-400" />{isAr ? `نسبة النجاح: ${course.passingScore}%` : `Pass: ${course.passingScore}%`}</span>
-                <span className="flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-teal-400" />{course.questions.length} {isAr ? "سؤال" : "questions"}</span>
-                {course.maxAttempts > 0 && <span className="flex items-center gap-1.5"><RefreshCw className="w-4 h-4 text-slate-400" />{isAr ? `${course.maxAttempts} محاولات` : `${course.maxAttempts} attempts`}</span>}
+                {quizEnabled && (
+                  <span className="flex items-center gap-1.5"><Target className="w-4 h-4 text-amber-400" />{isAr ? `نسبة النجاح: ${course.passingScore}%` : `Pass: ${course.passingScore}%`}</span>
+                )}
+                {quizEnabled && course.questions.length > 0 && (
+                  <span className="flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-teal-400" />{course.questions.length} {isAr ? "سؤال" : "questions"}</span>
+                )}
+                {quizEnabled && course.maxAttempts > 0 && (
+                  <span className="flex items-center gap-1.5"><RefreshCw className="w-4 h-4 text-slate-400" />{isAr ? `${course.maxAttempts} محاولات` : `${course.maxAttempts} attempts`}</span>
+                )}
+                {isVideoOnly && (
+                  <span className="flex items-center gap-1.5 text-green-400"><CheckCircle2 className="w-4 h-4" />{isAr ? "إتمام بالمشاهدة" : "Complete by watching"}</span>
+                )}
+                {certEnabled && (
+                  <span className="flex items-center gap-1.5 text-amber-300"><Award className="w-4 h-4" />{isAr ? "شهادة إتمام" : "Certificate included"}</span>
+                )}
               </div>
             </motion.div>
           </div>
         </section>
 
-        {/* Progress indicator (subtle) */}
+        {/* Progress step indicator */}
         {isSignedIn && !progressLoading && (
           <div className="bg-white border-b border-slate-100">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-              <div className="flex items-center gap-6 text-sm">
-                <span className={`flex items-center gap-1.5 font-medium ${isVideoWatched ? "text-green-600" : "text-slate-400"}`}>
-                  {isVideoWatched ? <CheckCircle2 className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                  {isAr ? "الفيديو" : "Video"}
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-                <span className={`flex items-center gap-1.5 font-medium ${alreadyPassed ? "text-green-600" : progress?.quizAttempts ? "text-amber-500" : "text-slate-400"}`}>
-                  {alreadyPassed ? <CheckCircle2 className="w-4 h-4" /> : <Target className="w-4 h-4" />}
-                  {isAr ? "الاختبار" : "Quiz"}
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-                <span className={`flex items-center gap-1.5 font-medium ${alreadyPassed ? "text-amber-500" : "text-slate-400"}`}>
-                  <Award className="w-4 h-4" />
-                  {isAr ? "الشهادة" : "Certificate"}
-                </span>
+              <div className="flex items-center gap-3 text-sm flex-wrap">
+                {steps.map((step, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    {i > 0 && <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />}
+                    <span className={`flex items-center gap-1.5 font-medium ${step.done ? "text-green-600" : "text-slate-400"}`}>
+                      {step.done ? <CheckCircle2 className="w-4 h-4" /> : <step.icon className="w-4 h-4" />}
+                      {step.label}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -257,7 +295,9 @@ export default function LmsCoursePage() {
                     {!isVideoWatched ? (
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
                         <p className="text-sm text-muted-foreground">
-                          {isAr ? "شاهد الفيديو ثم قم بتأكيد المشاهدة للانتقال إلى الاختبار" : "Watch the video above, then confirm to proceed to the quiz"}
+                          {isVideoOnly
+                            ? (isAr ? "شاهد الفيديو بالكامل ثم قم بتأكيد المشاهدة لإتمام الدورة" : "Watch the full video then confirm to complete the course")
+                            : (isAr ? "شاهد الفيديو ثم قم بتأكيد المشاهدة للانتقال إلى الاختبار" : "Watch the video above, then confirm to proceed to the quiz")}
                         </p>
                         <Button onClick={handleMarkWatched} className="rounded-full shrink-0 flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4" />
@@ -275,9 +315,9 @@ export default function LmsCoursePage() {
               </motion.div>
             )}
 
-            {/* Passed Certificate Banner */}
+            {/* Completion/Certificate Banner — shows for all modes */}
             <AnimatePresence>
-              {alreadyPassed && certToken && (
+              {alreadyPassed && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -291,28 +331,54 @@ export default function LmsCoursePage() {
                       {isAr ? "أتممت الدورة بنجاح!" : "Course Completed!"}
                     </h3>
                     <p className="text-amber-700 text-sm">
-                      {isAr ? `حصلت على ${progress?.lastScore ?? quizResult?.score}% في الاختبار` : `You scored ${progress?.lastScore ?? quizResult?.score}% on the quiz`}
+                      {isVideoOnly
+                        ? (isAr ? "أتممت مشاهدة الدورة التدريبية" : "You've completed the course video")
+                        : (isAr ? `حصلت على ${progress?.lastScore ?? quizResult?.score}% في الاختبار` : `You scored ${progress?.lastScore ?? quizResult?.score}% on the quiz`)}
                     </p>
                   </div>
-                  <CertificatePrint
-                    courseName={title}
-                    userName={user?.fullName ?? user?.firstName ?? "Learner"}
-                    completedAt={progress?.completedAt ?? new Date().toISOString()}
-                    token={certToken}
-                  />
+                  {certEnabled && certToken && (
+                    <CertificatePrint
+                      courseName={title}
+                      userName={user?.fullName ?? user?.firstName ?? "Learner"}
+                      completedAt={progress?.completedAt ?? new Date().toISOString()}
+                      token={certToken}
+                    />
+                  )}
+                  {certEnabled && !certToken && (
+                    <div className="text-sm text-amber-600 italic">
+                      {isAr ? "جارٍ إعداد الشهادة…" : "Certificate being prepared…"}
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Quiz Section */}
-            {course.questions.length > 0 && (
+            {/* Video-only completion message when video just watched but not signed in */}
+            {isVideoOnly && isVideoWatched && !alreadyPassed && !isSignedIn && (
+              <motion.div initial="hidden" animate="visible" variants={fade}>
+                <Card className="border-blue-100 bg-blue-50/50">
+                  <CardContent className="p-6 text-center">
+                    <GraduationCap className="w-10 h-10 text-primary/40 mx-auto mb-3" />
+                    <p className="text-muted-foreground mb-4">
+                      {isAr ? "سجّل دخولك لحفظ إتمامك وإصدار الشهادة" : "Sign in to save your completion and earn a certificate"}
+                    </p>
+                    <Button onClick={() => setLocation("/sign-in")} className="rounded-full">{isAr ? "تسجيل الدخول" : "Sign in"}</Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Quiz Section — only for video_quiz and multi_module with quiz enabled */}
+            {quizEnabled && course.questions.length > 0 && (
               <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fade}>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
                     <Target className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold font-display">{isAr ? "اختبار الدورة" : "Course Quiz"}</h2>
+                    <h2 className="text-xl font-bold font-display">
+                      {isMultiModule ? (isAr ? "الاختبار الختامي" : "Final Quiz") : (isAr ? "اختبار الدورة" : "Course Quiz")}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
                       {isAr ? `${course.questions.length} سؤال — نسبة النجاح: ${course.passingScore}%` : `${course.questions.length} questions — Pass at ${course.passingScore}%`}
                     </p>
@@ -351,7 +417,6 @@ export default function LmsCoursePage() {
                   </Card>
                 ) : (
                   <div className="space-y-6">
-                    {/* Attempts info */}
                     {progress?.quizAttempts ? (
                       <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2.5">
                         <AlertCircle className="w-4 h-4 shrink-0" />
@@ -361,7 +426,6 @@ export default function LmsCoursePage() {
                       </div>
                     ) : null}
 
-                    {/* Questions */}
                     {course.questions.map((q, qIdx) => {
                       const questionText = isAr && q.questionAr ? q.questionAr : q.questionEn;
                       const selected = selectedAnswers[qIdx];
@@ -433,18 +497,18 @@ export default function LmsCoursePage() {
 
                     {/* Submit button */}
                     {!quizResult && (
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-muted-foreground">
-                          {isAr ? `${questionsAnswered} من ${course.questions.length} إجابات` : `${questionsAnswered} of ${course.questions.length} answered`}
-                        </p>
+                      <div className="flex items-center gap-3">
                         <Button
                           onClick={handleSubmitQuiz}
                           disabled={!allAnswered || quizMut.isPending}
-                          className="rounded-full px-8 flex items-center gap-2"
+                          className="rounded-full flex items-center gap-2"
                         >
                           {quizMut.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                          {isAr ? "تسليم الإجابات" : "Submit Quiz"}
+                          {isAr ? "تسليم الاختبار" : "Submit Quiz"}
                         </Button>
+                        <span className="text-sm text-muted-foreground">
+                          {questionsAnswered}/{course.questions.length} {isAr ? "تمت الإجابة" : "answered"}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -452,16 +516,22 @@ export default function LmsCoursePage() {
               </motion.div>
             )}
 
-            {/* No quiz placeholder */}
-            {course.questions.length === 0 && isVideoWatched && (
-              <div className="text-center py-8 text-muted-foreground text-sm">
-                {isAr ? "لا يوجد اختبار لهذه الدورة حتى الآن" : "No quiz assigned to this course yet"}
-              </div>
+            {/* No quiz indicator for quiz-disabled courses */}
+            {!quizEnabled && isVideoWatched && !alreadyPassed && (
+              <motion.div initial="hidden" animate="visible" variants={fade}>
+                <Card className="border-green-100 bg-green-50/40">
+                  <CardContent className="p-5 flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
+                    <p className="text-sm text-green-700 font-medium">
+                      {isAr ? "هذه الدورة لا تتطلب اختباراً — ستُسجَّل إتمامك عند التحقق من المشاهدة." : "This course requires no quiz — your completion is recorded when you mark the video as watched."}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
             )}
 
           </div>
         </section>
-
       </div>
     </Layout>
   );
