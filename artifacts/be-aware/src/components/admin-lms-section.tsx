@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress } from "@/lib/api";
+import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdminUser } from "@/lib/api";
 import {
   Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Eye, EyeOff, GraduationCap, Target, Users, CheckCircle2,
-  X, Loader2, BookOpen, Clock, RefreshCw,
+  X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck,
 } from "lucide-react";
 
 interface Props { isAr: boolean }
@@ -405,10 +405,191 @@ function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean
   );
 }
 
+// ── Assignment Panel ─────────────────────────────────────────────────────────
+function AssignmentPanel({ isAr, courses }: { isAr: boolean; courses: LmsCourse[] }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [courseId, setCourseId] = useState<string>("");
+  const [emailsRaw, setEmailsRaw] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [lastResult, setLastResult] = useState<{ created: LmsAssignment[]; errors: { email: string; error: string }[] } | null>(null);
+
+  const { data: assignments = [], isLoading: loadingAssign } = useQuery<LmsAssignment[]>({
+    queryKey: ["lms-admin-assignments"],
+    queryFn: () => api.getLmsAdminAssignments(),
+    staleTime: 30 * 1000,
+  });
+
+  const assignMut = useMutation({
+    mutationFn: (data: { emails: string[]; courseId: number; deadline?: string }) =>
+      api.createLmsAssignment(data),
+    onSuccess: (result) => {
+      setLastResult(result);
+      qc.invalidateQueries({ queryKey: ["lms-admin-assignments"] });
+      if (result.created.length > 0) {
+        toast({ title: isAr ? "تم التعيين بنجاح" : "Assigned successfully", description: isAr ? `${result.created.length} مستخدم(ين) تم تعيينهم وتم إرسال إشعار البريد الإلكتروني.` : `${result.created.length} user(s) assigned. Email notifications sent.` });
+        setEmailsRaw("");
+        setCourseId("");
+        setDeadline("");
+      }
+      if (result.errors.length > 0) {
+        toast({ title: isAr ? "بعض التعيينات فشلت" : "Some assignments failed", description: result.errors.map(e => `${e.email}: ${e.error}`).join("\n"), variant: "destructive" });
+      }
+    },
+    onError: () => toast({ title: isAr ? "خطأ" : "Error", description: isAr ? "فشل في التعيين" : "Assignment failed", variant: "destructive" }),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: number) => api.deleteLmsAssignment(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["lms-admin-assignments"] });
+      toast({ title: isAr ? "تم الحذف" : "Deleted" });
+    },
+  });
+
+  const handleSubmit = (): void => {
+    const emails = emailsRaw
+      .split(/[\n,;]+/)
+      .map(e => e.trim().toLowerCase())
+      .filter(e => e.includes("@"));
+    if (!emails.length) { toast({ title: isAr ? "أدخل بريدًا إلكترونيًا واحدًا على الأقل" : "Enter at least one email", variant: "destructive" }); return; }
+    if (!courseId) { toast({ title: isAr ? "اختر دورة" : "Select a course", variant: "destructive" }); return; }
+    assignMut.mutate({ emails, courseId: parseInt(courseId, 10), deadline: deadline || undefined });
+  };
+
+  const publishedCourses = courses.filter(c => c.isPublished);
+
+  return (
+    <div className="space-y-6">
+      {/* Assignment Form */}
+      <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center gap-2 mb-1">
+          <UserCheck className="w-4 h-4 text-primary" />
+          <h3 className="font-semibold text-sm">{isAr ? "تعيين دورة للمستخدمين" : "Assign Course to Users"}</h3>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-500">{isAr ? "الدورة" : "Course"}</label>
+            <select
+              value={courseId}
+              onChange={e => setCourseId(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <option value="">{isAr ? "-- اختر دورة --" : "-- Select a course --"}</option>
+              {publishedCourses.map(c => (
+                <option key={c.id} value={String(c.id)}>{c.titleEn}</option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-500">{isAr ? "الموعد النهائي (اختياري)" : "Deadline (optional)"}</label>
+            <Input
+              type="date"
+              value={deadline}
+              onChange={e => setDeadline(e.target.value)}
+              className="rounded-xl text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+            <Mail className="w-3.5 h-3.5" />
+            {isAr ? "عناوين البريد الإلكتروني (فصل بسطر جديد أو فاصلة)" : "Email addresses (one per line or comma-separated)"}
+          </label>
+          <textarea
+            value={emailsRaw}
+            onChange={e => setEmailsRaw(e.target.value)}
+            rows={4}
+            placeholder={isAr ? "user@example.com\nuser2@example.com" : "user@example.com\nuser2@example.com"}
+            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"
+          />
+          <p className="text-xs text-slate-400">{isAr ? "سيتم إرسال بريد إلكتروني إشعاري لكل مستخدم تلقائيًا." : "An assignment notification email will be sent to each user automatically."}</p>
+        </div>
+
+        <Button
+          onClick={handleSubmit}
+          disabled={assignMut.isPending}
+          className="rounded-full flex items-center gap-2"
+          size="sm"
+        >
+          {assignMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+          {isAr ? "تعيين وإرسال الإشعار" : "Assign & Send Notification"}
+        </Button>
+
+        {lastResult && (lastResult.created.length > 0 || lastResult.errors.length > 0) && (
+          <div className="space-y-2 pt-2 border-t border-blue-100">
+            {lastResult.created.length > 0 && (
+              <div className="text-xs text-green-700 bg-green-50 rounded-lg px-3 py-2">
+                ✓ {isAr ? `تم تعيين ${lastResult.created.length} مستخدم(ين) بنجاح` : `${lastResult.created.length} user(s) assigned successfully`}
+              </div>
+            )}
+            {lastResult.errors.map(e => (
+              <div key={e.email} className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2">
+                ✗ {e.email}: {e.error}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Existing Assignments */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold text-sm text-muted-foreground">
+            {isAr ? "التعيينات الحالية" : "Current Assignments"} ({assignments.length})
+          </h3>
+          <button onClick={() => qc.invalidateQueries({ queryKey: ["lms-admin-assignments"] })} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        {loadingAssign ? (
+          <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+        ) : assignments.length === 0 ? (
+          <p className="text-sm text-muted-foreground italic py-8 text-center">{isAr ? "لا توجد تعيينات بعد" : "No assignments yet"}</p>
+        ) : (
+          <div className="space-y-2">
+            {assignments.map(a => {
+              const course = courses.find(c => c.id === a.courseId);
+              const cTitle = course ? (isAr && course.titleAr ? course.titleAr : course.titleEn) : `Course #${a.courseId}`;
+              return (
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-xs line-clamp-1">{cTitle}</p>
+                    <p className="text-xs text-muted-foreground font-mono">
+                      {a.userEmail ?? a.userId.slice(0, 20) + "…"}
+                    </p>
+                    {a.deadline && (
+                      <p className="text-xs text-amber-600 mt-0.5">
+                        {isAr ? "الموعد النهائي:" : "Due:"} {new Date(a.deadline).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</span>
+                    <button
+                      onClick={() => deleteMut.mutate(a.id)}
+                      disabled={deleteMut.isPending}
+                      className="p-1 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function LmsSection({ isAr }: Props) {
   const qc = useQueryClient();
   const [modalData, setModalData] = useState<Partial<LmsCourse> | null>(null);
-  const [tab, setTab] = useState<"courses" | "assignments">("courses");
+  const [tab, setTab] = useState<"courses" | "assignments" | "progress">("courses");
 
   const { data: courses = [], isLoading } = useQuery({
     queryKey: ["lms-admin-courses"],
@@ -419,12 +600,18 @@ export function LmsSection({ isAr }: Props) {
   const { data: allProgress = [] } = useQuery<LmsUserProgress[]>({
     queryKey: ["lms-admin-progress"],
     queryFn: () => api.getLmsAdminProgress(),
-    enabled: tab === "assignments",
+    enabled: tab === "progress",
     staleTime: 60 * 1000,
   });
 
   const totalCompletions = courses.reduce((s, c) => s + (c.completionCount ?? 0), 0);
   const published = courses.filter(c => c.isPublished).length;
+
+  const tabs = [
+    { key: "courses" as const, label: isAr ? "الدورات" : "Courses" },
+    { key: "assignments" as const, label: isAr ? "تعيين الدورات" : "Assignments" },
+    { key: "progress" as const, label: isAr ? "تقرير التقدم" : "Progress" },
+  ];
 
   return (
     <div className="space-y-6">
@@ -447,20 +634,22 @@ export function LmsSection({ isAr }: Props) {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
-        {(["courses", "assignments"] as const).map(t => (
+      <div className="flex flex-wrap gap-2">
+        {tabs.map(t => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === t ? "bg-primary text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === t.key ? "bg-primary text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
           >
-            {t === "courses" ? (isAr ? "الدورات" : "Courses") : (isAr ? "تقرير التقدم" : "Progress Report")}
+            {t.label}
           </button>
         ))}
-        <Button size="sm" onClick={() => setModalData(BLANK_COURSE)} className="rounded-full ms-auto flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" />
-          {isAr ? "دورة جديدة" : "New Course"}
-        </Button>
+        {tab === "courses" && (
+          <Button size="sm" onClick={() => setModalData(BLANK_COURSE)} className="rounded-full ms-auto flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" />
+            {isAr ? "دورة جديدة" : "New Course"}
+          </Button>
+        )}
       </div>
 
       {tab === "courses" && (
@@ -482,7 +671,9 @@ export function LmsSection({ isAr }: Props) {
         )
       )}
 
-      {tab === "assignments" && (
+      {tab === "assignments" && <AssignmentPanel isAr={isAr} courses={courses} />}
+
+      {tab === "progress" && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm text-muted-foreground">{isAr ? "سجل التقدم" : "Progress Log"} ({allProgress.length})</h3>
@@ -499,17 +690,27 @@ export function LmsSection({ isAr }: Props) {
                 const cTitle = course ? (isAr && course.titleAr ? course.titleAr : course.titleEn) : `Course #${p.courseId}`;
                 return (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium text-xs line-clamp-1">{cTitle}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 24)}…</p>
+                      <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 28)}…</p>
                     </div>
-                    <div className="flex items-center gap-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
                         {isAr ? `فيديو: ${p.videoProgress}%` : `Video: ${p.videoProgress}%`}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full font-medium ${p.passed ? "bg-green-50 text-green-600" : p.quizAttempts > 0 ? "bg-red-50 text-red-500" : "bg-slate-100 text-slate-500"}`}>
-                        {p.passed ? (isAr ? "نجح" : "Passed") : p.quizAttempts > 0 ? (isAr ? `رسب (${p.lastScore}%)` : `Failed (${p.lastScore}%)`) : (isAr ? "لم يبدأ" : "Not started")}
+                        {p.passed
+                          ? (isAr ? `نجح ${p.lastScore ? `(${p.lastScore}%)` : ""}` : `Passed ${p.lastScore ? `(${p.lastScore}%)` : ""}`)
+                          : p.quizAttempts > 0
+                            ? (isAr ? `رسب (${p.lastScore}%)` : `Failed (${p.lastScore}%)`)
+                            : (isAr ? "لم يبدأ" : "Not started")}
                       </span>
+                      {p.passed && p.certificateToken && (
+                        <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                          <Award className="w-3 h-3" />
+                          {isAr ? "شهادة" : "Cert"}
+                        </span>
+                      )}
                       <span className="text-muted-foreground">{new Date(p.startedAt).toLocaleDateString()}</span>
                     </div>
                   </div>

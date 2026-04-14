@@ -8,6 +8,30 @@ import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, and, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { saveVersion } from "./approvals";
+import { Resend } from "resend";
+import { clerkClient } from "@clerk/express";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FROM_EMAIL = "onboarding@resend.dev";
+
+async function sendLmsEmail(to: string, subject: string, html: string) {
+  try {
+    await resend.emails.send({ from: FROM_EMAIL, to, subject, html });
+  } catch (e) {
+    console.error("LMS email send failed:", e);
+  }
+}
+
+async function getUserEmail(userId: string): Promise<{ email: string; name: string } | null> {
+  try {
+    const user = await clerkClient.users.getUser(userId);
+    const email = user.emailAddresses[0]?.emailAddress ?? "";
+    const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username || "Learner";
+    return { email, name };
+  } catch {
+    return null;
+  }
+}
 
 const router = Router();
 
@@ -105,6 +129,7 @@ router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => 
 
     const certToken = shouldAutoComplete && course.certificateEnabled ? randomUUID() : undefined;
 
+    let updatedProgress: any;
     if (existing) {
       const [updated] = await db
         .update(lmsUserProgressTable)
@@ -118,7 +143,7 @@ router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => 
         })
         .where(eq(lmsUserProgressTable.id, existing.id))
         .returning();
-      return res.json(updated);
+      updatedProgress = updated;
     } else {
       const [created] = await db
         .insert(lmsUserProgressTable)
@@ -133,8 +158,23 @@ router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => 
           } : {}),
         })
         .returning();
-      return res.json(created);
+      updatedProgress = created;
     }
+
+    if (shouldAutoComplete) {
+      const userInfo = await getUserEmail(userId);
+      if (userInfo?.email) {
+        const courseName = course.titleEn;
+        const certUrl = certToken ? `${process.env.PUBLIC_URL ?? ""}/lms/certificate/${certToken}` : null;
+        sendLmsEmail(
+          userInfo.email,
+          `Congratulations! You completed: ${courseName}`,
+          `<p>Hi ${userInfo.name},</p><p>You have successfully completed <strong>${courseName}</strong>.</p>${certUrl ? `<p>Download your certificate: <a href="${certUrl}">${certUrl}</a></p>` : ""}<p>Keep learning!</p>`
+        );
+      }
+    }
+
+    return res.json(updatedProgress);
   } catch (err) {
     console.error("POST /lms/courses/:id/video-progress", err);
     res.status(500).json({ error: "Failed" });
@@ -211,6 +251,18 @@ router.post("/lms/courses/:id/quiz", requireAuth, async (req, res) => {
           ...(passed ? { completedAt, certificateToken } : {}),
         })
         .returning();
+    }
+
+    if (passed) {
+      const userInfo = await getUserEmail(userId);
+      if (userInfo?.email) {
+        const certUrl = certificateToken ? `${process.env.PUBLIC_URL ?? ""}/lms/certificate/${certificateToken}` : null;
+        sendLmsEmail(
+          userInfo.email,
+          `Congratulations! You passed: ${course.titleEn}`,
+          `<p>Hi ${userInfo.name},</p><p>You passed the quiz for <strong>${course.titleEn}</strong> with a score of <strong>${scorePercent}%</strong>.</p>${certUrl ? `<p>Download your certificate: <a href="${certUrl}">${certUrl}</a></p>` : ""}<p>Keep up the great work!</p>`
+        );
+      }
     }
 
     res.json({
@@ -451,6 +503,22 @@ router.get("/lms/admin/courses/:id/completions", requireAdmin, async (req, res) 
   }
 });
 
+// ── Admin: list Clerk users for assignment UI ─────────────────────────────────
+router.get("/lms/admin/users", requireAdmin, async (_req, res) => {
+  try {
+    const result = await clerkClient.users.getUserList({ limit: 200, orderBy: "-created_at" });
+    const users = result.data.map(u => ({
+      id: u.id,
+      name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "User",
+      email: u.emailAddresses[0]?.emailAddress ?? "",
+    }));
+    res.json(users);
+  } catch (err) {
+    console.error("GET /lms/admin/users", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 // ── Admin: all assignments ────────────────────────────────────────────────────
 router.get("/lms/admin/assignments", requireAdmin, async (_req, res) => {
   try {
@@ -465,17 +533,63 @@ router.get("/lms/admin/assignments", requireAdmin, async (_req, res) => {
   }
 });
 
-// ── Admin: create assignment ──────────────────────────────────────────────────
+// ── Admin: create assignment (bulk by email) ──────────────────────────────────
 router.post("/lms/admin/assignments", requireAdmin, async (req, res) => {
   try {
     const auth = (req as any).auth;
     const assignedBy = auth?.userId ?? "admin";
-    const { userId, courseId, deadline } = req.body;
-    const [row] = await db
-      .insert(lmsAssignmentsTable)
-      .values({ userId, courseId: parseInt(courseId, 10), assignedBy, deadline: deadline ? new Date(deadline) : null })
-      .returning();
-    res.json(row);
+    const { emails, courseId, deadline } = req.body;
+    const emailList: string[] = (Array.isArray(emails) ? emails : [emails])
+      .map((e: string) => e?.trim().toLowerCase())
+      .filter(Boolean);
+    if (!emailList.length || !courseId) {
+      return res.status(400).json({ error: "emails and courseId are required" });
+    }
+
+    const cid = parseInt(courseId, 10);
+    const [course] = await db.select().from(lmsCoursesTable).where(eq(lmsCoursesTable.id, cid));
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
+    const created: any[] = [];
+    const errors: { email: string; error: string }[] = [];
+
+    for (const email of emailList) {
+      try {
+        const clerkResult = await clerkClient.users.getUserList({ emailAddress: [email] });
+        if (!clerkResult.data.length) {
+          errors.push({ email, error: "No Clerk account found for this email" });
+          continue;
+        }
+        const clerkUser = clerkResult.data[0];
+        const userId = clerkUser.id;
+        const name = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || clerkUser.username || "Learner";
+
+        const [existing] = await db
+          .select()
+          .from(lmsAssignmentsTable)
+          .where(and(eq(lmsAssignmentsTable.userId, userId), eq(lmsAssignmentsTable.courseId, cid)));
+        if (existing) {
+          errors.push({ email, error: "Already assigned" });
+          continue;
+        }
+
+        const [row] = await db
+          .insert(lmsAssignmentsTable)
+          .values({ userId, courseId: cid, assignedBy, deadline: deadline ? new Date(deadline) : null })
+          .returning();
+        created.push({ ...row, userEmail: email, userName: name });
+
+        sendLmsEmail(
+          email,
+          `You've been assigned a course: ${course.titleEn}`,
+          `<p>Hi ${name},</p><p>You have been assigned a new course: <strong>${course.titleEn}</strong>.</p><p>Sign in to your account to start learning.</p><p>Good luck!</p>`
+        );
+      } catch (e) {
+        errors.push({ email, error: String(e) });
+      }
+    }
+
+    res.json({ created, errors });
   } catch (err) {
     console.error("POST /lms/admin/assignments", err);
     res.status(500).json({ error: "Failed" });

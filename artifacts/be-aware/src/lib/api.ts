@@ -805,12 +805,12 @@ export const api = {
     fetch(`${API_ROOT}/lms/admin/assignments`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsAssignment[]>; }),
 
-  createLmsAssignment: (data: { userId: string; courseId: number; deadline?: string }) =>
+  createLmsAssignment: (data: { emails: string[]; courseId: number; deadline?: string }) =>
     fetch(`${API_ROOT}/lms/admin/assignments`, {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsAssignment>; }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<{ created: LmsAssignment[]; errors: { email: string; error: string }[] }>; }),
 
   deleteLmsAssignment: (id: number) =>
     fetch(`${API_ROOT}/lms/admin/assignments/${id}`, { method: "DELETE", credentials: "include" })
@@ -819,6 +819,10 @@ export const api = {
   getLmsAdminProgress: () =>
     fetch(`${API_ROOT}/lms/admin/progress`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsUserProgress[]>; }),
+
+  getLmsAdminUsers: () =>
+    fetch(`${API_ROOT}/lms/admin/users`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsAdminUser[]>; }),
 
   // ── Roadmap Tracks ──────────────────────────────────────────────────────────
   getRoadmapTracks: () =>
@@ -1122,6 +1126,14 @@ export interface LmsAssignment {
   assignedBy: string;
   deadline: string | null;
   createdAt: string;
+  userEmail?: string;
+  userName?: string;
+}
+
+export interface LmsAdminUser {
+  id: string;
+  name: string;
+  email: string;
 }
 
 export interface RoadmapTrack {
