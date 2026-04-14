@@ -21,3 +21,5 @@ export * from "./lms-user-progress";
 export * from "./lms-assignments";
 export * from "./roadmap-tracks";
 export * from "./beneficiary-events";
+export * from "./content-submissions";
+export * from "./content-versions";

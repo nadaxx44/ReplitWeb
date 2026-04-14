@@ -7,6 +7,7 @@ import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, and, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
+import { saveVersion } from "./approvals";
 
 const router = Router();
 
@@ -297,7 +298,11 @@ router.post("/lms/admin/courses", requireAdmin, async (req, res) => {
 router.put("/lms/admin/courses/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
+    const adminId = (req as any).userId as string;
     const data = req.body;
+    const [current] = await db.select().from(lmsCoursesTable).where(eq(lmsCoursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+    await saveVersion("course", id, { ...current } as Record<string, unknown>, adminId).catch(() => {});
     const [updated] = await db
       .update(lmsCoursesTable)
       .set({ ...data, updatedAt: new Date() })

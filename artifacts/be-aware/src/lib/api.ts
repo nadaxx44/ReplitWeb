@@ -230,6 +230,32 @@ export interface MetricAuditLog {
   changedAt: string;
 }
 
+export interface ContentSubmission {
+  id: number;
+  contentType: string;
+  contentId: number | null;
+  action: string;
+  status: string;
+  submittedBy: string;
+  submittedAt: string;
+  proposedData: Record<string, unknown>;
+  previousData: Record<string, unknown> | null;
+  reviewNote: string | null;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+}
+
+export interface ContentVersion {
+  id: number;
+  contentType: string;
+  contentId: number;
+  version: number;
+  data: Record<string, unknown>;
+  createdBy: string;
+  createdAt: string;
+  submissionId: number | null;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -800,6 +826,72 @@ export const api = {
     fetch(`${API_ROOT}/roadmap/tracks/${id}`, {
       method: "DELETE", credentials: "include",
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  getPendingApprovalsCount: () =>
+    fetch(`${API_ROOT}/approvals/count`, { credentials: "include" })
+      .then(r => r.json()) as Promise<{ count: number }>,
+
+  getApprovals: (status = "pending", contentType?: string) => {
+    const params = new URLSearchParams({ status });
+    if (contentType) params.set("contentType", contentType);
+    return fetch(`${API_ROOT}/approvals?${params}`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<ContentSubmission[]>;
+      });
+  },
+
+  submitForApproval: (payload: {
+    contentType: string;
+    contentId?: number;
+    action: string;
+    proposedData: Record<string, unknown>;
+    previousData?: Record<string, unknown>;
+  }) =>
+    fetch(`${API_ROOT}/approvals/submit`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json() as Promise<ContentSubmission>;
+    }),
+
+  approveSubmission: (id: number, note?: string) =>
+    fetch(`${API_ROOT}/approvals/${id}/approve`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json() as Promise<ContentSubmission>;
+    }),
+
+  rejectSubmission: (id: number, note?: string) =>
+    fetch(`${API_ROOT}/approvals/${id}/reject`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json() as Promise<ContentSubmission>;
+    }),
+
+  getVersionHistory: (contentType: string, contentId: number) =>
+    fetch(`${API_ROOT}/versions/${contentType}/${contentId}`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) throw new Error("Failed");
+        return r.json() as Promise<ContentVersion[]>;
+      }),
+
+  revertToVersion: (contentType: string, contentId: number, versionId: number) =>
+    fetch(`${API_ROOT}/versions/${contentType}/${contentId}/revert/${versionId}`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error ?? "Failed"); }
+      return r.json();
+    }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────

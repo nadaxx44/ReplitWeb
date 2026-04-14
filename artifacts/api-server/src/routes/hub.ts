@@ -6,6 +6,7 @@ import {
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, ilike, and, or } from "drizzle-orm";
+import { saveVersion } from "./approvals";
 
 const router = Router();
 
@@ -764,6 +765,10 @@ router.post("/hub/admin/content", requireAdmin, async (req, res) => {
 router.put("/hub/admin/content/:id", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
+    const adminId = (req as any).userId as string;
+    const [current] = await db.select().from(hubContentTable).where(eq(hubContentTable.id, id));
+    if (!current) return res.status(404).json({ error: "Content not found" });
+    await saveVersion("hub", id, { ...current } as Record<string, unknown>, adminId).catch(() => {});
     const [updated] = await db
       .update(hubContentTable)
       .set({ ...req.body, updatedAt: new Date() })
