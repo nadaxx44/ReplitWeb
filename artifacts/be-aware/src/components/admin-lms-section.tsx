@@ -213,9 +213,9 @@ function CourseModal({
           </div>
           <div className="grid sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Category</label>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Category / Type</label>
               <select value={form.category ?? "awareness"} onChange={e => set("category", e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-background">
-                {["awareness", "phishing", "password security", "mfa", "data protection", "incident response", "cloud security", "compliance"].map(c => (
+                {["awareness", "phishing", "password security", "mfa", "data protection", "incident response", "cloud security", "compliance", "training"].map(c => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
@@ -231,6 +231,20 @@ function CourseModal({
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Sort Order</label>
               <Input type="number" min={0} value={form.sortOrder ?? 0} onChange={e => set("sortOrder", parseInt(e.target.value))} />
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Framework <span className="text-slate-400">(e.g. NCA, ISO 27001, NIST)</span></label>
+              <Input value={form.framework ?? ""} onChange={e => set("framework", e.target.value)} placeholder="NCA ECC, ISO 27001..." />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Tags <span className="text-slate-400">(comma-separated)</span></label>
+              <Input
+                value={(form.tags ?? []).join(", ")}
+                onChange={e => set("tags", e.target.value.split(",").map(t => t.trim()).filter(Boolean))}
+                placeholder="phishing, email, social engineering"
+              />
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -604,6 +618,15 @@ export function LmsSection({ isAr }: Props) {
     staleTime: 60 * 1000,
   });
 
+  const { data: clerkUsers = [] } = useQuery<LmsAdminUser[]>({
+    queryKey: ["lms-admin-users"],
+    queryFn: () => api.getLmsAdminUsers(),
+    enabled: tab === "progress",
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const userMap = Object.fromEntries(clerkUsers.map(u => [u.id, u]));
+
   const totalCompletions = courses.reduce((s, c) => s + (c.completionCount ?? 0), 0);
   const published = courses.filter(c => c.isPublished).length;
 
@@ -688,11 +711,19 @@ export function LmsSection({ isAr }: Props) {
               {allProgress.map(p => {
                 const course = courses.find(c => c.id === p.courseId);
                 const cTitle = course ? (isAr && course.titleAr ? course.titleAr : course.titleEn) : `Course #${p.courseId}`;
+                const clerkUser = userMap[p.userId];
                 return (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-xs line-clamp-1">{cTitle}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 28)}…</p>
+                      {clerkUser ? (
+                        <div>
+                          <p className="text-xs font-medium text-slate-700">{clerkUser.name}</p>
+                          <p className="text-xs text-muted-foreground">{clerkUser.email}</p>
+                        </div>
+                      ) : (
+                        <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 28)}…</p>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
