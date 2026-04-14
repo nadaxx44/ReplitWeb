@@ -336,6 +336,20 @@ function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean
                      course.completionMode === "multi_module" ? "Multi-Module" : "Video + Quiz"}
                   </span>
                   {course.certificateEnabled && <span className="text-amber-600">🏅 Cert</span>}
+                  <span className={`px-2 py-0.5 rounded-full font-medium text-xs ${
+                    course.lmsContentType === "training_course"
+                      ? "bg-indigo-50 text-indigo-700 border border-indigo-100"
+                      : "bg-slate-50 text-slate-500 border border-slate-200"
+                  }`}>
+                    {course.lmsContentType === "training_course"
+                      ? (isAr ? "دورة تدريبية" : "Training Course")
+                      : (isAr ? "محتوى عام" : "General")}
+                  </span>
+                  {!course.isAssignable && (
+                    <span className="px-2 py-0.5 rounded-full font-medium text-xs bg-red-50 text-red-600 border border-red-100">
+                      {isAr ? "غير قابل للتعيين" : "Not Assignable"}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -471,7 +485,9 @@ function AssignmentPanel({ isAr, courses }: { isAr: boolean; courses: LmsCourse[
     assignMut.mutate({ emails, courseId: parseInt(courseId, 10), deadline: deadline || undefined });
   };
 
-  const publishedCourses = courses.filter(c => c.isPublished);
+  const publishedCourses = courses.filter(
+    c => c.isPublished && c.isAssignable && c.lmsContentType === "training_course"
+  );
 
   return (
     <div className="space-y-6">
@@ -490,9 +506,12 @@ function AssignmentPanel({ isAr, courses }: { isAr: boolean; courses: LmsCourse[
               onChange={e => setCourseId(e.target.value)}
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
-              <option value="">{isAr ? "-- اختر دورة --" : "-- Select a course --"}</option>
+              <option value="">{isAr ? "-- اختر دورة --" : `-- Select a course (${publishedCourses.length} available) --`}</option>
               {publishedCourses.map(c => (
-                <option key={c.id} value={String(c.id)}>{c.titleEn}</option>
+                <option key={c.id} value={String(c.id)}>
+                  {isAr && c.titleAr ? c.titleAr : c.titleEn}
+                  {c.hubContentId ? " ★" : ""}
+                </option>
               ))}
             </select>
           </div>

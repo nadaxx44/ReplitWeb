@@ -27,6 +27,7 @@ export const hubContentTable = pgTable("hub_content", {
   duration: text("duration").notNull().default(""),
   // ── LMS elevation fields ────────────────────────────────────────────────────
   lmsEnabled:        boolean("lms_enabled").notNull().default(false),
+  lmsContentType:    text("lms_content_type").notNull().default("training_course"),
   lmsVideoUrl:       text("lms_video_url").notNull().default(""),
   lmsCompletionMode: text("lms_completion_mode").notNull().default("video_quiz"),
   lmsQuizEnabled:    boolean("lms_quiz_enabled").notNull().default(true),

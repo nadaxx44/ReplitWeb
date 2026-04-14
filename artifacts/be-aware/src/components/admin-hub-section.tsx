@@ -58,9 +58,9 @@ function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
     bodyEn: "", bodyAr: "", category: "awareness",
     tags: [], tagsAr: [], audience: "general", framework: "", language: "both",
     isFeatured: false, isPublished: true, sortOrder: 0, readTime: "", duration: "",
-    lmsEnabled: false, lmsVideoUrl: "", lmsCompletionMode: "video_quiz",
-    lmsQuizEnabled: true, lmsCertEnabled: true, lmsAssignable: true,
-    lmsPassingScore: 75, lmsMaxAttempts: 3,
+    lmsEnabled: false, lmsContentType: "training_course", lmsVideoUrl: "",
+    lmsCompletionMode: "video_quiz", lmsQuizEnabled: true, lmsCertEnabled: true,
+    lmsAssignable: true, lmsPassingScore: 75, lmsMaxAttempts: 3,
   };
 }
 
@@ -540,14 +540,24 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
 
                   {form.lmsEnabled && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/50 rounded-xl p-4 border border-amber-100">
-                      <div className="md:col-span-2">
-                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "رابط فيديو LMS (YouTube ID أو URL)" : "LMS Video URL (YouTube ID or URL)"}</label>
-                        <Input
-                          value={form.lmsVideoUrl}
-                          onChange={e => setForm(f => ({ ...f, lmsVideoUrl: e.target.value }))}
-                          placeholder="e.g. dQw4w9WgXcQ or https://..."
-                        />
+                      {/* Content Type — controls dropdown eligibility */}
+                      <div>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "نوع المحتوى التدريبي" : "LMS Content Type"}</label>
+                        <select
+                          value={form.lmsContentType ?? "training_course"}
+                          onChange={e => setForm(f => ({ ...f, lmsContentType: e.target.value }))}
+                          className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                        >
+                          <option value="training_course">{isAr ? "دورة تدريبية" : "Training Course"}</option>
+                          <option value="general_content">{isAr ? "محتوى عام" : "General Content"}</option>
+                        </select>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {isAr
+                            ? "الدورات التدريبية فقط تظهر في قائمة التعيين."
+                            : "Only Training Courses appear in the assignment dropdown."}
+                        </p>
                       </div>
+                      {/* Completion Mode */}
                       <div>
                         <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "نمط الإتمام" : "Completion Mode"}</label>
                         <select
@@ -558,6 +568,14 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                           <option value="video_only">{isAr ? "فيديو فقط" : "Video Only"}</option>
                           <option value="video_quiz">{isAr ? "فيديو + اختبار" : "Video + Quiz"}</option>
                         </select>
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "رابط فيديو LMS (YouTube ID أو URL)" : "LMS Video URL (YouTube ID or URL)"}</label>
+                        <Input
+                          value={form.lmsVideoUrl}
+                          onChange={e => setForm(f => ({ ...f, lmsVideoUrl: e.target.value }))}
+                          placeholder="e.g. dQw4w9WgXcQ or https://..."
+                        />
                       </div>
                       <div>
                         <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "درجة النجاح (%)" : "Passing Score (%)"}</label>
@@ -596,8 +614,8 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                       </div>
                       <p className="md:col-span-2 text-xs text-amber-700 bg-amber-100 rounded-lg px-3 py-2">
                         {isAr
-                          ? "عند الحفظ، سيظهر هذا المحتوى تلقائياً في قائمة دورات LMS وفي قائمة التعيين."
-                          : "On save, this content will automatically appear in the LMS course list and the assignment dropdown."}
+                          ? "عند الحفظ، سيظهر هذا المحتوى في قائمة دورات LMS. الدورات التدريبية القابلة للتعيين فقط تظهر في قائمة تعيين المستخدمين."
+                          : "On save, this content syncs to the LMS course list. Only items marked Training Course + Assignable appear in the assignment dropdown."}
                       </p>
                     </div>
                   )}

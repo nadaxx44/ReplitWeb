@@ -45,6 +45,7 @@ export interface HubContent {
   duration: string;
   // LMS elevation fields
   lmsEnabled: boolean;
+  lmsContentType: string;
   lmsVideoUrl: string;
   lmsCompletionMode: string;
   lmsQuizEnabled: boolean;
@@ -1101,9 +1102,12 @@ export interface LmsCourse {
   tags: string[];
   tagsAr: string[];
   isPublished: boolean;
+  isAssignable: boolean;
+  lmsContentType: string;
   sortOrder: number;
   questionCount?: number;
   completionCount?: number;
+  hubContentId?: number | null;
   createdAt: string;
   updatedAt: string;
 }

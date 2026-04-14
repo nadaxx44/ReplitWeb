@@ -28,6 +28,8 @@ async function syncHubLmsCourse(hub: typeof hubContentTable.$inferSelect) {
       passingScore:       hub.lmsPassingScore,
       maxAttempts:        hub.lmsMaxAttempts,
       isPublished:        hub.isPublished,
+      isAssignable:       hub.lmsAssignable,
+      lmsContentType:     hub.lmsContentType,
       hubContentId:       hub.id,
       category:           hub.category,
       framework:          hub.framework,

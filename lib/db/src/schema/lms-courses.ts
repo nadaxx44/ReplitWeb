@@ -21,6 +21,8 @@ export const lmsCoursesTable = pgTable("lms_courses", {
   tags:               jsonb("tags").$type<string[]>().notNull().default([]),
   tagsAr:             jsonb("tags_ar").$type<string[]>().notNull().default([]),
   isPublished:        boolean("is_published").notNull().default(false),
+  isAssignable:       boolean("is_assignable").notNull().default(true),
+  lmsContentType:     text("lms_content_type").notNull().default("training_course"),
   sortOrder:          integer("sort_order").notNull().default(0),
   // ── Hub content link (nullable — null means standalone LMS course) ──────────
   hubContentId:       integer("hub_content_id"),
