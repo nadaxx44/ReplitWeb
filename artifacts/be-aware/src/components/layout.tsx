@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 interface NavLink {
   href: string;
@@ -20,6 +22,15 @@ export function Navbar() {
   const { isSignedIn, isLoaded, signOut } = useAuth();
   const { user } = useUser();
   const ar = language === "ar";
+
+  const { data: unreadData } = useQuery({
+    queryKey: ["notifications-unread"],
+    queryFn: () => api.getUnreadCount(),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+  const unreadCount = unreadData?.count ?? 0;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -126,6 +137,18 @@ export function Navbar() {
             </Button>
             {isLoaded && isSignedIn ? (
               <>
+                <Link
+                  href="/profile"
+                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-blue-50 border border-blue-100 hover:bg-blue-100 hover:border-blue-200 transition-colors"
+                  title={ar ? "الإشعارات" : "Notifications"}
+                >
+                  <Bell className="w-4 h-4 text-[#0F4C81]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1 leading-none">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </Link>
                 <Link href="/profile" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 hover:bg-blue-100 hover:border-blue-200 transition-colors cursor-pointer" title={ar ? "الملف الشخصي" : "My Profile"}>
                   <div className="w-6 h-6 rounded-full bg-[#0F4C81] flex items-center justify-center overflow-hidden">
                     {user?.imageUrl ? (

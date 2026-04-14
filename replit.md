@@ -137,6 +137,14 @@ Bilingual (Arabic/English) cybersecurity awareness website for **BeAware Cyberse
 
 **Content Approval Workflow**: `content_submissions` table stores proposed changes (create/edit/delete) for hub, course, and roadmap content. `content_versions` table stores snapshots of content after each admin save. API routes: `GET /api/approvals` (list by status/type), `POST /api/approvals/submit` (submit for review), `POST /api/approvals/:id/approve`, `POST /api/approvals/:id/reject`, `GET /api/versions/:type/:id` (history), `POST /api/versions/:type/:id/revert/:versionId`. Hub and LMS PUT routes auto-snapshot versions before saving. Admin Approvals tab shows pending queue with animated badge, per-item diff view (old vs new highlighted), approve/reject with note, version history tab, and revert to prior version.
 
+**Notification System**: Full cross-platform notification system. `notifications` table stores all user notifications (id, userId, type, title, titleAr, message, messageAr, link, isRead, createdAt). API routes at `/api/notifications`: GET (list, max 60, newest first), GET `/unread-count`, PATCH `/:id/read`, PATCH `/read-all`. `createNotification()` helper in `notifications.ts` is imported by all route files to fire notifications on key events. Notification triggers: LMS course assigned, quiz passed, quiz failed/attempted, course completed (video auto-complete), booking created, assessment completed, content submission approved/rejected. Categories: `learning` (blue), `booking` (violet), `account` (slate), `content` (teal), `system` (amber). Navbar shows live Bell icon with red unread badge (polls every 60s). Profile page has full Notifications Center: scrollable list with type icon, unread highlight (blue dot), timestamp, link, per-item "Mark read" button, "Mark all read" button. Notifications stat card added to profile stats row. Fully bilingual (EN/AR) titles and messages.
+
+Key files:
+- `lib/db/src/schema/notifications.ts` — notifications table schema
+- `artifacts/api-server/src/routes/notifications.ts` — API routes + createNotification() helper
+- `artifacts/be-aware/src/components/layout.tsx` — Bell icon with unread badge in Navbar
+- `artifacts/be-aware/src/pages/profile.tsx` — Notifications Center section + stats card
+
 **Routes**: `/` home, `/consulting`, `/vciso`, `/vapt`, `/frameworks` (public); `/knowledge-hub` (public); `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap` (protected); `/admin` (admin-only); `/sign-in`, `/sign-up`.
 
 **About section**: Full company profile — Vision, Mission, Target Audience, Approach, Core Values (3 cards).

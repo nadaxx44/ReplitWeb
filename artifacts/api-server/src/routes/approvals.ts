@@ -9,6 +9,7 @@ import {
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { getAuth } from "@clerk/express";
 import { eq, desc, and, sql } from "drizzle-orm";
+import { createNotification } from "./notifications";
 
 const router = Router();
 
@@ -231,6 +232,18 @@ router.post("/approvals/:id/approve", requireAdmin, async (req, res) => {
       .where(eq(contentSubmissionsTable.id, id))
       .returning();
 
+    if (submission.submittedBy) {
+      createNotification({
+        userId: submission.submittedBy,
+        type: "content",
+        title: "Content Submission Approved",
+        titleAr: "تمت الموافقة على المحتوى المقدم",
+        message: `Your ${submission.contentType} submission has been approved.${note ? ` Note: ${note}` : ""}`,
+        messageAr: `تمت الموافقة على مقدمتك من نوع ${submission.contentType}.${note ? ` ملاحظة: ${note}` : ""}`,
+        link: "/admin",
+      });
+    }
+
     res.json(updated);
   } catch (err) {
     console.error("approvals approve error", err);
@@ -268,6 +281,18 @@ router.post("/approvals/:id/reject", requireAdmin, async (req, res) => {
       })
       .where(eq(contentSubmissionsTable.id, id))
       .returning();
+
+    if (submission.submittedBy) {
+      createNotification({
+        userId: submission.submittedBy,
+        type: "content",
+        title: "Content Submission Rejected",
+        titleAr: "تم رفض المحتوى المقدم",
+        message: `Your ${submission.contentType} submission was not approved.${note ? ` Reason: ${note}` : ""}`,
+        messageAr: `لم تتم الموافقة على مقدمتك من نوع ${submission.contentType}.${note ? ` السبب: ${note}` : ""}`,
+        link: "/admin",
+      });
+    }
 
     res.json(updated);
   } catch (err) {

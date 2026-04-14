@@ -980,6 +980,26 @@ export const api = {
         if (!r.ok) return { role: "user" as const, isActive: true };
         return r.json() as Promise<MyRole>;
       }),
+
+  // ── Notifications ──────────────────────────────────────────────────────────
+  getNotifications: () =>
+    fetch(`${API_ROOT}/notifications`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<UserNotification[]>; }),
+
+  getUnreadCount: () =>
+    fetch(`${API_ROOT}/notifications/unread-count`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return { count: 0 }; return r.json() as Promise<{ count: number }>; })
+      .catch(() => ({ count: 0 })),
+
+  markNotificationRead: (id: number) =>
+    fetch(`${API_ROOT}/notifications/${id}/read`, {
+      method: "PATCH", credentials: "include",
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<UserNotification>; }),
+
+  markAllNotificationsRead: () =>
+    fetch(`${API_ROOT}/notifications/read-all`, {
+      method: "PATCH", credentials: "include",
+    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1143,6 +1163,19 @@ export interface LmsAdminUser {
   id: string;
   name: string;
   email: string;
+}
+
+export interface UserNotification {
+  id: number;
+  userId: string;
+  type: string;
+  title: string;
+  titleAr: string;
+  message: string;
+  messageAr: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export interface RoadmapTrack {

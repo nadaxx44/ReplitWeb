@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { useUser, useClerk } from "@clerk/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { api, UserBooking, UserAssessment, UserSurvey } from "@/lib/api";
+import { api, UserBooking, UserAssessment, UserSurvey, UserNotification } from "@/lib/api";
 import {
   User, Mail, Calendar, Shield, Globe, Settings,
   BookOpen, ClipboardCheck, CalendarDays, ExternalLink,
   ChevronRight, Award, Lock, TrendingUp, CheckCircle,
   Clock, AlertCircle, Star, Zap, GraduationCap,
+  Bell, BellOff, CheckCheck, GraduationCap as CourseIcon,
+  CalendarCheck, FileText, Info,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -77,12 +79,21 @@ function StatCard({ icon: Icon, value, label, color }: {
   );
 }
 
+const NOTIF_TYPE_CONFIG: Record<string, { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = {
+  learning: { icon: GraduationCap, color: "text-blue-700",  bg: "bg-blue-50 border-blue-200"   },
+  booking:  { icon: CalendarCheck, color: "text-violet-700", bg: "bg-violet-50 border-violet-200" },
+  account:  { icon: User,          color: "text-slate-600",  bg: "bg-slate-50 border-slate-200"  },
+  content:  { icon: FileText,      color: "text-teal-700",   bg: "bg-teal-50 border-teal-200"    },
+  system:   { icon: Info,          color: "text-amber-700",  bg: "bg-amber-50 border-amber-200"  },
+};
+
 export default function ProfilePage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const { user, isLoaded } = useUser();
   const { openUserProfile } = useClerk();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
 
   const { data: activity, isLoading: activityLoading } = useQuery({
     queryKey: ["profile-activity"],
@@ -90,6 +101,27 @@ export default function ProfilePage() {
     staleTime: 60_000,
     enabled: isLoaded && !!user,
   });
+
+  const { data: notifications = [], isLoading: notifLoading } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => api.getNotifications(),
+    staleTime: 30_000,
+    enabled: isLoaded && !!user,
+  });
+
+  const unread = notifications.filter(n => !n.isRead);
+
+  async function handleMarkRead(id: number) {
+    await api.markNotificationRead(id);
+    queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["notifications-unread"] });
+  }
+
+  async function handleMarkAllRead() {
+    await api.markAllNotificationsRead();
+    queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["notifications-unread"] });
+  }
 
   if (!isLoaded) return null;
   if (!user) {
@@ -180,7 +212,7 @@ export default function ProfilePage() {
             {/* Stats row */}
             <motion.div
               initial="hidden" animate="visible" variants={stagger}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-4"
             >
               <StatCard
                 icon={ClipboardCheck}
@@ -199,6 +231,12 @@ export default function ProfilePage() {
                 value={surveys.length}
                 label={ar ? "تقييمات النضج" : "Maturity Surveys"}
                 color="bg-teal-50 text-teal-700"
+              />
+              <StatCard
+                icon={Bell}
+                value={unread.length}
+                label={ar ? "إشعارات غير مقروءة" : "Unread Notifications"}
+                color="bg-amber-50 text-amber-700"
               />
             </motion.div>
 
@@ -225,6 +263,108 @@ export default function ProfilePage() {
                 <ScoreBadge pct={bestAssessment.percentage} />
               </motion.div>
             )}
+
+            {/* ── Notifications ──────────────────────────────────────── */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden"
+            >
+              <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-50 bg-amber-50/40">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center">
+                  <Bell className="w-4 h-4 text-amber-700" />
+                </div>
+                <h2 className="font-semibold text-slate-800 text-sm">
+                  {ar ? "الإشعارات" : "Notifications"}
+                </h2>
+                {unread.length > 0 && (
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 ms-1">
+                    {unread.length} {ar ? "غير مقروءة" : "unread"}
+                  </span>
+                )}
+                <div className="ms-auto flex items-center gap-2">
+                  {unread.length > 0 && (
+                    <button
+                      onClick={handleMarkAllRead}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[#0F4C81] hover:text-indigo-700 transition-colors px-3 py-1.5 rounded-full hover:bg-blue-50"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      {ar ? "تحديد الكل كمقروء" : "Mark all read"}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {notifLoading ? (
+                <div className="p-6 space-y-3">
+                  {[0, 1, 2].map(i => <div key={i} className="h-14 rounded-xl bg-slate-100 animate-pulse" />)}
+                </div>
+              ) : notifications.length === 0 ? (
+                <div className="p-10 text-center text-slate-400">
+                  <BellOff className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">{ar ? "لا توجد إشعارات بعد" : "No notifications yet"}</p>
+                  <p className="text-xs mt-1 text-slate-300">
+                    {ar ? "ستظهر إشعاراتك هنا عند اتخاذ إجراء مهم" : "Important actions will appear here"}
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-50 max-h-[420px] overflow-y-auto">
+                  {notifications.map((n: UserNotification) => {
+                    const cfg = NOTIF_TYPE_CONFIG[n.type] ?? NOTIF_TYPE_CONFIG.system;
+                    const Icon = cfg.icon;
+                    const title = ar ? n.titleAr : n.title;
+                    const message = ar ? n.messageAr : n.message;
+                    return (
+                      <div
+                        key={n.id}
+                        className={`px-6 py-4 flex items-start gap-3 transition-colors ${n.isRead ? "hover:bg-slate-50/50" : "bg-blue-50/30 hover:bg-blue-50/50"}`}
+                      >
+                        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${cfg.bg}`}>
+                          <Icon className={`w-4 h-4 ${cfg.color}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className={`text-sm font-semibold ${n.isRead ? "text-slate-700" : "text-slate-900"}`}>
+                              {title}
+                            </p>
+                            {!n.isRead && (
+                              <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{message}</p>
+                          <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+                            <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {new Date(n.createdAt).toLocaleDateString(ar ? "ar-SA" : "en-GB", {
+                                day: "2-digit", month: "short", year: "numeric",
+                              })}
+                            </span>
+                            {n.link && (
+                              <Link href={n.link}>
+                                <span className="text-[11px] font-semibold text-[#0F4C81] hover:underline flex items-center gap-0.5">
+                                  {ar ? "عرض" : "View"}
+                                  <ChevronRight className="w-3 h-3" />
+                                </span>
+                              </Link>
+                            )}
+                            {!n.isRead && (
+                              <button
+                                onClick={() => handleMarkRead(n.id)}
+                                className="text-[11px] font-semibold text-slate-400 hover:text-[#0F4C81] transition-colors flex items-center gap-0.5"
+                              >
+                                <CheckCircle className="w-3 h-3" />
+                                {ar ? "تحديد كمقروء" : "Mark read"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
 
             {/* Two-column activity area */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

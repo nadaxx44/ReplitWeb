@@ -8,6 +8,7 @@ import {
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { eq } from "drizzle-orm";
+import { createNotification } from "./notifications";
 
 const router = Router();
 
@@ -24,6 +25,18 @@ router.post("/assessment-results", requireAuth, async (req, res) => {
       percentage,
       categoryBreakdown,
     }).returning();
+
+    const passed = percentage >= 60;
+    createNotification({
+      userId,
+      type: "learning",
+      title: passed ? `Assessment Passed (${difficulty})` : `Assessment Completed (${difficulty})`,
+      titleAr: passed ? `اجتزت التقييم (${difficulty})` : `أكملت التقييم (${difficulty})`,
+      message: `You scored ${score}/${total} (${percentage}%) on the ${difficulty} assessment.`,
+      messageAr: `حصلت على ${score}/${total} (${percentage}%) في تقييم المستوى ${difficulty}.`,
+      link: "/profile",
+    });
+
     res.json(result);
   } catch (err) {
     console.error("assessment-results error", err);
@@ -87,6 +100,27 @@ router.post("/bookings", requireAuth, async (req, res) => {
       time,
       notes,
     }).returning();
+
+    const serviceLabels: Record<string, { en: string; ar: string }> = {
+      consult:   { en: "Consulting",       ar: "استشارات"         },
+      vciso:     { en: "Virtual CISO",     ar: "CISO افتراضي"    },
+      vapt:      { en: "Pen Testing",      ar: "اختبار الاختراق"  },
+      awareness: { en: "Awareness",        ar: "توعية"            },
+      survey:    { en: "Assessments",      ar: "تقييمات"          },
+      other:     { en: "Other",            ar: "أخرى"             },
+    };
+    const svcEn = serviceLabels[service]?.en ?? service ?? "session";
+    const svcAr = serviceLabels[service]?.ar ?? service ?? "جلسة";
+    createNotification({
+      userId,
+      type: "booking",
+      title: `Booking Confirmed: ${svcEn}`,
+      titleAr: `تم تأكيد الحجز: ${svcAr}`,
+      message: `Your session for "${svcEn}" has been booked for ${date} at ${time}. We will confirm it shortly.`,
+      messageAr: `تم حجز جلستك لـ "${svcAr}" في ${date} الساعة ${time}. سنؤكد الحجز قريباً.`,
+      link: "/profile",
+    });
+
     res.json(booking);
   } catch (err) {
     console.error("bookings error", err);

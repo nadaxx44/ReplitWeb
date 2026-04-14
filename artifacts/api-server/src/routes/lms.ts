@@ -10,6 +10,7 @@ import { randomUUID } from "crypto";
 import { saveVersion } from "./approvals";
 import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
+import { createNotification } from "./notifications";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM_EMAIL = "onboarding@resend.dev";
@@ -172,6 +173,15 @@ router.post("/lms/courses/:id/video-progress", requireAuth, async (req, res) => 
           `<p>Hi ${userInfo.name},</p><p>You have successfully completed <strong>${courseName}</strong>.</p>${certUrl ? `<p>Download your certificate: <a href="${certUrl}">${certUrl}</a></p>` : ""}<p>Keep learning!</p>`
         );
       }
+      createNotification({
+        userId,
+        type: "learning",
+        title: `Course Completed: ${course.titleEn}`,
+        titleAr: `تم إكمال الدورة: ${course.titleAr}`,
+        message: `You have successfully completed "${course.titleEn}".${certToken ? " Your certificate is ready." : ""}`,
+        messageAr: `لقد أكملت بنجاح "${course.titleAr}".${certToken ? " شهادتك جاهزة." : ""}`,
+        link: certToken ? `/lms/certificate/${certToken}` : undefined,
+      });
     }
 
     return res.json(updatedProgress);
@@ -263,6 +273,25 @@ router.post("/lms/courses/:id/quiz", requireAuth, async (req, res) => {
           `<p>Hi ${userInfo.name},</p><p>You passed the quiz for <strong>${course.titleEn}</strong> with a score of <strong>${scorePercent}%</strong>.</p>${certUrl ? `<p>Download your certificate: <a href="${certUrl}">${certUrl}</a></p>` : ""}<p>Keep up the great work!</p>`
         );
       }
+      createNotification({
+        userId,
+        type: "learning",
+        title: `Quiz Passed: ${course.titleEn}`,
+        titleAr: `اجتزت الاختبار: ${course.titleAr}`,
+        message: `You scored ${scorePercent}% on the quiz for "${course.titleEn}".${certificateToken ? " Your certificate is ready." : ""}`,
+        messageAr: `حصلت على ${scorePercent}% في اختبار "${course.titleAr}".${certificateToken ? " شهادتك جاهزة." : ""}`,
+        link: certificateToken ? `/lms/certificate/${certificateToken}` : `/lms/course/${courseId}`,
+      });
+    } else {
+      createNotification({
+        userId,
+        type: "learning",
+        title: `Quiz Attempt: ${course.titleEn}`,
+        titleAr: `محاولة اختبار: ${course.titleAr}`,
+        message: `You scored ${scorePercent}% — passing score is ${course.passingScore}%. ${attemptsUsed + 1 < course.maxAttempts ? "You can try again." : "Maximum attempts reached."}`,
+        messageAr: `حصلت على ${scorePercent}% — درجة النجاح هي ${course.passingScore}%. ${attemptsUsed + 1 < course.maxAttempts ? "يمكنك المحاولة مرة أخرى." : "تم الوصول للحد الأقصى من المحاولات."}`,
+        link: `/lms/course/${courseId}`,
+      });
     }
 
     res.json({
@@ -584,6 +613,16 @@ router.post("/lms/admin/assignments", requireAdmin, async (req, res) => {
           `You've been assigned a course: ${course.titleEn}`,
           `<p>Hi ${name},</p><p>You have been assigned a new course: <strong>${course.titleEn}</strong>.</p><p>Sign in to your account to start learning.</p><p>Good luck!</p>`
         );
+
+        createNotification({
+          userId,
+          type: "learning",
+          title: `Course Assigned: ${course.titleEn}`,
+          titleAr: `تم تعيين دورة: ${course.titleAr}`,
+          message: `You have been assigned the course "${course.titleEn}".${deadline ? ` Due: ${new Date(deadline).toLocaleDateString("en-GB")}.` : ""}`,
+          messageAr: `تم تعيين دورة "${course.titleAr}" لك.${deadline ? ` الموعد النهائي: ${new Date(deadline).toLocaleDateString("ar-SA")}.` : ""}`,
+          link: `/lms/course/${cid}`,
+        });
       } catch (e) {
         errors.push({ email, error: String(e) });
       }

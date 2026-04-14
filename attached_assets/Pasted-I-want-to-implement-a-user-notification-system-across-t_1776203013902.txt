@@ -1,0 +1,111 @@
+I want to implement a user notification system across the platform so that any important user-related action appears inside the user's profile notifications area.
+
+IMPORTANT:
+- Do NOT make notifications limited to one module only
+- Notifications should work across the whole platform
+- Keep the current design intact and add this as a clean profile feature
+
+Please implement the following:
+
+1) Notification Center in User Profile
+
+Add a "Notifications" section inside the user profile where the user can see all important account-related events.
+
+Each notification should include:
+- title
+- short message
+- type/category
+- timestamp
+- read/unread status
+- link to the related page if applicable
+
+---
+
+2) Trigger Notifications for Important Actions
+
+Create notifications for actions such as:
+
+- account registration
+- course assignment
+- course completion
+- certificate issued
+- quiz passed / failed
+- booking created
+- booking confirmed
+- booking updated or cancelled
+- content approval / rejection (if user-submitted content exists)
+- any other important user-specific activity
+
+---
+
+3) Categories
+
+Support categories such as:
+- Learning
+- Booking
+- Account
+- Content
+- System
+
+---
+
+4) Read / Unread Behavior
+
+Allow users to:
+- mark notifications as read
+- mark all as read
+
+Show unread count in the profile or top navigation if appropriate.
+
+---
+
+5) Activity Integration (Recommended)
+
+If possible, also support a separate "Activity" or "Recent Activity" view for non-critical actions such as:
+- last course viewed
+- last quiz started
+- last login
+- recent progress updates
+
+Notifications should focus on important actions, while Activity can show historical actions.
+
+---
+
+6) Data Model
+
+Use a notifications table/collection such as:
+
+- id
+- user_id
+- type
+- title
+- message
+- link (optional)
+- is_read
+- created_at
+
+---
+
+7) Email Support (Optional but Recommended)
+
+For major events, also send email notifications, such as:
+- course assigned
+- booking confirmed
+- certificate issued
+
+---
+
+8) Scope
+
+Apply this across the platform, including:
+- LMS
+- Cyber Knowledge Hub
+- Cybersecurity Framework Awareness
+- bookings
+- profile/account actions
+
+---
+
+FINAL GOAL:
+
+Create a proper user-facing notification system so users can easily track all important actions related to their account, learning, bookings, and platform activity from within their profile.
