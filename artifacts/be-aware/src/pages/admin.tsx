@@ -24,7 +24,7 @@ import {
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
-  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog,
+  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -1145,6 +1145,7 @@ export default function AdminPage() {
                 { id: "hub",         icon: BookOpen,         en: "Hub",          ar: "مركز المعرفة السيبراني" },
                 { id: "videos",      icon: Film,             en: "Videos",       ar: "الفيديوهات"       },
                 { id: "courses",     icon: GraduationCap,    en: "Courses",      ar: "الدورات"          },
+                { id: "lms",         icon: Award,            en: "LMS",          ar: "نظام التعلم"      },
                 { id: "surveys",     icon: ClipboardList,    en: "Surveys",      ar: "الاستطلاعات"      },
                 { id: "stats",       icon: TrendingUp,       en: "Stats",        ar: "الإحصائيات"       },
                 { id: "analytics",   icon: BarChart3,        en: "Analytics",    ar: "التحليلات"        },
@@ -1313,42 +1314,43 @@ export default function AdminPage() {
             )}
 
             {activeTab === "courses" && (
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="space-y-8">
-                <div>
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                      <GraduationCap className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-bold text-foreground">
-                        {isAr ? "الدورات الاستشارية" : "Consulting Courses"}
-                      </h2>
-                      <p className="text-sm text-slate-500">
-                        {isAr ? "إنشاء وتعديل الدورات التدريبية ومحتواها" : "Create and manage cybersecurity training courses"}
-                      </p>
-                    </div>
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4 text-primary" />
                   </div>
-                  <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                    <CoursesSection isAr={isAr} />
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "دورات مركز المعرفة السيبراني" : "Cyber Knowledge Hub Courses"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة محتوى الدورات والمقالات والفيديوهات التعليمية في مركز المعرفة" : "Manage course content, articles, and educational videos in the Knowledge Hub"}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
-                      <GraduationCap className="w-4 h-4 text-violet-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-bold text-foreground">
-                        {isAr ? "نظام إدارة التعلم (LMS)" : "Learning Management System (LMS)"}
-                      </h2>
-                      <p className="text-sm text-slate-500">
-                        {isAr ? "إدارة الدورات الفيديو والاختبارات والشهادات" : "Manage video courses, quizzes, and certificates"}
-                      </p>
-                    </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <CoursesSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "lms" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                    <Award className="w-4 h-4 text-amber-600" />
                   </div>
-                  <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                    <LmsSection isAr={isAr} />
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "نظام إدارة التعلم (LMS)" : "Learning Management System (LMS)"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة الدورات التدريبية المتتبعة، الاختبارات، الشهادات، التعيينات، ومتابعة تقدم المتعلمين" : "Manage tracked training courses, quizzes, certificates, assignments, and learner progress"}
+                    </p>
                   </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <LmsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
