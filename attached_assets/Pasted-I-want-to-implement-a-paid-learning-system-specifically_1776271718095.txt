@@ -1,0 +1,146 @@
+I want to implement a paid learning system specifically for the "Cybersecurity Framework Awareness" section, turning it into a structured, premium learning experience without changing the current UI or layout.
+
+IMPORTANT:
+- Do NOT change the page design or layout
+- Do NOT remove existing courses
+- Only enhance functionality and content structure
+
+---
+
+1) Paid Access Model (CRITICAL)
+
+- All courses under "Cybersecurity Framework Awareness" should support paid access
+- When a course is marked as "Paid":
+  - User must complete payment before accessing course content
+  - After successful payment → grant full access immediately
+
+- Add:
+  - Locked state (before payment)
+  - Unlocked state (after payment)
+
+---
+
+2) Course Content Structure (LMS-style)
+
+Each course (e.g., ECC, DCC, CCC, TCC) should support structured learning content:
+
+Inside each course:
+
+- Modules (sections)
+- Each module can include:
+  - Video lessons
+  - PDF / downloadable files
+  - Written explanations (text content)
+  - Optional quiz
+
+Course Flow example:
+Module 1 → Video → Notes → File → Quiz (optional)
+
+---
+
+3) Content Types
+
+Support multiple content types inside courses:
+
+- Video (embedded or uploaded)
+- Documents (PDF, guides)
+- Text explanations (rich content)
+- External links (optional)
+
+---
+
+4) Access Control
+
+- Before payment:
+  - User can see course overview only
+  - Cannot access modules/content
+
+- After payment:
+  - Full access to all modules
+  - Progress tracking enabled
+
+---
+
+5) Admin Panel Control (VERY IMPORTANT)
+
+From Admin Panel → Courses (Cyber Knowledge Hub):
+
+Allow admin to:
+
+- Mark course as Paid / Free
+- Set price and currency
+- Upload course content:
+  - Create modules
+  - Add videos
+  - Upload files
+  - Add descriptions
+
+- Assign course to:
+  - Framework category (NCA / SDAIA / ISO / SAMA)
+- Ensure course appears automatically under correct tab in:
+  Cybersecurity Framework Awareness
+
+---
+
+6) Framework Mapping (IMPORTANT)
+
+Each course must be linked to its framework:
+
+- ECC → NCA
+- DCC → NCA
+- CCC → NCA
+- TCC → NCA
+- Others → ISO / SAMA / SDAIA
+
+This mapping should:
+- Control where the course appears in the UI
+- Be editable from admin panel
+
+---
+
+7) User Experience (UX)
+
+For paid courses:
+
+Before payment:
+- Show:
+  - Course overview
+  - Price
+  - "Unlock Course" or "Purchase Access" button
+
+After payment:
+- Replace button with:
+  - "Start Learning"
+  - Show modules list
+
+---
+
+8) Progress Tracking
+
+- Track:
+  - Completed modules
+  - Video progress
+  - Overall course progress %
+
+---
+
+9) Optional Enhancements (Future-ready)
+
+Structure system to support:
+
+- Certificates (optional per course)
+- Quizzes per module
+- Completion status
+- LMS analytics
+
+---
+
+FINAL GOAL:
+
+Turn "Cybersecurity Framework Awareness" into a premium structured learning platform where:
+
+- Courses are paid (configurable)
+- Content is modular (video + files + explanation)
+- Access is controlled by payment
+- Admin fully controls structure and framework mapping
+- User experience remains clean, simple, and professional
