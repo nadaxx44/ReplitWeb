@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
+import { useUser, useClerk } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
 import { api, AdminCourse, CourseSession } from "@/lib/api";
 import { Layout } from "@/components/layout";
@@ -480,8 +480,10 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
   onClose: () => void; onEnroll: () => void;
 }) {
   const { isSignedIn } = useUser();
+  const { openSignIn } = useClerk();
   const [purchasing, setPurchasing] = useState(false);
   const [expandedModuleIdx, setExpandedModuleIdx] = useState<number | null>(null);
+  const contentSectionRef = useRef<HTMLDivElement>(null);
 
   const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
     queryKey: ["course-sessions", course.id],
@@ -640,7 +642,7 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
 
           {/* ── Course Content Viewer (locked / unlocked) ── */}
           {hasRichContent && (
-            <div className="rounded-2xl border overflow-hidden">
+            <div ref={contentSectionRef} className="rounded-2xl border overflow-hidden">
               {/* Section header */}
               <div className={`px-4 py-3 flex items-center justify-between ${hasPaid ? "bg-emerald-50 border-b border-emerald-100" : "bg-slate-50 border-b border-slate-100"}`}>
                 <div className="flex items-center gap-2">
@@ -735,9 +737,13 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
                       </p>
                     </div>
                     {!isSignedIn ? (
-                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
-                        {isAr ? "يرجى تسجيل الدخول أولاً للمتابعة" : "Please sign in first to purchase access"}
-                      </p>
+                      <Button
+                        className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2"
+                        onClick={() => openSignIn()}
+                      >
+                        <Lock className="w-4 h-4" />
+                        {isAr ? "سجّل الدخول لفتح الدورة" : "Sign In to Unlock Course"}
+                      </Button>
                     ) : (
                       <Button
                         className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2"
@@ -813,13 +819,25 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
           </div>
 
           {/* CTAs */}
-          <div className="flex gap-3 pt-2 pb-4">
-            <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
-              <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
-            </Button>
-            <Button variant="outline" className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]" onClick={onClose}>
-              {lbl.close}
-            </Button>
+          <div className="flex flex-col gap-2 pt-2 pb-4">
+            {/* Start Learning — shown when paid user has rich content */}
+            {hasPaid && hasRichContent && (
+              <Button
+                className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2 h-11"
+                onClick={() => contentSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                <BookOpen className="w-4 h-4" />
+                {isAr ? "ابدأ التعلم" : "Start Learning"}
+              </Button>
+            )}
+            <div className="flex gap-3">
+              <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
+                <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
+              </Button>
+              <Button variant="outline" className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]" onClick={onClose}>
+                {lbl.close}
+              </Button>
+            </div>
           </div>
         </div>
       </motion.div>
