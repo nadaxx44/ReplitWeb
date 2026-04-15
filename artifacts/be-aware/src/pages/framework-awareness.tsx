@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useUser } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
 import { api, AdminCourse, CourseSession } from "@/lib/api";
 import { Layout } from "@/components/layout";
@@ -14,7 +15,7 @@ import {
   GraduationCap, Layers, ShieldCheck, Filter, Calendar,
   MapPin, Users, Wifi, Building2, Globe, ChevronLeft,
   CheckCircle2, AlertCircle, Loader2, Phone, Mail, User,
-  Briefcase, FileText,
+  Briefcase, FileText, Pencil, UserCheck,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
@@ -554,10 +555,27 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
   onClose: () => void;
 }) {
+  const { user, isSignedIn } = useUser();
   const [step, setStep] = useState<EnrollStep>("sessions");
   const [selectedSession, setSelectedSession] = useState<CourseSession | null>(null);
   const [form, setForm] = useState<BookingForm>({ name: "", email: "", phone: "", organization: "", notes: "" });
   const [errors, setErrors] = useState<Partial<BookingForm>>({});
+  const [showEditForm, setShowEditForm] = useState(false);
+
+  // Pre-fill form from Clerk profile when signed in
+  useEffect(() => {
+    if (isSignedIn && user) {
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
+      const primaryEmail = user.primaryEmailAddress?.emailAddress ?? "";
+      const primaryPhone = user.primaryPhoneNumber?.phoneNumber ?? "";
+      setForm(f => ({
+        ...f,
+        name:  f.name  || fullName,
+        email: f.email || primaryEmail,
+        phone: f.phone || primaryPhone,
+      }));
+    }
+  }, [isSignedIn, user]);
 
   const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
     queryKey: ["course-sessions", course.id],
@@ -578,9 +596,6 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
     onSuccess: () => setStep("confirm"),
   });
 
-  const STEPS: EnrollStep[] = ["sessions", "form", "confirm"];
-  const stepIdx = STEPS.indexOf(step);
-
   function validateForm(): boolean {
     const e: Partial<BookingForm> = {};
     if (!form.name.trim()) e.name = lbl.required;
@@ -590,11 +605,36 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   }
 
   function handleNext() {
-    if (step === "sessions" && selectedSession) setStep("form");
-    if (step === "form" && validateForm()) bookMutation.mutate();
+    if (step === "sessions" && selectedSession) {
+      if (isSignedIn) {
+        // Logged-in: skip form → go to review panel
+        setShowEditForm(false);
+        setStep("form");
+      } else {
+        setStep("form");
+      }
+    }
+    if (step === "form") {
+      if (isSignedIn && !showEditForm) {
+        // Logged-in + read-only panel: submit directly
+        bookMutation.mutate();
+      } else if (validateForm()) {
+        bookMutation.mutate();
+      }
+    }
   }
 
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+  // Step indicator items: 1 step for signed-in, 2 for guests
+  const stepIndicatorItems = isSignedIn
+    ? [{ key: "sessions", label: lbl.stepSessions }]
+    : [
+        { key: "sessions", label: lbl.stepSessions },
+        { key: "form",     label: lbl.stepForm },
+      ];
+  const STEPS: EnrollStep[] = ["sessions", "form", "confirm"];
+  const stepIdx = STEPS.indexOf(step);
 
   return (
     <>
@@ -627,13 +667,10 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
               </button>
             </div>
 
-            {/* Step progress */}
+            {/* Step progress — hides on final confirm screen */}
             {step !== "confirm" && (
               <div className="flex items-center gap-2 mt-4">
-                {[
-                  { key: "sessions", label: lbl.stepSessions },
-                  { key: "form",     label: lbl.stepForm },
-                ].map((s, i) => (
+                {stepIndicatorItems.map((s, i) => (
                   <div key={s.key} className="flex items-center gap-2">
                     <div className={`flex items-center gap-1.5 text-xs font-semibold ${stepIdx >= i ? "text-[#0F4C81]" : "text-slate-400"}`}>
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${stepIdx > i ? "bg-[#0F4C81] text-white" : stepIdx === i ? "bg-[#0F4C81] text-white" : "bg-slate-200 text-slate-500"}`}>
@@ -641,7 +678,9 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                       </div>
                       {s.label}
                     </div>
-                    {i < 1 && <div className={`h-px w-8 ${stepIdx > i ? "bg-[#0F4C81]" : "bg-slate-200"}`} />}
+                    {i < stepIndicatorItems.length - 1 && (
+                      <div className={`h-px w-8 ${stepIdx > i ? "bg-[#0F4C81]" : "bg-slate-200"}`} />
+                    )}
                   </div>
                 ))}
               </div>
@@ -720,58 +759,128 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                 </motion.div>
               )}
 
-              {/* Step 2: Booking Form */}
+              {/* Step 2: Logged-in → Read-only review panel | Guest → Full form */}
               {step === "form" && (
                 <motion.div key="form" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="space-y-4">
-                  {/* Selected session recap */}
+
+                  {/* Selected session recap (always shown) */}
                   {selectedSession && (
                     <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-sm">
                       <p className="font-semibold text-[#0F4C81]">{formatDate(selectedSession.date, isAr)}</p>
-                      <p className="text-xs text-slate-500">{selectedSession.time}{selectedSession.endTime ? ` – ${selectedSession.endTime}` : ""} · {selectedSession.mode === "online" ? lbl.online : selectedSession.mode === "in-person" ? lbl.inPerson : lbl.hybrid}</p>
+                      <p className="text-xs text-slate-500">
+                        {selectedSession.time}{selectedSession.endTime ? ` – ${selectedSession.endTime}` : ""} ·{" "}
+                        {selectedSession.mode === "online" ? lbl.online : selectedSession.mode === "in-person" ? lbl.inPerson : lbl.hybrid}
+                      </p>
                     </div>
                   )}
 
-                  {/* Form fields */}
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-slate-400" /> {lbl.nameLabel} <span className="text-rose-500">*</span>
-                      </label>
-                      <Input value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))}
-                        className={`rounded-xl ${errors.name ? "border-rose-400" : ""}`} />
-                      {errors.name && <p className="text-[10px] text-rose-500 mt-1">{errors.name}</p>}
+                  {/* ── LOGGED-IN: read-only profile card ── */}
+                  {isSignedIn && !showEditForm ? (
+                    <div className="space-y-3">
+                      <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                            {isAr ? "بياناتك" : "Your Details"}
+                          </p>
+                          <button
+                            onClick={() => setShowEditForm(true)}
+                            className="flex items-center gap-1 text-xs font-semibold text-[#0F4C81] hover:text-indigo-700 transition-colors px-2.5 py-1 rounded-lg hover:bg-blue-50"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            {isAr ? "تعديل" : "Edit"}
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          {user?.imageUrl ? (
+                            <img src={user.imageUrl} alt="" className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
+                          ) : (
+                            <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+                              <UserCheck className="w-5 h-5 text-[#0F4C81]" />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 truncate">
+                              <User className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {form.name || "—"}
+                            </div>
+                            <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
+                              <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {form.email || "—"}
+                            </div>
+                            {form.phone && (
+                              <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
+                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {form.phone}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Optional notes for logged-in users */}
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-slate-400" />
+                          {lbl.notesLabel} <span className="text-[10px] font-normal text-slate-400">({isAr ? "اختياري" : "optional"})</span>
+                        </label>
+                        <textarea
+                          value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))}
+                          rows={2}
+                          placeholder={isAr ? "أي معلومات إضافية..." : "Any additional context..."}
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 focus:border-[#0F4C81] resize-none bg-slate-50"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-slate-400" /> {lbl.emailLabel} <span className="text-rose-500">*</span>
-                      </label>
-                      <Input type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))}
-                        className={`rounded-xl ${errors.email ? "border-rose-400" : ""}`} />
-                      {errors.email && <p className="text-[10px] text-rose-500 mt-1">{errors.email}</p>}
+                  ) : (
+                    /* ── GUEST or "Edit" mode: full form ── */
+                    <div className="space-y-3">
+                      {isSignedIn && showEditForm && (
+                        <button
+                          onClick={() => setShowEditForm(false)}
+                          className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0F4C81] transition-colors mb-1"
+                        >
+                          <BackIcon className="w-3 h-3" />
+                          {isAr ? "العودة للتأكيد" : "Back to confirm"}
+                        </button>
+                      )}
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <User className="w-3.5 h-3.5 text-slate-400" /> {lbl.nameLabel} <span className="text-rose-500">*</span>
+                        </label>
+                        <Input value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))}
+                          className={`rounded-xl ${errors.name ? "border-rose-400" : ""}`} />
+                        {errors.name && <p className="text-[10px] text-rose-500 mt-1">{errors.name}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-slate-400" /> {lbl.emailLabel} <span className="text-rose-500">*</span>
+                        </label>
+                        <Input type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))}
+                          className={`rounded-xl ${errors.email ? "border-rose-400" : ""}`} />
+                        {errors.email && <p className="text-[10px] text-rose-500 mt-1">{errors.email}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" /> {lbl.phoneLabel}
+                        </label>
+                        <Input type="tel" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} className="rounded-xl" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <Briefcase className="w-3.5 h-3.5 text-slate-400" /> {lbl.orgLabel}
+                        </label>
+                        <Input value={form.organization} onChange={e => setForm(f => ({...f, organization: e.target.value}))} className="rounded-xl" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-slate-400" /> {lbl.notesLabel}
+                        </label>
+                        <textarea
+                          value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))}
+                          rows={3}
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 focus:border-[#0F4C81] resize-none"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-slate-400" /> {lbl.phoneLabel}
-                      </label>
-                      <Input type="tel" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} className="rounded-xl" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-slate-400" /> {lbl.orgLabel}
-                      </label>
-                      <Input value={form.organization} onChange={e => setForm(f => ({...f, organization: e.target.value}))} className="rounded-xl" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-slate-400" /> {lbl.notesLabel}
-                      </label>
-                      <textarea
-                        value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))}
-                        rows={3}
-                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 focus:border-[#0F4C81] resize-none"
-                      />
-                    </div>
-                  </div>
+                  )}
 
                   {bookMutation.isError && (
                     <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
@@ -782,7 +891,7 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                 </motion.div>
               )}
 
-              {/* Step 3: Confirmation */}
+              {/* Step 3: Booking Confirmed */}
               {step === "confirm" && (
                 <motion.div key="confirm" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="py-8 text-center space-y-5">
                   <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
