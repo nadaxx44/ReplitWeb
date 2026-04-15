@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 
 function getQueryParam(name: string): string | null {
   return new URLSearchParams(window.location.search).get(name);
 }
 
+function getRedirectPath(): string {
+  const type = getQueryParam("type");
+  const ref  = getQueryParam("ref");
+  if (type === "lms_course" && ref) {
+    return `/lms/${ref}`;
+  }
+  return "/frameworks";
+}
+
 export default function PaymentSuccess({ cancelled = false }: { cancelled?: boolean }) {
-  const paymentId = getQueryParam("payment_id");
+  const paymentId    = getQueryParam("payment_id");
+  const redirectPath = getRedirectPath();
+  const [, navigate] = useLocation();
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
@@ -16,14 +27,14 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
       setCountdown(prev => {
         if (prev <= 1) {
           clearInterval(timer);
-          window.location.href = "/lms";
+          navigate(redirectPath);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [cancelled]);
+  }, [cancelled, navigate, redirectPath]);
 
   if (cancelled) {
     return (
@@ -38,10 +49,10 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
           </p>
           <div className="flex flex-col gap-3">
             <Link
-              to="/lms"
+              to="/frameworks"
               className="w-full block bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors text-center"
             >
-              Browse Courses
+              Back to Courses
             </Link>
             <Link
               to="/"
@@ -74,15 +85,15 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
 
         <div className="bg-blue-50 rounded-xl px-4 py-3 mb-6 flex items-center justify-center gap-2 text-sm text-blue-600">
           <Loader2 className="w-4 h-4 animate-spin" />
-          Redirecting to your courses in {countdown}s…
+          Redirecting in {countdown}s…
         </div>
 
         <div className="flex flex-col gap-3">
           <Link
-            to="/lms"
+            to={redirectPath}
             className="w-full block bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors text-center"
           >
-            Go to My Courses
+            {redirectPath.startsWith("/lms") ? "Go to My Course" : "Go to Framework Courses"}
           </Link>
           <Link
             to="/"
