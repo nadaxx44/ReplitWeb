@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2 } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
@@ -149,6 +149,13 @@ export function Navbar() {
                     </span>
                   )}
                 </Link>
+                <Link
+                  href="/my-learning"
+                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-blue-50 border border-blue-100 hover:bg-blue-100 hover:border-blue-200 transition-colors"
+                  title={ar ? "مساراتي التعليمية" : "My Learning"}
+                >
+                  <GraduationCap className="w-4 h-4 text-[#0F4C81]" />
+                </Link>
                 <Link href="/profile" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 hover:bg-blue-100 hover:border-blue-200 transition-colors cursor-pointer" title={ar ? "الملف الشخصي" : "My Profile"}>
                   <div className="w-6 h-6 rounded-full bg-[#0F4C81] flex items-center justify-center overflow-hidden">
                     {user?.imageUrl ? (
@@ -253,7 +260,18 @@ export function Navbar() {
                   {ar ? "خروج" : "Sign out"}
                 </Button>
               </div>
-            ) : isLoaded ? (
+            ) : null}
+            {isLoaded && isSignedIn && (
+              <Link
+                href="/my-learning"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 min-h-[48px] px-3 py-2 text-base font-semibold text-[#0F4C81] rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors"
+              >
+                <GraduationCap className="w-5 h-5" />
+                {ar ? "مساراتي التعليمية" : "My Learning"}
+              </Link>
+            )}
+            {isLoaded && !isSignedIn ? (
               <Button
                 variant="outline"
                 onClick={() => { setMobileMenuOpen(false); setLocation("/sign-in"); }}

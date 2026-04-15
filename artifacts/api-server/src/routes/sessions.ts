@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import {
   courseSessionsTable,
   courseBookingsTable,
+  coursesTable,
   paymentsTable,
   type InsertCourseSession,
   type InsertCourseBooking,
@@ -10,7 +11,7 @@ import {
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getAuth } from "@clerk/express";
-import { eq, asc, desc, gte, and, or } from "drizzle-orm";
+import { eq, asc, desc, gte, and, or, inArray } from "drizzle-orm";
 import { createNotification } from "./notifications";
 
 const router = Router();
@@ -124,7 +125,8 @@ router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
     const courseId = parseInt(req.params.courseId, 10);
     if (isNaN(courseId)) return res.status(400).json({ error: "Invalid course id" });
 
-    const [[booking], [payment]] = await Promise.all([
+    const [[booking], [fwPayment], [sessionPayment]] = await Promise.all([
+      // 1. Any confirmed booking for this course (free or post-webhook paid)
       db.select()
         .from(courseBookingsTable)
         .where(and(
@@ -132,6 +134,7 @@ router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
           eq(courseBookingsTable.courseId, courseId),
         ))
         .limit(1),
+      // 2. Completed payment of type "framework_course" directly referencing this course
       db.select()
         .from(paymentsTable)
         .where(and(
@@ -141,8 +144,20 @@ router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
           eq(paymentsTable.status, "completed"),
         ))
         .limit(1),
+      // 3. Completed payment of type "session" whose parentCourseId matches
+      //    (covers paid session bookings even before the webhook creates the booking record)
+      db.select()
+        .from(paymentsTable)
+        .where(and(
+          eq(paymentsTable.userId, userId),
+          eq(paymentsTable.type, "session"),
+          eq(paymentsTable.parentCourseId, courseId),
+          eq(paymentsTable.status, "completed"),
+        ))
+        .limit(1),
     ]);
 
+    const payment = fwPayment ?? sessionPayment ?? null;
     res.json({
       hasAccess: !!(booking || payment),
       source: payment ? "payment" : booking ? "booking" : null,
@@ -265,6 +280,71 @@ router.patch("/admin/course-bookings/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to update booking" });
+  }
+});
+
+// ── Auth: My Learning — all courses the user has enrolled in ─────────────────
+router.get("/my-learning", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).userId as string;
+
+    // 1. All booking-based enrollments for this user
+    const bookings = await db
+      .select()
+      .from(courseBookingsTable)
+      .where(eq(courseBookingsTable.userId, userId))
+      .orderBy(desc(courseBookingsTable.createdAt));
+
+    // 2. All completed direct-purchase payments (framework_course or session type)
+    const payments = await db
+      .select()
+      .from(paymentsTable)
+      .where(and(
+        eq(paymentsTable.userId, userId),
+        eq(paymentsTable.status, "completed"),
+      ));
+
+    // Build a deduplicated set of courseIds
+    const courseIdSet = new Set<number>();
+    bookings.forEach(b => courseIdSet.add(b.courseId));
+    payments.forEach(p => {
+      if (p.type === "framework_course") courseIdSet.add(p.referenceId);
+      if (p.type === "session" && p.parentCourseId) courseIdSet.add(p.parentCourseId);
+    });
+
+    const courseIds = Array.from(courseIdSet);
+    if (courseIds.length === 0) return res.json([]);
+
+    // 3. Fetch the actual course records
+    const courses = await db
+      .select()
+      .from(coursesTable)
+      .where(inArray(coursesTable.id, courseIds));
+
+    // Build enrollment metadata map
+    const enrollmentMap = new Map<number, { source: string; enrolledAt: string }>();
+    bookings.forEach(b => {
+      if (!enrollmentMap.has(b.courseId)) {
+        enrollmentMap.set(b.courseId, { source: "booking", enrolledAt: b.createdAt.toISOString() });
+      }
+    });
+    payments.forEach(p => {
+      const cid = p.type === "framework_course" ? p.referenceId : p.parentCourseId;
+      if (cid && !enrollmentMap.has(cid)) {
+        enrollmentMap.set(cid, { source: "payment", enrolledAt: p.createdAt.toISOString() });
+      }
+    });
+
+    const result = courses.map(c => ({
+      ...c,
+      enrollmentSource: enrollmentMap.get(c.id)?.source ?? "booking",
+      enrolledAt: enrollmentMap.get(c.id)?.enrolledAt ?? new Date().toISOString(),
+    }));
+
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch learning courses" });
   }
 });
 

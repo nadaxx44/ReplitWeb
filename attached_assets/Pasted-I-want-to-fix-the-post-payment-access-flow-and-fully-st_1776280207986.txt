@@ -1,0 +1,171 @@
+I want to fix the post-payment access flow and fully structure Cybersecurity Framework Awareness courses as managed learning experiences.
+
+IMPORTANT:
+- Do NOT change the current visual design unnecessarily
+- Keep the current course cards and overall page layout
+- Focus on fixing access flow, post-payment behavior, and course content structure
+- Everything should be manageable from the admin panel in a clean and structured way
+
+---
+
+1) Fix the Post-Payment Course Access Flow (CRITICAL)
+
+Right now, payment succeeds and the system correctly detects that the user is already enrolled, but the learning access flow is still incomplete.
+
+Please fix the following:
+
+- After successful payment, the user must be able to access the purchased course content immediately
+- The system should NOT leave the user stuck on a generic enrolled state without a working learning entry point
+- From the course card / course drawer / post-payment state, the user should see:
+  - Start Learning
+  - or Continue Learning
+
+NOT:
+- Enroll again
+- broken redirect
+- inaccessible content
+
+---
+
+2) Replace Broken or Incomplete Navigation
+
+If the current post-payment route or "Go to course" route is missing or incorrect:
+
+- fix the route
+- ensure it points to a valid course learning page
+- the destination should open the actual course content for the enrolled user
+
+Acceptable behavior:
+- direct redirect to the purchased course learning page
+OR
+- redirect to a valid "My Learning" / "My Courses" page that exists and lists accessible courses
+
+Do NOT leave any path that causes:
+- 404
+- inaccessible content
+- dead-end enrollment state
+
+---
+
+3) Course Card / Drawer Behavior After Enrollment
+
+For any course in Cybersecurity Framework Awareness:
+
+If user is NOT enrolled:
+- show Enroll / Pay / Unlock Course
+
+If user IS enrolled:
+- replace that state with:
+  - Start Learning
+  - Continue Learning
+  - Already Enrolled
+
+The user should never be prompted to purchase or enroll again once access is already granted.
+
+---
+
+4) Structured Course Learning Page Per Course
+
+Each course inside Cybersecurity Framework Awareness should support its own unique learning content.
+
+Each course should be able to contain:
+
+- uploaded files
+- short quizzes
+- written explanations / notes
+- module-based content
+- video sessions / live sessions using meeting links
+- downloadable resources
+
+This means each framework course (ECC, DCC, CCC, TCC, etc.) can have different internal content.
+
+---
+
+5) Supported Content Types Per Course
+
+Please support these content types inside each course:
+
+- Video
+- PDF / uploaded document
+- Text / explanation block
+- External link
+- Quiz
+- Live session / meeting link
+
+For live sessions:
+- allow title
+- meeting URL
+- session date/time
+- optional notes
+
+---
+
+6) Admin Panel Management (VERY IMPORTANT)
+
+All of this must be manageable from the admin panel with structured fields and clean UX.
+
+For each Cybersecurity Framework Awareness course, admin should be able to manage:
+
+- course title
+- description
+- framework category (NCA / SDAIA / ISO / SAMA)
+- price / paid state
+- modules
+- files
+- text content
+- quizzes
+- meeting links / live sessions
+- visibility
+- published state
+- enrolled-access behavior
+
+The admin experience must be easy to use and should not require raw JSON editing.
+
+---
+
+7) Learning Access Model
+
+For enrolled users:
+- course content must unlock immediately after successful payment or valid enrollment
+- access must be tied to the specific authenticated user
+- user should be able to return later and continue learning from where they stopped
+
+---
+
+8) Optional UX Improvement
+
+If possible, introduce a dedicated user-facing area such as:
+- My Learning
+- or My Courses
+
+This page should list all enrolled / purchased Cybersecurity Framework Awareness courses and allow quick access to:
+- continue learning
+- upcoming live sessions
+- downloads
+- quizzes
+
+If you do this, make sure it is fully routed and not broken.
+
+---
+
+9) Verification
+
+Please confirm clearly after implementation:
+
+- what the broken post-payment route/problem was
+- how the access flow was fixed
+- where the user lands after successful payment
+- how enrolled users can re-open their purchased course later
+- how course-specific content is managed from admin
+
+---
+
+FINAL GOAL:
+
+Turn Cybersecurity Framework Awareness into a proper premium learning system where:
+
+- each course has its own structured content
+- payment unlocks real learning access
+- enrolled users see Start Learning / Continue Learning
+- no broken redirects remain
+- all course content is managed cleanly from the admin panel

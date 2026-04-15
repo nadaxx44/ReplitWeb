@@ -17,8 +17,9 @@ import {
   CheckCircle2, AlertCircle, Loader2, Phone, Mail, User,
   Briefcase, FileText, Pencil, UserCheck, CreditCard,
   Lock, Play, Download, ExternalLink, Video, FileDown, ChevronDown,
+  ClipboardList, Video as VideoIcon, Link2,
 } from "lucide-react";
-import type { ContentItem } from "@/lib/api";
+import type { ContentItem, QuizQuestion } from "@/lib/api";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.07 } } };
@@ -384,6 +385,89 @@ function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
 }
 
 // ── Content Item Viewer ───────────────────────────────────────────────────────
+function QuizViewer({ item, isAr }: { item: ContentItem; isAr: boolean }) {
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const questions: QuizQuestion[] = item.questions ?? [];
+  const title = isAr ? item.titleAr || item.titleEn : item.titleEn || item.titleAr;
+  const score = submitted
+    ? questions.filter(q => answers[q.id] === q.correctIndex).length
+    : 0;
+
+  return (
+    <div className="bg-white rounded-xl border border-violet-200 overflow-hidden shadow-sm">
+      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-violet-100 bg-violet-50/60">
+        <ClipboardList className="w-3.5 h-3.5 text-violet-600" />
+        <span className="text-xs font-semibold text-violet-800">{title}</span>
+        <span className="ms-auto text-[10px] text-violet-500">{isAr ? `${questions.length} سؤال` : `${questions.length} questions`}</span>
+      </div>
+      {questions.length === 0 ? (
+        <div className="p-4 text-center text-xs text-slate-400">{isAr ? "لا توجد أسئلة بعد" : "No questions yet"}</div>
+      ) : (
+        <div className="p-4 space-y-5">
+          {questions.map((q, qi) => {
+            const qLabel = isAr ? q.questionAr || q.questionEn : q.questionEn || q.questionAr;
+            const selected = answers[q.id];
+            const isCorrect = submitted && selected === q.correctIndex;
+            const isWrong = submitted && selected !== undefined && selected !== q.correctIndex;
+            return (
+              <div key={q.id} className="space-y-2">
+                <p className="text-sm font-semibold text-slate-800">
+                  <span className="text-violet-600 me-1.5">{qi + 1}.</span>{qLabel}
+                </p>
+                <div className="space-y-1.5">
+                  {q.options.map((opt, oi) => {
+                    const optLabel = isAr ? opt.ar || opt.en : opt.en || opt.ar;
+                    const isSelected = selected === oi;
+                    let cls = "flex items-center gap-2.5 p-2.5 rounded-xl border text-sm cursor-pointer transition-all ";
+                    if (submitted) {
+                      if (oi === q.correctIndex) cls += "border-emerald-300 bg-emerald-50 text-emerald-800";
+                      else if (isSelected) cls += "border-rose-300 bg-rose-50 text-rose-700";
+                      else cls += "border-slate-100 text-slate-500 cursor-default";
+                    } else {
+                      cls += isSelected
+                        ? "border-violet-400 bg-violet-50 text-violet-800"
+                        : "border-slate-200 hover:border-violet-300 hover:bg-violet-50/40 text-slate-700";
+                    }
+                    return (
+                      <label key={oi} className={cls}>
+                        <input type="radio" name={`q-${q.id}`} value={oi} className="accent-violet-600"
+                          disabled={submitted}
+                          checked={isSelected}
+                          onChange={() => !submitted && setAnswers(a => ({ ...a, [q.id]: oi }))} />
+                        {optLabel}
+                        {submitted && oi === q.correctIndex && <CheckCircle className="w-3.5 h-3.5 text-emerald-600 ms-auto" />}
+                      </label>
+                    );
+                  })}
+                </div>
+                {submitted && isWrong && (
+                  <p className="text-[11px] text-rose-600 ps-1">
+                    {isAr ? `الإجابة الصحيحة: ${q.options[q.correctIndex]?.ar || q.options[q.correctIndex]?.en}` : `Correct answer: ${q.options[q.correctIndex]?.en || q.options[q.correctIndex]?.ar}`}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {!submitted ? (
+            <Button size="sm"
+              className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs"
+              disabled={Object.keys(answers).length < questions.length}
+              onClick={() => setSubmitted(true)}>
+              {isAr ? "تحقق من الإجابات" : "Check Answers"}
+            </Button>
+          ) : (
+            <div className={`flex items-center gap-2 p-3 rounded-xl text-sm font-semibold ${score === questions.length ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
+              <CheckCircle2 className="w-4 h-4" />
+              {isAr ? `نتيجتك: ${score} / ${questions.length}` : `Score: ${score} / ${questions.length}`}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ContentItemViewer({ item, isAr }: { item: ContentItem; isAr: boolean }) {
   const title = isAr ? item.titleAr || item.titleEn : item.titleEn || item.titleAr;
 
@@ -397,7 +481,6 @@ function ContentItemViewer({ item, isAr }: { item: ContentItem; isAr: boolean })
         </div>
         {item.url ? (
           <div className="relative aspect-video bg-slate-900">
-            {/* Handle YouTube, Vimeo & direct video links */}
             {item.url.includes("youtube.com") || item.url.includes("youtu.be") ? (
               <iframe
                 src={`https://www.youtube.com/embed/${extractYouTubeId(item.url)}?rel=0`}
@@ -452,7 +535,49 @@ function ContentItemViewer({ item, isAr }: { item: ContentItem; isAr: boolean })
     );
   }
 
-  // link
+  if (item.type === "quiz") {
+    return <QuizViewer item={item} isAr={isAr} />;
+  }
+
+  if (item.type === "live_session") {
+    const hasDate = !!item.scheduledAt;
+    const formatted = hasDate
+      ? new Date(item.scheduledAt!).toLocaleString(isAr ? "ar-SA" : "en-GB", { dateStyle: "full", timeStyle: "short" })
+      : null;
+    return (
+      <div className="bg-white rounded-xl border border-indigo-200 overflow-hidden shadow-sm">
+        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-indigo-100 bg-indigo-50/60">
+          <Video className="w-3.5 h-3.5 text-indigo-600" />
+          <span className="text-xs font-semibold text-indigo-800">{title}</span>
+          <span className="ms-auto text-[10px] font-bold text-white bg-indigo-500 px-2 py-0.5 rounded-full">
+            {isAr ? "جلسة مباشرة" : "Live Session"}
+          </span>
+        </div>
+        <div className="p-4 space-y-3">
+          {formatted && (
+            <div className="flex items-center gap-2 text-sm text-indigo-700">
+              <Calendar className="w-4 h-4 shrink-0 text-indigo-400" />
+              {formatted}
+            </div>
+          )}
+          {item.notes && (
+            <p className="text-sm text-slate-600 leading-relaxed">{item.notes}</p>
+          )}
+          {item.url ? (
+            <a href={item.url} target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-2 w-full justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
+              <Link2 className="w-4 h-4" />
+              {isAr ? "انضم للجلسة" : "Join Session"}
+            </a>
+          ) : (
+            <p className="text-xs text-slate-400 text-center">{isAr ? "سيتوفر رابط الجلسة قريباً" : "Meeting link will be shared soon"}</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // link (default)
   return (
     <a href={item.url} target="_blank" rel="noopener noreferrer"
       className="flex items-center gap-3 p-3 bg-white rounded-xl border border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors group">
@@ -492,11 +617,13 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
   });
 
   // Unified access check — booking OR payment grants content access
+  // staleTime: 0 + refetchOnMount: "always" ensures fresh check each time drawer opens
   const { data: frameworkAccess } = useQuery({
     queryKey: ["framework-access", course.id],
     queryFn: () => api.getFrameworkAccess(course.id),
     enabled: !!isSignedIn,
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const purchaseMut = useMutation({

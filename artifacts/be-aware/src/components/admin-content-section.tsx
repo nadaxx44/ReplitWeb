@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import {
   ClipboardList, ChevronDown, ChevronUp, Star, Sparkles,
   Eye, EyeOff, Search, GraduationCap, Settings2, Info,
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
-  Video, FileText, Link, FileDown,
+  Video, FileText, Link, FileDown, CheckCircle2,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -682,6 +682,61 @@ function CourseFormPanel({ isAr, editing, onClose }: {
     set("modules", form.modules.map((m, j) => j === modIdx ? { ...m, contentItems: (m.contentItems ?? []).map(it => it.id === itemId ? { ...it, ...update } : it) } : m));
   };
 
+  // Quiz question helpers
+  const addQuizQuestion = (modIdx: number, itemId: string) => {
+    const newQ: QuizQuestion = { id: crypto.randomUUID(), questionEn: "", questionAr: "", options: [{ en: "", ar: "" }, { en: "", ar: "" }], correctIndex: 0 };
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : { ...it, questions: [...(it.questions ?? []), newQ] }),
+    }));
+  };
+  const removeQuizQuestion = (modIdx: number, itemId: string, qId: string) => {
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : { ...it, questions: (it.questions ?? []).filter(q => q.id !== qId) }),
+    }));
+  };
+  const setQuizQuestion = (modIdx: number, itemId: string, qId: string, update: Partial<QuizQuestion>) => {
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : { ...it, questions: (it.questions ?? []).map(q => q.id !== qId ? q : { ...q, ...update }) }),
+    }));
+  };
+  const addQuizOption = (modIdx: number, itemId: string, qId: string) => {
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : {
+        ...it,
+        questions: (it.questions ?? []).map(q => q.id !== qId ? q : { ...q, options: [...q.options, { en: "", ar: "" }] }),
+      }),
+    }));
+  };
+  const removeQuizOption = (modIdx: number, itemId: string, qId: string, oi: number) => {
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : {
+        ...it,
+        questions: (it.questions ?? []).map(q => q.id !== qId ? q : {
+          ...q,
+          options: q.options.filter((_, idx) => idx !== oi),
+          correctIndex: q.correctIndex >= oi && q.correctIndex > 0 ? q.correctIndex - 1 : q.correctIndex,
+        }),
+      }),
+    }));
+  };
+  const setQuizOption = (modIdx: number, itemId: string, qId: string, oi: number, field: "en" | "ar", val: string) => {
+    set("modules", form.modules.map((m, j) => j !== modIdx ? m : {
+      ...m,
+      contentItems: (m.contentItems ?? []).map(it => it.id !== itemId ? it : {
+        ...it,
+        questions: (it.questions ?? []).map(q => q.id !== qId ? q : {
+          ...q,
+          options: q.options.map((opt, idx) => idx !== oi ? opt : { ...opt, [field]: val }),
+        }),
+      }),
+    }));
+  };
+
   const saveMut = useMutation({
     mutationFn: () => {
       const payload = {
@@ -949,9 +1004,9 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                       {items.length > 0 && (
                         <div className="space-y-2 mt-2">
                           {items.map(item => (
-                            <div key={item.id} className="bg-slate-50 rounded-xl border border-slate-100 p-2.5 space-y-2">
-                              <div className="flex items-center gap-2">
-                                {/* Type selector */}
+                            <div key={item.id} className={`rounded-xl border p-2.5 space-y-2 ${item.type === "quiz" ? "bg-violet-50/40 border-violet-200" : item.type === "live_session" ? "bg-indigo-50/40 border-indigo-200" : "bg-slate-50 border-slate-100"}`}>
+                              {/* Row 1: type selector + titles + remove */}
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <select
                                   value={item.type}
                                   onChange={e => setContentItem(i, item.id, { type: e.target.value as ContentItem["type"] })}
@@ -961,31 +1016,40 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                                   <option value="pdf">📄 PDF</option>
                                   <option value="text">📝 Text</option>
                                   <option value="link">🔗 Link</option>
+                                  <option value="quiz">🧠 Quiz</option>
+                                  <option value="live_session">📡 Live Session</option>
                                 </select>
                                 <Input
                                   value={item.titleEn}
                                   onChange={e => setContentItem(i, item.id, { titleEn: e.target.value })}
                                   placeholder="Title (EN)"
-                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1"
+                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1 min-w-[90px]"
                                 />
                                 <Input
                                   value={item.titleAr}
                                   onChange={e => setContentItem(i, item.id, { titleAr: e.target.value })}
                                   placeholder="العنوان"
-                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1 text-right"
+                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1 min-w-[90px] text-right"
                                   dir="rtl"
                                 />
                                 <button onClick={() => removeContentItem(i, item.id)} className="text-slate-400 hover:text-red-500 shrink-0"><X className="w-3.5 h-3.5" /></button>
                               </div>
-                              {/* URL field (video / pdf / link) */}
-                              {item.type !== "text" && (
+
+                              {/* URL field (video / pdf / link / live_session) */}
+                              {(item.type === "video" || item.type === "pdf" || item.type === "link" || item.type === "live_session") && (
                                 <Input
                                   value={item.url ?? ""}
                                   onChange={e => setContentItem(i, item.id, { url: e.target.value })}
-                                  placeholder={item.type === "video" ? "YouTube / Vimeo / video URL" : item.type === "pdf" ? "PDF URL / Google Drive link" : "External URL"}
+                                  placeholder={
+                                    item.type === "video" ? "YouTube / Vimeo / video URL" :
+                                    item.type === "pdf" ? "PDF URL / Google Drive link" :
+                                    item.type === "live_session" ? "Meeting URL (Zoom / Teams / Meet)" :
+                                    "External URL"
+                                  }
                                   className="h-7 text-xs rounded-lg border-slate-200"
                                 />
                               )}
+
                               {/* Duration (video only) */}
                               {item.type === "video" && (
                                 <Input
@@ -995,6 +1059,7 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                                   className="h-7 text-xs rounded-lg border-slate-200 w-40"
                                 />
                               )}
+
                               {/* Text content */}
                               {item.type === "text" && (
                                 <textarea
@@ -1004,6 +1069,100 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                                   placeholder="Text / explanation content..."
                                   className="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none"
                                 />
+                              )}
+
+                              {/* Live Session: date + notes */}
+                              {item.type === "live_session" && (
+                                <div className="space-y-1.5">
+                                  <Input
+                                    type="datetime-local"
+                                    value={item.scheduledAt ? item.scheduledAt.slice(0, 16) : ""}
+                                    onChange={e => setContentItem(i, item.id, { scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : undefined })}
+                                    className="h-7 text-xs rounded-lg border-slate-200 w-52"
+                                  />
+                                  <textarea
+                                    value={item.notes ?? ""}
+                                    onChange={e => setContentItem(i, item.id, { notes: e.target.value })}
+                                    rows={2}
+                                    placeholder="Session notes / agenda..."
+                                    className="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none"
+                                  />
+                                </div>
+                              )}
+
+                              {/* Quiz: question builder */}
+                              {item.type === "quiz" && (
+                                <div className="space-y-2.5">
+                                  {(item.questions ?? []).map((q, qi) => (
+                                    <div key={q.id} className="bg-white border border-violet-200 rounded-xl p-2.5 space-y-2">
+                                      <div className="flex items-center gap-1.5 justify-between">
+                                        <span className="text-[10px] font-bold text-violet-600">{isAr ? `س ${qi + 1}` : `Q${qi + 1}`}</span>
+                                        <button onClick={() => removeQuizQuestion(i, item.id, q.id)} className="text-slate-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                                      </div>
+                                      <div className="grid sm:grid-cols-2 gap-1.5">
+                                        <Input
+                                          value={q.questionEn}
+                                          onChange={e => setQuizQuestion(i, item.id, q.id, { questionEn: e.target.value })}
+                                          placeholder="Question (EN)"
+                                          className="h-7 text-xs rounded-lg border-slate-200"
+                                        />
+                                        <Input
+                                          value={q.questionAr}
+                                          onChange={e => setQuizQuestion(i, item.id, q.id, { questionAr: e.target.value })}
+                                          placeholder="السؤال"
+                                          className="h-7 text-xs rounded-lg border-slate-200 text-right"
+                                          dir="rtl"
+                                        />
+                                      </div>
+                                      {/* Options */}
+                                      <div className="space-y-1.5">
+                                        {q.options.map((opt, oi) => (
+                                          <div key={oi} className="flex items-center gap-1.5">
+                                            <input
+                                              type="radio"
+                                              name={`correct-${q.id}`}
+                                              checked={q.correctIndex === oi}
+                                              onChange={() => setQuizQuestion(i, item.id, q.id, { correctIndex: oi })}
+                                              className="accent-violet-600 shrink-0"
+                                              title="Mark as correct"
+                                            />
+                                            <Input
+                                              value={opt.en}
+                                              onChange={e => setQuizOption(i, item.id, q.id, oi, "en", e.target.value)}
+                                              placeholder={`Option ${oi + 1} (EN)`}
+                                              className="h-6 text-[11px] rounded-lg border-slate-200 flex-1"
+                                            />
+                                            <Input
+                                              value={opt.ar}
+                                              onChange={e => setQuizOption(i, item.id, q.id, oi, "ar", e.target.value)}
+                                              placeholder={`الخيار ${oi + 1}`}
+                                              className="h-6 text-[11px] rounded-lg border-slate-200 flex-1 text-right"
+                                              dir="rtl"
+                                            />
+                                            {q.correctIndex === oi && <CheckCircle2 className="w-3 h-3 text-violet-600 shrink-0" />}
+                                            {q.options.length > 2 && (
+                                              <button onClick={() => removeQuizOption(i, item.id, q.id, oi)} className="text-slate-300 hover:text-red-400 shrink-0"><X className="w-3 h-3" /></button>
+                                            )}
+                                          </div>
+                                        ))}
+                                        <button
+                                          onClick={() => addQuizOption(i, item.id, q.id)}
+                                          className="text-[10px] font-semibold text-violet-600 hover:text-violet-800 flex items-center gap-1 mt-0.5"
+                                        >
+                                          <Plus className="w-2.5 h-2.5" />
+                                          {isAr ? "إضافة خيار" : "Add option"}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                  <button
+                                    onClick={() => addQuizQuestion(i, item.id)}
+                                    className="flex items-center gap-1 text-[11px] font-semibold text-violet-600 hover:text-violet-800 px-2 py-1 rounded-lg hover:bg-violet-50 transition-colors"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                    {isAr ? "إضافة سؤال" : "Add question"}
+                                  </button>
+                                </div>
                               )}
                             </div>
                           ))}
@@ -1016,7 +1175,7 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                         className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F4C81] hover:text-indigo-700 transition-colors mt-1 px-2 py-1 rounded-lg hover:bg-blue-50"
                       >
                         <Plus className="w-3 h-3" />
-                        {isAr ? "إضافة محتوى (فيديو / PDF / نص / رابط)" : "Add Content (video / PDF / text / link)"}
+                        {isAr ? "إضافة محتوى" : "Add Content Item"}
                       </button>
                     </div>
                   </div>

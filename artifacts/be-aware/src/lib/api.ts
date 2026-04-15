@@ -57,14 +57,25 @@ export interface HubContent {
   updatedAt: string;
 }
 
+export interface QuizQuestion {
+  id: string;
+  questionEn: string;
+  questionAr: string;
+  options: { en: string; ar: string }[];
+  correctIndex: number;
+}
+
 export interface ContentItem {
   id: string;
-  type: "video" | "pdf" | "text" | "link";
+  type: "video" | "pdf" | "text" | "link" | "quiz" | "live_session";
   titleEn: string;
   titleAr: string;
-  url?: string;       // video/pdf/link: embed or download URL
-  text?: string;      // text type: rich text content
-  duration?: string;  // video: e.g. "12:30"
+  url?: string;         // video/pdf/link/live_session: embed, download, or meeting URL
+  text?: string;        // text type: rich text content
+  duration?: string;    // video: e.g. "12:30"
+  questions?: QuizQuestion[];  // quiz type
+  scheduledAt?: string;        // live_session: ISO date-time
+  notes?: string;              // live_session: additional info
 }
 
 export interface CourseModule {
@@ -1076,6 +1087,11 @@ export const api = {
   getFrameworkAccess: (courseId: number) =>
     fetch(`${API_ROOT}/courses/${courseId}/my-access`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { hasAccess: boolean; source: "payment" | "booking" | null; booking: Record<string, unknown> | null }; }),
+
+  // ── My Learning — all enrolled framework courses ──────────────────────────
+  getMyLearning: () =>
+    fetch(`${API_ROOT}/my-learning`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as Array<AdminCourse & { enrollmentSource: string; enrolledAt: string }>; }),
 
   // ── Payments ──────────────────────────────────────────────────────────────
   getPaymentStatus: (type: string, referenceId: number) =>
