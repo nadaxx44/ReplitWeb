@@ -384,16 +384,25 @@ router.post("/lms/admin/courses", requireAdmin, async (req, res) => {
       thumbnailUrl:     data.thumbnailUrl ?? "",
       videoUrl:         data.videoUrl ?? "",
       videoProvider:    data.videoProvider ?? "youtube",
-      passingScore:     data.passingScore ?? 70,
-      maxAttempts:      data.maxAttempts ?? 3,
-      estimatedMinutes: data.estimatedMinutes ?? 30,
+      completionMode:   data.completionMode ?? "video_quiz",
+      quizEnabled:      Boolean(data.quizEnabled ?? true),
+      certificateEnabled: Boolean(data.certificateEnabled ?? true),
+      passingScore:     Number(data.passingScore ?? 75),
+      maxAttempts:      Number(data.maxAttempts ?? 3),
+      estimatedMinutes: Number(data.estimatedMinutes ?? 30),
       category:         data.category ?? "awareness",
       framework:        data.framework ?? "",
       audience:         data.audience ?? "general",
       tags:             data.tags ?? [],
       tagsAr:           data.tagsAr ?? [],
-      isPublished:      data.isPublished ?? false,
-      sortOrder:        data.sortOrder ?? 0,
+      isPublished:      Boolean(data.isPublished ?? false),
+      isAssignable:     Boolean(data.isAssignable ?? true),
+      lmsContentType:   data.lmsContentType ?? "training_course",
+      sortOrder:        Number(data.sortOrder ?? 0),
+      isPaid:           Boolean(data.isPaid ?? false),
+      price:            Number(data.price ?? 0),
+      currency:         data.currency ?? "sar",
+      hubContentId:     data.hubContentId ? Number(data.hubContentId) : null,
     }).returning();
     res.json(course);
   } catch (err) {
@@ -411,16 +420,48 @@ router.put("/lms/admin/courses/:id", requireAdmin, async (req, res) => {
     const [current] = await db.select().from(lmsCoursesTable).where(eq(lmsCoursesTable.id, id));
     if (!current) return res.status(404).json({ error: "Course not found" });
     await saveVersion("course", id, { ...current } as Record<string, unknown>, adminId).catch(() => {});
+    // Explicitly pick only DB columns — never spread req.body directly (avoids
+    // createdAt/updatedAt string → timestamp type mismatch in Drizzle)
     const [updated] = await db
       .update(lmsCoursesTable)
-      .set({ ...data, updatedAt: new Date() })
+      .set({
+        titleEn:            data.titleEn ?? current.titleEn,
+        titleAr:            data.titleAr ?? current.titleAr,
+        descEn:             data.descEn ?? current.descEn,
+        descAr:             data.descAr ?? current.descAr,
+        thumbnailUrl:       data.thumbnailUrl ?? current.thumbnailUrl,
+        videoUrl:           data.videoUrl ?? current.videoUrl,
+        videoProvider:      data.videoProvider ?? current.videoProvider,
+        completionMode:     data.completionMode ?? current.completionMode,
+        quizEnabled:        data.quizEnabled !== undefined ? Boolean(data.quizEnabled) : current.quizEnabled,
+        certificateEnabled: data.certificateEnabled !== undefined ? Boolean(data.certificateEnabled) : current.certificateEnabled,
+        passingScore:       data.passingScore !== undefined ? Number(data.passingScore) : current.passingScore,
+        maxAttempts:        data.maxAttempts !== undefined ? Number(data.maxAttempts) : current.maxAttempts,
+        estimatedMinutes:   data.estimatedMinutes !== undefined ? Number(data.estimatedMinutes) : current.estimatedMinutes,
+        category:           data.category ?? current.category,
+        framework:          data.framework ?? current.framework,
+        audience:           data.audience ?? current.audience,
+        tags:               data.tags ?? current.tags,
+        tagsAr:             data.tagsAr ?? current.tagsAr,
+        isPublished:        data.isPublished !== undefined ? Boolean(data.isPublished) : current.isPublished,
+        isAssignable:       data.isAssignable !== undefined ? Boolean(data.isAssignable) : current.isAssignable,
+        lmsContentType:     data.lmsContentType ?? current.lmsContentType,
+        sortOrder:          data.sortOrder !== undefined ? Number(data.sortOrder) : current.sortOrder,
+        isPaid:             data.isPaid !== undefined ? Boolean(data.isPaid) : current.isPaid,
+        price:              data.price !== undefined ? Number(data.price) : current.price,
+        currency:           data.currency ?? current.currency,
+        hubContentId:       data.hubContentId !== undefined
+                              ? (data.hubContentId ? Number(data.hubContentId) : null)
+                              : current.hubContentId,
+        updatedAt:          new Date(),
+      })
       .where(eq(lmsCoursesTable.id, id))
       .returning();
     if (!updated) return res.status(404).json({ error: "Course not found" });
     res.json(updated);
   } catch (err) {
     console.error("PUT /lms/admin/courses/:id", err);
-    res.status(500).json({ error: "Failed" });
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to update course" });
   }
 });
 

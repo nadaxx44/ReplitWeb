@@ -775,7 +775,10 @@ export const api = {
       method: "PUT", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<LmsCourse>; }),
+    }).then(async r => {
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed to update course"); }
+      return r.json() as Promise<LmsCourse>;
+    }),
 
   deleteLmsCourse: (id: number) =>
     fetch(`${API_ROOT}/lms/admin/courses/${id}`, { method: "DELETE", credentials: "include" })

@@ -280,17 +280,46 @@ router.post("/content/admin/courses", requireAdmin, async (req, res) => {
 router.put("/content/admin/courses/:id", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const body = req.body as Partial<InsertCourse>;
+    const d = req.body;
+    // Fetch current row so we can fall back to existing values safely
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+    // Explicitly pick only DB columns — never spread req.body directly (avoids
+    // createdAt/updatedAt string → timestamp type mismatch in Drizzle)
     const [updated] = await db
       .update(coursesTable)
-      .set({ ...body, updatedAt: new Date() })
+      .set({
+        framework:    d.framework    ?? current.framework,
+        category:     d.category     ?? current.category,
+        nameEn:       d.nameEn       ?? current.nameEn,
+        nameAr:       d.nameAr       ?? current.nameAr,
+        fullNameEn:   d.fullNameEn   ?? current.fullNameEn,
+        fullNameAr:   d.fullNameAr   ?? current.fullNameAr,
+        shortDescEn:  d.shortDescEn  ?? current.shortDescEn,
+        shortDescAr:  d.shortDescAr  ?? current.shortDescAr,
+        descEn:       d.descEn       ?? current.descEn,
+        descAr:       d.descAr       ?? current.descAr,
+        learnEn:      d.learnEn      ?? current.learnEn,
+        learnAr:      d.learnAr      ?? current.learnAr,
+        duration:     d.duration     ?? current.duration,
+        level:        d.level        ?? current.level,
+        modules:      d.modules      ?? current.modules,
+        isPopular:    d.isPopular    !== undefined ? Boolean(d.isPopular)    : current.isPopular,
+        isRecommended:d.isRecommended !== undefined ? Boolean(d.isRecommended) : current.isRecommended,
+        isPublished:  d.isPublished  !== undefined ? Boolean(d.isPublished)  : current.isPublished,
+        sortOrder:    d.sortOrder    !== undefined ? Number(d.sortOrder)     : current.sortOrder,
+        isPaid:       d.isPaid       !== undefined ? Boolean(d.isPaid)       : current.isPaid,
+        price:        d.price        !== undefined ? Number(d.price)         : current.price,
+        currency:     d.currency     ?? current.currency,
+        updatedAt:    new Date(),
+      })
       .where(eq(coursesTable.id, id))
       .returning();
     if (!updated) return res.status(404).json({ error: "Course not found" });
     res.json(updated);
   } catch (err) {
     console.error("PUT /content/admin/courses/:id error", err);
-    res.status(500).json({ error: "Failed to update course" });
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to update course" });
   }
 });
 
