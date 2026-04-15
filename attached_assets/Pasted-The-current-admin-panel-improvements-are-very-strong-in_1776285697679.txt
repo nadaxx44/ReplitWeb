@@ -1,0 +1,144 @@
+The current admin panel improvements are very strong in terms of usability and editing experience.
+
+Now I want to elevate the system to be governance-ready and scalable, aligned with best practices (GRC / SoD / audit).
+
+IMPORTANT:
+- Do NOT redesign the UI visually
+- Extend the current structure
+- Focus on control, traceability, and safe publishing
+
+---
+
+1) Approval Workflow (CRITICAL)
+
+Extend Draft → Publish into a proper workflow:
+
+- Draft
+- In Review
+- Approved
+- Published
+
+Rules:
+- Creator cannot approve their own content
+- Reviewer can request changes
+- Approver can publish
+
+Add:
+- "Submit for Review" button
+- "Approve / Reject" actions
+
+---
+
+2) Versioning & Rollback
+
+For each course:
+
+- Keep version history
+- Allow admin to:
+  - view previous versions
+  - restore a previous version
+
+---
+
+3) Audit Log (IMPORTANT)
+
+Track:
+
+- who created course
+- who edited it
+- who published it
+- timestamps
+- what changed (basic diff if possible)
+
+Add:
+- "View History" panel per course
+
+---
+
+4) Role-Based Access Control (RBAC UI)
+
+Add a simple permissions UI:
+
+Roles:
+- Contributor
+- Reviewer
+- Approver
+- Admin
+
+Control:
+- who can edit
+- who can approve
+- who can publish
+
+---
+
+5) Bulk Operations
+
+Add:
+
+- duplicate course
+- archive course
+- bulk publish / unpublish
+- multi-select support
+
+---
+
+6) Safe Preview Mode
+
+Improve Preview:
+
+- clearly mark as "Preview Mode"
+- show draft content only to admin
+- prevent public access to draft URLs
+
+---
+
+7) Content Status Indicators
+
+Inside course editor:
+
+For each module:
+
+- show status:
+  - Complete
+  - Missing fields
+  - Needs review
+
+At course level:
+
+- show readiness:
+  - Ready to publish
+  - Has errors
+  - In review
+
+---
+
+8) Performance & Usability
+
+Ensure:
+
+- no lag when reordering
+- smooth UX for large courses (10+ modules)
+- no unnecessary API calls
+
+---
+
+9) Consistency Across System
+
+Ensure same workflow applies to:
+
+- LMS courses
+- Framework Awareness courses
+- Knowledge Hub content
+
+---
+
+FINAL GOAL:
+
+Transform the admin panel from a content editor into a controlled publishing system with:
+
+- proper approval workflow
+- audit traceability
+- role separation (SoD)
+- safe publishing
+- scalable content management

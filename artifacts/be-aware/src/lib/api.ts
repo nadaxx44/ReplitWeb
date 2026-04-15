@@ -86,6 +86,8 @@ export interface CourseModule {
   contentItems?: ContentItem[];
 }
 
+export type CourseStatus = "draft" | "in_review" | "approved" | "published" | "archived";
+
 export interface AdminCourse {
   id: number;
   framework: string;
@@ -110,8 +112,31 @@ export interface AdminCourse {
   isPaid: boolean;
   price: number;
   currency: string;
+  // Governance fields
+  status: CourseStatus;
+  createdBy: string | null;
+  lastEditedBy: string | null;
+  rejectionNote: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CourseHistoryVersion {
+  id: number;
+  version: number;
+  createdBy: string;
+  createdAt: string;
+  data: Record<string, unknown>;
+}
+
+export interface CourseHistorySubmission {
+  id: number;
+  status: string;
+  submittedBy: string;
+  submittedAt: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  reviewNote: string | null;
 }
 
 export interface CourseSession {
@@ -477,8 +502,8 @@ export const api = {
     return fetch(url, { credentials: "include" }).then(r => r.json()) as Promise<AdminCourse[]>;
   },
 
-  getCourseById: (id: number) =>
-    fetch(`${API_ROOT}/content/courses/${id}`, { credentials: "include" })
+  getCourseById: (id: number, preview = false) =>
+    fetch(`${API_ROOT}/content/courses/${id}${preview ? "?preview=1" : ""}`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Course not found"); return r.json() as Promise<AdminCourse>; }),
 
   getAdminCourses: () =>
@@ -506,6 +531,43 @@ export const api = {
   duplicateCourse: (id: number) =>
     fetch(`${API_ROOT}/content/admin/courses/${id}/duplicate`, { method: "POST", credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourse>; }),
+
+  submitCourseForReview: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/submit-review`, { method: "POST", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { course: AdminCourse } }),
+
+  approveCourse: (id: number, note?: string) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/approve`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCourse; }),
+
+  rejectCourse: (id: number, note: string) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/reject`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCourse; }),
+
+  publishCourse: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/publish`, { method: "POST", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCourse; }),
+
+  archiveCourse: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/archive`, { method: "POST", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCourse; }),
+
+  getCourseHistory: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${id}/history`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { versions: CourseHistoryVersion[]; submissions: CourseHistorySubmission[] }; }),
+
+  bulkCourseAction: (ids: number[], action: "publish" | "unpublish" | "archive" | "delete") =>
+    fetch(`${API_ROOT}/content/admin/courses/bulk-action`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, action }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean; affected: number }; }),
 
   // ── Sessions ──────────────────────────────────────────────────────────────
   getCourseSessions: (courseId: number) =>

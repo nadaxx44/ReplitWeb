@@ -24,8 +24,13 @@ export const coursesTable = pgTable("courses", {
   isPublished: boolean("is_published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   isPaid: boolean("is_paid").notNull().default(false),
-  price: integer("price").notNull().default(0),   // smallest unit (e.g. halalat)
+  price: integer("price").notNull().default(0),
   currency: text("currency").notNull().default("sar"),
+  // Governance fields
+  status: text("status").notNull().default("draft"),        // draft | in_review | approved | published | archived
+  createdBy: text("created_by"),                             // Clerk userId of creator
+  lastEditedBy: text("last_edited_by"),                      // Clerk userId of last editor
+  rejectionNote: text("rejection_note"),                     // note from reviewer when rejecting
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

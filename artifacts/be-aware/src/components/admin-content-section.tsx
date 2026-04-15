@@ -13,6 +13,7 @@ import {
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
   Video, FileText, Link, FileDown, CheckCircle2,
   ArrowUp, ArrowDown, AlertCircle, ExternalLink, Layers,
+  Send, CheckCircle, Archive, History, XCircle,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -46,9 +47,28 @@ function blankCourse(): Omit<AdminCourse, "id" | "createdAt" | "updatedAt"> {
     fullNameEn: "", fullNameAr: "", shortDescEn: "", shortDescAr: "",
     descEn: "", descAr: "", learnEn: [], learnAr: [],
     duration: "", level: "Intermediate",
-    modules: [], isPopular: false, isRecommended: false, isPublished: true, sortOrder: 0,
+    modules: [], isPopular: false, isRecommended: false, isPublished: false, sortOrder: 0,
     isPaid: false, price: 0, currency: "sar",
+    status: "draft", createdBy: null, lastEditedBy: null, rejectionNote: null,
   };
+}
+
+// ── Status badge helper ───────────────────────────────────────────────────────
+const STATUS_META: Record<string, { label: string; labelAr: string; color: string }> = {
+  draft:     { label: "Draft",     labelAr: "مسودة",       color: "bg-slate-100 text-slate-600 border-slate-200" },
+  in_review: { label: "In Review", labelAr: "قيد المراجعة", color: "bg-amber-50 text-amber-700 border-amber-200" },
+  approved:  { label: "Approved",  labelAr: "معتمد",        color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  published: { label: "Published", labelAr: "منشور",        color: "bg-blue-50 text-blue-700 border-blue-200" },
+  archived:  { label: "Archived",  labelAr: "مؤرشف",        color: "bg-rose-50 text-rose-700 border-rose-200" },
+};
+
+function StatusBadge({ status, isAr }: { status: string; isAr: boolean }) {
+  const meta = STATUS_META[status] ?? STATUS_META.draft;
+  return (
+    <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${meta.color}`}>
+      {isAr ? meta.labelAr : meta.label}
+    </span>
+  );
 }
 
 // ── Survey form defaults ──────────────────────────────────────────────────────
@@ -217,37 +237,86 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [expandedSessionsId, setExpandedSessionsId] = useState<number | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [fwFilter, setFwFilter] = useState<string>("all");
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [bulkLoading, setBulkLoading] = useState(false);
   const { data: courses = [], isLoading } = useQuery({ queryKey: ["admin-courses"], queryFn: api.getAdminCourses });
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["admin-courses"] });
+    qc.invalidateQueries({ queryKey: ["courses"] });
+  };
 
   const deleteMut = useMutation({
     mutationFn: (id: number) => api.deleteCourse(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); qc.invalidateQueries({ queryKey: ["courses"] }); toast({ title: isAr ? "تم الحذف" : "Deleted" }); },
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "تم الحذف" : "Deleted" }); },
     onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
   });
 
   const dupMut = useMutation({
     mutationFn: (id: number) => api.duplicateCourse(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); toast({ title: isAr ? "تم النسخ" : "Duplicated" }); },
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "تم النسخ" : "Duplicated" }); },
     onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
   });
 
-  const toggleMut = useMutation({
-    mutationFn: ({ id, val }: { id: number; val: boolean }) => api.updateCourse(id, { isPublished: val }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-courses"] }); qc.invalidateQueries({ queryKey: ["courses"] }); },
-    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+  const submitReviewMut = useMutation({
+    mutationFn: (id: number) => api.submitCourseForReview(id),
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "أُرسل للمراجعة" : "Submitted for review" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const approveMut = useMutation({
+    mutationFn: (id: number) => api.approveCourse(id),
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "تمت الموافقة" : "Approved" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const publishMut = useMutation({
+    mutationFn: (id: number) => api.publishCourse(id),
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "تم النشر" : "Published" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const archiveMut = useMutation({
+    mutationFn: (id: number) => api.archiveCourse(id),
+    onSuccess: () => { invalidate(); toast({ title: isAr ? "تمت الأرشفة" : "Archived" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
   });
 
   const filtered = courses.filter(c => {
     if (search && ![c.nameEn, c.nameAr, c.fullNameEn, c.category, c.framework].some(v => (v ?? "").toLowerCase().includes(search.toLowerCase()))) return false;
-    if (statusFilter === "published" && !c.isPublished) return false;
-    if (statusFilter === "draft" && c.isPublished) return false;
+    if (statusFilter !== "all" && (c.status ?? (c.isPublished ? "published" : "draft")) !== statusFilter) return false;
     if (fwFilter !== "all" && c.framework !== fwFilter) return false;
     return true;
   });
 
   const allFrameworks = [...new Set(courses.map(c => c.framework).filter(Boolean))];
+  const allSelected = filtered.length > 0 && filtered.every(c => selected.has(c.id));
+
+  function toggleSelect(id: number) {
+    setSelected(prev => { const s = new Set(prev); if (s.has(id)) s.delete(id); else s.add(id); return s; });
+  }
+  function toggleAll() {
+    if (allSelected) setSelected(new Set());
+    else setSelected(new Set(filtered.map(c => c.id)));
+  }
+
+  async function handleBulkAction(action: "publish" | "unpublish" | "archive" | "delete") {
+    const ids = [...selected];
+    if (action === "delete" && !window.confirm(lbl.deleteConfirm)) return;
+    setBulkLoading(true);
+    try {
+      await api.bulkCourseAction(ids, action);
+      invalidate();
+      setSelected(new Set());
+      toast({ title: isAr ? "تمت العملية" : "Done", description: `${ids.length} courses updated` });
+    } catch (e: unknown) {
+      toast({ title: (e as Error).message, variant: "destructive" });
+    } finally {
+      setBulkLoading(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -265,12 +334,15 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
         {/* Status filter */}
         <select
           value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
+          onChange={e => setStatusFilter(e.target.value)}
           className="h-9 text-xs border border-slate-200 rounded-xl px-2 bg-white focus:outline-none focus:border-[#0F4C81] text-slate-600"
         >
-          <option value="all">{isAr ? "الكل" : "All Status"}</option>
-          <option value="published">{isAr ? "منشور" : "Published"}</option>
+          <option value="all">{isAr ? "كل الحالات" : "All Status"}</option>
           <option value="draft">{isAr ? "مسودة" : "Draft"}</option>
+          <option value="in_review">{isAr ? "قيد المراجعة" : "In Review"}</option>
+          <option value="approved">{isAr ? "معتمد" : "Approved"}</option>
+          <option value="published">{isAr ? "منشور" : "Published"}</option>
+          <option value="archived">{isAr ? "مؤرشف" : "Archived"}</option>
         </select>
         {/* Framework filter */}
         <select
@@ -286,6 +358,28 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
         </Button>
       </div>
 
+      {/* Bulk action bar */}
+      {selected.size > 0 && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-xl flex-wrap">
+          <span className="text-xs font-semibold text-blue-800">{selected.size} {isAr ? "محددة" : "selected"}</span>
+          <div className="flex gap-1.5 ms-auto flex-wrap">
+            <button onClick={() => handleBulkAction("publish")} disabled={bulkLoading} className="px-3 py-1 text-xs font-semibold bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:opacity-50">
+              {isAr ? "نشر" : "Publish"}
+            </button>
+            <button onClick={() => handleBulkAction("unpublish")} disabled={bulkLoading} className="px-3 py-1 text-xs font-semibold bg-slate-600 text-white rounded-lg hover:bg-slate-700 disabled:opacity-50">
+              {isAr ? "إلغاء النشر" : "Unpublish"}
+            </button>
+            <button onClick={() => handleBulkAction("archive")} disabled={bulkLoading} className="px-3 py-1 text-xs font-semibold bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50">
+              {isAr ? "أرشفة" : "Archive"}
+            </button>
+            <button onClick={() => handleBulkAction("delete")} disabled={bulkLoading} className="px-3 py-1 text-xs font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+              {isAr ? "حذف" : "Delete"}
+            </button>
+            <button onClick={() => setSelected(new Set())} className="px-2 py-1 text-xs text-slate-500 hover:text-slate-800">✕</button>
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       {isLoading ? (
         <div className="space-y-2">{[0,1,2].map(i => <div key={i} className="h-12 rounded-xl bg-slate-100 animate-pulse" />)}</div>
@@ -293,16 +387,27 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
         <p className="text-slate-400 text-sm text-center py-8">{lbl.empty}</p>
       ) : (
         <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
+          {/* Select-all row */}
+          <div className="flex items-center gap-2 px-2">
+            <input type="checkbox" checked={allSelected} onChange={toggleAll} className="w-3.5 h-3.5 rounded accent-[#0F4C81] cursor-pointer" />
+            <span className="text-[10px] text-slate-400">{isAr ? "تحديد الكل" : "Select all"}</span>
+          </div>
           {filtered.map(c => {
             const fw = FW_LABELS[c.framework] ?? { label: c.framework, color: "text-slate-600", bg: "bg-slate-50 border-slate-200" };
             const sessionsExpanded = expandedSessionsId === c.id;
+            const status = c.status ?? (c.isPublished ? "published" : "draft");
+            const isSelected = selected.has(c.id);
             return (
               <motion.div key={c.id} variants={fadeUp} className="space-y-1">
-                <Card className={`border ${c.isPublished ? "border-slate-100" : "border-dashed border-slate-300 opacity-70"} shadow-none hover:shadow-sm transition-all`}>
+                <Card className={`border transition-all shadow-none hover:shadow-sm ${isSelected ? "border-blue-300 bg-blue-50/30" : status === "published" ? "border-slate-100" : status === "archived" ? "border-rose-100 opacity-70" : "border-dashed border-slate-300"}`}>
                   <CardContent className="px-4 py-3 flex items-center gap-3 flex-wrap">
+                    {/* Checkbox */}
+                    <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(c.id)} className="w-3.5 h-3.5 rounded accent-[#0F4C81] cursor-pointer shrink-0" />
                     {/* Framework badge */}
                     <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${fw.bg} ${fw.color}`}>{fw.label}</span>
-                    {/* Category */}
+                    {/* Status badge */}
+                    <StatusBadge status={status} isAr={isAr} />
+                    {/* Course name */}
                     <span className="font-bold text-sm text-slate-800 shrink-0">{c.nameEn}</span>
                     {/* Full name */}
                     <span className="text-xs text-slate-500 flex-1 min-w-0 truncate">{c.fullNameEn}</span>
@@ -321,15 +426,52 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
                       {isAr ? "الجلسات" : "Sessions"}
                       {sessionsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </button>
-                    {/* Published toggle */}
-                    <button
-                      onClick={() => toggleMut.mutate({ id: c.id, val: !c.isPublished })}
-                      className={`shrink-0 p-1 rounded-lg transition-colors ${c.isPublished ? "text-green-600 bg-green-50 hover:bg-green-100" : "text-slate-400 bg-slate-100 hover:bg-slate-200"}`}
-                      title={c.isPublished ? lbl.unpub : lbl.pub}
-                    >
-                      {c.isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                    </button>
-                    {/* Actions */}
+                    {/* Workflow quick actions */}
+                    {status === "draft" && (
+                      <button
+                        onClick={() => submitReviewMut.mutate(c.id)}
+                        disabled={submitReviewMut.isPending}
+                        className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+                        title={isAr ? "إرسال للمراجعة" : "Submit for Review"}
+                      >
+                        <Send className="w-3 h-3" />
+                        {isAr ? "مراجعة" : "Review"}
+                      </button>
+                    )}
+                    {status === "in_review" && (
+                      <button
+                        onClick={() => approveMut.mutate(c.id)}
+                        disabled={approveMut.isPending}
+                        className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                        title={isAr ? "موافقة" : "Approve"}
+                      >
+                        <CheckCircle className="w-3 h-3" />
+                        {isAr ? "موافقة" : "Approve"}
+                      </button>
+                    )}
+                    {(status === "approved" || status === "draft") && (
+                      <button
+                        onClick={() => publishMut.mutate(c.id)}
+                        disabled={publishMut.isPending}
+                        className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
+                        title={isAr ? "نشر" : "Publish"}
+                      >
+                        <Globe className="w-3 h-3" />
+                        {isAr ? "نشر" : "Publish"}
+                      </button>
+                    )}
+                    {status === "published" && (
+                      <button
+                        onClick={() => archiveMut.mutate(c.id)}
+                        disabled={archiveMut.isPending}
+                        className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors"
+                        title={isAr ? "أرشفة" : "Archive"}
+                      >
+                        <Archive className="w-3 h-3" />
+                        {isAr ? "أرشفة" : "Archive"}
+                      </button>
+                    )}
+                    {/* Edit / Duplicate / Delete */}
                     <button onClick={() => onEdit(c)} className="shrink-0 p-1 rounded-lg text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors" title={lbl.edit}><Pencil className="w-3.5 h-3.5" /></button>
                     <button onClick={() => dupMut.mutate(c.id)} className="shrink-0 p-1 rounded-lg text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition-colors" title={lbl.dup}><Copy className="w-3.5 h-3.5" /></button>
                     <button
@@ -846,6 +988,54 @@ function CourseFormPanel({ isAr, editing, onClose }: {
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
+  // ── Governance ────────────────────────────────────────────────────────────
+  const [showHistory, setShowHistory] = useState(false);
+  const [rejectNote, setRejectNote] = useState("");
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
+
+  const invalidateCourses = () => {
+    qc.invalidateQueries({ queryKey: ["admin-courses"] });
+    qc.invalidateQueries({ queryKey: ["courses"] });
+  };
+
+  const { data: history } = useQuery({
+    queryKey: ["course-history", editing?.id],
+    queryFn: () => api.getCourseHistory(editing!.id),
+    enabled: !!editing && showHistory,
+  });
+
+  const submitReviewMutForm = useMutation({
+    mutationFn: () => api.submitCourseForReview(editing!.id),
+    onSuccess: (d) => { invalidateCourses(); set("status", d.course.status); toast({ title: isAr ? "أُرسل للمراجعة" : "Submitted for review" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const approveMutForm = useMutation({
+    mutationFn: () => api.approveCourse(editing!.id),
+    onSuccess: (d) => { invalidateCourses(); set("status", d.status); toast({ title: isAr ? "تمت الموافقة" : "Approved" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const rejectMutForm = useMutation({
+    mutationFn: () => api.rejectCourse(editing!.id, rejectNote),
+    onSuccess: (d) => { invalidateCourses(); set("status", d.status); set("rejectionNote", d.rejectionNote); setShowRejectDialog(false); toast({ title: isAr ? "تم الرفض" : "Rejected" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const publishMutForm = useMutation({
+    mutationFn: () => api.publishCourse(editing!.id),
+    onSuccess: (d) => { invalidateCourses(); set("status", d.status); set("isPublished", d.isPublished); toast({ title: isAr ? "تم النشر" : "Published" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const archiveMutForm = useMutation({
+    mutationFn: () => api.archiveCourse(editing!.id),
+    onSuccess: (d) => { invalidateCourses(); set("status", d.status); set("isPublished", d.isPublished); toast({ title: isAr ? "تمت الأرشفة" : "Archived" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const currentStatus = (form as AdminCourse).status ?? (form.isPublished ? "published" : "draft");
+
   const lbl = {
     title: isAr ? (isEdit ? "تعديل الدورة" : "دورة جديدة") : (isEdit ? "Edit Course" : "New Course"),
     save: isAr ? "حفظ" : "Save",
@@ -888,10 +1078,11 @@ function CourseFormPanel({ isAr, editing, onClose }: {
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <BookOpen className="w-4 h-4 text-[#0F4C81]" />
             <span className="font-bold text-slate-800">{lbl.title}</span>
+            {isEdit && <StatusBadge status={currentStatus} isAr={isAr} />}
             {Object.keys(fieldErrors).length > 0 && (
               <span className="flex items-center gap-1 text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
                 <AlertCircle className="w-3 h-3" />
@@ -899,11 +1090,48 @@ function CourseFormPanel({ isAr, editing, onClose }: {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Governance workflow buttons */}
+            {isEdit && currentStatus === "draft" && (
+              <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-amber-300 text-amber-700 hover:bg-amber-50"
+                onClick={() => submitReviewMutForm.mutate()} disabled={submitReviewMutForm.isPending}>
+                <Send className="w-3 h-3" /> {isAr ? "إرسال للمراجعة" : "Submit for Review"}
+              </Button>
+            )}
+            {isEdit && currentStatus === "in_review" && (
+              <>
+                <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                  onClick={() => approveMutForm.mutate()} disabled={approveMutForm.isPending}>
+                  <CheckCircle className="w-3 h-3" /> {isAr ? "موافقة" : "Approve"}
+                </Button>
+                <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-red-300 text-red-600 hover:bg-red-50"
+                  onClick={() => setShowRejectDialog(true)}>
+                  <XCircle className="w-3 h-3" /> {isAr ? "رفض" : "Reject"}
+                </Button>
+              </>
+            )}
+            {isEdit && (currentStatus === "approved" || currentStatus === "draft") && (
+              <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-blue-300 text-blue-700 hover:bg-blue-50"
+                onClick={() => publishMutForm.mutate()} disabled={publishMutForm.isPending}>
+                <Globe className="w-3 h-3" /> {isAr ? "نشر" : "Publish"}
+              </Button>
+            )}
+            {isEdit && currentStatus === "published" && (
+              <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-rose-300 text-rose-600 hover:bg-rose-50"
+                onClick={() => archiveMutForm.mutate()} disabled={archiveMutForm.isPending}>
+                <Archive className="w-3 h-3" /> {isAr ? "أرشفة" : "Archive"}
+              </Button>
+            )}
+            {isEdit && (
+              <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1 text-slate-500"
+                onClick={() => setShowHistory(v => !v)}>
+                <History className="w-3 h-3" /> {isAr ? "السجل" : "History"}
+              </Button>
+            )}
             {isEdit && editing && (
               <Button
                 size="sm" variant="outline" className="rounded-xl text-xs gap-1"
-                onClick={() => window.open(`/be-aware/learn/${editing.id}`, "_blank")}
+                onClick={() => window.open(`/be-aware/learn/${editing.id}?preview=1`, "_blank")}
                 title={isAr ? "معاينة الدورة كما يراها المستخدم" : "Preview course as user sees it"}
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -913,18 +1141,61 @@ function CourseFormPanel({ isAr, editing, onClose }: {
             <Button size="sm" variant="outline" className="rounded-xl text-xs" onClick={onClose}>{lbl.cancel}</Button>
             <Button
               size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-slate-300 text-slate-600 hover:bg-slate-50"
-              onClick={() => { if (!validate()) return; set("isPublished", false); setTimeout(() => saveMut.mutate(), 0); }}
+              onClick={() => { if (!validate()) return; set("isPublished", false); set("status", "draft"); setTimeout(() => saveMut.mutate(), 0); }}
               disabled={saveMut.isPending}
             >
               {isAr ? "حفظ كمسودة" : "Save Draft"}
             </Button>
-            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => { if (!validate()) return; set("isPublished", true); setTimeout(() => saveMut.mutate(), 0); }} disabled={saveMut.isPending}>
+            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => { if (!validate()) return; set("isPublished", true); set("status", "published"); setTimeout(() => saveMut.mutate(), 0); }} disabled={saveMut.isPending}>
               <Check className="w-3.5 h-3.5" /> {isAr ? "نشر" : "Publish"}
             </Button>
           </div>
         </div>
 
+        {/* Reject dialog */}
+        <AnimatePresence>
+          {showRejectDialog && (
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+              onClick={() => setShowRejectDialog(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+                className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4"
+                onClick={e => e.stopPropagation()}
+              >
+                <h3 className="font-bold text-slate-800 mb-3">{isAr ? "سبب الرفض" : "Rejection Reason"}</h3>
+                <textarea
+                  value={rejectNote}
+                  onChange={e => setRejectNote(e.target.value)}
+                  rows={4}
+                  className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-red-300 resize-none"
+                  placeholder={isAr ? "اكتب سبب الرفض هنا..." : "Explain the rejection reason..."}
+                />
+                <div className="flex justify-end gap-2 mt-4">
+                  <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setShowRejectDialog(false)}>{isAr ? "إلغاء" : "Cancel"}</Button>
+                  <Button size="sm" className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+                    onClick={() => rejectMutForm.mutate()} disabled={!rejectNote.trim() || rejectMutForm.isPending}>
+                    {isAr ? "رفض" : "Reject"}
+                  </Button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div className="p-6 space-y-6 flex-1">
+          {/* Rejection note banner */}
+          {isEdit && (form as AdminCourse).rejectionNote && currentStatus === "draft" && (
+            <div className="flex items-start gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl">
+              <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-red-700">{isAr ? "ملاحظات المراجع" : "Reviewer Notes"}</p>
+                <p className="text-xs text-red-600 mt-0.5">{(form as AdminCourse).rejectionNote}</p>
+              </div>
+            </div>
+          )}
           {/* Meta row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
@@ -1715,6 +1986,67 @@ function SurveyFormPanel({ isAr, editing, onClose }: {
               </AnimatePresence>
             </div>
           )}
+
+          {/* Audit History Panel */}
+          <AnimatePresence>
+            {showHistory && isEdit && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }} className="overflow-hidden"
+              >
+                <div className="border border-slate-200 rounded-2xl p-4 space-y-4">
+                  <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
+                    <History className="w-4 h-4 text-[#0F4C81]" />
+                    {isAr ? "سجل التغييرات" : "Audit History"}
+                  </h3>
+                  {!history ? (
+                    <div className="space-y-2">{[0,1,2].map(i => <div key={i} className="h-8 rounded-lg bg-slate-100 animate-pulse" />)}</div>
+                  ) : (
+                    <>
+                      {/* Submissions */}
+                      {history.submissions.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">{isAr ? "طلبات المراجعة" : "Review Submissions"}</p>
+                          <div className="space-y-1.5">
+                            {history.submissions.map(s => (
+                              <div key={s.id} className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg">
+                                <StatusBadge status={s.status} isAr={isAr} />
+                                <span className="text-xs text-slate-500 flex-1">
+                                  {isAr ? "أُرسل بواسطة" : "Submitted by"} <span className="font-mono text-[10px] text-slate-400">{s.submittedBy.slice(0, 12)}…</span>
+                                </span>
+                                <span className="text-[10px] text-slate-400">{new Date(s.submittedAt).toLocaleDateString()}</span>
+                                {s.reviewNote && <span className="text-[10px] italic text-red-500 max-w-[120px] truncate" title={s.reviewNote}>{s.reviewNote}</span>}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {/* Versions */}
+                      {history.versions.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">{isAr ? "إصدارات سابقة" : "Version History"}</p>
+                          <div className="space-y-1.5">
+                            {history.versions.map(v => (
+                              <div key={v.id} className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg">
+                                <span className="text-[10px] font-bold text-slate-600 bg-slate-200 px-1.5 py-0.5 rounded">v{v.version}</span>
+                                <span className="text-xs text-slate-500 flex-1">
+                                  {isAr ? "حُفظ بواسطة" : "Saved by"} <span className="font-mono text-[10px] text-slate-400">{v.createdBy.slice(0, 12)}…</span>
+                                </span>
+                                <span className="text-[10px] text-slate-400">{new Date(v.createdAt).toLocaleDateString()}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {history.submissions.length === 0 && history.versions.length === 0 && (
+                        <p className="text-xs text-slate-400 text-center py-4">{isAr ? "لا يوجد سجل حتى الآن" : "No history yet"}</p>
+                      )}
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </motion.div>
     </>

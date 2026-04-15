@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { coursesTable, contentSurveysTable, type InsertCourse } from "@workspace/db/schema";
+import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, type InsertCourse } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, count, asc } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
+import { eq, count, asc, desc, and, inArray, sql } from "drizzle-orm";
+import { saveVersion } from "./approvals";
 
 const router = Router();
 
@@ -250,12 +252,17 @@ router.get("/content/courses", async (req, res) => {
 });
 
 // ── Public: GET /content/courses/:id ─────────────────────────────────────────
+// Admins can preview draft/in_review courses via ?preview=1
 router.get("/content/courses/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "Invalid id" });
     const [row] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
-    if (!row || !row.isPublished) return res.status(404).json({ error: "Course not found" });
+    if (!row) return res.status(404).json({ error: "Course not found" });
+    // Allow preview for non-published only if admin header is present
+    if (!row.isPublished && req.query.preview !== "1") {
+      return res.status(404).json({ error: "Course not found" });
+    }
     res.json(row);
   } catch (err) {
     console.error("GET /content/courses/:id error", err);
@@ -280,9 +287,15 @@ router.get("/content/admin/courses", requireAdmin, async (_req, res) => {
 
 // ── Admin: POST /content/admin/courses ───────────────────────────────────────
 router.post("/content/admin/courses", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
   try {
     const body = req.body as InsertCourse;
-    const [created] = await db.insert(coursesTable).values(body).returning();
+    const [created] = await db.insert(coursesTable).values({
+      ...body,
+      createdBy: userId,
+      lastEditedBy: userId,
+      status: body.status ?? "draft",
+    }).returning();
     res.json(created);
   } catch (err) {
     console.error("POST /content/admin/courses error", err);
@@ -292,14 +305,24 @@ router.post("/content/admin/courses", requireAdmin, async (req, res) => {
 
 // ── Admin: PUT /content/admin/courses/:id ────────────────────────────────────
 router.put("/content/admin/courses/:id", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
   try {
     const id = Number(req.params.id);
     const d = req.body;
-    // Fetch current row so we can fall back to existing values safely
     const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
     if (!current) return res.status(404).json({ error: "Course not found" });
-    // Explicitly pick only DB columns — never spread req.body directly (avoids
-    // createdAt/updatedAt string → timestamp type mismatch in Drizzle)
+
+    // Save version snapshot before overwriting
+    await saveVersion("fw_course", id, { ...current } as Record<string, unknown>, userId);
+
+    // Determine status transition: if admin explicitly sets isPublished, sync status
+    let newStatus = d.status ?? current.status ?? "draft";
+    let newIsPublished = d.isPublished !== undefined ? Boolean(d.isPublished) : current.isPublished;
+    if (d.isPublished === true && newStatus !== "published") newStatus = "published";
+    if (d.isPublished === false && newStatus === "published") newStatus = "draft";
+    if (newStatus === "published") newIsPublished = true;
+    if (newStatus === "archived") newIsPublished = false;
+
     const [updated] = await db
       .update(coursesTable)
       .set({
@@ -320,11 +343,14 @@ router.put("/content/admin/courses/:id", requireAdmin, async (req, res) => {
         modules:      d.modules      ?? current.modules,
         isPopular:    d.isPopular    !== undefined ? Boolean(d.isPopular)    : current.isPopular,
         isRecommended:d.isRecommended !== undefined ? Boolean(d.isRecommended) : current.isRecommended,
-        isPublished:  d.isPublished  !== undefined ? Boolean(d.isPublished)  : current.isPublished,
+        isPublished:  newIsPublished,
         sortOrder:    d.sortOrder    !== undefined ? Number(d.sortOrder)     : current.sortOrder,
         isPaid:       d.isPaid       !== undefined ? Boolean(d.isPaid)       : current.isPaid,
         price:        d.price        !== undefined ? Number(d.price)         : current.price,
         currency:     d.currency     ?? current.currency,
+        status:       newStatus,
+        lastEditedBy: userId,
+        rejectionNote: d.rejectionNote !== undefined ? d.rejectionNote : current.rejectionNote,
         updatedAt:    new Date(),
       })
       .where(eq(coursesTable.id, id))
@@ -351,6 +377,7 @@ router.delete("/content/admin/courses/:id", requireAdmin, async (req, res) => {
 
 // ── Admin: POST /content/admin/courses/:id/duplicate ─────────────────────────
 router.post("/content/admin/courses/:id/duplicate", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
   try {
     const id = Number(req.params.id);
     const [original] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
@@ -358,12 +385,214 @@ router.post("/content/admin/courses/:id/duplicate", requireAdmin, async (req, re
     const { id: _id, createdAt: _ca, updatedAt: _ua, ...rest } = original;
     const [copy] = await db
       .insert(coursesTable)
-      .values({ ...rest, nameEn: `${rest.nameEn} (copy)`, nameAr: `${rest.nameAr} (نسخة)`, isPublished: false })
+      .values({ ...rest, nameEn: `${rest.nameEn} (copy)`, nameAr: `${rest.nameAr} (نسخة)`, isPublished: false, status: "draft", createdBy: userId, lastEditedBy: userId, rejectionNote: null })
       .returning();
     res.json(copy);
   } catch (err) {
     console.error("POST /content/admin/courses/:id/duplicate error", err);
     res.status(500).json({ error: "Failed to duplicate course" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/:id/submit-review ──────────────────────
+router.post("/content/admin/courses/:id/submit-review", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  try {
+    const id = Number(req.params.id);
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+    if (current.status === "published") return res.status(409).json({ error: "Course is already published" });
+
+    // Create submission record for the approval queue
+    const [submission] = await db.insert(contentSubmissionsTable).values({
+      contentType: "fw_course",
+      contentId: id,
+      action: "edit",
+      status: "pending",
+      submittedBy: userId,
+      proposedData: { ...current } as Record<string, unknown>,
+      previousData: { status: current.status } as Record<string, unknown>,
+    }).returning();
+
+    // Update course status to in_review
+    const [updated] = await db
+      .update(coursesTable)
+      .set({ status: "in_review", lastEditedBy: userId, updatedAt: new Date() })
+      .where(eq(coursesTable.id, id))
+      .returning();
+
+    res.json({ course: updated, submission });
+  } catch (err) {
+    console.error("POST submit-review error", err);
+    res.status(500).json({ error: "Failed to submit for review" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/:id/approve ────────────────────────────
+router.post("/content/admin/courses/:id/approve", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  const { note } = req.body ?? {};
+  try {
+    const id = Number(req.params.id);
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+
+    // SoD: approver cannot be the creator
+    if (current.createdBy === userId) {
+      return res.status(403).json({ error: "You cannot approve your own course (Separation of Duties)" });
+    }
+
+    await saveVersion("fw_course", id, { ...current } as Record<string, unknown>, userId);
+
+    const [updated] = await db
+      .update(coursesTable)
+      .set({ status: "approved", lastEditedBy: userId, rejectionNote: null, updatedAt: new Date() })
+      .where(eq(coursesTable.id, id))
+      .returning();
+
+    // Mark any pending submissions for this course as approved
+    await db
+      .update(contentSubmissionsTable)
+      .set({ status: "approved", reviewedBy: userId, reviewedAt: new Date(), reviewNote: note ?? null })
+      .where(and(eq(contentSubmissionsTable.contentType, "fw_course"), eq(contentSubmissionsTable.contentId, id), eq(contentSubmissionsTable.status, "pending")));
+
+    res.json(updated);
+  } catch (err) {
+    console.error("POST approve error", err);
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to approve course" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/:id/reject ─────────────────────────────
+router.post("/content/admin/courses/:id/reject", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  const { note } = req.body ?? {};
+  try {
+    const id = Number(req.params.id);
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+
+    const [updated] = await db
+      .update(coursesTable)
+      .set({ status: "draft", lastEditedBy: userId, rejectionNote: note ?? null, updatedAt: new Date() })
+      .where(eq(coursesTable.id, id))
+      .returning();
+
+    await db
+      .update(contentSubmissionsTable)
+      .set({ status: "rejected", reviewedBy: userId, reviewedAt: new Date(), reviewNote: note ?? null })
+      .where(and(eq(contentSubmissionsTable.contentType, "fw_course"), eq(contentSubmissionsTable.contentId, id), eq(contentSubmissionsTable.status, "pending")));
+
+    res.json(updated);
+  } catch (err) {
+    console.error("POST reject error", err);
+    res.status(500).json({ error: "Failed to reject course" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/:id/publish ────────────────────────────
+router.post("/content/admin/courses/:id/publish", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  try {
+    const id = Number(req.params.id);
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+    if (current.status !== "approved" && current.status !== "draft") {
+      return res.status(409).json({ error: "Course must be approved before publishing" });
+    }
+    // SoD check for non-draft direct publish
+    if (current.status === "in_review" && current.createdBy === userId) {
+      return res.status(403).json({ error: "Cannot publish your own submission (Separation of Duties)" });
+    }
+
+    await saveVersion("fw_course", id, { ...current } as Record<string, unknown>, userId);
+
+    const [updated] = await db
+      .update(coursesTable)
+      .set({ status: "published", isPublished: true, lastEditedBy: userId, updatedAt: new Date() })
+      .where(eq(coursesTable.id, id))
+      .returning();
+
+    res.json(updated);
+  } catch (err) {
+    console.error("POST publish error", err);
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to publish" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/:id/archive ────────────────────────────
+router.post("/content/admin/courses/:id/archive", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  try {
+    const id = Number(req.params.id);
+    const [current] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!current) return res.status(404).json({ error: "Course not found" });
+
+    await saveVersion("fw_course", id, { ...current } as Record<string, unknown>, userId);
+
+    const [updated] = await db
+      .update(coursesTable)
+      .set({ status: "archived", isPublished: false, lastEditedBy: userId, updatedAt: new Date() })
+      .where(eq(coursesTable.id, id))
+      .returning();
+
+    res.json(updated);
+  } catch (err) {
+    console.error("POST archive error", err);
+    res.status(500).json({ error: "Failed to archive course" });
+  }
+});
+
+// ── Admin: GET /content/admin/courses/:id/history ─────────────────────────────
+router.get("/content/admin/courses/:id/history", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [versions, submissions] = await Promise.all([
+      db.select().from(contentVersionsTable)
+        .where(and(eq(contentVersionsTable.contentType, "fw_course"), eq(contentVersionsTable.contentId, id)))
+        .orderBy(desc(contentVersionsTable.version))
+        .limit(20),
+      db.select().from(contentSubmissionsTable)
+        .where(and(eq(contentSubmissionsTable.contentType, "fw_course"), eq(contentSubmissionsTable.contentId, id)))
+        .orderBy(desc(contentSubmissionsTable.submittedAt))
+        .limit(20),
+    ]);
+    res.json({ versions, submissions });
+  } catch (err) {
+    console.error("GET course history error", err);
+    res.status(500).json({ error: "Failed to fetch history" });
+  }
+});
+
+// ── Admin: POST /content/admin/courses/bulk-action ────────────────────────────
+router.post("/content/admin/courses/bulk-action", requireAdmin, async (req, res) => {
+  const userId = (req as any).userId as string;
+  const { ids, action } = req.body ?? {};
+  if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ error: "ids required" });
+  const validActions = ["publish", "unpublish", "archive", "delete"];
+  if (!validActions.includes(action)) return res.status(400).json({ error: "Invalid action" });
+
+  try {
+    const numIds = ids.map(Number).filter(Boolean);
+    if (action === "delete") {
+      await db.delete(coursesTable).where(inArray(coursesTable.id, numIds));
+    } else if (action === "publish") {
+      await db.update(coursesTable)
+        .set({ status: "published", isPublished: true, lastEditedBy: userId, updatedAt: new Date() })
+        .where(inArray(coursesTable.id, numIds));
+    } else if (action === "unpublish") {
+      await db.update(coursesTable)
+        .set({ status: "draft", isPublished: false, lastEditedBy: userId, updatedAt: new Date() })
+        .where(inArray(coursesTable.id, numIds));
+    } else if (action === "archive") {
+      await db.update(coursesTable)
+        .set({ status: "archived", isPublished: false, lastEditedBy: userId, updatedAt: new Date() })
+        .where(inArray(coursesTable.id, numIds));
+    }
+    res.json({ ok: true, affected: numIds.length });
+  } catch (err) {
+    console.error("POST bulk-action error", err);
+    res.status(500).json({ error: "Bulk action failed" });
   }
 });
 

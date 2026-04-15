@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,7 +11,7 @@ import {
   ArrowLeft, ArrowRight, Lock, Loader2, AlertCircle,
   Play, FileDown, FileText, ExternalLink, Link2, Calendar,
   Video, ChevronDown, ChevronRight, Layers, Clock,
-  BookOpen, CheckCircle2, GraduationCap, ShieldCheck,
+  BookOpen, CheckCircle2, GraduationCap, ShieldCheck, Eye,
 } from "lucide-react";
 
 // ── YouTube / Vimeo helpers ────────────────────────────────────────────────────
@@ -272,15 +272,18 @@ export default function FrameworkLearnPage() {
   const courseId = parseInt(id ?? "0", 10);
   const [, setLocation] = useLocation();
   const { language, isRtl } = useLanguage();
-  const { isSignedIn, isLoaded } = useUser();
+  const { user, isSignedIn, isLoaded } = useUser();
   const isAr = language === "ar";
+  const searchStr = useSearch();
+  const isPreview = new URLSearchParams(searchStr).get("preview") === "1";
+  const isAdmin = isLoaded && (user?.publicMetadata as Record<string, unknown>)?.role === "admin";
 
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
 
-  // Fetch the course
+  // Fetch the course (with preview mode for admins)
   const { data: course, isLoading: courseLoading } = useQuery({
-    queryKey: ["fw-course", courseId],
-    queryFn: () => api.getCourseById(courseId),
+    queryKey: ["fw-course", courseId, isPreview],
+    queryFn: () => api.getCourseById(courseId, isPreview && isAdmin),
     enabled: !!courseId,
     retry: 1,
   });
@@ -435,6 +438,26 @@ export default function FrameworkLearnPage() {
             </span>
           </div>
         </div>
+
+        {/* Preview mode banner */}
+        {isPreview && isAdmin && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+            <div className="max-w-7xl mx-auto flex items-center gap-2 text-amber-800">
+              <Eye className="w-4 h-4 shrink-0" />
+              <span className="text-xs font-semibold">
+                {isAr
+                  ? `معاينة المسؤول — هذه الدورة ${course.isPublished ? "منشورة" : "غير منشورة"} (الحالة: ${course.status ?? "مسودة"}).`
+                  : `Admin Preview — This course is ${course.isPublished ? "published" : "unpublished"} (status: ${course.status ?? "draft"}).`}
+              </span>
+              <button
+                onClick={() => window.history.back()}
+                className="ms-auto text-xs underline text-amber-700 hover:text-amber-900"
+              >
+                {isAr ? "رجوع للإدارة" : "Back to Admin"}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex gap-8 items-start">
