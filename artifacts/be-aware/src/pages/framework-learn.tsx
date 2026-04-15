@@ -48,7 +48,7 @@ function QuizViewer({ item, isAr }: { item: ContentItem; isAr: boolean }) {
       ) : (
         <div className="p-5 space-y-5">
           {questions.map((q, qi) => {
-            const qText = isAr ? q.textAr || q.textEn : q.textEn || q.textAr;
+            const qText = isAr ? q.questionAr || q.questionEn : q.questionEn || q.questionAr;
             return (
               <div key={qi} className="space-y-2">
                 <p className="text-sm font-semibold text-slate-800">
@@ -56,7 +56,7 @@ function QuizViewer({ item, isAr }: { item: ContentItem; isAr: boolean }) {
                 </p>
                 <div className="grid gap-2">
                   {q.options.map((opt, oi) => {
-                    const optText = isAr ? opt.textAr || opt.textEn : opt.textEn || opt.textAr;
+                    const optText = isAr ? opt.ar || opt.en : opt.en || opt.ar;
                     const isSelected = selected[qi] === oi;
                     const isCorrect = oi === q.correctIndex;
                     let cls = "flex items-center gap-3 p-3 rounded-xl border text-sm cursor-pointer transition-all ";
@@ -466,7 +466,7 @@ export default function FrameworkLearnPage() {
                 ) : (
                   <nav className="py-2">
                     {modules.map((mod, idx) => {
-                      const modName = isAr ? mod.nameAr || mod.nameEn : mod.nameEn || mod.nameAr;
+                      const modName = isAr ? mod.titleAr || mod.titleEn : mod.titleEn || mod.titleAr;
                       const itemCount = (mod.contentItems ?? []).length;
                       const isActive = idx === activeModuleIdx;
                       return (
@@ -501,7 +501,7 @@ export default function FrameworkLearnPage() {
                 </div>
                 <div className="divide-y divide-slate-100">
                   {modules.map((mod, idx) => {
-                    const modName = isAr ? mod.nameAr || mod.nameEn : mod.nameEn || mod.nameAr;
+                    const modName = isAr ? mod.titleAr || mod.titleEn : mod.titleEn || mod.titleAr;
                     const isActive = idx === activeModuleIdx;
                     return (
                       <button key={mod.id ?? idx} onClick={() => setActiveModuleIdx(idx)}
@@ -547,12 +547,12 @@ export default function FrameworkLearnPage() {
                       </div>
                       <h2 className="text-xl font-bold text-slate-900">
                         {isAr
-                          ? activeModule.nameAr || activeModule.nameEn
-                          : activeModule.nameEn || activeModule.nameAr}
+                          ? activeModule.titleAr || activeModule.titleEn
+                          : activeModule.titleEn || activeModule.titleAr}
                       </h2>
-                      {(isAr ? activeModule.descriptionAr : activeModule.descriptionEn) && (
+                      {(isAr ? activeModule.descAr : activeModule.descEn) && (
                         <p className="text-sm text-slate-500 mt-1">
-                          {isAr ? activeModule.descriptionAr : activeModule.descriptionEn}
+                          {isAr ? activeModule.descAr : activeModule.descEn}
                         </p>
                       )}
                     </div>
