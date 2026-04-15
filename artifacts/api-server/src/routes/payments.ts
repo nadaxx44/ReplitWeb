@@ -4,7 +4,7 @@ import {
   paymentsTable, paymentAuditLogTable,
   lmsCoursesTable, courseBookingsTable, lmsUserProgressTable,
 } from "@workspace/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, or } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getStripeClient, getStripePublishableKey } from "../stripe-client";
 import { Resend } from "resend";
@@ -244,17 +244,30 @@ router.post("/payments/webhook", async (req, res) => {
         const organization = (meta.organization as string) ?? "";
         const notes       = (meta.notes as string) ?? "";
 
-        await db.insert(courseBookingsTable).values({
-          sessionId,
-          courseId:     courseId ?? 0,
-          userId:       payment.userId,
-          name,
-          email,
-          phone,
-          organization,
-          notes,
-          status:       "confirmed",
-        });
+        // Duplicate guard — idempotent webhook replay safety
+        const [existingBooking] = await db
+          .select({ id: courseBookingsTable.id })
+          .from(courseBookingsTable)
+          .where(
+            and(
+              eq(courseBookingsTable.userId, payment.userId),
+              or(
+                eq(courseBookingsTable.sessionId, sessionId),
+                courseId ? eq(courseBookingsTable.courseId, courseId) : eq(courseBookingsTable.sessionId, sessionId),
+              ),
+            )
+          )
+          .limit(1);
+
+        if (!existingBooking) {
+          await db.insert(courseBookingsTable).values({
+            sessionId,
+            courseId:     courseId ?? 0,
+            userId:       payment.userId,
+            name, email, phone, organization, notes,
+            status:       "confirmed",
+          });
+        }
 
         // In-app notification
         await createNotification({

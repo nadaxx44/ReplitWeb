@@ -1,0 +1,104 @@
+I need to fix the enrollment/access logic for Cybersecurity Framework Awareness courses.
+
+There are currently two problems:
+
+1) Users can book the same course more than once
+2) After booking, they still do not get access to the course learning content / LMS experience
+
+Please fix this properly.
+
+---
+
+1) Prevent Duplicate Booking
+
+A user should NOT be able to book the same course more than once.
+
+Apply the correct rule depending on the model:
+
+- If access is course-based:
+  prevent duplicate booking for the same user + same course
+
+- If sessions are used:
+  at minimum, prevent duplicate booking for the same user + same session
+
+If the user already booked/enrolled, show a clear state such as:
+- Already Enrolled
+- Already Booked
+- Continue Learning
+
+Do NOT allow repeated bookings for the same course/session.
+
+---
+
+2) Grant Access After Booking / Payment
+
+Right now, booking does not appear to grant learning access.
+
+After a successful booking or payment in Cybersecurity Framework Awareness, the system must automatically:
+
+- create the booking record
+- grant access to the course content
+- create or update LMS enrollment for that same user
+- allow the user to open the course content immediately
+
+---
+
+3) Unified Learning Access
+
+Cybersecurity Framework Awareness should not stop at booking only.
+
+After booking/payment, the user should be able to access the actual course content, including:
+
+- modules
+- videos
+- PDFs
+- text explanations
+- links
+- quiz (if enabled)
+- certificate logic (if enabled)
+
+Booking must act as the access gate to the course.
+
+---
+
+4) UI Behavior
+
+If the user already has access:
+
+- replace Enroll / Book button with:
+  - Start Learning
+  - Continue Learning
+  - Already Enrolled
+
+Do NOT keep showing the booking flow if the user already owns access.
+
+---
+
+5) Data Logic
+
+Please verify the relationship between:
+
+- booking records
+- payment records
+- LMS enrollment / access records
+
+Make sure successful booking/payment creates the required access record for the same authenticated user.
+
+---
+
+6) Admin / Verification
+
+Please confirm clearly:
+
+- what currently causes duplicate booking
+- why booking was not granting course access
+- what exact logic was added to fix both issues
+
+---
+
+FINAL GOAL:
+
+For Cybersecurity Framework Awareness:
+- a user can only enroll/book once per course (or once per session where applicable)
+- successful booking/payment must unlock the course content
+- after access is granted, the user should continue into learning instead of rebooking

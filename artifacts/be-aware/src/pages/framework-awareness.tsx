@@ -491,11 +491,11 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
     staleTime: 60_000,
   });
 
-  // Payment status for framework_course content access
-  const { data: paymentStatus, refetch: refetchPayment } = useQuery({
-    queryKey: ["payment-status", "framework_course", course.id],
-    queryFn: () => api.getPaymentStatus("framework_course", course.id),
-    enabled: !!(course.isPaid && isSignedIn),
+  // Unified access check — booking OR payment grants content access
+  const { data: frameworkAccess } = useQuery({
+    queryKey: ["framework-access", course.id],
+    queryFn: () => api.getFrameworkAccess(course.id),
+    enabled: !!isSignedIn,
     staleTime: 30_000,
   });
 
@@ -512,7 +512,7 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
     onError: () => setPurchasing(false),
   });
 
-  const hasPaid = !course.isPaid || paymentStatus?.paid === true;
+  const hasPaid = !course.isPaid || frameworkAccess?.hasAccess === true;
   const priceDisplay = course.isPaid && course.price > 0
     ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)
     : null;
@@ -820,20 +820,35 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
 
           {/* CTAs */}
           <div className="flex flex-col gap-2 pt-2 pb-4">
-            {/* Start Learning — shown when paid user has rich content */}
+            {/* Start Learning — shown when user has content access */}
             {hasPaid && hasRichContent && (
               <Button
                 className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2 h-11"
                 onClick={() => contentSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
               >
                 <BookOpen className="w-4 h-4" />
-                {isAr ? "ابدأ التعلم" : "Start Learning"}
+                {isAr
+                  ? (frameworkAccess?.source === "booking" ? "متابعة التعلم" : "ابدأ التعلم")
+                  : (frameworkAccess?.source === "booking" ? "Continue Learning" : "Start Learning")}
               </Button>
             )}
             <div className="flex gap-3">
-              <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
-                <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
-              </Button>
+              {/* Replace "Book this Course" with "Already Enrolled" badge when user has access */}
+              {isSignedIn && frameworkAccess?.hasAccess ? (
+                <div className="flex-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="text-sm font-semibold text-emerald-800">
+                    {isAr ? "مسجّل بالفعل" : "Already Enrolled"}
+                  </span>
+                  <span className="ms-auto text-[11px] font-bold text-emerald-600 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    {frameworkAccess.source === "payment" ? (isAr ? "مدفوع" : "Paid") : (isAr ? "محجوز" : "Booked")}
+                  </span>
+                </div>
+              ) : (
+                <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
+                  <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
+                </Button>
+              )}
               <Button variant="outline" className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]" onClick={onClose}>
                 {lbl.close}
               </Button>
@@ -879,6 +894,14 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
     staleTime: 60_000,
   });
 
+  // Unified access check — if user already has access, skip booking flow
+  const { data: frameworkAccess } = useQuery({
+    queryKey: ["framework-access", course.id],
+    queryFn: () => api.getFrameworkAccess(course.id),
+    enabled: !!isSignedIn,
+    staleTime: 30_000,
+  });
+
   const bookMutation = useMutation({
     mutationFn: () => api.bookCourse({
       sessionId: selectedSession!.id,
@@ -890,6 +913,11 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
       notes: form.notes,
     }),
     onSuccess: () => setStep("confirm"),
+    onError: (err: Error) => {
+      if (err.message?.includes("Already booked") || err.message?.includes("ALREADY_BOOKED")) {
+        setStep("confirm");
+      }
+    },
   });
 
   const [paymentRedirecting, setPaymentRedirecting] = useState(false);
@@ -961,6 +989,75 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
     ? ["sessions", "form", "payment", "confirm"]
     : ["sessions", "form", "confirm"];
   const stepIdx = STEPS.indexOf(step);
+
+  // ── Already Enrolled guard — show access state, skip booking flow ───────────
+  if (isSignedIn && frameworkAccess?.hasAccess) {
+    return (
+      <>
+        <motion.div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+        <motion.div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <motion.div
+            className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+            initial={{ scale: 0.92, opacity: 0, y: 24 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.92, opacity: 0, y: 24 }}
+            transition={{ type: "spring", damping: 28, stiffness: 300 }}
+          >
+            <div className="p-6 space-y-5">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${fw.badgeBg}`}>
+                    {isAr ? fw.nameAr : fw.nameEn}
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900 mt-2">{course.nameEn}</h2>
+                </div>
+                <button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center shrink-0 mt-1">
+                  <X className="w-4 h-4 text-slate-600" />
+                </button>
+              </div>
+              {/* Already enrolled message */}
+              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-3">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-base font-bold text-emerald-900">
+                    {isAr ? "أنت مسجّل بالفعل في هذه الدورة" : "You're already enrolled in this course"}
+                  </p>
+                  <p className="text-sm text-emerald-700 mt-1">
+                    {frameworkAccess.source === "payment"
+                      ? (isAr ? "تم منح الوصول عبر الدفع" : "Access granted via payment")
+                      : (isAr ? "تم منح الوصول عبر الحجز" : "Access granted via session booking")}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full">
+                  <CheckCircle className="w-3.5 h-3.5" />
+                  {frameworkAccess.source === "payment" ? (isAr ? "مدفوع" : "Paid") : (isAr ? "محجوز" : "Booked")}
+                </span>
+              </div>
+              {/* CTA */}
+              <Button
+                className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2 h-11"
+                onClick={onClose}
+              >
+                <BookOpen className="w-4 h-4" />
+                {isAr ? "العودة لعرض المحتوى" : "Go Back to View Content"}
+              </Button>
+              <Button variant="outline" className="w-full rounded-2xl border-slate-200" onClick={onClose}>
+                {lbl.close}
+              </Button>
+            </div>
+          </motion.div>
+        </motion.div>
+      </>
+    );
+  }
 
   return (
     <>

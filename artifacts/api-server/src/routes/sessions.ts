@@ -3,11 +3,14 @@ import { db } from "@workspace/db";
 import {
   courseSessionsTable,
   courseBookingsTable,
+  paymentsTable,
   type InsertCourseSession,
   type InsertCourseBooking,
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, asc, desc, gte } from "drizzle-orm";
+import { requireAuth } from "../middlewares/requireAuth";
+import { eq, asc, desc, gte, and, or } from "drizzle-orm";
+import { createNotification } from "./notifications";
 
 const router = Router();
 
@@ -58,9 +61,35 @@ router.post("/courses/book", async (req, res) => {
 
     const userId = (req as any).auth?.userId ?? "";
 
+    // ── Duplicate booking guard ───────────────────────────────────────────────
+    if (userId) {
+      const [existing] = await db
+        .select({ id: courseBookingsTable.id })
+        .from(courseBookingsTable)
+        .where(
+          and(
+            eq(courseBookingsTable.userId, userId),
+            or(
+              eq(courseBookingsTable.sessionId, sessionId),
+              eq(courseBookingsTable.courseId, courseId),
+            ),
+          )
+        )
+        .limit(1);
+
+      if (existing) {
+        return res.status(409).json({ error: "Already booked", code: "ALREADY_BOOKED" });
+      }
+    }
+
     const [booking] = await db
       .insert(courseBookingsTable)
-      .values({ sessionId, courseId, userId, name, email, phone: phone ?? "", organization: organization ?? "", notes: notes ?? "" })
+      .values({
+        sessionId, courseId, userId,
+        name, email,
+        phone: phone ?? "", organization: organization ?? "", notes: notes ?? "",
+        status: "confirmed",
+      })
       .returning();
 
     await db
@@ -68,10 +97,59 @@ router.post("/courses/book", async (req, res) => {
       .set({ registeredCount: session.registeredCount + 1 })
       .where(eq(courseSessionsTable.id, sessionId));
 
+    if (userId) {
+      await createNotification({
+        userId,
+        type: "booking",
+        title: "Session Booked — Access Granted",
+        titleAr: "تم الحجز — تم منح الوصول",
+        message: "Your session has been booked. You now have full access to all course content.",
+        messageAr: "تم حجز جلستك. لديك الآن وصول كامل لمحتوى الدورة.",
+      });
+    }
+
     res.json(booking);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to create booking" });
+  }
+});
+
+// ── Auth: check user's access to a framework course ──────────────────────────
+// Access = confirmed/pending booking OR completed payment of type "framework_course"
+router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).auth?.userId as string;
+    const courseId = parseInt(req.params.courseId, 10);
+    if (isNaN(courseId)) return res.status(400).json({ error: "Invalid course id" });
+
+    const [[booking], [payment]] = await Promise.all([
+      db.select()
+        .from(courseBookingsTable)
+        .where(and(
+          eq(courseBookingsTable.userId, userId),
+          eq(courseBookingsTable.courseId, courseId),
+        ))
+        .limit(1),
+      db.select()
+        .from(paymentsTable)
+        .where(and(
+          eq(paymentsTable.userId, userId),
+          eq(paymentsTable.type, "framework_course"),
+          eq(paymentsTable.referenceId, courseId),
+          eq(paymentsTable.status, "completed"),
+        ))
+        .limit(1),
+    ]);
+
+    res.json({
+      hasAccess: !!(booking || payment),
+      source: payment ? "payment" : booking ? "booking" : null,
+      booking: booking ?? null,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to check course access" });
   }
 });
 
