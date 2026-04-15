@@ -15,11 +15,14 @@ const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, tra
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.07 } } };
 
 const FW_COLORS: Record<string, string> = {
-  nca:  "from-blue-600 to-blue-800",
-  ndmo: "from-indigo-600 to-indigo-800",
-  cscc: "from-violet-600 to-violet-800",
-  pdpl: "from-teal-600 to-teal-800",
-  default: "from-slate-600 to-slate-800",
+  nca:   "from-blue-600 to-blue-800",
+  sdaia: "from-emerald-600 to-emerald-800",
+  iso:   "from-orange-500 to-orange-700",
+  sama:  "from-rose-600 to-rose-800",
+  ndmo:  "from-indigo-600 to-indigo-800",
+  cscc:  "from-violet-600 to-violet-800",
+  pdpl:  "from-teal-600 to-teal-800",
+  default: "from-[#0F4C81] to-[#0a3a6b]",
 };
 
 export default function MyLearningPage() {
@@ -112,8 +115,8 @@ export default function MyLearningPage() {
               {courses.map(course => {
                 const name = isAr ? course.nameAr || course.nameEn : course.nameEn || course.nameAr;
                 const desc = isAr ? course.shortDescAr || course.shortDescEn : course.shortDescEn || course.shortDescAr;
-                const gradKey = course.framework?.toLowerCase() in FW_COLORS ? course.framework.toLowerCase() : "default";
-                const grad = FW_COLORS[gradKey] ?? FW_COLORS.default;
+                const fwKey = course.framework?.toLowerCase() ?? "";
+                const grad = FW_COLORS[fwKey] ?? FW_COLORS.default;
                 const enrolledDate = new Date(course.enrolledAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
                 const totalItems = (course.modules ?? []).reduce((sum, m: any) => sum + (m.contentItems?.length ?? 0), 0);
 
@@ -166,11 +169,11 @@ export default function MyLearningPage() {
                         <span>{enrolledDate}</span>
                       </div>
 
-                      {/* CTA */}
+                      {/* CTA — deep-links to the specific course drawer */}
                       <Button
                         size="sm"
                         className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white text-xs gap-1.5 group-hover:gap-2.5 transition-all"
-                        onClick={() => navigate("/frameworks")}
+                        onClick={() => navigate(`/frameworks?open=${course.id}`)}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         {lbl.continue}

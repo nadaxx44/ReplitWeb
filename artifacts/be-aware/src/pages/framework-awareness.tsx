@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useUser, useClerk } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
@@ -72,6 +72,7 @@ interface BookingForm {
 
 export default function FrameworkAwarenessPage() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
 
@@ -80,11 +81,29 @@ export default function FrameworkAwarenessPage() {
   const [selectedCourse, setSelectedCourse] = useState<AdminCourse | null>(null);
   const [enrollCourse, setEnrollCourse] = useState<AdminCourse | null>(null);
 
+  // Parse ?open=COURSE_ID deep-link from My Learning
+  const [openCourseId] = useState<number | null>(() => {
+    const id = new URLSearchParams(search).get("open");
+    return id ? parseInt(id, 10) : null;
+  });
+
   const { data: allCourses = [], isLoading } = useQuery({
     queryKey: ["courses"],
     queryFn: () => api.getCourses(),
     staleTime: 60_000,
   });
+
+  // Auto-open the course drawer when navigated from My Learning
+  useEffect(() => {
+    if (!openCourseId || allCourses.length === 0 || selectedCourse) return;
+    const target = allCourses.find(c => c.id === openCourseId);
+    if (target) {
+      setActiveFramework(target.framework as FrameworkKey);
+      setSelectedCourse(target);
+      // Clean the URL param without re-mounting
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [openCourseId, allCourses]);
 
   const lbl = {
     backHome:       isAr ? "الرئيسية" : "Back to Home",
