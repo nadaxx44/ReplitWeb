@@ -9,6 +9,7 @@ import {
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { requireAuth } from "../middlewares/requireAuth";
+import { getAuth } from "@clerk/express";
 import { eq, asc, desc, gte, and, or } from "drizzle-orm";
 import { createNotification } from "./notifications";
 
@@ -59,7 +60,7 @@ router.post("/courses/book", async (req, res) => {
       return res.status(400).json({ error: "Session is full" });
     }
 
-    const userId = (req as any).auth?.userId ?? "";
+    const userId = getAuth(req).userId ?? "";
 
     // ── Duplicate booking guard ───────────────────────────────────────────────
     if (userId) {
@@ -119,7 +120,7 @@ router.post("/courses/book", async (req, res) => {
 // Access = confirmed/pending booking OR completed payment of type "framework_course"
 router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).auth?.userId as string;
+    const userId = (req as any).userId as string;
     const courseId = parseInt(req.params.courseId, 10);
     if (isNaN(courseId)) return res.status(400).json({ error: "Invalid course id" });
 

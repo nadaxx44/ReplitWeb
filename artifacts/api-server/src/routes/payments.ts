@@ -33,7 +33,7 @@ router.get("/payments/publishable-key", requireAuth, async (_req, res) => {
 // ── GET /payments/status/:type/:referenceId ───────────────────────────────────
 router.get("/payments/status/:type/:referenceId", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).auth?.userId as string;
+    const userId = (req as any).userId as string;
     const { type, referenceId } = req.params;
     const refId = parseInt(referenceId, 10);
 
@@ -60,7 +60,7 @@ router.get("/payments/status/:type/:referenceId", requireAuth, async (req, res) 
 // ── POST /payments/create-session ─────────────────────────────────────────────
 router.post("/payments/create-session", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).auth?.userId as string;
+    const userId = (req as any).userId as string;
     const {
       type,         // 'lms_course' | 'session'
       referenceId,  // lmsCourseId or sessionId
