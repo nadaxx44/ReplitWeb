@@ -20,6 +20,7 @@ const BLANK_COURSE: Partial<LmsCourse> = {
   passingScore: 75, maxAttempts: 3, estimatedMinutes: 30,
   category: "awareness", audience: "general", framework: "",
   tags: [], tagsAr: [], isPublished: false, sortOrder: 0,
+  isPaid: false, price: 0, currency: "sar",
 };
 
 const BLANK_QUESTION: Omit<LmsQuizQuestion, "id" | "courseId"> = {
@@ -246,6 +247,52 @@ function CourseModal({
                 placeholder="phishing, email, social engineering"
               />
             </div>
+          </div>
+          {/* Pricing */}
+          <div className="border rounded-xl p-4 bg-slate-50 space-y-3">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="isPaid"
+                checked={form.isPaid ?? false}
+                onChange={e => set("isPaid", e.target.checked)}
+                className="w-4 h-4 rounded"
+              />
+              <label htmlFor="isPaid" className="text-sm font-semibold text-slate-700">
+                {isAr ? "دورة مدفوعة" : "Paid Course (requires payment to access)"}
+              </label>
+            </div>
+            {form.isPaid && (
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                    {isAr ? "السعر (بالهللة / أصغر وحدة)" : "Price (in smallest unit, e.g. halalat for SAR)"}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={form.price ?? 0}
+                    onChange={e => set("price", parseInt(e.target.value) || 0)}
+                    placeholder="e.g. 9900 = 99 SAR"
+                  />
+                  <p className="text-xs text-slate-400 mt-1">
+                    = {((form.price ?? 0) / 100).toFixed(2)} {(form.currency ?? "SAR").toUpperCase()}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Currency</label>
+                  <select
+                    value={form.currency ?? "sar"}
+                    onChange={e => set("currency", e.target.value)}
+                    className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
+                  >
+                    <option value="sar">SAR — Saudi Riyal (ر.س)</option>
+                    <option value="usd">USD — US Dollar ($)</option>
+                    <option value="aed">AED — UAE Dirham (د.إ)</option>
+                  </select>
+                </div>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <input type="checkbox" id="published" checked={form.isPublished ?? false} onChange={e => set("isPublished", e.target.checked)} className="w-4 h-4 rounded" />

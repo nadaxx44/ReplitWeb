@@ -45,6 +45,7 @@ function blankCourse(): Omit<AdminCourse, "id" | "createdAt" | "updatedAt"> {
     descEn: "", descAr: "", learnEn: [], learnAr: [],
     duration: "", level: "Intermediate",
     modules: [], isPopular: false, isRecommended: false, isPublished: true, sortOrder: 0,
+    isPaid: false, price: 0, currency: "sar",
   };
 }
 
@@ -799,6 +800,52 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                 className="h-7 w-20 text-sm rounded-lg border-slate-200"
               />
             </div>
+          </div>
+
+          {/* Pricing */}
+          <div className="border rounded-xl p-4 bg-slate-50 space-y-3">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={(form as any).isPaid ?? false}
+                onChange={e => set("isPaid" as any, e.target.checked)}
+                className="w-4 h-4 rounded accent-[#0F4C81]"
+              />
+              <span className="text-sm font-semibold text-slate-700">
+                {isAr ? "جلسة مدفوعة (تتطلب الدفع للحجز)" : "Paid Session (requires payment to book)"}
+              </span>
+            </label>
+            {(form as any).isPaid && (
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="text-xs font-medium text-slate-500 mb-1 block">
+                    {isAr ? "السعر (بالهللة)" : "Price (smallest unit, e.g. 9900 = 99 SAR)"}
+                  </label>
+                  <Input
+                    type="number" min={0}
+                    value={(form as any).price ?? 0}
+                    onChange={e => set("price" as any, parseInt(e.target.value) || 0)}
+                    className="h-8 text-sm rounded-lg border-slate-200"
+                    placeholder="9900"
+                  />
+                  <p className="text-xs text-slate-400 mt-1">
+                    = {(((form as any).price ?? 0) / 100).toFixed(2)} {((form as any).currency ?? "SAR").toUpperCase()}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-slate-500 mb-1 block">Currency</label>
+                  <select
+                    value={(form as any).currency ?? "sar"}
+                    onChange={e => set("currency" as any, e.target.value)}
+                    className="w-full border rounded-lg px-3 py-2 text-sm bg-background h-8"
+                  >
+                    <option value="sar">SAR — Saudi Riyal (ر.س)</option>
+                    <option value="usd">USD — US Dollar ($)</option>
+                    <option value="aed">AED — UAE Dirham (د.إ)</option>
+                  </select>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* EN / AR two-column fields */}

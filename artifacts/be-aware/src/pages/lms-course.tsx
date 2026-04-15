@@ -13,6 +13,7 @@ import {
   GraduationCap, Play, CheckCircle2, XCircle, Clock, Trophy,
   ArrowLeft, ArrowRight, Download, AlertCircle, RefreshCw,
   BookOpen, Target, Award, ChevronRight, Loader2, Layers,
+  Lock, CreditCard, ShieldCheck,
 } from "lucide-react";
 
 const fade = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -97,6 +98,27 @@ export default function LmsCoursePage() {
     staleTime: 30 * 1000,
   });
 
+  const { data: paymentStatus, isLoading: paymentLoading } = useQuery({
+    queryKey: ["payment-status", "lms_course", courseId],
+    queryFn: () => api.getPaymentStatus("lms_course", courseId),
+    enabled: !!courseId && !!isSignedIn && !!course?.isPaid,
+    staleTime: 60 * 1000,
+  });
+
+  const [paymentPending, setPaymentPending] = useState(false);
+  const paymentMut = useMutation({
+    mutationFn: () => api.createPaymentSession({
+      type: "lms_course",
+      referenceId: courseId,
+      amount: course!.price,
+      currency: course!.currency,
+      productName: isAr && course!.titleAr ? course!.titleAr : course!.titleEn,
+      productDescription: isAr && course!.descAr ? course!.descAr : course!.descEn,
+    }),
+    onSuccess: (data) => { window.location.href = data.checkoutUrl; },
+    onError: (err: Error) => { toast({ title: "Payment Error", description: err.message, variant: "destructive" }); setPaymentPending(false); },
+  });
+
   const videoProgressMut = useMutation({
     mutationFn: (pct: number) => api.updateLmsVideoProgress(courseId, pct),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["lms-progress", courseId] }),
@@ -162,6 +184,105 @@ export default function LmsCoursePage() {
           <AlertCircle className="w-12 h-12 text-red-400" />
           <h2 className="text-xl font-bold">{isAr ? "الدورة غير موجودة" : "Course not found"}</h2>
           <Button variant="outline" onClick={() => setLocation("/knowledge-hub")}>{isAr ? "العودة" : "Go back"}</Button>
+        </div>
+      </Layout>
+    );
+  }
+
+  // ── Payment gate ────────────────────────────────────────────────────────────
+  const isPaidCourse = course.isPaid && course.price > 0;
+  const hasPaid = paymentStatus?.paid ?? false;
+  const priceDisplay = isPaidCourse
+    ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 })
+        .format(course.price / 100)
+    : null;
+
+  if (isPaidCourse && !hasPaid && (paymentLoading || !isSignedIn)) {
+    const title = isAr && course.titleAr ? course.titleAr : course.titleEn;
+    const desc  = isAr && course.descAr  ? course.descAr  : course.descEn;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-xl p-10 max-w-lg w-full text-center">
+            <div className="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-6">
+              <Lock className="w-10 h-10 text-[#0F4C81]" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-800 mb-2">{isAr ? "هذه الدورة مدفوعة" : "Premium Course"}</h1>
+            <p className="text-slate-500 mb-4">{title}</p>
+            <p className="text-slate-400 text-sm mb-6 line-clamp-2">{desc}</p>
+            {priceDisplay && (
+              <div className="text-3xl font-black text-[#0F4C81] mb-6">{priceDisplay}</div>
+            )}
+            {paymentLoading ? (
+              <div className="flex items-center justify-center gap-2 text-slate-500 text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" /> {isAr ? "جارٍ التحقق..." : "Checking status…"}
+              </div>
+            ) : !isSignedIn ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-slate-500 mb-2">{isAr ? "يرجى تسجيل الدخول للمتابعة" : "Please sign in to enroll in this course"}</p>
+                <Button className="w-full bg-[#0F4C81] hover:bg-[#0d3f6e]" onClick={() => setLocation("/sign-in")}>
+                  {isAr ? "تسجيل الدخول" : "Sign In to Enroll"}
+                </Button>
+              </div>
+            ) : null}
+            <button
+              onClick={() => setLocation("/lms")}
+              className="mt-4 text-sm text-slate-400 hover:text-slate-600 underline"
+            >
+              {isAr ? "← العودة إلى الدورات" : "← Back to Courses"}
+            </button>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (isPaidCourse && !hasPaid && isSignedIn) {
+    const title = isAr && course.titleAr ? course.titleAr : course.titleEn;
+    const desc  = isAr && course.descAr  ? course.descAr  : course.descEn;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-xl p-10 max-w-lg w-full text-center">
+            <div className="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-6">
+              <Lock className="w-10 h-10 text-[#0F4C81]" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-800 mb-2">{isAr ? "احصل على وصول كامل" : "Unlock Full Access"}</h1>
+            <p className="text-slate-500 mb-1 font-medium">{title}</p>
+            <p className="text-slate-400 text-sm mb-4 line-clamp-2">{desc}</p>
+            {priceDisplay && (
+              <div className="text-3xl font-black text-[#0F4C81] mb-6">{priceDisplay}</div>
+            )}
+            <div className="flex flex-col gap-2 text-sm text-slate-500 mb-6">
+              {[
+                isAr ? "وصول فوري بعد الدفع" : "Instant access after payment",
+                isAr ? "شهادة إتمام معتمدة" : "Certificate of completion",
+                isAr ? "تعلّم بالسرعة التي تناسبك" : "Learn at your own pace",
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-2 justify-center">
+                  <ShieldCheck className="w-4 h-4 text-green-500 flex-shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <Button
+              className="w-full bg-[#0F4C81] hover:bg-[#0d3f6e] py-6 text-base font-semibold"
+              onClick={() => { setPaymentPending(true); paymentMut.mutate(); }}
+              disabled={paymentMut.isPending || paymentPending}
+            >
+              {paymentMut.isPending || paymentPending ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {isAr ? "جارٍ التوجيه…" : "Redirecting…"}</>
+              ) : (
+                <><CreditCard className="w-4 h-4 mr-2" /> {isAr ? "ادفع وابدأ التعلم" : `Pay ${priceDisplay} & Start Learning`}</>
+              )}
+            </Button>
+            <button
+              onClick={() => setLocation("/lms")}
+              className="mt-4 text-sm text-slate-400 hover:text-slate-600 underline"
+            >
+              {isAr ? "← العودة إلى الدورات" : "← Back to Courses"}
+            </button>
+          </div>
         </div>
       </Layout>
     );

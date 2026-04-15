@@ -153,7 +153,17 @@ Key files:
 - `artifacts/be-aware/src/components/layout.tsx` — Bell icon with unread badge in Navbar
 - `artifacts/be-aware/src/pages/profile.tsx` — Notifications Center section + stats card
 
-**Routes**: `/` home, `/consulting`, `/vciso`, `/vapt`, `/frameworks` (public); `/knowledge-hub` (public); `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap` (protected); `/admin` (admin-only); `/sign-in`, `/sign-up`.
+**Payment System (Stripe)**: Stripe integration via Replit connector (`conn_stripe_01KP8RWSZWM0YGC0H6EK3RWT6B`). DB tables: `payments` (id, userId, type, referenceId, parentCourseId, stripeSessionId, stripePaymentIntentId, amount, currency, status, couponCode, discountAmount, metadata) + `payment_audit_log` (paymentId, stripeEventId, event, metadata). Pricing columns added to both `lms_courses` (`isPaid`, `price`, `currency`) and `courses` (`isPaid`, `price`, `currency`). Stripe client helper at `artifacts/api-server/src/stripe-client.ts` (never caches — fresh credentials per request). API routes at `/api/payments/`: GET `/publishable-key`, GET `/status/:type/:referenceId`, POST `/create-session`, POST `/webhook` (raw body middleware before express.json() for Stripe signature verification). On webhook `checkout.session.completed`: if type=`session` → auto-creates `course_booking` + sends confirmation email + in-app notification; if type=`lms_course` → creates `lms_user_progress` record (access granted) + sends confirmation email + in-app notification. LMS course page (`/lms/:id`): if course.isPaid → checks payment status before rendering; unpaid signed-in users see payment wall with CreditCard-style gate and direct Stripe redirect; unsigned-in users see premium course teaser + sign-in prompt. Framework Awareness enrollment modal: if course.isPaid → form submit redirects to Stripe instead of direct booking (booking created by webhook on success). Both admin panels (Courses tab + LMS tab) have Pricing section: isPaid toggle + price (smallest currency unit) + currency selector. Price badges (green pills) shown on course cards. Success page at `/payment/success` with 5s auto-redirect to /lms; cancel page at `/payment/cancel`. In-app notifications + Resend emails sent on payment completion.
+
+Key files:
+- `lib/db/src/schema/payments.ts` — payments + payment_audit_log tables
+- `artifacts/api-server/src/stripe-client.ts` — Replit connector Stripe client helper
+- `artifacts/api-server/src/routes/payments.ts` — all payment API routes + webhook handler
+- `artifacts/be-aware/src/pages/payment-success.tsx` — success + cancel page
+- `artifacts/be-aware/src/pages/lms-course.tsx` — payment gate for LMS courses
+- `artifacts/be-aware/src/pages/framework-awareness.tsx` — payment step in enrollment modal
+
+**Routes**: `/` home, `/consulting`, `/vciso`, `/vapt`, `/frameworks` (public); `/knowledge-hub` (public); `/exam`, `/question-bank`, `/book-a-session`, `/survey`, `/roadmap` (protected); `/admin` (admin-only); `/sign-in`, `/sign-up`; `/payment/success`, `/payment/cancel` (payment result pages).
 
 **About section**: Full company profile — Vision, Mission, Target Audience, Approach, Core Values (3 cards).
 

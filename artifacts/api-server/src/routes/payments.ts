@@ -1,0 +1,353 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  paymentsTable, paymentAuditLogTable,
+  lmsCoursesTable, courseBookingsTable, lmsUserProgressTable,
+} from "@workspace/db/schema";
+import { eq, and } from "drizzle-orm";
+import { requireAuth } from "../middlewares/requireAuth";
+import { getStripeClient, getStripePublishableKey } from "../stripe-client";
+import { Resend } from "resend";
+import { clerkClient } from "@clerk/express";
+import { createNotification } from "./notifications";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FROM_EMAIL = "onboarding@resend.dev";
+const BASE_URL = process.env.REPLIT_DEV_DOMAIN
+  ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+  : "http://localhost:3000";
+
+const router = Router();
+
+// ── GET /payments/publishable-key ─────────────────────────────────────────────
+router.get("/payments/publishable-key", requireAuth, async (_req, res) => {
+  try {
+    const key = await getStripePublishableKey();
+    res.json({ publishableKey: key });
+  } catch (err) {
+    console.error("GET /payments/publishable-key", err);
+    res.status(503).json({ error: "Stripe not configured" });
+  }
+});
+
+// ── GET /payments/status/:type/:referenceId ───────────────────────────────────
+router.get("/payments/status/:type/:referenceId", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).auth?.userId as string;
+    const { type, referenceId } = req.params;
+    const refId = parseInt(referenceId, 10);
+
+    const [payment] = await db
+      .select()
+      .from(paymentsTable)
+      .where(
+        and(
+          eq(paymentsTable.userId, userId),
+          eq(paymentsTable.type, type),
+          eq(paymentsTable.referenceId, refId),
+          eq(paymentsTable.status, "completed"),
+        )
+      )
+      .limit(1);
+
+    res.json({ paid: !!payment, payment: payment ?? null });
+  } catch (err) {
+    console.error("GET /payments/status", err);
+    res.status(500).json({ error: "Failed to check payment status" });
+  }
+});
+
+// ── POST /payments/create-session ─────────────────────────────────────────────
+router.post("/payments/create-session", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).auth?.userId as string;
+    const {
+      type,         // 'lms_course' | 'session'
+      referenceId,  // lmsCourseId or sessionId
+      parentCourseId, // for sessions: the courses.id
+      amount,       // in smallest currency unit
+      currency = "sar",
+      productName,
+      productDescription,
+      // for session bookings — stored in metadata to create booking on success
+      name, email, phone, organization, notes,
+    } = req.body as {
+      type: string; referenceId: number; parentCourseId?: number;
+      amount: number; currency?: string;
+      productName: string; productDescription?: string;
+      name?: string; email?: string; phone?: string; organization?: string; notes?: string;
+    };
+
+    if (!type || !referenceId || !amount || !productName) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    // Check for existing pending/completed payment (idempotency)
+    const [existing] = await db
+      .select()
+      .from(paymentsTable)
+      .where(
+        and(
+          eq(paymentsTable.userId, userId),
+          eq(paymentsTable.type, type),
+          eq(paymentsTable.referenceId, referenceId),
+          eq(paymentsTable.status, "completed"),
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      return res.status(409).json({ error: "Already paid", payment: existing });
+    }
+
+    const stripe = await getStripeClient();
+
+    // Create payment record first (pending)
+    const [paymentRecord] = await db
+      .insert(paymentsTable)
+      .values({
+        userId,
+        type,
+        referenceId,
+        parentCourseId: parentCourseId ?? null,
+        amount,
+        currency: currency.toLowerCase(),
+        status: "pending",
+        metadata: { name, email, phone, organization, notes, productName },
+      })
+      .returning();
+
+    // Stripe Checkout Session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      mode: "payment",
+      line_items: [
+        {
+          price_data: {
+            currency: currency.toLowerCase(),
+            unit_amount: amount,
+            product_data: {
+              name: productName,
+              description: productDescription ?? "",
+            },
+          },
+          quantity: 1,
+        },
+      ],
+      metadata: {
+        paymentId: String(paymentRecord.id),
+        userId,
+        type,
+        referenceId: String(referenceId),
+        parentCourseId: String(parentCourseId ?? ""),
+      },
+      success_url: `${BASE_URL}/payment/success?payment_id=${paymentRecord.id}`,
+      cancel_url:  `${BASE_URL}/payment/cancel`,
+      client_reference_id: String(paymentRecord.id),
+    });
+
+    // Store Stripe session ID
+    await db
+      .update(paymentsTable)
+      .set({ stripeSessionId: session.id, updatedAt: new Date() })
+      .where(eq(paymentsTable.id, paymentRecord.id));
+
+    await db.insert(paymentAuditLogTable).values({
+      paymentId: paymentRecord.id,
+      event: "checkout_session_created",
+      stripeEventId: session.id,
+      metadata: { sessionId: session.id, amount, currency },
+    });
+
+    res.json({ checkoutUrl: session.url, paymentId: paymentRecord.id });
+  } catch (err) {
+    console.error("POST /payments/create-session", err);
+    res.status(500).json({ error: "Failed to create payment session" });
+  }
+});
+
+// ── POST /payments/webhook ────────────────────────────────────────────────────
+// Raw body required — registered before express.json() in app.ts
+router.post("/payments/webhook", async (req, res) => {
+  let event: import("stripe").Stripe.Event;
+
+  try {
+    const stripe = await getStripeClient();
+    const sig = req.headers["stripe-signature"] as string;
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (webhookSecret && sig) {
+      event = stripe.webhooks.constructEvent(req.body as Buffer, sig, webhookSecret);
+    } else {
+      // Development: parse raw body without signature check
+      const body = req.body instanceof Buffer
+        ? JSON.parse(req.body.toString("utf-8"))
+        : req.body;
+      event = body as import("stripe").Stripe.Event;
+      console.warn("[payments/webhook] Stripe signature not verified — development mode");
+    }
+  } catch (err) {
+    console.error("Webhook signature verification failed:", err);
+    return res.status(400).json({ error: "Webhook error" });
+  }
+
+  try {
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object as import("stripe").Stripe.Checkout.Session;
+      const paymentId = parseInt(session.metadata?.paymentId ?? "0", 10);
+      const paymentIntentId = typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : null;
+
+      if (!paymentId) {
+        return res.json({ received: true });
+      }
+
+      // Fetch payment record
+      const [payment] = await db
+        .select()
+        .from(paymentsTable)
+        .where(eq(paymentsTable.id, paymentId))
+        .limit(1);
+
+      if (!payment) {
+        console.error(`Webhook: payment ${paymentId} not found`);
+        return res.json({ received: true });
+      }
+
+      // Mark payment completed
+      await db
+        .update(paymentsTable)
+        .set({
+          status: "completed",
+          stripePaymentIntentId: paymentIntentId,
+          updatedAt: new Date(),
+        })
+        .where(eq(paymentsTable.id, paymentId));
+
+      await db.insert(paymentAuditLogTable).values({
+        paymentId,
+        stripeEventId: event.id,
+        event: "payment_completed",
+        metadata: { paymentIntentId, amount: session.amount_total, currency: session.currency },
+      });
+
+      const meta = payment.metadata as Record<string, unknown>;
+
+      // ── Handle session booking ────────────────────────────────────────────
+      if (payment.type === "session") {
+        const sessionId   = payment.referenceId;
+        const courseId    = payment.parentCourseId;
+        const name        = (meta.name as string) ?? "";
+        const email       = (meta.email as string) ?? "";
+        const phone       = (meta.phone as string) ?? "";
+        const organization = (meta.organization as string) ?? "";
+        const notes       = (meta.notes as string) ?? "";
+
+        await db.insert(courseBookingsTable).values({
+          sessionId,
+          courseId:     courseId ?? 0,
+          userId:       payment.userId,
+          name,
+          email,
+          phone,
+          organization,
+          notes,
+          status:       "confirmed",
+        });
+
+        // In-app notification
+        await createNotification({
+          userId:    payment.userId,
+          type:      "booking",
+          title:     "Booking Confirmed",
+          titleAr:   "تم تأكيد الحجز",
+          message:   "Your session booking has been confirmed after payment.",
+          messageAr: "تم تأكيد حجز جلستك بعد إتمام الدفع.",
+        });
+
+        // Confirmation email
+        if (email) {
+          await resend.emails.send({
+            from:    FROM_EMAIL,
+            to:      email,
+            subject: "Session Booking Confirmed — BeAware",
+            html: `<p>Hi ${name},</p><p>Your session booking has been confirmed. We'll send details shortly.</p>`,
+          }).catch(console.error);
+        }
+      }
+
+      // ── Handle LMS course access ──────────────────────────────────────────
+      if (payment.type === "lms_course") {
+        const courseId = payment.referenceId;
+
+        // Create or update user progress record (started state = access granted)
+        const [existing] = await db
+          .select()
+          .from(lmsUserProgressTable)
+          .where(and(
+            eq(lmsUserProgressTable.userId, payment.userId),
+            eq(lmsUserProgressTable.courseId, courseId),
+          ))
+          .limit(1);
+
+        if (!existing) {
+          await db.insert(lmsUserProgressTable).values({
+            userId:        payment.userId,
+            courseId,
+            videoProgress: 0,
+            quizAttempts:  0,
+            lastScore:     null,
+            passed:        false,
+            startedAt:     new Date(),
+          });
+        }
+
+        await createNotification({
+          userId:    payment.userId,
+          type:      "learning",
+          title:     "Course Access Granted",
+          titleAr:   "تم منح وصول الدورة",
+          message:   "Payment successful! You now have full access to your course.",
+          messageAr: "تم الدفع بنجاح! لديك الآن وصول كامل للدورة.",
+        });
+
+        // Confirmation email
+        try {
+          const user = await clerkClient.users.getUser(payment.userId);
+          const userEmail = user.emailAddresses[0]?.emailAddress;
+          const userName  = [user.firstName, user.lastName].filter(Boolean).join(" ") || "Learner";
+          const courseName = (meta.productName as string) ?? "course";
+          if (userEmail) {
+            await resend.emails.send({
+              from:    FROM_EMAIL,
+              to:      userEmail,
+              subject: `Access Granted: ${courseName} — BeAware`,
+              html:    `<p>Hi ${userName},</p><p>Payment confirmed! You now have full access to <b>${courseName}</b>. Start learning at your own pace.</p>`,
+            });
+          }
+        } catch { /* email is best-effort */ }
+      }
+    }
+
+    if (event.type === "checkout.session.expired" || event.type === "payment_intent.payment_failed") {
+      const obj = event.data.object as any;
+      const paymentId = parseInt(obj.metadata?.paymentId ?? "0", 10);
+      if (paymentId) {
+        await db.update(paymentsTable)
+          .set({ status: "failed", updatedAt: new Date() })
+          .where(eq(paymentsTable.id, paymentId));
+        await db.insert(paymentAuditLogTable).values({
+          paymentId, stripeEventId: event.id, event: "payment_failed", metadata: {},
+        });
+      }
+    }
+
+    res.json({ received: true });
+  } catch (err) {
+    console.error("Webhook processing error:", err);
+    res.status(500).json({ error: "Webhook processing failed" });
+  }
+});
+
+export default router;

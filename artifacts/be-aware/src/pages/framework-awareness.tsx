@@ -15,7 +15,7 @@ import {
   GraduationCap, Layers, ShieldCheck, Filter, Calendar,
   MapPin, Users, Wifi, Building2, Globe, ChevronLeft,
   CheckCircle2, AlertCircle, Loader2, Phone, Mail, User,
-  Briefcase, FileText, Pencil, UserCheck,
+  Briefcase, FileText, Pencil, UserCheck, CreditCard,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
@@ -57,7 +57,7 @@ function formatDate(dateStr: string, isAr: boolean): string {
 }
 
 // ── Enrollment modal step types ───────────────────────────────────────────────
-type EnrollStep = "sessions" | "form" | "confirm";
+type EnrollStep = "sessions" | "form" | "payment" | "confirm";
 
 interface BookingForm {
   name: string;
@@ -315,6 +315,12 @@ function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
                     <Sparkles className="w-2.5 h-2.5" /> {lbl.recommended}
                   </span>
                 )}
+                {course.isPaid && course.price > 0 && (
+                  <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+                    <CreditCard className="w-2.5 h-2.5" />
+                    {new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)}
+                  </span>
+                )}
               </div>
               <h3 className="text-lg font-bold text-slate-800 leading-tight">
                 {course.nameEn}{" "}
@@ -435,6 +441,12 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
             {course.isRecommended && (
               <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
                 <Sparkles className="w-3 h-3" /> {lbl.recommended}
+              </span>
+            )}
+            {course.isPaid && course.price > 0 && (
+              <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200">
+                <CreditCard className="w-3 h-3" />
+                {new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)}
               </span>
             )}
           </div>
@@ -596,6 +608,23 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
     onSuccess: () => setStep("confirm"),
   });
 
+  const [paymentRedirecting, setPaymentRedirecting] = useState(false);
+  const paymentMutation = useMutation({
+    mutationFn: () => api.createPaymentSession({
+      type: "session",
+      referenceId: selectedSession!.id,
+      parentCourseId: course.id,
+      amount: course.price,
+      currency: course.currency,
+      productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
+      productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
+      name: form.name, email: form.email, phone: form.phone,
+      organization: form.organization, notes: form.notes,
+    }),
+    onSuccess: (data) => { window.location.href = data.checkoutUrl; },
+    onError: () => { setPaymentRedirecting(false); },
+  });
+
   function validateForm(): boolean {
     const e: Partial<BookingForm> = {};
     if (!form.name.trim()) e.name = lbl.required;
@@ -607,7 +636,6 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   function handleNext() {
     if (step === "sessions" && selectedSession) {
       if (isSignedIn) {
-        // Logged-in: skip form → go to review panel
         setShowEditForm(false);
         setStep("form");
       } else {
@@ -615,10 +643,13 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
       }
     }
     if (step === "form") {
-      if (isSignedIn && !showEditForm) {
-        // Logged-in + read-only panel: submit directly
-        bookMutation.mutate();
-      } else if (validateForm()) {
+      const valid = isSignedIn && !showEditForm ? true : validateForm();
+      if (!valid) return;
+      // If course requires payment → redirect to Stripe
+      if (course.isPaid && course.price > 0) {
+        setPaymentRedirecting(true);
+        paymentMutation.mutate();
+      } else {
         bookMutation.mutate();
       }
     }
@@ -627,13 +658,24 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   // Step indicator items: 1 step for signed-in, 2 for guests
+  const isPaidCourse = course.isPaid && course.price > 0;
+  const priceDisplay = isPaidCourse
+    ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", {
+        style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0,
+      }).format(course.price / 100)
+    : null;
+
   const stepIndicatorItems = isSignedIn
-    ? [{ key: "sessions", label: lbl.stepSessions }]
-    : [
-        { key: "sessions", label: lbl.stepSessions },
-        { key: "form",     label: lbl.stepForm },
-      ];
-  const STEPS: EnrollStep[] = ["sessions", "form", "confirm"];
+    ? isPaidCourse
+      ? [{ key: "sessions", label: lbl.stepSessions }, { key: "form", label: isAr ? "تأكيد" : "Confirm" }]
+      : [{ key: "sessions", label: lbl.stepSessions }]
+    : isPaidCourse
+      ? [{ key: "sessions", label: lbl.stepSessions }, { key: "form", label: lbl.stepForm }]
+      : [{ key: "sessions", label: lbl.stepSessions }, { key: "form", label: lbl.stepForm }];
+
+  const STEPS: EnrollStep[] = isPaidCourse
+    ? ["sessions", "form", "payment", "confirm"]
+    : ["sessions", "form", "confirm"];
   const stepIdx = STEPS.indexOf(step);
 
   return (
@@ -932,11 +974,13 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                 </Button>
                 <Button
                   className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white min-w-[120px]"
-                  disabled={(step === "sessions" && !selectedSession) || bookMutation.isPending}
+                  disabled={(step === "sessions" && !selectedSession) || bookMutation.isPending || paymentMutation.isPending || paymentRedirecting}
                   onClick={handleNext}
                 >
-                  {bookMutation.isPending ? (
+                  {(bookMutation.isPending || paymentMutation.isPending || paymentRedirecting) ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : step === "form" && isPaidCourse ? (
+                    <><CreditCard className="w-4 h-4 me-1.5" /> {isAr ? `ادفع ${priceDisplay}` : `Pay ${priceDisplay}`}</>
                   ) : step === "form" ? (
                     <><CalendarCheck className="w-4 h-4 me-1.5" /> {lbl.confirm}</>
                   ) : (

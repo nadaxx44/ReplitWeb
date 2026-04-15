@@ -78,6 +78,9 @@ export interface AdminCourse {
   isRecommended: boolean;
   isPublished: boolean;
   sortOrder: number;
+  isPaid: boolean;
+  price: number;
+  currency: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -1047,6 +1050,27 @@ export const api = {
       if (!r.ok) throw new Error(j.error || "Failed");
       return j as { ok: true };
     }),
+
+  // ── Payments ──────────────────────────────────────────────────────────────
+  getPaymentStatus: (type: string, referenceId: number) =>
+    fetch(`${API_ROOT}/payments/status/${type}/${referenceId}`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as import("./api").PaymentStatus; }),
+
+  createPaymentSession: (body: {
+    type: string; referenceId: number; parentCourseId?: number;
+    amount: number; currency?: string;
+    productName: string; productDescription?: string;
+    name?: string; email?: string; phone?: string; organization?: string; notes?: string;
+  }) =>
+    fetch(`${API_ROOT}/payments/create-session`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Failed to create payment session");
+      return j as import("./api").CreatePaymentSessionResponse;
+    }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1151,11 +1175,42 @@ export interface LmsCourse {
   isAssignable: boolean;
   lmsContentType: string;
   sortOrder: number;
+  isPaid: boolean;
+  price: number;       // smallest currency unit (halalat for SAR)
+  currency: string;    // 'sar' | 'usd' etc.
   questionCount?: number;
   completionCount?: number;
   hubContentId?: number | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Payment {
+  id: number;
+  userId: string;
+  type: string;
+  referenceId: number;
+  parentCourseId?: number;
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
+  amount: number;
+  currency: string;
+  status: "pending" | "completed" | "failed" | "refunded";
+  couponCode?: string;
+  discountAmount?: number;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentStatus {
+  paid: boolean;
+  payment: Payment | null;
+}
+
+export interface CreatePaymentSessionResponse {
+  checkoutUrl: string;
+  paymentId: number;
 }
 
 export interface LmsQuizQuestion {

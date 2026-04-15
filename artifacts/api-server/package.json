@@ -17,7 +17,9 @@
     "express": "^5",
     "express-rate-limit": "^8.3.2",
     "http-proxy-middleware": "^3.0.5",
-    "resend": "^6.10.0"
+    "resend": "^6.10.0",
+    "stripe": "^22.0.1",
+    "stripe-replit-sync": "^1.0.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

@@ -24,6 +24,10 @@ export const lmsCoursesTable = pgTable("lms_courses", {
   isAssignable:       boolean("is_assignable").notNull().default(true),
   lmsContentType:     text("lms_content_type").notNull().default("training_course"),
   sortOrder:          integer("sort_order").notNull().default(0),
+  // ── Pricing ─────────────────────────────────────────────────────────────────
+  isPaid:             boolean("is_paid").notNull().default(false),
+  price:              integer("price").notNull().default(0),  // in smallest unit (halalat)
+  currency:           text("currency").notNull().default("sar"),
   // ── Hub content link (nullable — null means standalone LMS course) ──────────
   hubContentId:       integer("hub_content_id"),
   // ───────────────────────────────────────────────────────────────────────────

@@ -23,6 +23,9 @@ export const coursesTable = pgTable("courses", {
   isRecommended: boolean("is_recommended").notNull().default(false),
   isPublished: boolean("is_published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
+  isPaid: boolean("is_paid").notNull().default(false),
+  price: integer("price").notNull().default(0),   // smallest unit (e.g. halalat)
+  currency: text("currency").notNull().default("sar"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
