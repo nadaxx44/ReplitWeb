@@ -921,20 +921,37 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   });
 
   const [paymentRedirecting, setPaymentRedirecting] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const paymentMutation = useMutation({
-    mutationFn: () => api.createPaymentSession({
-      type: "session",
-      referenceId: selectedSession!.id,
-      parentCourseId: course.id,
-      amount: course.price,
-      currency: course.currency,
-      productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
-      productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
-      name: form.name, email: form.email, phone: form.phone,
-      organization: form.organization, notes: form.notes,
-    }),
-    onSuccess: (data) => { window.location.href = data.checkoutUrl; },
-    onError: () => { setPaymentRedirecting(false); },
+    mutationFn: () => {
+      if (!selectedSession) throw new Error("No session selected — please go back and pick a session.");
+      if (!course.price || course.price <= 0) throw new Error("Invalid course price. Please contact support.");
+      console.log("[Pay] creating payment session:", {
+        sessionId: selectedSession.id, courseId: course.id,
+        amount: course.price, currency: course.currency,
+        name: form.name, email: form.email,
+      });
+      return api.createPaymentSession({
+        type: "session",
+        referenceId: selectedSession.id,
+        parentCourseId: course.id,
+        amount: course.price,
+        currency: course.currency,
+        productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
+        productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
+        name: form.name, email: form.email, phone: form.phone,
+        organization: form.organization, notes: form.notes,
+      });
+    },
+    onSuccess: (data) => {
+      console.log("[Pay] checkout URL received, redirecting:", data.checkoutUrl);
+      window.location.href = data.checkoutUrl;
+    },
+    onError: (err: Error) => {
+      console.error("[Pay] payment session creation failed:", err);
+      setPaymentError(err.message || "Failed to start checkout. Please try again.");
+      setPaymentRedirecting(false);
+    },
   });
 
   function validateForm(): boolean {
@@ -953,11 +970,13 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
       } else {
         setStep("form");
       }
+      return;
     }
     if (step === "form") {
       const valid = isSignedIn && !showEditForm ? true : validateForm();
       if (!valid) return;
-      // If course requires payment → redirect to Stripe
+      setPaymentError(null);
+      console.log("[handleNext] form step — isPaid:", course.isPaid, "price:", course.price, "selectedSession:", selectedSession?.id);
       if (course.isPaid && course.price > 0) {
         setPaymentRedirecting(true);
         paymentMutation.mutate();
@@ -1309,6 +1328,12 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                     <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       {(bookMutation.error as Error).message}
+                    </div>
+                  )}
+                  {paymentError && (
+                    <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span><span className="font-semibold">{isAr ? "فشل الدفع: " : "Payment error: "}</span>{paymentError}</span>
                     </div>
                   )}
                 </motion.div>
