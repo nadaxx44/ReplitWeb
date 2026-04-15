@@ -477,6 +477,10 @@ export const api = {
     return fetch(url, { credentials: "include" }).then(r => r.json()) as Promise<AdminCourse[]>;
   },
 
+  getCourseById: (id: number) =>
+    fetch(`${API_ROOT}/content/courses/${id}`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Course not found"); return r.json() as Promise<AdminCourse>; }),
+
   getAdminCourses: () =>
     fetch(`${API_ROOT}/content/admin/courses`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourse[]>; }),

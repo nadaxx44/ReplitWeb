@@ -169,11 +169,11 @@ export default function MyLearningPage() {
                         <span>{enrolledDate}</span>
                       </div>
 
-                      {/* CTA — deep-links to the specific course drawer */}
+                      {/* CTA — navigates to the dedicated course learning page */}
                       <Button
                         size="sm"
                         className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white text-xs gap-1.5 group-hover:gap-2.5 transition-all"
-                        onClick={() => navigate(`/frameworks?open=${course.id}`)}
+                        onClick={() => navigate(`/learn/${course.id}`)}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         {lbl.continue}

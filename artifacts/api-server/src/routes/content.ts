@@ -249,6 +249,20 @@ router.get("/content/courses", async (req, res) => {
   }
 });
 
+// ── Public: GET /content/courses/:id ─────────────────────────────────────────
+router.get("/content/courses/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db.select().from(coursesTable).where(eq(coursesTable.id, id));
+    if (!row || !row.isPublished) return res.status(404).json({ error: "Course not found" });
+    res.json(row);
+  } catch (err) {
+    console.error("GET /content/courses/:id error", err);
+    res.status(500).json({ error: "Failed to fetch course" });
+  }
+});
+
 // ── Admin: GET /content/admin/courses ────────────────────────────────────────
 router.get("/content/admin/courses", requireAdmin, async (_req, res) => {
   await seedIfEmpty();
