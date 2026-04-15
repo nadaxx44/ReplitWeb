@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import {
   ClipboardList, ChevronDown, ChevronUp, Star, Sparkles,
   Eye, EyeOff, Search, GraduationCap, Settings2, Info,
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
+  Video, FileText, Link, FileDown,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -664,10 +665,22 @@ function CourseFormPanel({ isAr, editing, onClose }: {
     setForm(f => ({ ...f, [key]: val }));
 
   // Module helpers
-  const addModule = () => set("modules", [...form.modules, { titleEn: "", titleAr: "", descEn: "", descAr: "" }]);
+  const addModule = () => set("modules", [...form.modules, { titleEn: "", titleAr: "", descEn: "", descAr: "", contentItems: [] }]);
   const removeModule = (i: number) => set("modules", form.modules.filter((_, j) => j !== i));
-  const setModule = (i: number, k: keyof typeof form.modules[0], v: string) =>
+  const setModule = (i: number, k: keyof CourseModule, v: string) =>
     set("modules", form.modules.map((m, j) => j === i ? { ...m, [k]: v } : m));
+
+  // Content item helpers
+  const addContentItem = (modIdx: number) => {
+    const newItem: ContentItem = { id: crypto.randomUUID(), type: "video", titleEn: "", titleAr: "", url: "" };
+    set("modules", form.modules.map((m, j) => j === modIdx ? { ...m, contentItems: [...(m.contentItems ?? []), newItem] } : m));
+  };
+  const removeContentItem = (modIdx: number, itemId: string) => {
+    set("modules", form.modules.map((m, j) => j === modIdx ? { ...m, contentItems: (m.contentItems ?? []).filter(it => it.id !== itemId) } : m));
+  };
+  const setContentItem = (modIdx: number, itemId: string, update: Partial<ContentItem>) => {
+    set("modules", form.modules.map((m, j) => j === modIdx ? { ...m, contentItems: (m.contentItems ?? []).map(it => it.id === itemId ? { ...it, ...update } : it) } : m));
+  };
 
   const saveMut = useMutation({
     mutationFn: () => {
@@ -906,21 +919,109 @@ function CourseFormPanel({ isAr, editing, onClose }: {
               <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{lbl.modules} ({form.modules.length})</label>
               <Button size="sm" variant="outline" className="rounded-lg text-xs h-7 border-dashed" onClick={addModule}>{lbl.addModule}</Button>
             </div>
-            <div className="space-y-2">
-              {form.modules.map((mod, i) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">{isAr ? `محور ${i + 1}` : `Module ${i + 1}`}</span>
-                    <button onClick={() => removeModule(i)} className="text-slate-400 hover:text-red-500 transition-colors"><X className="w-3.5 h-3.5" /></button>
+            <div className="space-y-3">
+              {form.modules.map((mod, i) => {
+                const items = mod.contentItems ?? [];
+                const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
+                  video: <Video className="w-3 h-3" />,
+                  pdf:   <FileDown className="w-3 h-3" />,
+                  text:  <FileText className="w-3 h-3" />,
+                  link:  <Link className="w-3 h-3" />,
+                };
+                return (
+                  <div key={i} className="border border-slate-200 rounded-2xl overflow-hidden">
+                    {/* Module header row */}
+                    <div className="flex items-center justify-between px-3 py-2 bg-slate-50">
+                      <span className="text-xs font-bold text-[#0F4C81]">{isAr ? `محور ${i + 1}` : `Module ${i + 1}`}</span>
+                      <button onClick={() => removeModule(i)} className="text-slate-400 hover:text-red-500 transition-colors"><X className="w-3.5 h-3.5" /></button>
+                    </div>
+
+                    {/* Module title/desc fields */}
+                    <div className="p-3 space-y-2">
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        <Input value={mod.titleEn} onChange={e => setModule(i, "titleEn", e.target.value)} placeholder={lbl.modTitleEn} className="h-7 text-xs rounded-lg border-slate-200" />
+                        <Input value={mod.titleAr} onChange={e => setModule(i, "titleAr", e.target.value)} placeholder={lbl.modTitleAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
+                        <Input value={mod.descEn} onChange={e => setModule(i, "descEn", e.target.value)} placeholder={lbl.modDescEn} className="h-7 text-xs rounded-lg border-slate-200" />
+                        <Input value={mod.descAr} onChange={e => setModule(i, "descAr", e.target.value)} placeholder={lbl.modDescAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
+                      </div>
+
+                      {/* Content Items */}
+                      {items.length > 0 && (
+                        <div className="space-y-2 mt-2">
+                          {items.map(item => (
+                            <div key={item.id} className="bg-slate-50 rounded-xl border border-slate-100 p-2.5 space-y-2">
+                              <div className="flex items-center gap-2">
+                                {/* Type selector */}
+                                <select
+                                  value={item.type}
+                                  onChange={e => setContentItem(i, item.id, { type: e.target.value as ContentItem["type"] })}
+                                  className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:border-[#0F4C81] shrink-0"
+                                >
+                                  <option value="video">🎬 Video</option>
+                                  <option value="pdf">📄 PDF</option>
+                                  <option value="text">📝 Text</option>
+                                  <option value="link">🔗 Link</option>
+                                </select>
+                                <Input
+                                  value={item.titleEn}
+                                  onChange={e => setContentItem(i, item.id, { titleEn: e.target.value })}
+                                  placeholder="Title (EN)"
+                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1"
+                                />
+                                <Input
+                                  value={item.titleAr}
+                                  onChange={e => setContentItem(i, item.id, { titleAr: e.target.value })}
+                                  placeholder="العنوان"
+                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1 text-right"
+                                  dir="rtl"
+                                />
+                                <button onClick={() => removeContentItem(i, item.id)} className="text-slate-400 hover:text-red-500 shrink-0"><X className="w-3.5 h-3.5" /></button>
+                              </div>
+                              {/* URL field (video / pdf / link) */}
+                              {item.type !== "text" && (
+                                <Input
+                                  value={item.url ?? ""}
+                                  onChange={e => setContentItem(i, item.id, { url: e.target.value })}
+                                  placeholder={item.type === "video" ? "YouTube / Vimeo / video URL" : item.type === "pdf" ? "PDF URL / Google Drive link" : "External URL"}
+                                  className="h-7 text-xs rounded-lg border-slate-200"
+                                />
+                              )}
+                              {/* Duration (video only) */}
+                              {item.type === "video" && (
+                                <Input
+                                  value={item.duration ?? ""}
+                                  onChange={e => setContentItem(i, item.id, { duration: e.target.value })}
+                                  placeholder="Duration (e.g. 12:30)"
+                                  className="h-7 text-xs rounded-lg border-slate-200 w-40"
+                                />
+                              )}
+                              {/* Text content */}
+                              {item.type === "text" && (
+                                <textarea
+                                  value={item.text ?? ""}
+                                  onChange={e => setContentItem(i, item.id, { text: e.target.value })}
+                                  rows={3}
+                                  placeholder="Text / explanation content..."
+                                  className="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Add content item button */}
+                      <button
+                        onClick={() => addContentItem(i)}
+                        className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F4C81] hover:text-indigo-700 transition-colors mt-1 px-2 py-1 rounded-lg hover:bg-blue-50"
+                      >
+                        <Plus className="w-3 h-3" />
+                        {isAr ? "إضافة محتوى (فيديو / PDF / نص / رابط)" : "Add Content (video / PDF / text / link)"}
+                      </button>
+                    </div>
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-2">
-                    <Input value={mod.titleEn} onChange={e => setModule(i, "titleEn", e.target.value)} placeholder={lbl.modTitleEn} className="h-7 text-xs rounded-lg border-slate-200" />
-                    <Input value={mod.titleAr} onChange={e => setModule(i, "titleAr", e.target.value)} placeholder={lbl.modTitleAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
-                    <Input value={mod.descEn} onChange={e => setModule(i, "descEn", e.target.value)} placeholder={lbl.modDescEn} className="h-7 text-xs rounded-lg border-slate-200" />
-                    <Input value={mod.descAr} onChange={e => setModule(i, "descAr", e.target.value)} placeholder={lbl.modDescAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

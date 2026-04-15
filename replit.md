@@ -21,7 +21,7 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Zod (`zod/v4`) and `drizzle-zod` are employed for API request and response validation.
 - OpenAPI specification (`openapi.yaml`) is used with Orval for API client and Zod schema generation.
 - Custom JWT authentication using httpOnly cookies, with roles (`user`, `admin`) for authorization.
-- Integrates with Stripe for payment processing, handling course enrollments and bookings.
+- Integrates with Stripe for payment processing, handling course enrollments, session bookings, and Framework Awareness course content access (`framework_course` type).
 - Features a comprehensive notification system for user events.
 - Implements a secure account deletion workflow with a 30-day grace period.
 - Includes an admin panel for content management, user roles (RBAC/SoD), and analytics.

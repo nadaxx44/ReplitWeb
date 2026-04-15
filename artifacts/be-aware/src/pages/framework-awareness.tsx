@@ -16,7 +16,9 @@ import {
   MapPin, Users, Wifi, Building2, Globe, ChevronLeft,
   CheckCircle2, AlertCircle, Loader2, Phone, Mail, User,
   Briefcase, FileText, Pencil, UserCheck, CreditCard,
+  Lock, Play, Download, ExternalLink, Video, FileDown, ChevronDown,
 } from "lucide-react";
+import type { ContentItem } from "@/lib/api";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.07 } } };
@@ -381,17 +383,138 @@ function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
   );
 }
 
+// ── Content Item Viewer ───────────────────────────────────────────────────────
+function ContentItemViewer({ item, isAr }: { item: ContentItem; isAr: boolean }) {
+  const title = isAr ? item.titleAr || item.titleEn : item.titleEn || item.titleAr;
+
+  if (item.type === "video") {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-slate-100 bg-blue-50/50">
+          <Play className="w-3.5 h-3.5 text-blue-600 fill-blue-600" />
+          <span className="text-xs font-semibold text-blue-800">{title}</span>
+          {item.duration && <span className="ms-auto text-[10px] text-blue-500 font-mono">{item.duration}</span>}
+        </div>
+        {item.url ? (
+          <div className="relative aspect-video bg-slate-900">
+            {/* Handle YouTube, Vimeo & direct video links */}
+            {item.url.includes("youtube.com") || item.url.includes("youtu.be") ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${extractYouTubeId(item.url)}?rel=0`}
+                className="absolute inset-0 w-full h-full" allow="autoplay; encrypted-media" allowFullScreen
+              />
+            ) : item.url.includes("vimeo.com") ? (
+              <iframe
+                src={`https://player.vimeo.com/video/${item.url.split("/").pop()}`}
+                className="absolute inset-0 w-full h-full" allowFullScreen
+              />
+            ) : (
+              <video src={item.url} controls className="absolute inset-0 w-full h-full" />
+            )}
+          </div>
+        ) : (
+          <div className="h-32 flex items-center justify-center bg-slate-50 text-slate-400 text-xs">No video URL</div>
+        )}
+      </div>
+    );
+  }
+
+  if (item.type === "pdf") {
+    return (
+      <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-rose-100">
+        <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+          <FileDown className="w-4 h-4 text-rose-600" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-slate-800 truncate">{title}</p>
+          <p className="text-xs text-slate-400">{isAr ? "ملف PDF" : "PDF Document"}</p>
+        </div>
+        {item.url && (
+          <a href={item.url} target="_blank" rel="noopener noreferrer"
+            className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl transition-colors">
+            <Download className="w-3 h-3" />
+            {isAr ? "تنزيل" : "Download"}
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  if (item.type === "text") {
+    return (
+      <div className="bg-amber-50/50 border border-amber-100 rounded-xl p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <FileText className="w-3.5 h-3.5 text-amber-600" />
+          <span className="text-xs font-semibold text-amber-800">{title}</span>
+        </div>
+        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{item.text}</p>
+      </div>
+    );
+  }
+
+  // link
+  return (
+    <a href={item.url} target="_blank" rel="noopener noreferrer"
+      className="flex items-center gap-3 p-3 bg-white rounded-xl border border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors group">
+      <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+        <ExternalLink className="w-4 h-4 text-emerald-600" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-emerald-700 transition-colors">{title}</p>
+        {item.url && <p className="text-[11px] text-slate-400 truncate">{item.url}</p>}
+      </div>
+      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-emerald-500 transition-colors shrink-0" />
+    </a>
+  );
+}
+
+function extractYouTubeId(url: string): string {
+  const match = url.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
+  return match ? match[1] : "";
+}
+
 // ── Course Detail Drawer ──────────────────────────────────────────────────────
 function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }: {
   course: AdminCourse; isAr: boolean; isRtl: boolean;
   fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
   onClose: () => void; onEnroll: () => void;
 }) {
+  const { isSignedIn } = useUser();
+  const [purchasing, setPurchasing] = useState(false);
+  const [expandedModuleIdx, setExpandedModuleIdx] = useState<number | null>(null);
+
   const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
     queryKey: ["course-sessions", course.id],
     queryFn: () => api.getCourseSessions(course.id),
     staleTime: 60_000,
   });
+
+  // Payment status for framework_course content access
+  const { data: paymentStatus, refetch: refetchPayment } = useQuery({
+    queryKey: ["payment-status", "framework_course", course.id],
+    queryFn: () => api.getPaymentStatus("framework_course", course.id),
+    enabled: !!(course.isPaid && isSignedIn),
+    staleTime: 30_000,
+  });
+
+  const purchaseMut = useMutation({
+    mutationFn: () => api.createPaymentSession({
+      type: "framework_course",
+      referenceId: course.id,
+      amount: course.price,
+      currency: course.currency,
+      productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
+      productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
+    }),
+    onSuccess: (data) => { window.location.href = data.checkoutUrl; },
+    onError: () => setPurchasing(false),
+  });
+
+  const hasPaid = !course.isPaid || paymentStatus?.paid === true;
+  const priceDisplay = course.isPaid && course.price > 0
+    ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)
+    : null;
+  const hasRichContent = (course.modules ?? []).some(m => (m.contentItems ?? []).length > 0);
 
   return (
     <>
@@ -469,25 +592,168 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
             </div>
           </div>
 
-          {/* Modules */}
+          {/* Course Overview — module titles/descriptions (always visible) */}
           {(course.modules ?? []).length > 0 && (
             <div>
               <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#0F4C81]" /> {lbl.courseModules}
               </h3>
               <div className="space-y-2">
-                {(course.modules ?? []).map((mod, i) => (
-                  <div key={i} className="flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <div className="w-6 h-6 rounded-full bg-[#0F4C81]/10 text-[#0F4C81] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      {i + 1}
+                {(course.modules ?? []).map((mod, i) => {
+                  const items = mod.contentItems ?? [];
+                  return (
+                    <div key={i} className="flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="w-6 h-6 rounded-full bg-[#0F4C81]/10 text-[#0F4C81] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-slate-800">{isAr ? mod.titleAr : mod.titleEn}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{isAr ? mod.descAr : mod.descEn}</p>
+                        {items.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-1.5">
+                            {items.map(it => (
+                              <span key={it.id} className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                                it.type === "video" ? "bg-blue-50 text-blue-700 border-blue-200" :
+                                it.type === "pdf"   ? "bg-rose-50 text-rose-700 border-rose-200" :
+                                it.type === "text"  ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              }`}>
+                                {it.type === "video" ? <Video className="w-2.5 h-2.5" /> :
+                                 it.type === "pdf"   ? <FileDown className="w-2.5 h-2.5" /> :
+                                 it.type === "text"  ? <FileText className="w-2.5 h-2.5" /> :
+                                 <ExternalLink className="w-2.5 h-2.5" />}
+                                {isAr ? it.titleAr || it.titleEn : it.titleEn || it.titleAr}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      {hasPaid ? null : items.length > 0 ? (
+                        <Lock className="w-3.5 h-3.5 text-slate-300 shrink-0 mt-0.5" />
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ── Course Content Viewer (locked / unlocked) ── */}
+          {hasRichContent && (
+            <div className="rounded-2xl border overflow-hidden">
+              {/* Section header */}
+              <div className={`px-4 py-3 flex items-center justify-between ${hasPaid ? "bg-emerald-50 border-b border-emerald-100" : "bg-slate-50 border-b border-slate-100"}`}>
+                <div className="flex items-center gap-2">
+                  {hasPaid ? (
+                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-slate-400" />
+                  )}
+                  <span className={`text-sm font-bold ${hasPaid ? "text-emerald-800" : "text-slate-600"}`}>
+                    {hasPaid
+                      ? (isAr ? "محتوى الدورة" : "Course Content")
+                      : (isAr ? "محتوى مقفل" : "Locked Content")}
+                  </span>
+                </div>
+                {hasPaid && (
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
+                    {isAr ? "تم فتح الوصول" : "Access Granted"}
+                  </span>
+                )}
+              </div>
+
+              {/* Unlocked: interactive module accordion */}
+              {hasPaid ? (
+                <div className="divide-y divide-slate-100">
+                  {(course.modules ?? []).filter(m => (m.contentItems ?? []).length > 0).map((mod, i) => {
+                    const isExpanded = expandedModuleIdx === i;
+                    const items = mod.contentItems ?? [];
+                    return (
+                      <div key={i}>
+                        <button
+                          onClick={() => setExpandedModuleIdx(isExpanded ? null : i)}
+                          className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-start"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-[#0F4C81]/10 text-[#0F4C81] text-xs font-bold flex items-center justify-center shrink-0">
+                              {i + 1}
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-slate-800">{isAr ? mod.titleAr : mod.titleEn}</p>
+                              <p className="text-xs text-slate-400">{items.length} {isAr ? "عنصر" : "items"}</p>
+                            </div>
+                          </div>
+                          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        <AnimatePresence>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-4 pb-4 space-y-3 bg-slate-50/50">
+                                {items.map(item => (
+                                  <ContentItemViewer key={item.id} item={item} isAr={isAr} />
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                /* Locked: blurred preview + CTA */
+                <div className="p-5 space-y-4">
+                  <div className="space-y-2 select-none pointer-events-none">
+                    {(course.modules ?? []).filter(m => (m.contentItems ?? []).length > 0).slice(0, 3).map((mod, i) => (
+                      <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 blur-[2px] opacity-50">
+                        <div className="w-5 h-5 rounded-full bg-slate-200 shrink-0" />
+                        <div className="flex-1 space-y-1">
+                          <div className="h-3 bg-slate-200 rounded w-3/4" />
+                          <div className="h-2 bg-slate-100 rounded w-1/2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Lock CTA */}
+                  <div className="text-center space-y-3 pt-1">
+                    <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
+                      <Lock className="w-6 h-6 text-slate-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">{isAr ? mod.titleAr : mod.titleEn}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">{isAr ? mod.descAr : mod.descEn}</p>
+                      <p className="text-sm font-bold text-slate-800">
+                        {isAr ? "قم بشراء الوصول لفتح المحتوى" : "Purchase access to unlock this content"}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {isAr
+                          ? "بعد الدفع ستحصل فوراً على وصول كامل لجميع الفيديوهات والملفات والمحتوى"
+                          : "After payment you get instant full access to all videos, files, and content"}
+                      </p>
                     </div>
+                    {!isSignedIn ? (
+                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+                        {isAr ? "يرجى تسجيل الدخول أولاً للمتابعة" : "Please sign in first to purchase access"}
+                      </p>
+                    ) : (
+                      <Button
+                        className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2"
+                        disabled={purchaseMut.isPending || purchasing}
+                        onClick={() => { setPurchasing(true); purchaseMut.mutate(); }}
+                      >
+                        {purchaseMut.isPending || purchasing ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <><CreditCard className="w-4 h-4" /> {isAr ? `فتح الدورة — ${priceDisplay}` : `Unlock Course — ${priceDisplay}`}</>
+                        )}
+                      </Button>
+                    )}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
           )}
 

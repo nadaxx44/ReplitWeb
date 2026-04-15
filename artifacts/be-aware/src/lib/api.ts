@@ -57,6 +57,24 @@ export interface HubContent {
   updatedAt: string;
 }
 
+export interface ContentItem {
+  id: string;
+  type: "video" | "pdf" | "text" | "link";
+  titleEn: string;
+  titleAr: string;
+  url?: string;       // video/pdf/link: embed or download URL
+  text?: string;      // text type: rich text content
+  duration?: string;  // video: e.g. "12:30"
+}
+
+export interface CourseModule {
+  titleEn: string;
+  titleAr: string;
+  descEn: string;
+  descAr: string;
+  contentItems?: ContentItem[];
+}
+
 export interface AdminCourse {
   id: number;
   framework: string;
@@ -73,7 +91,7 @@ export interface AdminCourse {
   learnAr: string[];
   duration: string;
   level: string;
-  modules: { titleEn: string; titleAr: string; descEn: string; descAr: string }[];
+  modules: CourseModule[];
   isPopular: boolean;
   isRecommended: boolean;
   isPublished: boolean;

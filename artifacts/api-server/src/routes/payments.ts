@@ -277,6 +277,33 @@ router.post("/payments/webhook", async (req, res) => {
         }
       }
 
+      // ── Handle Framework Awareness course content access ──────────────────
+      if (payment.type === "framework_course") {
+        await createNotification({
+          userId:    payment.userId,
+          type:      "learning",
+          title:     "Course Content Unlocked",
+          titleAr:   "تم فتح محتوى الدورة",
+          message:   "Payment successful! You now have full access to all course content.",
+          messageAr: "تم الدفع بنجاح! لديك الآن وصول كامل لجميع محتويات الدورة.",
+        });
+
+        try {
+          const user = await clerkClient.users.getUser(payment.userId);
+          const userEmail = user.emailAddresses[0]?.emailAddress;
+          const userName  = [user.firstName, user.lastName].filter(Boolean).join(" ") || "Learner";
+          const courseName = (meta.productName as string) ?? "course";
+          if (userEmail) {
+            await resend.emails.send({
+              from:    FROM_EMAIL,
+              to:      userEmail,
+              subject: `Access Granted: ${courseName} — BeAware`,
+              html:    `<p>Hi ${userName},</p><p>Payment confirmed! You now have full access to all content in <b>${courseName}</b>. Open the course on BeAware to start exploring videos, PDFs, and learning materials.</p>`,
+            });
+          }
+        } catch { /* email is best-effort */ }
+      }
+
       // ── Handle LMS course access ──────────────────────────────────────────
       if (payment.type === "lms_course") {
         const courseId = payment.referenceId;
