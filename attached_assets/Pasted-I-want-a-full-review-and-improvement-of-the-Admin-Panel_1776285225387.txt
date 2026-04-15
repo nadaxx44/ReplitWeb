@@ -1,0 +1,155 @@
+I want a full review and improvement of the Admin Panel (Control Panel) UX and functionality, especially for managing courses and learning content.
+
+IMPORTANT:
+- Do NOT redesign the UI visually
+- Focus on usability, structure, and efficiency
+- Keep the current layout but improve how it works
+
+---
+
+1) Overall UX Review
+
+Please review the current admin panel and confirm:
+
+- Is it easy for a non-technical user to manage courses?
+- Are actions clear and intuitive?
+- Are there any confusing or redundant steps?
+
+---
+
+2) Course & Content Management Improvements
+
+For each course, I want the admin experience to be clean, structured, and fast.
+
+Improve:
+
+- Adding / editing modules
+- Adding content items inside modules
+- Reordering modules and items (drag & drop preferred)
+- Clear separation between:
+  - modules
+  - content items
+
+Each module should clearly show:
+- number of items
+- type of content inside (video, PDF, quiz, etc.)
+
+---
+
+3) Content Types UX
+
+For each content item type (video, PDF, text, quiz, live session):
+
+- Show a clear UI based on type
+- Hide irrelevant fields dynamically
+- Validate required fields before saving
+
+Example:
+- Quiz → must have questions and correct answers
+- Live session → must have date/time
+- Video → must have URL
+
+---
+
+4) Draft / Publish Workflow (IMPORTANT)
+
+Introduce a simple workflow:
+
+- Draft (not visible to users)
+- Published (visible)
+
+Admin should be able to:
+- Save draft
+- Preview course
+- Publish when ready
+
+---
+
+5) Preview Before Publishing
+
+Add a "Preview" mode:
+
+- Allow admin to see the course exactly as the user sees it
+- Without publishing it
+
+---
+
+6) Validation & Error Handling
+
+Improve validation:
+
+- Do not allow saving incomplete content
+- Show clear error messages (not silent failures)
+- Highlight missing required fields
+
+---
+
+7) Bulk Actions
+
+Add support for:
+
+- Bulk delete content items
+- Bulk reorder (if possible)
+- Duplicate course
+- Duplicate module
+
+---
+
+8) Search & Filtering
+
+In admin panel:
+
+- Add search for courses
+- Filter by:
+  - published / draft
+  - category
+  - framework (NCA, ISO, etc.)
+
+---
+
+9) Performance & Speed
+
+Ensure:
+
+- Fast loading of courses and modules
+- No lag when editing content
+- Efficient API calls (avoid unnecessary refetching)
+
+---
+
+10) Audit & Change Tracking (Nice to have)
+
+If possible:
+
+- Track who edited what
+- Show last updated time
+- Keep change history (basic level)
+
+---
+
+11) Consistency Across System
+
+Ensure consistent behavior across:
+
+- LMS
+- Cyber Knowledge Hub
+- Framework Awareness
+
+Same logic for:
+- publish
+- edit
+- delete
+- save
+
+---
+
+FINAL GOAL:
+
+Make the admin panel:
+
+- easy to use for non-technical users
+- fast and efficient
+- structured and scalable
+- aligned with best practices for managing learning platforms
+
+without overcomplicating the current system.

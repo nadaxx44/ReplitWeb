@@ -12,6 +12,7 @@ import {
   Eye, EyeOff, Search, GraduationCap, Settings2, Info,
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
   Video, FileText, Link, FileDown, CheckCircle2,
+  ArrowUp, ArrowDown, AlertCircle, ExternalLink, Layers,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -216,6 +217,8 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [expandedSessionsId, setExpandedSessionsId] = useState<number | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [fwFilter, setFwFilter] = useState<string>("all");
   const { data: courses = [], isLoading } = useQuery({ queryKey: ["admin-courses"], queryFn: api.getAdminCourses });
 
   const deleteMut = useMutation({
@@ -236,15 +239,21 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
     onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
   });
 
-  const filtered = courses.filter(c =>
-    !search || [c.nameEn, c.nameAr, c.fullNameEn, c.category, c.framework].some(v => v.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = courses.filter(c => {
+    if (search && ![c.nameEn, c.nameAr, c.fullNameEn, c.category, c.framework].some(v => (v ?? "").toLowerCase().includes(search.toLowerCase()))) return false;
+    if (statusFilter === "published" && !c.isPublished) return false;
+    if (statusFilter === "draft" && c.isPublished) return false;
+    if (fwFilter !== "all" && c.framework !== fwFilter) return false;
+    return true;
+  });
+
+  const allFrameworks = [...new Set(courses.map(c => c.framework).filter(Boolean))];
 
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="relative flex-1 max-w-xs">
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-[160px] max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
           <Input
             value={search}
@@ -253,7 +262,26 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
             className="ps-9 h-9 text-sm rounded-xl border-slate-200"
           />
         </div>
-        <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1.5" onClick={onNew}>
+        {/* Status filter */}
+        <select
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
+          className="h-9 text-xs border border-slate-200 rounded-xl px-2 bg-white focus:outline-none focus:border-[#0F4C81] text-slate-600"
+        >
+          <option value="all">{isAr ? "الكل" : "All Status"}</option>
+          <option value="published">{isAr ? "منشور" : "Published"}</option>
+          <option value="draft">{isAr ? "مسودة" : "Draft"}</option>
+        </select>
+        {/* Framework filter */}
+        <select
+          value={fwFilter}
+          onChange={e => setFwFilter(e.target.value)}
+          className="h-9 text-xs border border-slate-200 rounded-xl px-2 bg-white focus:outline-none focus:border-[#0F4C81] text-slate-600"
+        >
+          <option value="all">{isAr ? "كل الأطر" : "All Frameworks"}</option>
+          {allFrameworks.map(fw => <option key={fw} value={fw}>{fw.toUpperCase()}</option>)}
+        </select>
+        <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1.5 ms-auto" onClick={onNew}>
           <Plus className="w-4 h-4" /> {lbl.newCourse}
         </Button>
       </div>
@@ -665,10 +693,34 @@ function CourseFormPanel({ isAr, editing, onClose }: {
     setForm(f => ({ ...f, [key]: val }));
 
   // Module helpers
-  const addModule = () => set("modules", [...form.modules, { titleEn: "", titleAr: "", descEn: "", descAr: "", contentItems: [] }]);
+  const [collapsedModules, setCollapsedModules] = useState<Set<number>>(new Set());
+  const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
+
+  const toggleModuleCollapse = (i: number) =>
+    setCollapsedModules(prev => { const s = new Set(prev); s.has(i) ? s.delete(i) : s.add(i); return s; });
+
+  const addModule = () => {
+    set("modules", [...form.modules, { titleEn: "", titleAr: "", descEn: "", descAr: "", contentItems: [] }]);
+  };
   const removeModule = (i: number) => set("modules", form.modules.filter((_, j) => j !== i));
   const setModule = (i: number, k: keyof CourseModule, v: string) =>
     set("modules", form.modules.map((m, j) => j === i ? { ...m, [k]: v } : m));
+
+  const moveModule = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= form.modules.length) return;
+    const mods = [...form.modules];
+    [mods[i], mods[j]] = [mods[j], mods[i]];
+    set("modules", mods);
+  };
+
+  const duplicateModule = (i: number) => {
+    const dup = JSON.parse(JSON.stringify(form.modules[i]));
+    dup.contentItems = (dup.contentItems ?? []).map((it: ContentItem) => ({ ...it, id: crypto.randomUUID() }));
+    const mods = [...form.modules];
+    mods.splice(i + 1, 0, dup);
+    set("modules", mods);
+  };
 
   // Content item helpers
   const addContentItem = (modIdx: number) => {
@@ -680,6 +732,16 @@ function CourseFormPanel({ isAr, editing, onClose }: {
   };
   const setContentItem = (modIdx: number, itemId: string, update: Partial<ContentItem>) => {
     set("modules", form.modules.map((m, j) => j === modIdx ? { ...m, contentItems: (m.contentItems ?? []).map(it => it.id === itemId ? { ...it, ...update } : it) } : m));
+  };
+  const moveContentItem = (modIdx: number, itemIdx: number, dir: -1 | 1) => {
+    set("modules", form.modules.map((m, mi) => {
+      if (mi !== modIdx) return m;
+      const items = [...(m.contentItems ?? [])];
+      const j = itemIdx + dir;
+      if (j < 0 || j >= items.length) return m;
+      [items[itemIdx], items[j]] = [items[j], items[itemIdx]];
+      return { ...m, contentItems: items };
+    }));
   };
 
   // Quiz question helpers
@@ -735,6 +797,33 @@ function CourseFormPanel({ isAr, editing, onClose }: {
         }),
       }),
     }));
+  };
+
+  const validate = (): boolean => {
+    const errs: Record<string, boolean> = {};
+    if (!form.nameEn.trim()) errs["nameEn"] = true;
+    if (!form.framework) errs["framework"] = true;
+    form.modules.forEach((mod, mi) => {
+      if (!mod.titleEn.trim()) errs[`mod-${mi}-titleEn`] = true;
+      (mod.contentItems ?? []).forEach((item, ii) => {
+        if (!item.titleEn.trim()) errs[`item-${mi}-${ii}-titleEn`] = true;
+        if ((item.type === "video" || item.type === "pdf" || item.type === "link") && !item.url?.trim()) errs[`item-${mi}-${ii}-url`] = true;
+        if (item.type === "live_session" && !item.scheduledAt) errs[`item-${mi}-${ii}-date`] = true;
+        if (item.type === "quiz" && (item.questions ?? []).length === 0) errs[`item-${mi}-${ii}-quiz`] = true;
+      });
+    });
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      // Expand modules that have errors
+      const expanded = new Set(collapsedModules);
+      form.modules.forEach((_, mi) => {
+        if (Object.keys(errs).some(k => k.startsWith(`mod-${mi}`) || k.startsWith(`item-${mi}`))) expanded.delete(mi);
+      });
+      setCollapsedModules(expanded);
+      toast({ title: isAr ? "يرجى تصحيح الأخطاء أولاً" : "Please fix required fields before saving", variant: "destructive" });
+      return false;
+    }
+    return true;
   };
 
   const saveMut = useMutation({
@@ -803,11 +892,34 @@ function CourseFormPanel({ isAr, editing, onClose }: {
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#0F4C81]" />
             <span className="font-bold text-slate-800">{lbl.title}</span>
+            {Object.keys(fieldErrors).length > 0 && (
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
+                <AlertCircle className="w-3 h-3" />
+                {Object.keys(fieldErrors).length} {isAr ? "حقل مطلوب" : "field(s) required"}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
+            {isEdit && editing && (
+              <Button
+                size="sm" variant="outline" className="rounded-xl text-xs gap-1"
+                onClick={() => window.open(`/be-aware/learn/${editing.id}`, "_blank")}
+                title={isAr ? "معاينة الدورة كما يراها المستخدم" : "Preview course as user sees it"}
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {isAr ? "معاينة" : "Preview"}
+              </Button>
+            )}
             <Button size="sm" variant="outline" className="rounded-xl text-xs" onClick={onClose}>{lbl.cancel}</Button>
-            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
-              <Check className="w-3.5 h-3.5" /> {lbl.save}
+            <Button
+              size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-slate-300 text-slate-600 hover:bg-slate-50"
+              onClick={() => { if (!validate()) return; set("isPublished", false); setTimeout(() => saveMut.mutate(), 0); }}
+              disabled={saveMut.isPending}
+            >
+              {isAr ? "حفظ كمسودة" : "Save Draft"}
+            </Button>
+            <Button size="sm" className="rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-1" onClick={() => { if (!validate()) return; set("isPublished", true); setTimeout(() => saveMut.mutate(), 0); }} disabled={saveMut.isPending}>
+              <Check className="w-3.5 h-3.5" /> {isAr ? "نشر" : "Publish"}
             </Button>
           </div>
         </div>
@@ -922,12 +1034,16 @@ function CourseFormPanel({ isAr, editing, onClose }: {
             ["fullNameEn",  "fullNameAr",  lbl.fullNameEn,  lbl.fullNameAr,  "input",    ""],
             ["shortDescEn", "shortDescAr", lbl.shortDescEn, lbl.shortDescAr, "textarea", "2"],
             ["descEn",      "descAr",      lbl.descEn,      lbl.descAr,      "textarea", "4"],
-          ] as const).map(([enKey, arKey, enLabel, arLabel, type, rows]) => (
+          ] as const).map(([enKey, arKey, enLabel, arLabel, type, rows]) => {
+            const hasEnErr = fieldErrors[enKey];
+            return (
             <div key={enKey} className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{enLabel}</label>
+                <label className={`text-[11px] font-semibold block mb-1 ${hasEnErr ? "text-red-500" : "text-slate-500"}`}>
+                  {enLabel} {hasEnErr && <span className="text-red-400">*</span>}
+                </label>
                 {type === "input" ? (
-                  <Input value={form[enKey]} onChange={e => set(enKey, e.target.value)} className="h-8 text-sm rounded-lg border-slate-200" />
+                  <Input value={form[enKey]} onChange={e => { set(enKey, e.target.value); setFieldErrors(fe => { const n = {...fe}; delete n[enKey]; return n; }); }} className={`h-8 text-sm rounded-lg ${hasEnErr ? "border-red-400 bg-red-50" : "border-slate-200"}`} />
                 ) : (
                   <textarea value={form[enKey]} onChange={e => set(enKey, e.target.value)} rows={Number(rows)} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none" />
                 )}
@@ -941,7 +1057,8 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
 
           {/* Learning outcomes */}
           <div className="grid sm:grid-cols-2 gap-3">
@@ -977,24 +1094,55 @@ function CourseFormPanel({ isAr, editing, onClose }: {
             <div className="space-y-3">
               {form.modules.map((mod, i) => {
                 const items = mod.contentItems ?? [];
-                const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
-                  video: <Video className="w-3 h-3" />,
-                  pdf:   <FileDown className="w-3 h-3" />,
-                  text:  <FileText className="w-3 h-3" />,
-                  link:  <Link className="w-3 h-3" />,
+                const isCollapsed = collapsedModules.has(i);
+                const TYPE_LABELS: Record<string, string> = { video: "Video", pdf: "PDF", text: "Text", link: "Link", quiz: "Quiz", live_session: "Live" };
+                const TYPE_COLORS: Record<string, string> = {
+                  video: "bg-blue-100 text-blue-700", pdf: "bg-orange-100 text-orange-700",
+                  text: "bg-slate-100 text-slate-600", link: "bg-teal-100 text-teal-700",
+                  quiz: "bg-violet-100 text-violet-700", live_session: "bg-indigo-100 text-indigo-700",
                 };
+                const typeCounts = items.reduce((acc, it) => { acc[it.type] = (acc[it.type] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+                const hasModError = fieldErrors[`mod-${i}-titleEn`];
                 return (
-                  <div key={i} className="border border-slate-200 rounded-2xl overflow-hidden">
+                  <div key={i} className={`border rounded-2xl overflow-hidden ${hasModError ? "border-red-300 bg-red-50/30" : "border-slate-200"}`}>
                     {/* Module header row */}
-                    <div className="flex items-center justify-between px-3 py-2 bg-slate-50">
-                      <span className="text-xs font-bold text-[#0F4C81]">{isAr ? `محور ${i + 1}` : `Module ${i + 1}`}</span>
-                      <button onClick={() => removeModule(i)} className="text-slate-400 hover:text-red-500 transition-colors"><X className="w-3.5 h-3.5" /></button>
+                    <div className="flex items-center gap-2 px-3 py-2 bg-slate-50">
+                      {/* Collapse toggle */}
+                      <button onClick={() => toggleModuleCollapse(i)} className="text-slate-400 hover:text-[#0F4C81] transition-colors shrink-0">
+                        {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                      </button>
+                      {/* Label + item summary */}
+                      <div className="flex-1 flex items-center gap-2 min-w-0 cursor-pointer" onClick={() => toggleModuleCollapse(i)}>
+                        <span className={`text-xs font-bold ${hasModError ? "text-red-500" : "text-[#0F4C81]"}`}>
+                          {isAr ? `محور ${i + 1}` : `Module ${i + 1}`}
+                          {mod.titleEn && <span className="font-normal text-slate-600 ms-1.5 truncate max-w-[180px] inline-block align-bottom"> — {mod.titleEn}</span>}
+                        </span>
+                        {isCollapsed && items.length > 0 && (
+                          <div className="flex items-center gap-1 flex-wrap">
+                            {Object.entries(typeCounts).map(([type, count]) => (
+                              <span key={type} className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${TYPE_COLORS[type] ?? "bg-slate-100 text-slate-600"}`}>
+                                {count} {TYPE_LABELS[type] ?? type}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {isCollapsed && items.length === 0 && (
+                          <span className="text-[10px] text-slate-400">{isAr ? "لا يوجد محتوى" : "No content"}</span>
+                        )}
+                      </div>
+                      {/* Move up/down */}
+                      <button onClick={() => moveModule(i, -1)} disabled={i === 0} className="text-slate-300 hover:text-slate-600 disabled:opacity-20 shrink-0 transition-colors" title="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => moveModule(i, 1)} disabled={i === form.modules.length - 1} className="text-slate-300 hover:text-slate-600 disabled:opacity-20 shrink-0 transition-colors" title="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
+                      {/* Duplicate */}
+                      <button onClick={() => duplicateModule(i)} className="text-slate-400 hover:text-violet-500 shrink-0 transition-colors" title={isAr ? "تكرار المحور" : "Duplicate module"}><Copy className="w-3.5 h-3.5" /></button>
+                      {/* Remove */}
+                      <button onClick={() => removeModule(i)} className="text-slate-400 hover:text-red-500 transition-colors shrink-0"><X className="w-3.5 h-3.5" /></button>
                     </div>
 
-                    {/* Module title/desc fields */}
-                    <div className="p-3 space-y-2">
+                    {/* Module title/desc fields (hidden when collapsed) */}
+                    {!isCollapsed && <div className="p-3 space-y-2">
                       <div className="grid sm:grid-cols-2 gap-2">
-                        <Input value={mod.titleEn} onChange={e => setModule(i, "titleEn", e.target.value)} placeholder={lbl.modTitleEn} className="h-7 text-xs rounded-lg border-slate-200" />
+                        <Input value={mod.titleEn} onChange={e => { setModule(i, "titleEn", e.target.value); setFieldErrors(fe => { const n = {...fe}; delete n[`mod-${i}-titleEn`]; return n; }); }} placeholder={lbl.modTitleEn} className={`h-7 text-xs rounded-lg ${fieldErrors[`mod-${i}-titleEn`] ? "border-red-400 bg-red-50" : "border-slate-200"}`} />
                         <Input value={mod.titleAr} onChange={e => setModule(i, "titleAr", e.target.value)} placeholder={lbl.modTitleAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
                         <Input value={mod.descEn} onChange={e => setModule(i, "descEn", e.target.value)} placeholder={lbl.modDescEn} className="h-7 text-xs rounded-lg border-slate-200" />
                         <Input value={mod.descAr} onChange={e => setModule(i, "descAr", e.target.value)} placeholder={lbl.modDescAr} className="h-7 text-xs rounded-lg border-slate-200 text-right" dir="rtl" />
@@ -1003,10 +1151,21 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                       {/* Content Items */}
                       {items.length > 0 && (
                         <div className="space-y-2 mt-2">
-                          {items.map(item => (
-                            <div key={item.id} className={`rounded-xl border p-2.5 space-y-2 ${item.type === "quiz" ? "bg-violet-50/40 border-violet-200" : item.type === "live_session" ? "bg-indigo-50/40 border-indigo-200" : "bg-slate-50 border-slate-100"}`}>
-                              {/* Row 1: type selector + titles + remove */}
-                              <div className="flex items-center gap-2 flex-wrap">
+                          {items.map((item, ii) => {
+                            const itemTitleErr = fieldErrors[`item-${i}-${ii}-titleEn`];
+                            const itemUrlErr = fieldErrors[`item-${i}-${ii}-url`];
+                            const itemDateErr = fieldErrors[`item-${i}-${ii}-date`];
+                            const itemQuizErr = fieldErrors[`item-${i}-${ii}-quiz`];
+                            const hasItemErr = itemTitleErr || itemUrlErr || itemDateErr || itemQuizErr;
+                            return (
+                            <div key={item.id} className={`rounded-xl border p-2.5 space-y-2 ${hasItemErr ? "border-red-300 bg-red-50/30" : item.type === "quiz" ? "bg-violet-50/40 border-violet-200" : item.type === "live_session" ? "bg-indigo-50/40 border-indigo-200" : "bg-slate-50 border-slate-100"}`}>
+                              {/* Row 1: move + type selector + titles + remove */}
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {/* Move up/down */}
+                                <div className="flex flex-col gap-0.5 shrink-0">
+                                  <button onClick={() => moveContentItem(i, ii, -1)} disabled={ii === 0} className="text-slate-300 hover:text-slate-500 disabled:opacity-20 transition-colors" title="Move up"><ArrowUp className="w-3 h-3" /></button>
+                                  <button onClick={() => moveContentItem(i, ii, 1)} disabled={ii === items.length - 1} className="text-slate-300 hover:text-slate-500 disabled:opacity-20 transition-colors" title="Move down"><ArrowDown className="w-3 h-3" /></button>
+                                </div>
                                 <select
                                   value={item.type}
                                   onChange={e => setContentItem(i, item.id, { type: e.target.value as ContentItem["type"] })}
@@ -1021,9 +1180,9 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                                 </select>
                                 <Input
                                   value={item.titleEn}
-                                  onChange={e => setContentItem(i, item.id, { titleEn: e.target.value })}
-                                  placeholder="Title (EN)"
-                                  className="h-7 text-xs rounded-lg border-slate-200 flex-1 min-w-[90px]"
+                                  onChange={e => { setContentItem(i, item.id, { titleEn: e.target.value }); setFieldErrors(fe => { const n = {...fe}; delete n[`item-${i}-${ii}-titleEn`]; return n; }); }}
+                                  placeholder="Title (EN) *"
+                                  className={`h-7 text-xs rounded-lg flex-1 min-w-[90px] ${itemTitleErr ? "border-red-400 bg-red-50" : "border-slate-200"}`}
                                 />
                                 <Input
                                   value={item.titleAr}
@@ -1039,14 +1198,14 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                               {(item.type === "video" || item.type === "pdf" || item.type === "link" || item.type === "live_session") && (
                                 <Input
                                   value={item.url ?? ""}
-                                  onChange={e => setContentItem(i, item.id, { url: e.target.value })}
+                                  onChange={e => { setContentItem(i, item.id, { url: e.target.value }); setFieldErrors(fe => { const n = {...fe}; delete n[`item-${i}-${ii}-url`]; return n; }); }}
                                   placeholder={
-                                    item.type === "video" ? "YouTube / Vimeo / video URL" :
-                                    item.type === "pdf" ? "PDF URL / Google Drive link" :
+                                    item.type === "video" ? "YouTube / Vimeo / video URL *" :
+                                    item.type === "pdf" ? "PDF URL / Google Drive link *" :
                                     item.type === "live_session" ? "Meeting URL (Zoom / Teams / Meet)" :
-                                    "External URL"
+                                    "External URL *"
                                   }
-                                  className="h-7 text-xs rounded-lg border-slate-200"
+                                  className={`h-7 text-xs rounded-lg ${itemUrlErr ? "border-red-400 bg-red-50" : "border-slate-200"}`}
                                 />
                               )}
 
@@ -1074,12 +1233,15 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                               {/* Live Session: date + notes */}
                               {item.type === "live_session" && (
                                 <div className="space-y-1.5">
+                                  <div className="flex items-center gap-2">
                                   <Input
                                     type="datetime-local"
                                     value={item.scheduledAt ? item.scheduledAt.slice(0, 16) : ""}
-                                    onChange={e => setContentItem(i, item.id, { scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : undefined })}
-                                    className="h-7 text-xs rounded-lg border-slate-200 w-52"
+                                    onChange={e => { setContentItem(i, item.id, { scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : undefined }); setFieldErrors(fe => { const n = {...fe}; delete n[`item-${i}-${ii}-date`]; return n; }); }}
+                                    className={`h-7 text-xs rounded-lg w-52 ${itemDateErr ? "border-red-400 bg-red-50" : "border-slate-200"}`}
                                   />
+                                  {itemDateErr && <span className="text-[10px] text-red-500 font-medium">{isAr ? "التاريخ مطلوب" : "Date required"}</span>}
+                                  </div>
                                   <textarea
                                     value={item.notes ?? ""}
                                     onChange={e => setContentItem(i, item.id, { notes: e.target.value })}
@@ -1093,6 +1255,12 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                               {/* Quiz: question builder */}
                               {item.type === "quiz" && (
                                 <div className="space-y-2.5">
+                                  {itemQuizErr && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-red-500 font-medium">
+                                      <AlertCircle className="w-3 h-3 shrink-0" />
+                                      {isAr ? "أضف سؤالاً واحداً على الأقل" : "Quiz must have at least one question"}
+                                    </div>
+                                  )}
                                   {(item.questions ?? []).map((q, qi) => (
                                     <div key={q.id} className="bg-white border border-violet-200 rounded-xl p-2.5 space-y-2">
                                       <div className="flex items-center gap-1.5 justify-between">
@@ -1165,7 +1333,8 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                                 </div>
                               )}
                             </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
 
@@ -1177,7 +1346,7 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                         <Plus className="w-3 h-3" />
                         {isAr ? "إضافة محتوى" : "Add Content Item"}
                       </button>
-                    </div>
+                    </div>}
                   </div>
                 );
               })}
