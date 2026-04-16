@@ -141,7 +141,7 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
         referenceId: String(referenceId),
         parentCourseId: String(parentCourseId ?? ""),
       },
-      success_url: `${BASE_URL}/payment/success?payment_id=${paymentRecord.id}&type=${type}&ref=${referenceId}`,
+      success_url: `${BASE_URL}/payment/success?payment_id=${paymentRecord.id}&type=${type}&ref=${referenceId}${parentCourseId ? `&courseId=${parentCourseId}` : ""}`,
       cancel_url:  `${BASE_URL}/payment/cancel`,
       client_reference_id: String(paymentRecord.id),
     });

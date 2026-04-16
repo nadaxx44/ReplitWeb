@@ -7,10 +7,14 @@ function getQueryParam(name: string): string | null {
 }
 
 function getRedirectPath(): string {
-  const type = getQueryParam("type");
-  const ref  = getQueryParam("ref");
+  const type     = getQueryParam("type");
+  const ref      = getQueryParam("ref");
+  const courseId = getQueryParam("courseId");
   if (type === "lms_course" && ref) {
     return `/lms/${ref}`;
+  }
+  if (courseId) {
+    return `/learn/${courseId}`;
   }
   return "/frameworks";
 }
@@ -93,7 +97,7 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
             to={redirectPath}
             className="w-full block bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors text-center"
           >
-            {redirectPath.startsWith("/lms") ? "Go to My Course" : "Go to Framework Courses"}
+            {redirectPath.startsWith("/lms") || redirectPath.startsWith("/learn") ? "Go to My Course" : "Go to Framework Courses"}
           </Link>
           <Link
             to="/"

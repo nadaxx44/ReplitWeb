@@ -1013,6 +1013,7 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   onClose: () => void;
 }) {
   const { user, isSignedIn } = useUser();
+  const [, navigate] = useLocation();
   const [step, setStep] = useState<EnrollStep>("sessions");
   const [selectedSession, setSelectedSession] = useState<CourseSession | null>(null);
   const [form, setForm] = useState<BookingForm>({ name: "", email: "", phone: "", organization: "", notes: "" });
@@ -1209,10 +1210,10 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
               {/* CTA */}
               <Button
                 className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2 h-11"
-                onClick={onClose}
+                onClick={() => { navigate(`/learn/${course.id}`); onClose(); }}
               >
                 <BookOpen className="w-4 h-4" />
-                {isAr ? "العودة لعرض المحتوى" : "Go Back to View Content"}
+                {isAr ? "الذهاب إلى صفحة الدورة" : "Go to My Course"}
               </Button>
               <Button variant="outline" className="w-full rounded-2xl border-slate-200" onClick={onClose}>
                 {lbl.close}
