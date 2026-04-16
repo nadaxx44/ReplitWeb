@@ -387,7 +387,7 @@ export function Services() {
 
     const handleClick = () => {
       track("service_click", { service: svc.nameEn, slug: svc.slug });
-      setLocation(`/service/${svc.slug}`);
+      setLocation(svc.slug === "frameworks" ? "/frameworks" : `/service/${svc.slug}`);
     };
 
     return (

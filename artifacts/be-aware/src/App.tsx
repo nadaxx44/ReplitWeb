@@ -29,6 +29,12 @@ import FrameworkLearnPage from "@/pages/framework-learn";
 
 const queryClient = new QueryClient();
 
+function FrameworksRedirect() {
+  const [, setLocation] = useLocation();
+  useEffect(() => { setLocation("/frameworks", { replace: true }); }, []);
+  return null;
+}
+
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -136,6 +142,7 @@ function Router() {
       <Route path="/roadmap">
         <ProtectedRoute><RoadmapPage /></ProtectedRoute>
       </Route>
+      <Route path="/service/frameworks"><FrameworksRedirect /></Route>
       <Route path="/service/:slug" component={ServiceDetailPage} />
       <Route path="/consulting"><ServiceDetailPage slug="consulting" /></Route>
       <Route path="/vciso"><ServiceDetailPage slug="vciso" /></Route>
