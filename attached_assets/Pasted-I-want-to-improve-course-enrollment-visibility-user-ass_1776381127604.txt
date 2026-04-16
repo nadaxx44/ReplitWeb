@@ -1,0 +1,130 @@
+I want to improve course enrollment visibility, user assignment, and discount code support across the platform, especially for LMS and Cybersecurity Framework Awareness.
+
+IMPORTANT:
+- Do NOT redesign the current UI unnecessarily
+- Keep the admin experience clean and structured
+- Add proper admin control and payment usability
+
+---
+
+1) Enrolled Users Per Course
+
+I want to be able to see which users are enrolled in each course.
+
+Please implement one of the following cleanly:
+
+Option A (preferred):
+Inside each course row / course editor, add:
+- Enrolled Users count
+- View Learners button
+- Manage Enrollments button
+
+When opened, show:
+- full name
+- email
+- enrollment source (assigned / paid / booked)
+- progress %
+- completion status
+- certificate status (if applicable)
+- enrollment date
+
+OR
+
+Option B:
+Create a dedicated "Enrollments" tab under LMS with:
+- course filter
+- learner list
+- search by name/email
+- status filter
+
+---
+
+2) Assign / Add Users to a Course
+
+I want to be able to add users to a course easily from the admin panel.
+
+Support:
+- assign by email
+- assign multiple emails at once
+- assign existing registered users from a list
+- assign from inside the course view itself
+
+Please make this clean and easy to use.
+
+---
+
+3) Discount Code / Coupon System
+
+Before payment, I want users to have a discount code field.
+
+In the payment step, add:
+
+- Discount Code input
+- Apply button
+
+When a valid code is entered:
+- validate it
+- apply the discount
+- show original price
+- show discount value
+- show final price
+
+---
+
+4) Admin Control for Coupons
+
+Add a new admin section such as:
+- Coupons
+- Discount Codes
+
+For each discount code, admin should be able to manage:
+
+- code
+- discount type:
+  - percentage
+  - fixed amount
+- value
+- active / inactive
+- valid from
+- valid to
+- max total usage
+- max usage per user
+- applicable courses
+- applicable categories/frameworks
+- optional minimum amount
+
+---
+
+5) Validation Rules
+
+If the discount code is invalid, expired, inactive, or not applicable:
+- show a clear user-facing error message
+- do NOT silently fail
+
+---
+
+6) Payment Integration
+
+Ensure the final discounted amount is the amount actually sent to Stripe / payment checkout.
+
+The original and discounted values must remain visible to the user before confirming payment.
+
+---
+
+7) Admin Visibility
+
+For each course, I also want to know:
+- how many users are enrolled
+- how many assigned
+- how many completed
+- how many paid
+
+---
+
+FINAL GOAL:
+
+Make it easy to:
+- see enrolled users per course
+- assign users to courses
+- manage discount codes from the admin panel
+- and allow discount codes to be applied before payment in a professional, user-friendly way.

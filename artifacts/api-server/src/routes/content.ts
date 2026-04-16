@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, type InsertCourse } from "@workspace/db/schema";
+import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, courseEnrollmentsTable, paymentsTable, type InsertCourse } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
+import { requireAuth } from "../middlewares/requireAuth";
 import { getAuth } from "@clerk/express";
-import { eq, count, asc, desc, and, inArray, sql } from "drizzle-orm";
+import { clerkClient } from "@clerk/express";
+import { eq, count, asc, desc, and, inArray, sql, or } from "drizzle-orm";
 import { saveVersion } from "./approvals";
 
 const router = Router();
@@ -830,6 +832,209 @@ router.delete("/content/admin/surveys/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("DELETE /content/admin/surveys/:id error", err);
     res.status(500).json({ error: "Failed to delete survey" });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ENROLLMENT MANAGEMENT — Framework / Cybersecurity Courses
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── GET /content/admin/courses/:id/enrollments ────────────────────────────────
+// Returns all enrollees: manual assignments + paid (payments) + booked (bookings)
+router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+
+    // Manual assignments
+    const assignments = await db.select().from(courseEnrollmentsTable)
+      .where(eq(courseEnrollmentsTable.courseId, courseId));
+
+    // Paid via Stripe (framework_course or session type)
+    const paid = await db.select().from(paymentsTable)
+      .where(and(
+        or(
+          and(eq(paymentsTable.type, "framework_course"), eq(paymentsTable.referenceId, courseId)),
+          and(eq(paymentsTable.type, "session"), eq(paymentsTable.parentCourseId, courseId)),
+        ),
+        eq(paymentsTable.status, "completed"),
+      ));
+
+    // Session bookings
+    const bookings = await db.select().from(courseBookingsTable)
+      .where(eq(courseBookingsTable.courseId, courseId));
+
+    // Collect unique user IDs
+    const userIds = new Set<string>();
+    assignments.forEach(a => userIds.add(a.userId));
+    paid.forEach(p => userIds.add(p.userId));
+    bookings.forEach(b => { if (b.userId) userIds.add(b.userId); });
+
+    // Fetch Clerk user details for all IDs
+    const clerkUsers: Record<string, { name: string; email: string }> = {};
+    for (const uid of Array.from(userIds)) {
+      if (!uid) continue;
+      try {
+        const u = await clerkClient.users.getUser(uid);
+        clerkUsers[uid] = {
+          name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "User",
+          email: u.emailAddresses[0]?.emailAddress ?? "",
+        };
+      } catch { clerkUsers[uid] = { name: uid, email: "" }; }
+    }
+
+    // Merge into a single map (keyed by userId, deduplicating)
+    const enrolleeMap: Record<string, {
+      userId: string; name: string; email: string;
+      source: string; enrolledAt: string;
+    }> = {};
+
+    for (const a of assignments) {
+      enrolleeMap[a.userId] = {
+        userId: a.userId,
+        name: clerkUsers[a.userId]?.name ?? a.userId,
+        email: clerkUsers[a.userId]?.email ?? "",
+        source: "assigned",
+        enrolledAt: a.createdAt.toISOString(),
+      };
+    }
+    for (const p of paid) {
+      if (!enrolleeMap[p.userId]) {
+        enrolleeMap[p.userId] = {
+          userId: p.userId,
+          name: clerkUsers[p.userId]?.name ?? p.userId,
+          email: clerkUsers[p.userId]?.email ?? "",
+          source: p.type === "session" ? "booked (paid)" : "paid",
+          enrolledAt: p.createdAt.toISOString(),
+        };
+      }
+    }
+    for (const b of bookings) {
+      if (b.userId && !enrolleeMap[b.userId]) {
+        enrolleeMap[b.userId] = {
+          userId: b.userId,
+          name: clerkUsers[b.userId]?.name ?? b.name ?? b.userId,
+          email: clerkUsers[b.userId]?.email ?? b.email ?? "",
+          source: "booked",
+          enrolledAt: b.createdAt.toISOString(),
+        };
+      }
+    }
+
+    // Add total stats
+    const stats = {
+      total: Object.keys(enrolleeMap).length,
+      assigned: assignments.length,
+      paid: paid.filter(p => p.type === "framework_course").length,
+      booked: bookings.length + paid.filter(p => p.type === "session").length,
+    };
+
+    res.json({ enrollees: Object.values(enrolleeMap), stats });
+  } catch (err) {
+    console.error("GET /content/admin/courses/:id/enrollments", err);
+    res.status(500).json({ error: "Failed to fetch enrollments" });
+  }
+});
+
+// ── POST /content/admin/courses/:id/enrollments/assign ───────────────────────
+// Assign one or more users to a course by email
+router.post("/content/admin/courses/:id/enrollments/assign", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const auth = (req as any).auth;
+    const adminUserId = auth?.userId ?? "admin";
+    const { emails, notes } = req.body as { emails: string | string[]; notes?: string };
+
+    const emailList = (Array.isArray(emails) ? emails : [emails])
+      .map((e: string) => e?.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (!emailList.length) return res.status(400).json({ error: "At least one email is required" });
+
+    const [course] = await db.select({ id: coursesTable.id, nameEn: coursesTable.nameEn })
+      .from(coursesTable).where(eq(coursesTable.id, courseId)).limit(1);
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
+    const created: { email: string; userId: string }[] = [];
+    const errors: { email: string; error: string }[] = [];
+
+    for (const email of emailList) {
+      try {
+        const result = await clerkClient.users.getUserList({ emailAddress: [email] });
+        if (!result.data.length) { errors.push({ email, error: "User not found" }); continue; }
+        const user = result.data[0];
+        await db.insert(courseEnrollmentsTable).values({
+          courseId, userId: user.id, assignedBy: adminUserId, source: "assigned", notes: notes ?? "",
+        }).onConflictDoNothing();
+        created.push({ email, userId: user.id });
+      } catch (e: any) {
+        errors.push({ email, error: e.message ?? "Unknown error" });
+      }
+    }
+
+    res.json({ created, errors });
+  } catch (err) {
+    console.error("POST /content/admin/courses/:id/enrollments/assign", err);
+    res.status(500).json({ error: "Failed to assign users" });
+  }
+});
+
+// ── DELETE /content/admin/courses/:id/enrollments/:userId ────────────────────
+router.delete("/content/admin/courses/:id/enrollments/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const userId = req.params.userId;
+    await db.delete(courseEnrollmentsTable)
+      .where(and(eq(courseEnrollmentsTable.courseId, courseId), eq(courseEnrollmentsTable.userId, userId)));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE /content/admin/courses/:id/enrollments/:userId", err);
+    res.status(500).json({ error: "Failed to remove enrollment" });
+  }
+});
+
+// ── GET /content/admin/courses/enrollment-stats ───────────────────────────────
+// Quick enrollment counts for all courses (for the course list view)
+router.get("/content/admin/enrollment-stats", requireAdmin, async (_req, res) => {
+  try {
+    const assignedCounts = await db
+      .select({ courseId: courseEnrollmentsTable.courseId, cnt: count() })
+      .from(courseEnrollmentsTable)
+      .groupBy(courseEnrollmentsTable.courseId);
+
+    const paidCounts = await db
+      .select({ courseId: paymentsTable.referenceId, cnt: count() })
+      .from(paymentsTable)
+      .where(and(eq(paymentsTable.type, "framework_course"), eq(paymentsTable.status, "completed")))
+      .groupBy(paymentsTable.referenceId);
+
+    const bookedCounts = await db
+      .select({ courseId: courseBookingsTable.courseId, cnt: count() })
+      .from(courseBookingsTable)
+      .groupBy(courseBookingsTable.courseId);
+
+    // Merge into a map
+    const stats: Record<number, { assigned: number; paid: number; booked: number; total: number }> = {};
+    for (const r of assignedCounts) {
+      if (!stats[r.courseId]) stats[r.courseId] = { assigned: 0, paid: 0, booked: 0, total: 0 };
+      stats[r.courseId].assigned = Number(r.cnt);
+    }
+    for (const r of paidCounts) {
+      if (!stats[r.courseId]) stats[r.courseId] = { assigned: 0, paid: 0, booked: 0, total: 0 };
+      stats[r.courseId].paid = Number(r.cnt);
+    }
+    for (const r of bookedCounts) {
+      if (!stats[r.courseId]) stats[r.courseId] = { assigned: 0, paid: 0, booked: 0, total: 0 };
+      stats[r.courseId].booked = Number(r.cnt);
+    }
+    for (const id of Object.keys(stats)) {
+      const s = stats[Number(id)];
+      s.total = s.assigned + s.paid + s.booked;
+    }
+
+    res.json(stats);
+  } catch (err) {
+    console.error("GET /content/admin/enrollment-stats", err);
+    res.status(500).json({ error: "Failed to fetch enrollment stats" });
   }
 });
 

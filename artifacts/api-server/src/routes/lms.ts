@@ -2,10 +2,11 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
+  lmsCourseEnrollmentsTable, paymentsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, asc, and, desc } from "drizzle-orm";
+import { eq, asc, and, desc, count, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { saveVersion } from "./approvals";
 import { Resend } from "resend";
@@ -698,6 +699,222 @@ router.get("/lms/admin/progress", requireAdmin, async (_req, res) => {
     res.json(rows);
   } catch (err) {
     console.error("GET /lms/admin/progress", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ENROLLMENT MANAGEMENT — LMS Courses
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── GET /lms/admin/courses/:id/enrollments ────────────────────────────────────
+router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+
+    // Manual assignments from lms_course_enrollments
+    const manual = await db.select().from(lmsCourseEnrollmentsTable)
+      .where(eq(lmsCourseEnrollmentsTable.courseId, courseId));
+
+    // Paid enrollments
+    const paid = await db.select().from(paymentsTable)
+      .where(and(eq(paymentsTable.type, "lms_course"), eq(paymentsTable.referenceId, courseId), eq(paymentsTable.status, "completed")));
+
+    // Progress records (may include free enrollments)
+    const progress = await db.select().from(lmsUserProgressTable)
+      .where(eq(lmsUserProgressTable.courseId, courseId));
+
+    // Collect unique user IDs
+    const userIds = new Set<string>();
+    manual.forEach(m => userIds.add(m.userId));
+    paid.forEach(p => userIds.add(p.userId));
+    progress.forEach(pr => userIds.add(pr.userId));
+
+    // Fetch Clerk user details
+    const clerkUsers: Record<string, { name: string; email: string }> = {};
+    for (const uid of Array.from(userIds)) {
+      if (!uid) continue;
+      try {
+        const u = await clerkClient.users.getUser(uid);
+        clerkUsers[uid] = {
+          name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "User",
+          email: u.emailAddresses[0]?.emailAddress ?? "",
+        };
+      } catch { clerkUsers[uid] = { name: uid, email: "" }; }
+    }
+
+    // Build progress map
+    const progressMap: Record<string, { videoProgress: number; passed: boolean; completedAt: string | null; certificateToken: string | null }> = {};
+    for (const pr of progress) {
+      progressMap[pr.userId] = {
+        videoProgress: pr.videoProgress,
+        passed: pr.passed,
+        completedAt: pr.completedAt?.toISOString() ?? null,
+        certificateToken: pr.certificateToken ?? null,
+      };
+    }
+
+    const enrolleeMap: Record<string, any> = {};
+
+    for (const m of manual) {
+      const pr = progressMap[m.userId];
+      enrolleeMap[m.userId] = {
+        userId: m.userId,
+        name: clerkUsers[m.userId]?.name ?? m.userId,
+        email: clerkUsers[m.userId]?.email ?? "",
+        source: "assigned",
+        enrolledAt: m.createdAt.toISOString(),
+        videoProgress: pr?.videoProgress ?? 0,
+        passed: pr?.passed ?? false,
+        completedAt: pr?.completedAt ?? null,
+        certificateToken: pr?.certificateToken ?? null,
+      };
+    }
+    for (const p of paid) {
+      if (!enrolleeMap[p.userId]) {
+        const pr = progressMap[p.userId];
+        enrolleeMap[p.userId] = {
+          userId: p.userId,
+          name: clerkUsers[p.userId]?.name ?? p.userId,
+          email: clerkUsers[p.userId]?.email ?? "",
+          source: "paid",
+          enrolledAt: p.createdAt.toISOString(),
+          videoProgress: pr?.videoProgress ?? 0,
+          passed: pr?.passed ?? false,
+          completedAt: pr?.completedAt ?? null,
+          certificateToken: pr?.certificateToken ?? null,
+        };
+      }
+    }
+    for (const pr of progress) {
+      if (!enrolleeMap[pr.userId]) {
+        enrolleeMap[pr.userId] = {
+          userId: pr.userId,
+          name: clerkUsers[pr.userId]?.name ?? pr.userId,
+          email: clerkUsers[pr.userId]?.email ?? "",
+          source: "self",
+          enrolledAt: pr.startedAt.toISOString(),
+          videoProgress: pr.videoProgress,
+          passed: pr.passed,
+          completedAt: pr.completedAt?.toISOString() ?? null,
+          certificateToken: pr.certificateToken ?? null,
+        };
+      }
+    }
+
+    const stats = {
+      total: Object.keys(enrolleeMap).length,
+      assigned: manual.length,
+      paid: paid.length,
+      completed: progress.filter(p => p.passed).length,
+    };
+
+    res.json({ enrollees: Object.values(enrolleeMap), stats });
+  } catch (err) {
+    console.error("GET /lms/admin/courses/:id/enrollments", err);
+    res.status(500).json({ error: "Failed to fetch LMS enrollments" });
+  }
+});
+
+// ── POST /lms/admin/courses/:id/enrollments/assign ───────────────────────────
+router.post("/lms/admin/courses/:id/enrollments/assign", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const auth = (req as any).auth;
+    const adminUserId = auth?.userId ?? "admin";
+    const { emails, notes } = req.body as { emails: string | string[]; notes?: string };
+
+    const emailList = (Array.isArray(emails) ? emails : [emails])
+      .map((e: string) => e?.trim().toLowerCase()).filter(Boolean);
+
+    if (!emailList.length) return res.status(400).json({ error: "At least one email is required" });
+
+    const [course] = await db.select({ id: lmsCoursesTable.id }).from(lmsCoursesTable)
+      .where(eq(lmsCoursesTable.id, courseId)).limit(1);
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
+    const created: { email: string; userId: string }[] = [];
+    const errors: { email: string; error: string }[] = [];
+
+    for (const email of emailList) {
+      try {
+        const result = await clerkClient.users.getUserList({ emailAddress: [email] });
+        if (!result.data.length) { errors.push({ email, error: "User not found" }); continue; }
+        const user = result.data[0];
+
+        // Add to lms_course_enrollments
+        await db.insert(lmsCourseEnrollmentsTable).values({
+          courseId, userId: user.id, assignedBy: adminUserId, source: "assigned", notes: notes ?? "",
+        }).onConflictDoNothing();
+
+        // Create progress record if not exists
+        await db.insert(lmsUserProgressTable).values({
+          userId: user.id, courseId, videoProgress: 0, quizAttempts: 0, passed: false, startedAt: new Date(),
+        }).onConflictDoNothing();
+
+        created.push({ email, userId: user.id });
+      } catch (e: any) {
+        errors.push({ email, error: e.message ?? "Unknown error" });
+      }
+    }
+
+    res.json({ created, errors });
+  } catch (err) {
+    console.error("POST /lms/admin/courses/:id/enrollments/assign", err);
+    res.status(500).json({ error: "Failed to assign users" });
+  }
+});
+
+// ── DELETE /lms/admin/courses/:id/enrollments/:userId ────────────────────────
+router.delete("/lms/admin/courses/:id/enrollments/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const userId = req.params.userId;
+    await db.delete(lmsCourseEnrollmentsTable)
+      .where(and(eq(lmsCourseEnrollmentsTable.courseId, courseId), eq(lmsCourseEnrollmentsTable.userId, userId)));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE /lms/admin/courses/:id/enrollments/:userId", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ── GET /lms/admin/enrollment-stats ──────────────────────────────────────────
+router.get("/lms/admin/enrollment-stats", requireAdmin, async (_req, res) => {
+  try {
+    const assigned = await db
+      .select({ courseId: lmsCourseEnrollmentsTable.courseId, cnt: count() })
+      .from(lmsCourseEnrollmentsTable).groupBy(lmsCourseEnrollmentsTable.courseId);
+
+    const paid = await db
+      .select({ courseId: paymentsTable.referenceId, cnt: count() })
+      .from(paymentsTable)
+      .where(and(eq(paymentsTable.type, "lms_course"), eq(paymentsTable.status, "completed")))
+      .groupBy(paymentsTable.referenceId);
+
+    const completed = await db
+      .select({ courseId: lmsUserProgressTable.courseId, cnt: count() })
+      .from(lmsUserProgressTable)
+      .where(eq(lmsUserProgressTable.passed, true))
+      .groupBy(lmsUserProgressTable.courseId);
+
+    const all = await db
+      .select({ courseId: lmsUserProgressTable.courseId, cnt: count() })
+      .from(lmsUserProgressTable).groupBy(lmsUserProgressTable.courseId);
+
+    const stats: Record<number, { assigned: number; paid: number; completed: number; total: number }> = {};
+    const add = (courseId: number, key: string, val: number) => {
+      if (!stats[courseId]) stats[courseId] = { assigned: 0, paid: 0, completed: 0, total: 0 };
+      (stats[courseId] as any)[key] = val;
+    };
+    assigned.forEach(r => add(r.courseId, "assigned", Number(r.cnt)));
+    paid.forEach(r => add(r.courseId, "paid", Number(r.cnt)));
+    completed.forEach(r => add(r.courseId, "completed", Number(r.cnt)));
+    all.forEach(r => { if (!stats[r.courseId]) stats[r.courseId] = { assigned: 0, paid: 0, completed: 0, total: 0 }; stats[r.courseId].total = Number(r.cnt); });
+
+    res.json(stats);
+  } catch (err) {
+    console.error("GET /lms/admin/enrollment-stats", err);
     res.status(500).json({ error: "Failed" });
   }
 });

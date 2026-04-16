@@ -3,8 +3,9 @@ import { db } from "@workspace/db";
 import {
   paymentsTable, paymentAuditLogTable,
   lmsCoursesTable, courseBookingsTable, lmsUserProgressTable,
+  couponsTable, couponUsesTable,
 } from "@workspace/db/schema";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, sql } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getStripeClient, getStripePublishableKey } from "../stripe-client";
 import { Resend } from "resend";
@@ -62,24 +63,62 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId as string;
     const {
-      type,         // 'lms_course' | 'session'
-      referenceId,  // lmsCourseId or sessionId
+      type,         // 'lms_course' | 'session' | 'framework_course'
+      referenceId,  // lmsCourseId or sessionId or courseId
       parentCourseId, // for sessions: the courses.id
-      amount,       // in smallest currency unit
+      amount,       // in smallest currency unit (original)
       currency = "sar",
       productName,
       productDescription,
+      couponCode,   // optional discount code
       // for session bookings — stored in metadata to create booking on success
       name, email, phone, organization, notes,
     } = req.body as {
       type: string; referenceId: number; parentCourseId?: number;
       amount: number; currency?: string;
       productName: string; productDescription?: string;
+      couponCode?: string;
       name?: string; email?: string; phone?: string; organization?: string; notes?: string;
     };
 
     if (!type || !referenceId || !amount || !productName) {
       return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    // ── Coupon validation ──────────────────────────────────────────────────────
+    let finalAmount = amount;
+    let discountAmount = 0;
+    let resolvedCouponId: number | null = null;
+
+    if (couponCode) {
+      const trimmedCode = couponCode.toUpperCase().trim();
+      const [coupon] = await db.select().from(couponsTable).where(eq(couponsTable.code, trimmedCode)).limit(1);
+
+      if (!coupon || !coupon.isActive) {
+        return res.status(400).json({ error: "Invalid or inactive discount code" });
+      }
+      const now = new Date();
+      if ((coupon.validFrom && now < coupon.validFrom) || (coupon.validTo && now > coupon.validTo)) {
+        return res.status(400).json({ error: "Discount code is not valid at this time" });
+      }
+      if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+        return res.status(400).json({ error: "Discount code usage limit reached" });
+      }
+      const [userUsage] = await db
+        .select({ cnt: sql<number>`count(*)::int` })
+        .from(couponUsesTable)
+        .where(and(eq(couponUsesTable.couponId, coupon.id), eq(couponUsesTable.userId, userId)));
+      if ((userUsage?.cnt ?? 0) >= coupon.maxUsesPerUser) {
+        return res.status(400).json({ error: "You have already used this discount code" });
+      }
+
+      if (coupon.discountType === "percentage") {
+        discountAmount = Math.round((amount * coupon.value) / 100);
+      } else {
+        discountAmount = Math.min(coupon.value, amount);
+      }
+      finalAmount = Math.max(0, amount - discountAmount);
+      resolvedCouponId = coupon.id;
     }
 
     // Check for existing pending/completed payment (idempotency)
@@ -102,7 +141,7 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
 
     const stripe = await getStripeClient();
 
-    // Create payment record first (pending)
+    // Create payment record first (pending) — store original + discount
     const [paymentRecord] = await db
       .insert(paymentsTable)
       .values({
@@ -110,14 +149,16 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
         type,
         referenceId,
         parentCourseId: parentCourseId ?? null,
-        amount,
+        amount: finalAmount,
         currency: currency.toLowerCase(),
         status: "pending",
-        metadata: { name, email, phone, organization, notes, productName },
+        couponCode: couponCode ? couponCode.toUpperCase().trim() : null,
+        discountAmount,
+        metadata: { name, email, phone, organization, notes, productName, originalAmount: amount },
       })
       .returning();
 
-    // Stripe Checkout Session
+    // Stripe Checkout Session — always uses the discounted finalAmount
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
@@ -125,10 +166,12 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
         {
           price_data: {
             currency: currency.toLowerCase(),
-            unit_amount: amount,
+            unit_amount: finalAmount,
             product_data: {
               name: productName,
-              description: productDescription ?? "",
+              description: discountAmount > 0
+                ? `${productDescription ?? ""} (Discount applied: ${discountAmount / 100} ${currency.toUpperCase()})`.trim()
+                : (productDescription ?? ""),
             },
           },
           quantity: 1,
@@ -516,6 +559,22 @@ router.post("/payments/confirm/:paymentId", requireAuth, async (req, res) => {
 
     // framework_course: access is granted by payment.status === "completed"
     // (getFrameworkAccess already checks for this — no extra table needed)
+
+    // ── Record coupon usage if a coupon was applied ────────────────────────────
+    if (payment.couponCode) {
+      const [coupon] = await db.select({ id: couponsTable.id }).from(couponsTable)
+        .where(eq(couponsTable.code, payment.couponCode)).limit(1);
+      if (coupon) {
+        const [alreadyUsed] = await db.select({ id: couponUsesTable.id }).from(couponUsesTable)
+          .where(and(eq(couponUsesTable.couponId, coupon.id), eq(couponUsesTable.paymentId, paymentId))).limit(1);
+        if (!alreadyUsed) {
+          await db.insert(couponUsesTable).values({ couponId: coupon.id, userId: payment.userId, paymentId });
+          await db.update(couponsTable)
+            .set({ usedCount: sql`${couponsTable.usedCount} + 1`, updatedAt: new Date() })
+            .where(eq(couponsTable.id, coupon.id));
+        }
+      }
+    }
 
     return res.json({ success: true });
   } catch (err) {

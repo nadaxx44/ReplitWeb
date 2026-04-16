@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, LmsQuizResult } from "@/lib/api";
@@ -13,7 +14,7 @@ import {
   GraduationCap, Play, CheckCircle2, XCircle, Clock, Trophy,
   ArrowLeft, ArrowRight, Download, AlertCircle, RefreshCw,
   BookOpen, Target, Award, ChevronRight, Loader2, Layers,
-  Lock, CreditCard, ShieldCheck,
+  Lock, CreditCard, ShieldCheck, Tag, CheckCheck,
 } from "lucide-react";
 
 const fade = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -106,14 +107,38 @@ export default function LmsCoursePage() {
   });
 
   const [paymentPending, setPaymentPending] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponValidating, setCouponValidating] = useState(false);
+  const [couponResult, setCouponResult] = useState<{ valid: boolean; discountAmount: number; discountType: string; value: number; finalAmount: number; code: string } | null>(null);
+
+  const handleValidateCoupon = async () => {
+    if (!couponCode.trim() || !course) return;
+    setCouponValidating(true);
+    try {
+      const res = await api.validateCoupon({ code: couponCode.trim(), lmsCourseId: courseId, amount: course.price });
+      setCouponResult(res);
+      if (res.valid) {
+        toast({ title: isAr ? "كود الخصم صالح" : "Coupon applied!", description: isAr ? `خصم ${(res.discountAmount / 100).toFixed(2)} ر.س` : `Discount: ${(res.discountAmount / 100).toFixed(2)} SAR` });
+      } else {
+        toast({ title: isAr ? "كود غير صالح" : "Invalid coupon", variant: "destructive" });
+      }
+    } catch (e: unknown) {
+      toast({ title: (e as Error).message, variant: "destructive" });
+      setCouponResult(null);
+    } finally {
+      setCouponValidating(false);
+    }
+  };
+
   const paymentMut = useMutation({
     mutationFn: () => api.createPaymentSession({
       type: "lms_course",
       referenceId: courseId,
-      amount: course!.price,
+      amount: couponResult?.valid ? couponResult.finalAmount : course!.price,
       currency: course!.currency,
       productName: isAr && course!.titleAr ? course!.titleAr : course!.titleEn,
       productDescription: isAr && course!.descAr ? course!.descAr : course!.descEn,
+      couponCode: couponResult?.valid ? couponResult.code : undefined,
     }),
     onSuccess: (data) => { window.location.href = data.checkoutUrl; },
     onError: (err: Error) => { toast({ title: "Payment Error", description: err.message, variant: "destructive" }); setPaymentPending(false); },
@@ -251,8 +276,42 @@ export default function LmsCoursePage() {
             <p className="text-slate-500 mb-1 font-medium">{title}</p>
             <p className="text-slate-400 text-sm mb-4 line-clamp-2">{desc}</p>
             {priceDisplay && (
-              <div className="text-3xl font-black text-[#0F4C81] mb-6">{priceDisplay}</div>
+              <div className="text-3xl font-black text-[#0F4C81] mb-2">{priceDisplay}</div>
             )}
+            {couponResult?.valid && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2 mb-4 text-sm text-emerald-700 font-semibold">
+                <CheckCheck className="w-4 h-4 inline me-1.5" />
+                {isAr ? "خصم" : "Discount"}: -{(couponResult.discountAmount / 100).toFixed(2)} SAR →{" "}
+                <span className="text-[#0F4C81]">{(couponResult.finalAmount / 100).toFixed(2)} SAR</span>
+              </div>
+            )}
+            {/* Coupon Input */}
+            <div className="flex gap-2 mb-4">
+              <Input
+                value={couponCode}
+                onChange={e => { setCouponCode(e.target.value.toUpperCase()); if (couponResult) setCouponResult(null); }}
+                placeholder={isAr ? "كود الخصم (اختياري)" : "Coupon code (optional)"}
+                className="rounded-xl text-sm border-slate-200"
+                onKeyDown={e => e.key === "Enter" && handleValidateCoupon()}
+                disabled={couponResult?.valid}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleValidateCoupon}
+                disabled={!couponCode.trim() || couponValidating || couponResult?.valid}
+                className="rounded-xl border-slate-200 shrink-0"
+              >
+                {couponValidating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Tag className="w-3.5 h-3.5" />}
+                {isAr ? "تطبيق" : "Apply"}
+              </Button>
+              {couponResult?.valid && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setCouponCode(""); setCouponResult(null); }} className="rounded-xl shrink-0 text-slate-400">
+                  <span className="text-xs">{isAr ? "إزالة" : "Remove"}</span>
+                </Button>
+              )}
+            </div>
             <div className="flex flex-col gap-2 text-sm text-slate-500 mb-6">
               {[
                 isAr ? "وصول فوري بعد الدفع" : "Instant access after payment",
@@ -273,7 +332,7 @@ export default function LmsCoursePage() {
               {paymentMut.isPending || paymentPending ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {isAr ? "جارٍ التوجيه…" : "Redirecting…"}</>
               ) : (
-                <><CreditCard className="w-4 h-4 mr-2" /> {isAr ? "ادفع وابدأ التعلم" : `Pay ${priceDisplay} & Start Learning`}</>
+                <><CreditCard className="w-4 h-4 mr-2" /> {isAr ? "ادفع وابدأ التعلم" : `Pay ${couponResult?.valid ? `${(couponResult.finalAmount / 100).toFixed(2)} SAR` : priceDisplay} & Start Learning`}</>
               )}
             </Button>
             <button

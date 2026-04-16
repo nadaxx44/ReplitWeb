@@ -21,11 +21,13 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Zod (`zod/v4`) and `drizzle-zod` are employed for API request and response validation.
 - OpenAPI specification (`openapi.yaml`) is used with Orval for API client and Zod schema generation.
 - Custom JWT authentication using httpOnly cookies, with roles (`user`, `admin`) for authorization.
-- Integrates with Stripe for payment processing, handling course enrollments, session bookings, and Framework Awareness course content access (`framework_course` type).
+- Integrates with Stripe for payment processing, handling course enrollments, session bookings, and Framework Awareness course content access (`framework_course` type). Coupon codes supported at checkout with full validation (expiry, usage limits, per-user limits, min amount, course applicability).
 - Features a comprehensive notification system for user events.
 - Implements a secure account deletion workflow with a 30-day grace period.
 - Includes an admin panel for content management, user roles (RBAC/SoD), and analytics.
 - Content approval workflow for managing hub, course, and roadmap content changes.
+- Coupon system: `POST /coupons/validate` + admin CRUD at `/admin/coupons`. Discount applied to Stripe session amount; usage tracked in `coupon_uses` + `usedCount` on `coupons`.
+- Enrollment system: admin can list and assign users to framework-awareness courses (`/content/admin/courses/:id/enrollments`) and LMS courses (`/lms/admin/courses/:id/enrollments`). Sources: assigned, paid, booked. Manual assignments can be removed.
 
 **Frontend (`artifacts/be-aware`):**
 - Developed using React + Vite, Framer Motion for animations, Radix UI, Tailwind CSS, and shadcn/ui for UI components.
@@ -39,7 +41,7 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 
 **Database (`lib/db`):**
 - PostgreSQL database managed with Drizzle ORM.
-- Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, `courses`, `services`, and `testimonials`.
+- Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, `courses`, `services`, `testimonials`, `coupons`, `coupon_uses`, `course_enrollments`, and `lms_course_enrollments`.
 - `services` table: full bilingual CMS for all 8 homepage service cards — slug, iconName, nameEn/Ar, shortDescEn/Ar, descEn/Ar, pointsEn/Ar (JSONB), hero/detail page fields, scopeItems/approachSteps/deliverables/businessValues (JSONB), ctaText/Link, status, isVisible, sortOrder.
 - `testimonials` table: bilingual testimonials for the homepage SocialProof section — nameEn/Ar, roleEn/Ar, orgEn/Ar, quoteEn/Ar, rating, isVisible, sortOrder.
 

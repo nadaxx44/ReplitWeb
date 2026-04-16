@@ -20,6 +20,7 @@ import accountDeletionRouter from "./account-deletion";
 import paymentsRouter from "./payments";
 import translateRouter from "./translate";
 import servicesRouter from "./services";
+import couponsRouter from "./coupons";
 
 const router: IRouter = Router();
 
@@ -44,5 +45,6 @@ router.use(accountDeletionRouter);
 router.use(paymentsRouter);
 router.use(translateRouter);
 router.use(servicesRouter);
+router.use(couponsRouter);
 
 export default router;

@@ -30,3 +30,6 @@ export * from "./account-deletion";
 export * from "./payments";
 export * from "./services";
 export * from "./testimonials";
+export * from "./coupons";
+export * from "./coupon-uses";
+export * from "./course-enrollments";

@@ -1073,15 +1073,33 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
 
   const [paymentRedirecting, setPaymentRedirecting] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  // Coupon state
+  const [couponInput, setCouponInput] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponResult, setCouponResult] = useState<{ valid: boolean; discountAmount?: number; finalAmount?: number; discountType?: string; discountValue?: number; error?: string } | null>(null);
+  const appliedCouponCode = couponResult?.valid ? couponInput.toUpperCase().trim() : undefined;
+  const effectiveAmount = couponResult?.valid && couponResult.finalAmount !== undefined ? couponResult.finalAmount : course.price;
+
+  async function handleApplyCoupon() {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponResult(null);
+    try {
+      const result = await api.validateCoupon({ code, amount: course.price, courseId: course.id });
+      setCouponResult(result);
+    } catch {
+      setCouponResult({ valid: false, error: isAr ? "تعذّر التحقق من الكود" : "Failed to validate code" });
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
   const paymentMutation = useMutation({
     mutationFn: () => {
       if (!selectedSession) throw new Error("No session selected — please go back and pick a session.");
       if (!course.price || course.price <= 0) throw new Error("Invalid course price. Please contact support.");
-      console.log("[Pay] creating payment session:", {
-        sessionId: selectedSession.id, courseId: course.id,
-        amount: course.price, currency: course.currency,
-        name: form.name, email: form.email,
-      });
       return api.createPaymentSession({
         type: "session",
         referenceId: selectedSession.id,
@@ -1090,16 +1108,13 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
         currency: course.currency,
         productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
         productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
+        couponCode: appliedCouponCode,
         name: form.name, email: form.email, phone: form.phone,
         organization: form.organization, notes: form.notes,
       });
     },
-    onSuccess: (data) => {
-      console.log("[Pay] checkout URL received, redirecting:", data.checkoutUrl);
-      window.location.href = data.checkoutUrl;
-    },
+    onSuccess: (data) => { window.location.href = data.checkoutUrl; },
     onError: (err: Error) => {
-      console.error("[Pay] payment session creation failed:", err);
       setPaymentError(err.message || "Failed to start checkout. Please try again.");
       setPaymentRedirecting(false);
     },
@@ -1141,11 +1156,11 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
 
   // Step indicator items: 1 step for signed-in, 2 for guests
   const isPaidCourse = course.isPaid && course.price > 0;
-  const priceDisplay = isPaidCourse
-    ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", {
-        style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0,
-      }).format(course.price / 100)
-    : null;
+  const fmt = (amount: number) => new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", {
+    style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0,
+  }).format(amount / 100);
+  const priceDisplay = isPaidCourse ? fmt(effectiveAmount) : null;
+  const originalPriceDisplay = isPaidCourse ? fmt(course.price) : null;
 
   const stepIndicatorItems = isSignedIn
     ? isPaidCourse
@@ -1472,6 +1487,36 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
                           className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 focus:border-[#0F4C81] resize-none"
                         />
                       </div>
+                    </div>
+                  )}
+
+                  {/* Coupon / Discount Code — shown only for paid courses */}
+                  {isPaidCourse && (
+                    <div className="border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50">
+                      <p className="text-xs font-semibold text-slate-600">{isAr ? "لديك كود خصم؟" : "Have a discount code?"}</p>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder={isAr ? "أدخل الكود" : "Enter code"}
+                          value={couponInput}
+                          onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponResult(null); }}
+                          className="rounded-lg text-sm flex-1 uppercase placeholder:normal-case"
+                          onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleApplyCoupon(); } }}
+                        />
+                        <Button size="sm" variant="outline" className="rounded-lg shrink-0 border-[#0F4C81] text-[#0F4C81]" onClick={handleApplyCoupon} disabled={couponLoading || !couponInput.trim()}>
+                          {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : (isAr ? "تطبيق" : "Apply")}
+                        </Button>
+                      </div>
+                      {couponResult?.valid && (
+                        <div className="text-xs space-y-0.5 text-emerald-700 bg-emerald-50 rounded-lg p-2">
+                          <p className="font-semibold">{isAr ? "تم تطبيق الخصم!" : "Discount applied!"}</p>
+                          <p>{isAr ? "السعر الأصلي:" : "Original:"} <span className="line-through text-slate-400">{originalPriceDisplay}</span></p>
+                          <p>{isAr ? "الخصم:" : "Discount:"} -{fmt(couponResult.discountAmount ?? 0)}</p>
+                          <p className="font-bold text-emerald-800">{isAr ? "المجموع:" : "Total:"} {fmt(couponResult.finalAmount ?? course.price)}</p>
+                        </div>
+                      )}
+                      {couponResult && !couponResult.valid && (
+                        <p className="text-xs text-rose-600 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {couponResult.error ?? (isAr ? "كود غير صالح" : "Invalid code")}</p>
+                      )}
                     </div>
                   )}
 

@@ -562,6 +562,9 @@ export const api = {
     fetch(`${API_ROOT}/content/admin/courses/${id}/history`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { versions: CourseHistoryVersion[]; submissions: CourseHistorySubmission[] }; }),
 
+  getSurveyHistory: (_id: number): Promise<{ versions: CourseHistoryVersion[]; submissions: CourseHistorySubmission[] }> =>
+    Promise.resolve({ versions: [], submissions: [] }),
+
   bulkCourseAction: (ids: number[], action: "publish" | "unpublish" | "archive" | "delete") =>
     fetch(`${API_ROOT}/content/admin/courses/bulk-action`, {
       method: "POST", credentials: "include",
@@ -1185,6 +1188,7 @@ export const api = {
     type: string; referenceId: number; parentCourseId?: number;
     amount: number; currency?: string;
     productName: string; productDescription?: string;
+    couponCode?: string;
     name?: string; email?: string; phone?: string; organization?: string; notes?: string;
   }) =>
     fetch(`${API_ROOT}/payments/create-session`, {
@@ -1196,6 +1200,71 @@ export const api = {
       if (!r.ok) throw new Error(j.error || "Failed to create payment session");
       return j as import("./api").CreatePaymentSessionResponse;
     }),
+
+  // ── Coupon Validation ───────────────────────────────────────────────────────
+  validateCoupon: (body: { code: string; amount: number; courseId?: number; lmsCourseId?: number; framework?: string }) =>
+    fetch(`${API_ROOT}/coupons/validate`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => {
+      const j = await r.json();
+      return j as { valid: boolean; error?: string; couponId?: number; code?: string; discountType?: string; discountValue?: number; discountAmount?: number; originalAmount?: number; finalAmount?: number };
+    }),
+
+  // ── Coupon Admin CRUD ──────────────────────────────────────────────────────
+  getAdminCoupons: () =>
+    fetch(`${API_ROOT}/admin/coupons`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCoupon[]; }),
+
+  createAdminCoupon: (body: Partial<AdminCoupon>) =>
+    fetch(`${API_ROOT}/admin/coupons`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCoupon; }),
+
+  updateAdminCoupon: (id: number, body: Partial<AdminCoupon>) =>
+    fetch(`${API_ROOT}/admin/coupons/${id}`, { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminCoupon; }),
+
+  deleteAdminCoupon: (id: number) =>
+    fetch(`${API_ROOT}/admin/coupons/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error((j as any).error || "Failed"); } return r.json(); }),
+
+  // ── Enrollment APIs ─────────────────────────────────────────────────────────
+  getCourseEnrollments: (courseId: number) =>
+    fetch(`${API_ROOT}/content/admin/courses/${courseId}/enrollments`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { enrollees: CourseEnrollee[]; stats: EnrollmentStats }; }),
+
+  assignUsersToCourse: (courseId: number, emails: string[], notes?: string) =>
+    fetch(`${API_ROOT}/content/admin/courses/${courseId}/enrollments/assign`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emails, notes }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { created: {email:string;userId:string}[]; errors: {email:string;error:string}[] }; }),
+
+  removeCourseEnrollment: (courseId: number, userId: string) =>
+    fetch(`${API_ROOT}/content/admin/courses/${courseId}/enrollments/${userId}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  getCourseEnrollmentStats: () =>
+    fetch(`${API_ROOT}/content/admin/enrollment-stats`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as Record<number, EnrollmentStats>; }),
+
+  getLmsCourseEnrollments: (courseId: number) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/enrollments`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { enrollees: LmsCourseEnrollee[]; stats: LmsEnrollmentStats }; }),
+
+  assignUsersToLmsCourse: (courseId: number, emails: string[], notes?: string) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/enrollments/assign`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emails, notes }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { created: {email:string;userId:string}[]; errors: {email:string;error:string}[] }; }),
+
+  removeLmsCourseEnrollment: (courseId: number, userId: string) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/enrollments/${userId}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  getLmsEnrollmentStats: () =>
+    fetch(`${API_ROOT}/lms/admin/enrollment-stats`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as Record<number, LmsEnrollmentStats>; }),
 
   // ── Services CMS ───────────────────────────────────────────────────────────
   getServices: (all = false) =>
@@ -1393,6 +1462,61 @@ export interface PaymentStatus {
 export interface CreatePaymentSessionResponse {
   checkoutUrl: string;
   paymentId: number;
+}
+
+export interface AdminCoupon {
+  id: number;
+  code: string;
+  discountType: "percentage" | "fixed";
+  value: number;
+  isActive: boolean;
+  validFrom: string | null;
+  validTo: string | null;
+  maxUses: number | null;
+  maxUsesPerUser: number;
+  applicableCourseIds: number[];
+  applicableLmsCourseIds: number[];
+  applicableFrameworks: string[];
+  minAmount: number;
+  usedCount: number;
+  descriptionEn: string;
+  descriptionAr: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourseEnrollee {
+  userId: string;
+  name: string;
+  email: string;
+  source: string;
+  enrolledAt: string;
+}
+
+export interface EnrollmentStats {
+  total: number;
+  assigned: number;
+  paid: number;
+  booked: number;
+}
+
+export interface LmsCourseEnrollee {
+  userId: string;
+  name: string;
+  email: string;
+  source: string;
+  enrolledAt: string;
+  videoProgress: number;
+  passed: boolean;
+  completedAt: string | null;
+  certificateToken: string | null;
+}
+
+export interface LmsEnrollmentStats {
+  total: number;
+  assigned: number;
+  paid: number;
+  completed: number;
 }
 
 export interface LmsQuizQuestion {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion, CourseEnrollee, EnrollmentStats } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import {
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
   Video, FileText, Link, FileDown, CheckCircle2,
   ArrowUp, ArrowDown, AlertCircle, ExternalLink, Layers,
-  Send, CheckCircle, Archive, History, XCircle, Languages, Loader2,
+  Send, CheckCircle, Archive, History, XCircle, Languages, Loader2, UserPlus, UserCheck, Mail,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -237,6 +237,7 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [expandedSessionsId, setExpandedSessionsId] = useState<number | null>(null);
+  const [expandedEnrollId, setExpandedEnrollId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [fwFilter, setFwFilter] = useState<string>("all");
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -426,6 +427,16 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
                       {isAr ? "الجلسات" : "Sessions"}
                       {sessionsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </button>
+                    {/* Enrollments toggle */}
+                    <button
+                      onClick={() => setExpandedEnrollId(expandedEnrollId === c.id ? null : c.id)}
+                      className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${expandedEnrollId === c.id ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}
+                      title={isAr ? "المسجّلون" : "Enrolled Learners"}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      {isAr ? "المسجّلون" : "Learners"}
+                      {expandedEnrollId === c.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    </button>
                     {/* Workflow quick actions */}
                     {status === "draft" && (
                       <button
@@ -493,12 +504,161 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
                     </motion.div>
                   )}
                 </AnimatePresence>
+                {/* Enrollment Panel */}
+                <AnimatePresence>
+                  {expandedEnrollId === c.id && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <CourseEnrollmentPanel courseId={c.id} isAr={isAr} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             );
           })}
         </motion.div>
       )}
       <p className="text-xs text-slate-400 text-end">{filtered.length} {isAr ? "دورة" : "courses"}</p>
+    </div>
+  );
+}
+
+// ── Course Enrollment Panel ───────────────────────────────────────────────────
+function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
+  const { toast } = useToast();
+  const [assignInput, setAssignInput] = useState("");
+  const [assignNotes, setAssignNotes] = useState("");
+  const [showAssignForm, setShowAssignForm] = useState(false);
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["course-enrollments", courseId],
+    queryFn: () => api.getCourseEnrollments(courseId),
+    staleTime: 30_000,
+  });
+
+  const enrollees = data?.enrollees ?? [];
+  const stats = data?.stats;
+
+  const assignMut = useMutation({
+    mutationFn: (emails: string[]) => api.assignUsersToCourse(courseId, emails, assignNotes),
+    onSuccess: (result) => {
+      refetch();
+      const created = result.created.length;
+      const errCount = result.errors.length;
+      toast({
+        title: created > 0 ? (isAr ? `تمت إضافة ${created} مستخدم` : `${created} user(s) assigned`) : (isAr ? "لم يتم إضافة أي مستخدم" : "No users assigned"),
+        description: errCount > 0 ? (isAr ? `${errCount} خطأ/أخطاء` : `${errCount} error(s): ${result.errors.map(e => e.email).join(", ")}`) : undefined,
+        variant: errCount > 0 && created === 0 ? "destructive" : "default",
+      });
+      setAssignInput("");
+      setAssignNotes("");
+      setShowAssignForm(false);
+    },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const removeMut = useMutation({
+    mutationFn: (userId: string) => api.removeCourseEnrollment(courseId, userId),
+    onSuccess: () => { refetch(); toast({ title: isAr ? "تم إلغاء التسجيل" : "Enrollment removed" }); },
+  });
+
+  function handleAssign() {
+    const emails = assignInput.split(/[\n,;]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes("@"));
+    if (!emails.length) { toast({ title: isAr ? "أدخل بريد إلكتروني واحداً على الأقل" : "Enter at least one email", variant: "destructive" }); return; }
+    assignMut.mutate(emails);
+  }
+
+  const sourceColor: Record<string, string> = {
+    assigned: "bg-blue-100 text-blue-700",
+    paid: "bg-emerald-100 text-emerald-700",
+    "booked (paid)": "bg-violet-100 text-violet-700",
+    booked: "bg-amber-100 text-amber-700",
+    self: "bg-slate-100 text-slate-600",
+  };
+
+  return (
+    <div className="border-t border-slate-100 bg-emerald-50/30 p-4 space-y-3">
+      {/* Stats row */}
+      {stats && (
+        <div className="flex flex-wrap gap-3 text-xs">
+          <span className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 font-semibold text-slate-700">
+            {isAr ? "الكل:" : "Total:"} <span className="text-[#0F4C81]">{stats.total}</span>
+          </span>
+          <span className="bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 font-semibold text-blue-700">
+            {isAr ? "مُعيَّن:" : "Assigned:"} {stats.assigned}
+          </span>
+          <span className="bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1 font-semibold text-emerald-700">
+            {isAr ? "مدفوع:" : "Paid:"} {stats.paid}
+          </span>
+          <span className="bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1 font-semibold text-amber-700">
+            {isAr ? "محجوز:" : "Booked:"} {stats.booked}
+          </span>
+          <button
+            onClick={() => setShowAssignForm(!showAssignForm)}
+            className="ms-auto flex items-center gap-1 px-2.5 py-1 bg-[#0F4C81] text-white rounded-lg text-xs font-semibold hover:bg-[#0a3a6b] transition-colors"
+          >
+            <UserPlus className="w-3 h-3" /> {isAr ? "إضافة مستخدمين" : "Assign Users"}
+          </button>
+        </div>
+      )}
+
+      {/* Assign form */}
+      {showAssignForm && (
+        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+          <p className="text-xs font-semibold text-slate-700">{isAr ? "أضف مستخدمين بالبريد الإلكتروني:" : "Assign users by email:"}</p>
+          <textarea
+            value={assignInput}
+            onChange={e => setAssignInput(e.target.value)}
+            placeholder={isAr ? "user@example.com\nuser2@example.com" : "user@example.com\nuser2@example.com"}
+            rows={3}
+            className="w-full text-xs rounded-lg border border-slate-200 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/30 resize-none"
+          />
+          <Input
+            value={assignNotes}
+            onChange={e => setAssignNotes(e.target.value)}
+            placeholder={isAr ? "ملاحظات (اختياري)" : "Notes (optional)"}
+            className="rounded-lg text-xs"
+          />
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handleAssign} disabled={assignMut.isPending} className="rounded-lg bg-[#0F4C81] text-white text-xs">
+              {assignMut.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : (isAr ? "إضافة" : "Assign")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setShowAssignForm(false)} className="rounded-lg text-xs border-slate-200">
+              {isAr ? "إلغاء" : "Cancel"}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Enrollee list */}
+      {isLoading ? (
+        <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-slate-400" /></div>
+      ) : enrollees.length === 0 ? (
+        <p className="text-xs text-slate-400 text-center py-3">{isAr ? "لا يوجد مسجّلون بعد" : "No enrollees yet"}</p>
+      ) : (
+        <div className="space-y-1 max-h-52 overflow-y-auto">
+          {enrollees.map(e => (
+            <div key={e.userId} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-slate-100">
+              <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-slate-800 truncate">{e.name}</p>
+                <p className="text-[10px] text-slate-400 truncate flex items-center gap-1"><Mail className="w-2.5 h-2.5" />{e.email}</p>
+              </div>
+              <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>{e.source}</span>
+              <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
+              {e.source === "assigned" && (
+                <button onClick={() => { if (window.confirm(isAr ? "إلغاء تسجيل المستخدم؟" : "Remove this enrollment?")) removeMut.mutate(e.userId); }}
+                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors">
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1748,6 +1908,13 @@ function SurveyFormPanel({ isAr, editing, onClose }: {
   const isEdit = !!editing;
   const [scoreConfigOpen, setScoreConfigOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<string[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  const { data: history } = useQuery({
+    queryKey: ["survey-history", editing?.id],
+    queryFn: () => api.getSurveyHistory(editing!.id),
+    enabled: !!editing && showHistory,
+  });
 
   const [form, setForm] = useState<Omit<AdminSurvey, "id" | "createdAt" | "updatedAt">>(() => {
     if (editing) {

@@ -19,13 +19,14 @@ import AdminRoadmapSection from "@/components/admin-roadmap-section";
 import { AdminApprovalsSection } from "@/components/admin-approvals-section";
 import { AdminUsersSection } from "@/components/admin-users-section";
 import { ServicesSection } from "@/components/admin-services-section";
+import { AdminCouponsSection } from "@/components/admin-coupons-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
-  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase,
+  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -1079,7 +1080,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1155,6 +1156,7 @@ export default function AdminPage() {
                 { id: "approvals",   icon: ClipboardCheck,   en: "Approvals",    ar: "الاعتمادات"       },
                 { id: "users",       icon: UserCog,          en: "Users",        ar: "المستخدمون"       },
                 { id: "services",    icon: Briefcase,        en: "Services",     ar: "الخدمات"          },
+                { id: "coupons",     icon: Tag,              en: "Coupons",      ar: "أكواد الخصم"      },
                 { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
               ] as const).map(tab => {
                 const Icon = tab.icon;
@@ -1464,6 +1466,14 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <ServicesSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "coupons" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminCouponsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
