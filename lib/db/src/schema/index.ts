@@ -28,3 +28,5 @@ export * from "./role-audit-log";
 export * from "./notifications";
 export * from "./account-deletion";
 export * from "./payments";
+export * from "./services";
+export * from "./testimonials";

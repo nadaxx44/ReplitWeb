@@ -1492,27 +1492,45 @@ export function RegulatoryReferences() {
   );
 }
 
-const testimonials = [
+const HARDCODED_TESTIMONIALS = [
   {
-    en: "Implemented ISO 27001 framework and achieved a structured cybersecurity maturity level within 4 months.",
-    ar: "تم تطبيق إطار ISO 27001 وتحقيق مستوى نضج سيبراني منظم خلال 4 أشهر.",
-    role: { en: "Government Entity", ar: "جهة حكومية" },
+    quoteEn: "Implemented ISO 27001 framework and achieved a structured cybersecurity maturity level within 4 months.",
+    quoteAr: "تم تطبيق إطار ISO 27001 وتحقيق مستوى نضج سيبراني منظم خلال 4 أشهر.",
+    roleEn: "Government Entity", roleAr: "جهة حكومية",
+    rating: 5,
   },
   {
-    en: "Improved cybersecurity governance and reduced critical risks across core systems.",
-    ar: "تم تحسين حوكمة الأمن السيبراني وتقليل المخاطر الحرجة عبر الأنظمة الأساسية.",
-    role: { en: "Financial Institution", ar: "مؤسسة مالية" },
+    quoteEn: "Improved cybersecurity governance and reduced critical risks across core systems.",
+    quoteAr: "تم تحسين حوكمة الأمن السيبراني وتقليل المخاطر الحرجة عبر الأنظمة الأساسية.",
+    roleEn: "Financial Institution", roleAr: "مؤسسة مالية",
+    rating: 5,
   },
   {
-    en: "Enhanced compliance readiness with NCA and SAMA requirements through structured gap assessment and remediation.",
-    ar: "تم تعزيز الجاهزية للامتثال لمتطلبات الهيئة الوطنية للأمن السيبراني وساما من خلال تقييم فجوات منظم وخطة معالجة فعالة.",
-    role: { en: "Banking Sector", ar: "القطاع المصرفي" },
+    quoteEn: "Enhanced compliance readiness with NCA and SAMA requirements through structured gap assessment and remediation.",
+    quoteAr: "تم تعزيز الجاهزية للامتثال لمتطلبات الهيئة الوطنية للأمن السيبراني وساما من خلال تقييم فجوات منظم وخطة معالجة فعالة.",
+    roleEn: "Banking Sector", roleAr: "القطاع المصرفي",
+    rating: 5,
   },
 ];
 
 export function SocialProof() {
   const { language } = useLanguage();
   const ar = language === "ar";
+
+  const { data: apiTestimonials = [] } = useQuery({
+    queryKey: ["testimonials-public"],
+    queryFn: () => api.getTestimonials(false),
+    staleTime: 60_000,
+  });
+
+  const items = apiTestimonials.length > 0
+    ? apiTestimonials.map(t => ({
+        quoteEn: t.quoteEn ?? "", quoteAr: t.quoteAr ?? "",
+        roleEn: [t.roleEn, t.orgEn].filter(Boolean).join(" · ") || "",
+        roleAr: [t.roleAr, t.orgAr].filter(Boolean).join(" · ") || "",
+        rating: t.rating ?? 5,
+      }))
+    : HARDCODED_TESTIMONIALS;
 
   return (
     <section className="py-20 bg-white">
@@ -1539,7 +1557,7 @@ export function SocialProof() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map((item, i) => (
+          {items.map((item, i) => (
             <motion.div
               key={i}
               custom={i}
@@ -1550,21 +1568,21 @@ export function SocialProof() {
               className="bg-blue-50/60 border border-blue-100 rounded-2xl p-7 flex flex-col gap-5 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="flex gap-1">
-                {[...Array(5)].map((_, s) => (
+                {[...Array(item.rating)].map((_, s) => (
                   <svg key={s} className="w-4 h-4 text-[#0F4C81] fill-current" viewBox="0 0 20 20">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.197-1.539-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.062 9.384c-.783-.57-.38-1.81.588-1.81h4.163a1 1 0 00.95-.69L9.049 2.927z" />
                   </svg>
                 ))}
               </div>
               <p className="text-slate-700 text-sm leading-relaxed flex-1 italic">
-                "{ar ? item.ar : item.en}"
+                "{ar ? item.quoteAr : item.quoteEn}"
               </p>
               <div className="flex items-center gap-3 pt-2 border-t border-blue-100">
                 <div className="w-9 h-9 rounded-full bg-[#0F4C81]/10 border border-blue-200 flex items-center justify-center shrink-0">
                   <Building2 className="w-4 h-4 text-[#0F4C81]" />
                 </div>
                 <span className="text-xs font-semibold text-[#0F4C81]">
-                  {ar ? item.role.ar : item.role.en}
+                  {ar ? item.roleAr : item.roleEn}
                 </span>
               </div>
             </motion.div>

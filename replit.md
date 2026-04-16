@@ -37,7 +37,9 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 
 **Database (`lib/db`):**
 - PostgreSQL database managed with Drizzle ORM.
-- Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, and `courses`.
+- Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, `courses`, `services`, and `testimonials`.
+- `services` table: full bilingual CMS for all 8 homepage service cards — slug, iconName, nameEn/Ar, shortDescEn/Ar, descEn/Ar, pointsEn/Ar (JSONB), hero/detail page fields, scopeItems/approachSteps/deliverables/businessValues (JSONB), ctaText/Link, status, isVisible, sortOrder.
+- `testimonials` table: bilingual testimonials for the homepage SocialProof section — nameEn/Ar, roleEn/Ar, orgEn/Ar, quoteEn/Ar, rating, isVisible, sortOrder.
 
 **Code Generation:**
 - `lib/api-spec` manages the OpenAPI spec and Orval configuration.

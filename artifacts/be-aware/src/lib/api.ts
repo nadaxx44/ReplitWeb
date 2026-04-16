@@ -1192,6 +1192,63 @@ export const api = {
       if (!r.ok) throw new Error(j.error || "Failed to create payment session");
       return j as import("./api").CreatePaymentSessionResponse;
     }),
+
+  // ── Services CMS ───────────────────────────────────────────────────────────
+  getServices: (all = false) =>
+    fetch(`${API_ROOT}/services${all ? "?all=1" : ""}`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminService[]; }),
+
+  getService: (slug: string) =>
+    fetch(`${API_ROOT}/services/${slug}`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminService; }),
+
+  createService: (body: Partial<AdminService>) =>
+    fetch(`${API_ROOT}/services`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminService; }),
+
+  updateService: (id: number, body: Partial<AdminService>) =>
+    fetch(`${API_ROOT}/services/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminService; }),
+
+  deleteService: (id: number) =>
+    fetch(`${API_ROOT}/services/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
+
+  toggleServiceVisibility: (id: number, isVisible: boolean) =>
+    fetch(`${API_ROOT}/services/${id}/visibility`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isVisible }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminService; }),
+
+  // ── Testimonials ───────────────────────────────────────────────────────────
+  getTestimonials: (all = false) =>
+    fetch(`${API_ROOT}/testimonials${all ? "?all=1" : ""}`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminTestimonial[]; }),
+
+  createTestimonial: (body: Partial<AdminTestimonial>) =>
+    fetch(`${API_ROOT}/testimonials`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminTestimonial; }),
+
+  updateTestimonial: (id: number, body: Partial<AdminTestimonial>) =>
+    fetch(`${API_ROOT}/testimonials/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminTestimonial; }),
+
+  deleteTestimonial: (id: number) =>
+    fetch(`${API_ROOT}/testimonials/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1437,4 +1494,58 @@ export interface DeletionStatus {
   gracePeriodEndsAt?: string | null;
   requestedAt?: string;
   cancelledAt?: string | null;
+}
+
+// ── Services CMS ──────────────────────────────────────────────────────────────
+export interface ServiceScopeItem {
+  titleEn: string; titleAr: string;
+  descEn?: string; descAr?: string;
+  pointsEn: string[]; pointsAr: string[];
+}
+export interface ServiceApproachStep {
+  labelEn: string; labelAr: string;
+  descEn: string; descAr: string;
+}
+export interface ServiceBilingualItem { en: string; ar: string; }
+
+export interface AdminService {
+  id: number;
+  slug: string;
+  category: string;
+  iconName: string | null;
+  nameEn: string; nameAr: string;
+  shortDescEn: string | null; shortDescAr: string | null;
+  descEn: string | null; descAr: string | null;
+  pointsEn: string[]; pointsAr: string[];
+  heroTitleEn: string | null; heroTitleAr: string | null;
+  heroSubtitleEn: string | null; heroSubtitleAr: string | null;
+  overviewEn: string | null; overviewAr: string | null;
+  scopeItems: ServiceScopeItem[];
+  approachSteps: ServiceApproachStep[];
+  deliverables: ServiceBilingualItem[];
+  businessValues: ServiceBilingualItem[];
+  ctaTextEn: string | null; ctaTextAr: string | null;
+  ctaLink: string | null;
+  status: string;
+  isVisible: boolean;
+  sortOrder: number;
+  createdBy: string | null;
+  lastEditedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ── Testimonials ──────────────────────────────────────────────────────────────
+export interface AdminTestimonial {
+  id: number;
+  nameEn: string | null; nameAr: string | null;
+  roleEn: string | null; roleAr: string | null;
+  orgEn: string | null; orgAr: string | null;
+  quoteEn: string | null; quoteAr: string | null;
+  rating: number | null;
+  isVisible: boolean;
+  sortOrder: number;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

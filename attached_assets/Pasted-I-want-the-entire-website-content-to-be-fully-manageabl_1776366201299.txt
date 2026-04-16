@@ -1,0 +1,82 @@
+I want the entire website content to be fully manageable from the Admin Panel and properly connected end-to-end.
+
+My requirement is simple:
+Any content that appears on the website should be editable from the Admin Panel without needing manual code changes.
+
+Please implement a complete content management structure so I can control all website content from the admin side, including both Arabic and English content where applicable.
+
+This should include, at minimum:
+
+1. Services
+- Homepage service cards
+- Individual service detail pages
+- Titles, descriptions, bullet points, sections, CTA text, CTA links, icons, visibility, order
+
+2. Homepage content
+- Hero section
+- Metrics / counters
+- Testimonials / social proof
+- CTA blocks
+- Any static marketing sections
+- Regulatory references
+- Videos shown on homepage
+- Any repeated promotional blocks
+
+3. Knowledge Hub / Content sections
+- Articles
+- Guides
+- PDFs
+- Videos
+- Categories
+- Topics
+- Featured content
+- Visibility and publish control
+
+4. LMS / Courses / Learning content
+- Already existing content should stay connected
+- Keep workflow, approvals, and versioning
+- Make sure all related visible text is admin-manageable where appropriate
+
+5. Roadmap pages / structured learning pages
+- All roadmap titles, descriptions, sections, cards, links, and supporting content should be editable from admin
+
+6. Surveys / quizzes / forms content
+- Titles
+- Descriptions
+- Questions
+- Intro/outro content
+- Status and visibility
+
+7. Site-wide settings / global content
+- Contact details
+- Footer content
+- Navbar labels
+- Reusable CTA text
+- Reusable section labels
+- SEO fields where applicable
+- Arabic and English labels
+
+8. Governance and control
+For all major content types, I want:
+- Create / Edit / Delete
+- Draft / In Review / Approved / Published / Archived workflow where needed
+- Version history
+- Audit log
+- Role-based access
+- Visibility toggle
+- Sort order
+- Slug / route control where needed
+
+9. Technical expectation
+Please do not change the current design unless necessary.
+Use the existing UI/UX and connect it to a proper CMS-style backend structure.
+
+10. Final deliverable
+Please review the current project and implement the missing structure so all website content becomes admin-manageable.
+
+At the end, give me:
+- what content is already admin-managed,
+- what content is still hardcoded,
+- what you changed,
+- what new tables/models/routes/components were added,
+- and whether the entire website content is now fully controllable from the Admin Panel.
