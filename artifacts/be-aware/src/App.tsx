@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, useParams } from "wouter";
 import { track } from "@/lib/analytics";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -18,7 +18,6 @@ import RoadmapPage from "@/pages/roadmap";
 import SignInPage from "@/pages/sign-in";
 import SignUpPage from "@/pages/sign-up";
 import NotFound from "@/pages/not-found";
-import ServiceDetailPage from "@/pages/service-detail";
 import AdminPage from "@/pages/admin";
 import FrameworkAwarenessPage from "@/pages/framework-awareness";
 import ProfilePage from "@/pages/profile";
@@ -29,9 +28,16 @@ import FrameworkLearnPage from "@/pages/framework-learn";
 
 const queryClient = new QueryClient();
 
-function FrameworksRedirect() {
+function ServiceRedirect({ slug: propSlug }: { slug?: string } = {}) {
+  const params = useParams<{ slug: string }>();
+  const slug = propSlug || params.slug;
   const [, setLocation] = useLocation();
-  useEffect(() => { setLocation("/frameworks", { replace: true }); }, []);
+  useEffect(() => {
+    if (!slug) { setLocation("/", { replace: true }); return; }
+    api.getService(slug)
+      .then(svc => setLocation(svc.ctaLink || "/", { replace: true }))
+      .catch(() => setLocation("/", { replace: true }));
+  }, [slug]);
   return null;
 }
 
@@ -142,11 +148,10 @@ function Router() {
       <Route path="/roadmap">
         <ProtectedRoute><RoadmapPage /></ProtectedRoute>
       </Route>
-      <Route path="/service/frameworks"><FrameworksRedirect /></Route>
-      <Route path="/service/:slug" component={ServiceDetailPage} />
-      <Route path="/consulting"><ServiceDetailPage slug="consulting" /></Route>
-      <Route path="/vciso"><ServiceDetailPage slug="vciso" /></Route>
-      <Route path="/vapt"><ServiceDetailPage slug="vapt" /></Route>
+      <Route path="/service/:slug" component={ServiceRedirect} />
+      <Route path="/consulting"><ServiceRedirect slug="consulting" /></Route>
+      <Route path="/vciso"><ServiceRedirect slug="vciso" /></Route>
+      <Route path="/vapt"><ServiceRedirect slug="vapt" /></Route>
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/lms/:id">
         <ProtectedRoute><LmsCoursePage /></ProtectedRoute>
