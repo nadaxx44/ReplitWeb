@@ -13,7 +13,7 @@ import {
   Calendar, Wifi, Building2, Globe, Users, MapPin, ToggleLeft, ToggleRight,
   Video, FileText, Link, FileDown, CheckCircle2,
   ArrowUp, ArrowDown, AlertCircle, ExternalLink, Layers,
-  Send, CheckCircle, Archive, History, XCircle,
+  Send, CheckCircle, Archive, History, XCircle, Languages, Loader2,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -1036,6 +1036,57 @@ function CourseFormPanel({ isAr, editing, onClose }: {
 
   const currentStatus = (form as AdminCourse).status ?? (form.isPublished ? "published" : "draft");
 
+  // ── Auto-Translate ─────────────────────────────────────────────────────────
+  const [translateProgress, setTranslateProgress] = useState<string | null>(null);
+
+  async function handleAutoTranslate() {
+    const learnEn = learnEnText.split("\n").map(s => s.trim()).filter(Boolean);
+    const learnAr = learnArText.split("\n").map(s => s.trim()).filter(Boolean);
+
+    const fields = {
+      nameEn: form.nameEn, nameAr: form.nameAr,
+      fullNameEn: form.fullNameEn, fullNameAr: form.fullNameAr,
+      shortDescEn: form.shortDescEn, shortDescAr: form.shortDescAr,
+      descEn: form.descEn, descAr: form.descAr,
+      learnEn, learnAr,
+    };
+
+    setTranslateProgress(isAr ? "جارٍ الترجمة…" : "Translating…");
+    try {
+      const result = await api.translateFields(fields);
+      const t = result.translated;
+
+      if (Object.keys(t).length === 0) {
+        toast({ title: isAr ? "الحقول مكتملة بلغتين بالفعل" : "All fields already bilingual — nothing to translate." });
+        return;
+      }
+
+      // Apply translated string fields
+      const strFields = ["nameEn","nameAr","fullNameEn","fullNameAr","shortDescEn","shortDescAr","descEn","descAr"] as const;
+      const newForm = { ...form };
+      for (const k of strFields) {
+        if (t[k] && typeof t[k] === "string") (newForm as Record<string, unknown>)[k] = t[k];
+      }
+      setForm(newForm);
+
+      // Apply learnEn / learnAr arrays
+      if (Array.isArray(t.learnEn)) setLearnEnText((t.learnEn as string[]).join("\n"));
+      if (Array.isArray(t.learnAr)) setLearnArText((t.learnAr as string[]).join("\n"));
+
+      const count = result.tasks.length;
+      toast({
+        title: isAr ? `✓ تمت الترجمة — ${count} حقل` : `✓ Translated ${count} field${count !== 1 ? "s" : ""}`,
+        description: isAr
+          ? result.tasks.map(t => t.dir === "en_to_ar" ? `${t.key} ← إنجليزي` : `${t.key} ← عربي`).join(" · ")
+          : result.tasks.map(t => `${t.key} (${t.dir === "en_to_ar" ? "EN→AR" : "AR→EN"})`).join(" · "),
+      });
+    } catch (e: unknown) {
+      toast({ title: (e as Error).message, variant: "destructive" });
+    } finally {
+      setTranslateProgress(null);
+    }
+  }
+
   const lbl = {
     title: isAr ? (isEdit ? "تعديل الدورة" : "دورة جديدة") : (isEdit ? "Edit Course" : "New Course"),
     save: isAr ? "حفظ" : "Save",
@@ -1138,6 +1189,19 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                 {isAr ? "معاينة" : "Preview"}
               </Button>
             )}
+            {/* Auto-Translate button */}
+            <Button
+              size="sm" variant="outline"
+              className="rounded-xl text-xs gap-1.5 border-violet-300 text-violet-700 hover:bg-violet-50 font-semibold"
+              onClick={handleAutoTranslate}
+              disabled={!!translateProgress}
+              title={isAr ? "ترجمة الحقول الفارغة تلقائياً بالذكاء الاصطناعي" : "Auto-fill missing language fields using AI"}
+            >
+              {translateProgress
+                ? <><Loader2 className="w-3 h-3 animate-spin" /> {translateProgress}</>
+                : <><Languages className="w-3 h-3" /> {isAr ? "ترجمة تلقائية ✨" : "Auto-Translate ✨"}</>
+              }
+            </Button>
             <Button size="sm" variant="outline" className="rounded-xl text-xs" onClick={onClose}>{lbl.cancel}</Button>
             <Button
               size="sm" variant="outline" className="rounded-xl text-xs gap-1 border-slate-300 text-slate-600 hover:bg-slate-50"
@@ -1307,11 +1371,20 @@ function CourseFormPanel({ isAr, editing, onClose }: {
             ["descEn",      "descAr",      lbl.descEn,      lbl.descAr,      "textarea", "4"],
           ] as const).map(([enKey, arKey, enLabel, arLabel, type, rows]) => {
             const hasEnErr = fieldErrors[enKey];
+            const enVal = (form[enKey] as string)?.trim() ?? "";
+            const arVal = (form[arKey] as string)?.trim() ?? "";
+            const missingAr = enVal && !arVal;
+            const missingEn = arVal && !enVal;
             return (
             <div key={enKey} className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className={`text-[11px] font-semibold block mb-1 ${hasEnErr ? "text-red-500" : "text-slate-500"}`}>
+                <label className={`text-[11px] font-semibold block mb-1 flex items-center gap-1.5 ${hasEnErr ? "text-red-500" : "text-slate-500"}`}>
                   {enLabel} {hasEnErr && <span className="text-red-400">*</span>}
+                  {missingEn && (
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-600 border border-violet-200">
+                      {isAr ? "يحتاج ترجمة" : "needs translation"}
+                    </span>
+                  )}
                 </label>
                 {type === "input" ? (
                   <Input value={form[enKey]} onChange={e => { set(enKey, e.target.value); setFieldErrors(fe => { const n = {...fe}; delete n[enKey]; return n; }); }} className={`h-8 text-sm rounded-lg ${hasEnErr ? "border-red-400 bg-red-50" : "border-slate-200"}`} />
@@ -1320,11 +1393,18 @@ function CourseFormPanel({ isAr, editing, onClose }: {
                 )}
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{arLabel}</label>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1 flex items-center gap-1.5">
+                  {arLabel}
+                  {missingAr && (
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-600 border border-violet-200">
+                      {isAr ? "يحتاج ترجمة" : "needs translation"}
+                    </span>
+                  )}
+                </label>
                 {type === "input" ? (
-                  <Input value={form[arKey]} onChange={e => set(arKey, e.target.value)} className="h-8 text-sm rounded-lg border-slate-200 text-right" dir="rtl" />
+                  <Input value={form[arKey]} onChange={e => set(arKey, e.target.value)} className={`h-8 text-sm rounded-lg text-right ${missingAr ? "border-violet-200 bg-violet-50/50" : "border-slate-200"}`} dir="rtl" />
                 ) : (
-                  <textarea value={form[arKey]} onChange={e => set(arKey, e.target.value)} rows={Number(rows)} dir="rtl" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right" />
+                  <textarea value={form[arKey]} onChange={e => set(arKey, e.target.value)} rows={Number(rows)} dir="rtl" className={`w-full text-sm border rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right ${missingAr ? "border-violet-200 bg-violet-50/50" : "border-slate-200"}`} />
                 )}
               </div>
             </div>
@@ -1334,23 +1414,37 @@ function CourseFormPanel({ isAr, editing, onClose }: {
           {/* Learning outcomes */}
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.learnEn}</label>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1 flex items-center gap-1.5">
+                {lbl.learnEn}
+                {learnArText.trim() && !learnEnText.trim() && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-600 border border-violet-200">
+                    {isAr ? "يحتاج ترجمة" : "needs translation"}
+                  </span>
+                )}
+              </label>
               <textarea
                 value={learnEnText}
                 onChange={e => setLearnEnText(e.target.value)}
                 rows={5}
-                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none"
+                className={`w-full text-sm border rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none ${learnArText.trim() && !learnEnText.trim() ? "border-violet-200 bg-violet-50/50" : "border-slate-200"}`}
                 placeholder="One outcome per line"
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.learnAr}</label>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1 flex items-center gap-1.5">
+                {lbl.learnAr}
+                {learnEnText.trim() && !learnArText.trim() && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-600 border border-violet-200">
+                    {isAr ? "يحتاج ترجمة" : "needs translation"}
+                  </span>
+                )}
+              </label>
               <textarea
                 value={learnArText}
                 onChange={e => setLearnArText(e.target.value)}
                 rows={5}
                 dir="rtl"
-                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right"
+                className={`w-full text-sm border rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right ${learnEnText.trim() && !learnArText.trim() ? "border-violet-200 bg-violet-50/50" : "border-slate-200"}`}
                 placeholder="نتيجة تعلم واحدة في كل سطر"
               />
             </div>

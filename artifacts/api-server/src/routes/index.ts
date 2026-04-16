@@ -18,6 +18,7 @@ import { rolesRouter } from "./roles";
 import notificationsRouter from "./notifications";
 import accountDeletionRouter from "./account-deletion";
 import paymentsRouter from "./payments";
+import translateRouter from "./translate";
 
 const router: IRouter = Router();
 
@@ -40,5 +41,6 @@ router.use(rolesRouter);
 router.use(notificationsRouter);
 router.use(accountDeletionRouter);
 router.use(paymentsRouter);
+router.use(translateRouter);
 
 export default router;

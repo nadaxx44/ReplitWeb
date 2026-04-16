@@ -569,6 +569,19 @@ export const api = {
       body: JSON.stringify({ ids, action }),
     }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean; affected: number }; }),
 
+  translateFields: (fields: {
+    nameEn?: string; nameAr?: string;
+    fullNameEn?: string; fullNameAr?: string;
+    shortDescEn?: string; shortDescAr?: string;
+    descEn?: string; descAr?: string;
+    learnEn?: string[]; learnAr?: string[];
+  }) =>
+    fetch(`${API_ROOT}/content/translate`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Translation failed"); return j as { translated: Record<string, unknown>; tasks: Array<{ key: string; dir: string }> }; }),
+
   // ── Sessions ──────────────────────────────────────────────────────────────
   getCourseSessions: (courseId: number) =>
     fetch(`${API_ROOT}/courses/${courseId}/sessions`, { credentials: "include" })
