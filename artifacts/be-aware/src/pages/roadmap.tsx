@@ -289,7 +289,7 @@ const PLATFORM_LINKS: Record<string, string> = {
   "NCA": "https://nca.gov.sa",
   "SAMA": "https://www.sama.gov.sa",
   "SAMA CSF": "https://www.sama.gov.sa",
-  "SCyWF": "https://nca.gov.sa/en/pages/careers",
+  "SCyWF": "https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/scywf/",
 };
 
 /* ── HELPER COMPONENTS ─────────────────────────────────────────────────────── */
@@ -1021,7 +1021,7 @@ export default function RoadmapPage() {
                     </div>
                     <ul className="space-y-2.5">
                       {[
-                        { name: "SCyWF", desc: isAr ? "متطلبات القوى العاملة السيبرانية في السعودية" : "Cybersecurity job requirements in Saudi Arabia", url: "https://nca.gov.sa/en/pages/careers" },
+                        { name: "SCyWF", desc: isAr ? "متطلبات القوى العاملة السيبرانية في السعودية" : "Cybersecurity job requirements in Saudi Arabia", url: "https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/scywf/" },
                         { name: "NCA", desc: isAr ? "الهيئة الوطنية للأمن السيبراني — وثائق تنظيمية" : "National Cybersecurity Authority — regulatory documents", url: "https://nca.gov.sa" },
                         { name: "SAMA CSF", desc: isAr ? "إطار الأمن السيبراني للقطاع المالي" : "Cyber Security Framework for the financial sector", url: "https://www.sama.gov.sa" },
                         { name: "OWASP", desc: isAr ? "مرجع أمن التطبيقات العالمي" : "Global application security reference & testing guide", url: "https://owasp.org" },
