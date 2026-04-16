@@ -12,7 +12,7 @@ import {
   Shield, ShieldCheck, BookOpen, Eye, Cloud, BarChart3,
   ClipboardList, FileCheck, ChevronRight, ChevronLeft,
   CheckCircle, XCircle, ArrowLeft, Trophy, AlertCircle,
-  Plus, Minus, RefreshCw, Home, Layers, Zap,
+  Plus, Minus, RefreshCw, Home, Layers, Zap, UserCheck,
 } from "lucide-react";
 import questionsRaw from "@/data/questions.json";
 
@@ -78,12 +78,25 @@ export default function QuestionBankPage() {
   const [screen, setScreen] = useState<Screen>("builder");
   const [quizMode, setQuizMode] = useState<QuizMode>("endOfQuiz");
   const [userName, setUserName] = useState("");
+  const [isAutoFilled, setIsAutoFilled] = useState(false);
 
   useEffect(() => {
-    if (isLoaded && user?.fullName && userName === "") {
-      setUserName(user.fullName);
+    if (!isLoaded || !user) return;
+    const derived =
+      user.fullName?.trim() ||
+      [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
+      user.firstName?.trim() ||
+      "";
+    if (derived && userName === "") {
+      setUserName(derived);
+      setIsAutoFilled(true);
     }
-  }, [isLoaded, user?.fullName]);
+  }, [isLoaded, user?.fullName, user?.firstName, user?.lastName]);
+
+  const handleUserName = (v: string) => {
+    setUserName(v);
+    setIsAutoFilled(false);
+  };
 
   const [difficulty, setDifficulty] = useState<Difficulty>("Easy");
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -182,7 +195,8 @@ export default function QuestionBankPage() {
               isSignedIn={!!user}
               difficulty={difficulty} onDifficultyChange={handleDifficultyChange}
               counts={counts} onCount={handleCount}
-              userName={userName} onUserName={setUserName}
+              userName={userName} onUserName={handleUserName}
+              isAutoFilled={isAutoFilled}
               totalSelected={totalSelected}
               onBuild={buildTest}
               onBack={() => setLocation("/")}
@@ -226,7 +240,7 @@ export default function QuestionBankPage() {
               score={score} pct={pct}
               catBreakdown={catBreakdown}
               onRetry={() => { setScreen("test"); setAnswers({}); setSubmitted(false); setCurrentIdx(0); }}
-              onNew={() => { setScreen("builder"); setCounts({}); setUserName(""); }}
+              onNew={() => { setScreen("builder"); setCounts({}); setUserName(""); setIsAutoFilled(false); }}
               onHome={() => setLocation("/")}
             />
           )}
@@ -309,8 +323,8 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
 }
 
 /* ── BUILDER SCREEN ── */
-function BuilderScreen({ ar, isRtl, isSignedIn, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
-  ar: boolean; isRtl: boolean; isSignedIn: boolean;
+function BuilderScreen({ ar, isRtl, isSignedIn, isAutoFilled, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
+  ar: boolean; isRtl: boolean; isSignedIn: boolean; isAutoFilled: boolean;
   difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void;
   counts: Record<string, number>; onCount: (cat: string, delta: number) => void;
   userName: string; onUserName: (v: string) => void;
@@ -341,12 +355,20 @@ function BuilderScreen({ ar, isRtl, isSignedIn, difficulty, onDifficultyChange, 
 
       {/* Your Name (required) */}
       <motion.div variants={fadeUp} className="mb-8">
-        <label className="block text-sm font-semibold text-slate-700 mb-1">
-          {ar ? "اسمك" : "Your Name"} <span className="text-red-500">*</span>
-        </label>
+        <div className="flex items-center gap-3 mb-1">
+          <label className="block text-sm font-semibold text-slate-700">
+            {ar ? "اسمك" : "Your Name"} <span className="text-red-500">*</span>
+          </label>
+          {isAutoFilled && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+              <UserCheck className="w-3 h-3" />
+              {ar ? "مُعبَّأ من ملفك الشخصي" : "Auto-filled from your profile"}
+            </span>
+          )}
+        </div>
         <p className="text-xs text-slate-400 mb-2">
           {isSignedIn
-            ? (ar ? "تم تعبئته تلقائيًا من ملفك الشخصي — يمكنك تعديله" : "Auto-filled from your profile — you can still edit it")
+            ? (ar ? "يمكنك تعديل الاسم إن أردت" : "You can still edit it if you'd like")
             : (ar ? "يُستخدم لإنشاء تقرير التقييم الشخصي الخاص بك" : "Used to generate your personalized assessment report")}
         </p>
         <Input
