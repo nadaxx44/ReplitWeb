@@ -526,7 +526,7 @@ export const api = {
 
   deleteCourse: (id: number) =>
     fetch(`${API_ROOT}/content/admin/courses/${id}`, { method: "DELETE", credentials: "include" })
-      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+      .then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed to delete course"); } return r.json(); }),
 
   duplicateCourse: (id: number) =>
     fetch(`${API_ROOT}/content/admin/courses/${id}/duplicate`, { method: "POST", credentials: "include" })

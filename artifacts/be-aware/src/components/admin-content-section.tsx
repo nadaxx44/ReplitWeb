@@ -251,7 +251,7 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
   const deleteMut = useMutation({
     mutationFn: (id: number) => api.deleteCourse(id),
     onSuccess: () => { invalidate(); toast({ title: isAr ? "تم الحذف" : "Deleted" }); },
-    onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
+    onError: (err: Error) => toast({ title: isAr ? "تعذّر الحذف" : "Cannot Delete", description: err.message, variant: "destructive" }),
   });
 
   const dupMut = useMutation({

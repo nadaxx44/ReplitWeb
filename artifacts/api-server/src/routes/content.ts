@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, type InsertCourse } from "@workspace/db/schema";
+import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, type InsertCourse } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { getAuth } from "@clerk/express";
 import { eq, count, asc, desc, and, inArray, sql } from "drizzle-orm";
@@ -367,6 +367,24 @@ router.put("/content/admin/courses/:id", requireAdmin, async (req, res) => {
 router.delete("/content/admin/courses/:id", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
+
+    // Guard: block deletion if active sessions or confirmed bookings reference this course
+    const [[sessionCount], [bookingCount]] = await Promise.all([
+      db.select({ n: count() }).from(courseSessionsTable).where(eq(courseSessionsTable.courseId, id)),
+      db.select({ n: count() }).from(courseBookingsTable).where(eq(courseBookingsTable.courseId, id)),
+    ]);
+
+    if ((sessionCount?.n ?? 0) > 0) {
+      return res.status(409).json({
+        error: `Cannot delete: this course has ${sessionCount.n} session(s). Remove all sessions first, or archive the course instead.`,
+      });
+    }
+    if ((bookingCount?.n ?? 0) > 0) {
+      return res.status(409).json({
+        error: `Cannot delete: this course has ${bookingCount.n} booking(s). Archive the course instead.`,
+      });
+    }
+
     await db.delete(coursesTable).where(eq(coursesTable.id, id));
     res.json({ success: true });
   } catch (err) {

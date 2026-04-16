@@ -1,0 +1,58 @@
+The issue is still happening, so the previous explanation is not sufficient on its own.
+
+At this point, I need runtime proof, not just reasoning.
+
+Please debug this with exact evidence and confirm the real final behavior.
+
+I need you to do the following:
+
+1) Log the exact final redirect URL at runtime
+When payment success completes, log the exact URL that the app is trying to navigate to.
+
+Example:
+- final redirect path
+- type
+- ref
+- courseId
+
+Do not just describe it — show the actual runtime value.
+
+2) Verify whether the final route is something invalid such as:
+- /learn/undefined
+- /learn/null
+- /learn/[wrong-id]
+
+3) Confirm that /learn/:courseId is actually registered in the live app router that is running right now
+Not just in source code — confirm it is active in the runtime build.
+
+4) Test the route manually
+Open a valid course directly in the browser using a known real course ID:
+- /learn/1
+- or another actual course ID from the database
+
+Confirm whether the learning page opens or still shows 404.
+
+5) Check whether there are still multiple redirect paths in different components
+I want you to verify all of these with actual code and runtime behavior:
+- payment success auto redirect
+- manual "Go to My Course" button
+- enrolled modal button
+- My Learning "Continue Learning" button
+
+6) If the problem is a route mismatch, fix it.
+If the problem is an invalid courseId being passed, fix it.
+If the problem is SPA routing/deep-linking, fix it.
+If the problem is that the route exists in source but not in the active router, fix it.
+
+7) Add temporary visible debug output if needed
+For testing, show the resolved route and courseId on the payment success page so we can see exactly what the app is trying to do before redirecting.
+
+8) Final confirmation required
+After fixing, tell me clearly:
+- the exact final redirect URL used after payment
+- the actual courseId used
+- whether /learn/:courseId was manually tested
+- and whether the route now opens correctly without 404
+
+FINAL GOAL:
+I need the post-payment flow to redirect to a real working learning page, with proof from runtime logs and actual route testing — not just a theoretical explanation.
