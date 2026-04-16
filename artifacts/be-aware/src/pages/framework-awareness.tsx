@@ -646,14 +646,18 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
   });
 
   const purchaseMut = useMutation({
-    mutationFn: () => api.createPaymentSession({
-      type: "framework_course",
-      referenceId: course.id,
-      amount: course.price,
-      currency: course.currency,
-      productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
-      productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
-    }),
+    mutationFn: () => {
+      console.log("[purchaseMut] creating framework_course session:", { courseId: course.id, amount: course.price });
+      return api.createPaymentSession({
+        type: "framework_course",
+        referenceId: course.id,
+        parentCourseId: course.id,
+        amount: course.price,
+        currency: course.currency,
+        productName: isAr && course.nameAr ? course.nameAr : course.nameEn,
+        productDescription: isAr && course.shortDescAr ? course.shortDescAr : course.shortDescEn,
+      });
+    },
     onSuccess: (data) => { window.location.href = data.checkoutUrl; },
     onError: () => setPurchasing(false),
   });

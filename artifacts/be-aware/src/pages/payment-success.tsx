@@ -11,9 +11,30 @@ function getRedirectPath(): string {
   const type     = getQueryParam("type");
   const ref      = getQueryParam("ref");
   const courseId = getQueryParam("courseId");
-  if (type === "lms_course" && ref) return `/lms/${ref}`;
-  if (courseId) return `/learn/${courseId}`;
-  return "/frameworks";
+
+  console.log("[payment-success] redirect params:", { type, ref, courseId });
+
+  // LMS course: referenceId is the lms course id
+  if (type === "lms_course" && ref) {
+    console.log("[payment-success] → /lms/" + ref);
+    return `/lms/${ref}`;
+  }
+
+  // Framework course direct purchase: referenceId IS the course id
+  if (type === "framework_course" && ref) {
+    console.log("[payment-success] → /learn/" + ref);
+    return `/learn/${ref}`;
+  }
+
+  // Session booking: parentCourseId is embedded as courseId
+  if (courseId) {
+    console.log("[payment-success] → /learn/" + courseId);
+    return `/learn/${courseId}`;
+  }
+
+  // Safe fallback — never a 404
+  console.warn("[payment-success] no course id resolved — falling back to /my-learning");
+  return "/my-learning";
 }
 
 type ConfirmState = "confirming" | "ready" | "error";
@@ -140,13 +161,17 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
 
         <div className="flex flex-col gap-3">
           <button
-            onClick={() => navigate(redirectPath)}
-            className="w-full flex items-center justify-center gap-2 bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors"
+            onClick={() => {
+              console.log("[payment-success] manual navigate →", redirectPath);
+              navigate(redirectPath);
+            }}
+            disabled={confirmState === "confirming"}
+            className="w-full flex items-center justify-center gap-2 bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors disabled:opacity-60 disabled:cursor-wait"
           >
-            {redirectPath.startsWith("/lms") || redirectPath.startsWith("/learn")
-              ? "Go to My Course"
-              : "Go to Framework Courses"}
-            <ArrowRight className="w-4 h-4" />
+            {confirmState === "confirming"
+              ? <><Loader2 className="w-4 h-4 animate-spin" /> Activating access…</>
+              : <>{redirectPath.startsWith("/lms") || redirectPath.startsWith("/learn") ? "Go to My Course" : "Go to My Learning"} <ArrowRight className="w-4 h-4" /></>
+            }
           </button>
           <Link
             to="/"
