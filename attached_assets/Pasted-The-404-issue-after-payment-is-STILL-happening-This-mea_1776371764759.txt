@@ -1,0 +1,54 @@
+The 404 issue after payment is STILL happening.
+
+This means the post-payment course navigation is not fully fixed yet.
+
+Please stop treating this as a generic redirect issue and fix it end-to-end across all learning entry points.
+
+What is happening now:
+- Payment succeeds
+- The system recognizes that the user is already enrolled / paid
+- But after payment, I still get a 404 page instead of the actual course learning page
+
+I need you to do the following precisely:
+
+1) Identify the ONE correct learning page route for Framework Awareness courses
+There must be one single canonical route for opening purchased/enrolled course content.
+
+Example:
+- /framework-learn/:courseId
+or any other actual route you are using
+
+2) Use that SAME route everywhere
+Update ALL of these to point to the exact same valid route:
+- post-payment success redirect
+- "Go Back to View Content" button
+- "Continue Learning" button
+- My Learning course card CTA
+- any enrolled-state CTA inside the framework course modal/drawer
+
+3) Verify the router
+Confirm that the chosen route is actually registered in the main app router and renders the real course learning page.
+
+4) Verify the parameter
+Confirm that the correct course identifier is being passed.
+Add logs if needed:
+- route being used
+- course id being passed
+- final navigation target
+
+5) Remove broken routes
+If there are any old routes still being used (for example old /learn, /course, /my-courses, or placeholder paths), remove or replace them so no payment flow can reach a dead route.
+
+6) Add fallback protection
+If navigation target is invalid or course data is missing:
+- show a clear in-app error
+- do NOT silently send the user to a generic 404 page
+
+7) Confirm exactly what was wrong
+After fixing, tell me clearly:
+- what broken route/path was being used before
+- what the final correct learning route is now
+- which files/components were updated
+
+FINAL GOAL:
+After successful payment, every course access action must open the real course learning page directly, with zero 404 errors.

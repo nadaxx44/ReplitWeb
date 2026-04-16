@@ -1177,6 +1177,10 @@ export const api = {
     fetch(`${API_ROOT}/payments/status/${type}/${referenceId}`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as import("./api").PaymentStatus; }),
 
+  confirmPayment: (paymentId: number) =>
+    fetch(`${API_ROOT}/payments/confirm/${paymentId}`, { method: "POST", credentials: "include" })
+      .then(async r => { const j = await r.json(); return j as { success: boolean; alreadyCompleted?: boolean; stripeStatus?: string; error?: string }; }),
+
   createPaymentSession: (body: {
     type: string; referenceId: number; parentCourseId?: number;
     amount: number; currency?: string;

@@ -404,4 +404,124 @@ router.post("/payments/webhook", async (req, res) => {
   }
 });
 
+// ── POST /payments/confirm/:paymentId ─────────────────────────────────────────
+// Called from the payment-success page to synchronously verify & complete a
+// payment before the user is redirected to the course. This avoids the race
+// condition where the async Stripe webhook hasn't fired yet.
+router.post("/payments/confirm/:paymentId", requireAuth, async (req, res) => {
+  try {
+    const userId    = (req as any).userId as string;
+    const paymentId = parseInt(req.params.paymentId, 10);
+    if (isNaN(paymentId)) return res.status(400).json({ error: "Invalid payment ID" });
+
+    const [payment] = await db
+      .select()
+      .from(paymentsTable)
+      .where(and(eq(paymentsTable.id, paymentId), eq(paymentsTable.userId, userId)))
+      .limit(1);
+
+    if (!payment) return res.status(404).json({ error: "Payment not found" });
+
+    // Already completed by the webhook — nothing to do
+    if (payment.status === "completed") {
+      return res.json({ success: true, alreadyCompleted: true });
+    }
+
+    if (!payment.stripeSessionId) {
+      return res.status(400).json({ error: "No Stripe session on record" });
+    }
+
+    // Verify with Stripe
+    const stripe = await getStripeClient();
+    const session = await stripe.checkout.sessions.retrieve(payment.stripeSessionId);
+
+    if (session.payment_status !== "paid" && session.status !== "complete") {
+      return res.json({ success: false, stripeStatus: session.status });
+    }
+
+    const paymentIntentId = typeof session.payment_intent === "string"
+      ? session.payment_intent : null;
+
+    // Mark completed
+    await db
+      .update(paymentsTable)
+      .set({ status: "completed", stripePaymentIntentId: paymentIntentId, updatedAt: new Date() })
+      .where(eq(paymentsTable.id, paymentId));
+
+    await db.insert(paymentAuditLogTable).values({
+      paymentId,
+      stripeEventId: `page_confirm_${payment.stripeSessionId}`,
+      event: "payment_completed",
+      metadata: { source: "success_page", paymentIntentId },
+    });
+
+    const meta = payment.metadata as Record<string, unknown>;
+
+    // ── session: create booking record ────────────────────────────────────────
+    if (payment.type === "session") {
+      const sessionId    = payment.referenceId;
+      const courseId     = payment.parentCourseId;
+      const name         = (meta.name         as string) ?? "";
+      const email        = (meta.email        as string) ?? "";
+      const phone        = (meta.phone        as string) ?? "";
+      const organization = (meta.organization as string) ?? "";
+      const notes        = (meta.notes        as string) ?? "";
+
+      const [existingBooking] = await db
+        .select({ id: courseBookingsTable.id })
+        .from(courseBookingsTable)
+        .where(and(
+          eq(courseBookingsTable.userId, payment.userId),
+          courseId
+            ? eq(courseBookingsTable.courseId, courseId)
+            : eq(courseBookingsTable.sessionId, sessionId),
+        ))
+        .limit(1);
+
+      if (!existingBooking) {
+        await db.insert(courseBookingsTable).values({
+          sessionId,
+          courseId:     courseId ?? 0,
+          userId:       payment.userId,
+          name, email, phone, organization, notes,
+          status:       "confirmed",
+        });
+      }
+    }
+
+    // ── lms_course: create user progress record ───────────────────────────────
+    if (payment.type === "lms_course") {
+      const courseId = payment.referenceId;
+      const [existing] = await db
+        .select()
+        .from(lmsUserProgressTable)
+        .where(and(
+          eq(lmsUserProgressTable.userId, payment.userId),
+          eq(lmsUserProgressTable.courseId, courseId),
+        ))
+        .limit(1);
+
+      if (!existing) {
+        await db.insert(lmsUserProgressTable).values({
+          userId:        payment.userId,
+          courseId,
+          videoProgress: 0,
+          quizAttempts:  0,
+          lastScore:     null,
+          passed:        false,
+          startedAt:     new Date(),
+        });
+      }
+    }
+
+    // framework_course: access is granted by payment.status === "completed"
+    // (getFrameworkAccess already checks for this — no extra table needed)
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("POST /payments/confirm", err);
+    res.status(500).json({ error: "Failed to confirm payment" });
+  }
+});
+
 export default router;
