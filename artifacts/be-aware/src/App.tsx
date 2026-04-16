@@ -18,9 +18,7 @@ import RoadmapPage from "@/pages/roadmap";
 import SignInPage from "@/pages/sign-in";
 import SignUpPage from "@/pages/sign-up";
 import NotFound from "@/pages/not-found";
-import ConsultingPage from "@/pages/consulting";
-import VCISOPage from "@/pages/vciso";
-import VAPTPage from "@/pages/vapt";
+import ServiceDetailPage from "@/pages/service-detail";
 import AdminPage from "@/pages/admin";
 import FrameworkAwarenessPage from "@/pages/framework-awareness";
 import ProfilePage from "@/pages/profile";
@@ -138,9 +136,10 @@ function Router() {
       <Route path="/roadmap">
         <ProtectedRoute><RoadmapPage /></ProtectedRoute>
       </Route>
-      <Route path="/consulting" component={ConsultingPage} />
-      <Route path="/vciso" component={VCISOPage} />
-      <Route path="/vapt" component={VAPTPage} />
+      <Route path="/service/:slug" component={ServiceDetailPage} />
+      <Route path="/consulting"><ServiceDetailPage slug="consulting" /></Route>
+      <Route path="/vciso"><ServiceDetailPage slug="vciso" /></Route>
+      <Route path="/vapt"><ServiceDetailPage slug="vapt" /></Route>
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/lms/:id">
         <ProtectedRoute><LmsCoursePage /></ProtectedRoute>

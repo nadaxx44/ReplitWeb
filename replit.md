@@ -31,7 +31,9 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Developed using React + Vite, Framer Motion for animations, Radix UI, Tailwind CSS, and shadcn/ui for UI components.
 - React Hook Form with Zod for form management and validation.
 - Wouter router for navigation.
-- Bilingual support (Arabic/English) with an i18n utility for content and RTL/LTR toggling.
+- Bilingual support (Arabic/English) with an i18n utility for UI labels and RTL/LTR toggling. All service content is DB-driven (i18n contains only UI labels, not service content).
+- `service-detail.tsx`: Generic DB-driven service detail page at `/service/:slug`. Routes `/consulting`, `/vciso`, `/vapt` are backward-compat aliases that render the generic page with their respective slugs.
+- Homepage Services() component fully fetches from `api.getServices()`, groups by `category` field (enterprise/individual/both), and routes all cards to `/service/:slug`.
 - Custom authentication context and protected routes.
 - Design theme: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Fonts: Roboto Condensed, Cairo/Tajawal.
 

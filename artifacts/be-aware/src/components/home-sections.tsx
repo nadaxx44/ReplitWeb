@@ -321,8 +321,17 @@ export function Stats() {
   );
 }
 
-// [0] Consulting, [1] Management, [2] PenTest, [3] Awareness, [4] Assessments, [5] Roadmap, [6] Visual Content, [7] Framework Awareness
-const SERVICE_ICONS = [Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks, Map, MonitorPlay, FileText];
+// ── Icon registry for DB-driven icon names ───────────────────────────────────
+const ICON_MAP: Record<string, React.ElementType> = {
+  Briefcase, UserCog, ShieldAlert, GraduationCap, ListChecks,
+  Map, MonitorPlay, FileText, Shield, AlertTriangle,
+};
+
+function DynIcon({ name, className }: { name?: string | null; className?: string }) {
+  const C = (name && ICON_MAP[name]) ? ICON_MAP[name] : Shield;
+  return <C className={className ?? "w-6 h-6"} />;
+}
+
 const SERVICE_COLORS = [
   { bg: "bg-blue-50",    border: "border-blue-200",   iconBg: "bg-blue-100",    icon: "text-blue-600",    accent: "bg-blue-600",    pill: "bg-blue-50 border-blue-200 text-blue-700" },
   { bg: "bg-indigo-50",  border: "border-indigo-200", iconBg: "bg-indigo-100",  icon: "text-indigo-600",  accent: "bg-indigo-600",  pill: "bg-indigo-50 border-indigo-200 text-indigo-700" },
@@ -338,7 +347,8 @@ const SERVICE_COLORS = [
 export function Services() {
   const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
-  const [expanded, setExpanded] = useState<number | null>(null);
+  const ar = language === "ar";
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   const { data: settings = [] } = useQuery({
     queryKey: ["site-settings"],
@@ -347,9 +357,16 @@ export function Services() {
   });
   const orgVisibility = (settings as { key: string; value: string }[]).find(s => s.key === "section_org_visibility")?.value ?? "hidden";
   const showOrg = orgVisibility === "published";
-  const services = t.services.services as Array<{ title: string; short: string; desc: string; points: string[] }>;
-  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
-  const ar = language === "ar";
+
+  const { data: dbServices = [], isLoading } = useQuery({
+    queryKey: ["services-public"],
+    queryFn: () => api.getServices(false),
+    staleTime: 60_000,
+  });
+
+  const enterprise = dbServices.filter(s => s.category === "enterprise" && s.isVisible);
+  const individual = dbServices.filter(s => s.category === "individual" && s.isVisible);
+  const both       = dbServices.filter(s => s.category === "both"       && s.isVisible);
 
   function CategoryHeader({ label, icon: Icon, iconBg, iconColor }: { label: string; icon: React.ElementType; iconBg: string; iconColor: string }) {
     return (
@@ -363,125 +380,50 @@ export function Services() {
     );
   }
 
-  function ServiceRow({ idx, comingSoon }: { idx: number; comingSoon?: boolean }) {
-    const s = services[idx];
-    const IconComp = SERVICE_ICONS[idx];
-    const colors = SERVICE_COLORS[idx];
-    const isOpen = expanded === idx;
-    const isPageCard = idx === 0 || idx === 1 || idx === 2 || idx === 7;
+  function ServiceCard({ svc, colorIdx }: { svc: typeof dbServices[0]; colorIdx: number }) {
+    const colors = SERVICE_COLORS[colorIdx % SERVICE_COLORS.length];
+    const title   = ar ? svc.nameAr    : svc.nameEn;
+    const subtitle = ar ? (svc.shortDescAr ?? svc.descAr ?? "") : (svc.shortDescEn ?? svc.descEn ?? "");
 
     const handleClick = () => {
-      track("service_click", { service: s.title, serviceIdx: idx });
-      if (idx === 0) setLocation("/consulting");
-      else if (idx === 1) setLocation("/vciso");
-      else if (idx === 2) setLocation("/vapt");
-      else if (idx === 7) setLocation("/frameworks");
-      else setExpanded(isOpen ? null : idx);
+      track("service_click", { service: svc.nameEn, slug: svc.slug });
+      setLocation(`/service/${svc.slug}`);
     };
 
-    if (comingSoon) {
-      return (
-        <div className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 opacity-70">
-          <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-slate-100">
-            <IconComp className="w-6 h-6 text-slate-400" />
-          </div>
-          <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
-            <p className="font-bold text-sm text-slate-500 leading-tight mb-0.5">{s.title}</p>
-            <p className="text-xs text-slate-400">{s.short}</p>
-          </div>
-          <span className="text-[10px] font-bold tracking-wide bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200 shrink-0">
-            {(t.services as any).comingSoon}
-          </span>
-        </div>
-      );
-    }
-
     return (
-      <div className="w-full">
-        <button
-          onClick={handleClick}
-          className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer group text-inherit
-            ${isOpen
-              ? `${colors.bg} ${colors.border}`
-              : "border-slate-100 bg-white hover:border-slate-200 hover:shadow-md"
-            }`}
-        >
-          <div className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center transition-colors
-            ${isOpen ? colors.iconBg : "bg-slate-100 group-hover:bg-slate-200"}`}
-          >
-            <IconComp className={`w-6 h-6 transition-colors ${isOpen ? colors.icon : "text-slate-500 group-hover:text-slate-700"}`} />
+      <button
+        onClick={handleClick}
+        className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 border-slate-100 bg-white hover:border-slate-200 hover:shadow-md transition-all duration-200 cursor-pointer group text-inherit"
+      >
+        <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-slate-100 group-hover:bg-slate-200 transition-colors">
+          <DynIcon name={svc.iconName} className="w-6 h-6 text-slate-500 group-hover:text-slate-700 transition-colors" />
+        </div>
+        <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+          <p className="font-bold text-sm text-slate-700 leading-tight mb-0.5">{title}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2">{subtitle}</p>
+        </div>
+        <div className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-400 group-hover:bg-slate-200 transition-all">
+          <ArrowIcon className="w-4 h-4" />
+        </div>
+      </button>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <section id="services" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16 space-y-4">
+            <div className="h-8 bg-slate-200 rounded-xl w-48 mx-auto animate-pulse" />
+            <div className="h-4 bg-slate-200 rounded-xl w-72 mx-auto animate-pulse" />
           </div>
-
-          <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
-            <p className={`font-bold text-sm leading-tight mb-0.5 ${isOpen ? "text-foreground" : "text-slate-700"}`}>
-              {s.title}
-            </p>
-            <p className="text-xs text-muted-foreground">{s.short}</p>
+          <div className="grid md:grid-cols-2 gap-3">
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="h-16 bg-slate-100 rounded-2xl animate-pulse" />
+            ))}
           </div>
-
-          <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all
-            ${isOpen ? `${colors.accent} text-white` : "bg-slate-100 text-slate-400 group-hover:bg-slate-200"}`}
-          >
-            {isPageCard
-              ? <ArrowIcon className="w-4 h-4" />
-              : <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-90" : ""}`} />
-            }
-          </div>
-        </button>
-
-        {/* Accordion panel for non-page services */}
-        {!isPageCard && (
-          <motion.div
-            initial={false}
-            animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="overflow-hidden"
-          >
-            <div className={`${colors.bg} border-2 border-t-0 ${colors.border} rounded-b-2xl px-5 pb-5 pt-4 space-y-3 -mt-3`}>
-              <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-              <ul className="space-y-1.5">
-                {s.points.map((pt: string, j: number) => (
-                  <li key={j} className={`flex items-center gap-2 text-sm font-medium text-foreground ${isRtl ? "flex-row-reverse" : ""}`}>
-                    <CheckCircle className={`w-4 h-4 shrink-0 ${colors.icon}`} />
-                    {pt}
-                  </li>
-                ))}
-              </ul>
-
-              {(idx === 7) && (
-                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                  onClick={(e) => { e.stopPropagation(); setLocation("/book-a-session"); }}>
-                  <CalendarCheck className="w-3.5 h-3.5" />
-                  {ar ? "احجز جلسة" : "Book a Session"}
-                </Button>
-              )}
-              {(idx === 3 || idx === 6) && (
-                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                  onClick={(e) => { e.stopPropagation(); setLocation("/knowledge-hub"); }}>
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {ar ? "استعرض مركز المعرفة السيبراني" : "Explore Cyber Knowledge Hub"}
-                </Button>
-              )}
-              {idx === 5 && (
-                <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                  onClick={(e) => { e.stopPropagation(); setLocation("/roadmap"); }}>
-                  <Map className="w-3.5 h-3.5" />
-                  {ar ? "استكشف خارطة طريقك السيبرانية" : "Explore Your Cybersecurity Roadmap"}
-                </Button>
-              )}
-              {idx === 4 && (
-                <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-                  <Button size="sm" className={`w-full rounded-xl gap-2 text-xs font-semibold ${colors.accent} text-white`}
-                    onClick={() => setLocation("/question-bank")}>
-                    <ListChecks className="w-3.5 h-3.5" />
-                    {ar ? "ابدأ تقييمك" : "Start Your Assessment"}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </div>
+        </div>
+      </section>
     );
   }
 
@@ -493,39 +435,51 @@ export function Services() {
           className="text-center mb-16 space-y-4"
         >
           <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">{t.services.title}</h2>
-          <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
+          <div className="w-24 h-1 bg-primary mx-auto rounded-full" />
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t.services.subtitle}</p>
         </motion.div>
 
         {/* Organizations — admin-controlled visibility */}
-        {showOrg && (
+        {showOrg && enterprise.length > 0 && (
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
             <CategoryHeader label={(t.services as any).orgLabel} icon={Building2} iconBg="bg-blue-100" iconColor="text-blue-600" />
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
-              {[0, 1, 2].map(i => (
-                <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
+              {enterprise.map((svc, i) => (
+                <motion.div key={svc.slug} variants={fadeUpVariant}>
+                  <ServiceCard svc={svc} colorIdx={i} />
+                </motion.div>
               ))}
             </motion.div>
           </motion.div>
         )}
 
         {/* Individuals */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
-          <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
-            {[4, 7, 5].map(i => (
-              <motion.div key={i} variants={fadeUpVariant}><ServiceRow idx={i} /></motion.div>
-            ))}
+        {individual.length > 0 && (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
+            <CategoryHeader label={(t.services as any).indLabel} icon={User} iconBg="bg-violet-100" iconColor="text-violet-600" />
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
+              {individual.map((svc, i) => (
+                <motion.div key={svc.slug} variants={fadeUpVariant}>
+                  <ServiceCard svc={svc} colorIdx={i + enterprise.length} />
+                </motion.div>
+              ))}
+            </motion.div>
           </motion.div>
-        </motion.div>
+        )}
 
         {/* For Everyone */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
-          <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
-          <div className="max-w-xl">
-            <ServiceRow idx={6} />
-          </div>
-        </motion.div>
+        {both.length > 0 && (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
+            <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
+              {both.map((svc, i) => (
+                <motion.div key={svc.slug} variants={fadeUpVariant}>
+                  <ServiceCard svc={svc} colorIdx={i + enterprise.length + individual.length} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
+        )}
 
       </div>
     </section>
