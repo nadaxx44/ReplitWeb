@@ -12,7 +12,7 @@ import {
   Shield, ShieldCheck, BookOpen, Eye, Cloud, BarChart3,
   ClipboardList, FileCheck, ChevronRight, ChevronLeft,
   CheckCircle, XCircle, ArrowLeft, Trophy, AlertCircle,
-  Plus, Minus, RefreshCw, Home, Layers, Zap, UserCheck,
+  Plus, Minus, RefreshCw, Home, Layers, Zap, UserCheck, Award,
 } from "lucide-react";
 import questionsRaw from "@/data/questions.json";
 
@@ -27,7 +27,7 @@ interface Question {
   domain: string;
   category: string;
   question: string;
-  options: { A: string; B: string; C: string; D: string };
+  options: { A: string; B: string; C: string; D: string; E?: string; F?: string };
   correct: string;
 }
 
@@ -41,6 +41,7 @@ const CATEGORIES = [
   { key: "Cloud Security",              icon: Cloud,       color: "cyan",   bg: "bg-cyan-50",   border: "border-cyan-200",   iconBg: "bg-cyan-100",   iconColor: "text-cyan-700" },
   { key: "NCA Frameworks",              icon: ShieldCheck, color: "orange", bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
   { key: "Scenario Questions",          icon: ClipboardList,color:"green",  bg: "bg-green-50",  border: "border-green-200",  iconBg: "bg-green-100",  iconColor: "text-green-600" },
+  { key: "Security+",                   icon: Award,       color: "rose",   bg: "bg-rose-50",   border: "border-rose-200",   iconBg: "bg-rose-100",   iconColor: "text-rose-600" },
 ];
 
 const DIFFICULTIES: { key: Difficulty; label: string; labelAr: string; color: string; activeBg: string }[] = [
@@ -536,7 +537,7 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
 
   const catMeta = CATEGORIES.find(c => c.key === q.category) || CATEGORIES[0];
   const IconComp = catMeta.icon;
-  const opts = ["A", "B", "C", "D"] as const;
+  const opts = (["A", "B", "C", "D", "E", "F"] as const).filter(k => !!q.options[k]);
   const isRevealed = quizMode === "immediate" ? revealedIds.has(q.id) : submitted;
   const isLast = currentIdx === questions.length - 1;
 
