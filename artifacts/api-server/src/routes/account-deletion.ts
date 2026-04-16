@@ -9,7 +9,7 @@ import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM = "onboarding@resend.dev";
+const FROM = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 
 const OTP_EXPIRY_MINUTES   = 10;
 const OTP_MAX_ATTEMPTS     = 5;

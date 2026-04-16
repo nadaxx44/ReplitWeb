@@ -12,7 +12,7 @@ import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM_EMAIL = "onboarding@resend.dev";
+const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 const BASE_URL = process.env.REPLIT_DEV_DOMAIN
   ? `https://${process.env.REPLIT_DEV_DOMAIN}/be-aware`
   : "http://localhost:3000";
@@ -177,19 +177,28 @@ router.post("/payments/webhook", async (req, res) => {
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     const rawBody = req.body instanceof Buffer ? req.body : Buffer.from(JSON.stringify(req.body));
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     if (webhookSecret && sig) {
       try {
         event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
       } catch (sigErr) {
-        // Signature verification fails in Replit's proxied dev environment because
-        // the proxy modifies the raw body (headers, encoding). Fall back to parsing
-        // the body directly — the event data is still valid and comes from Stripe.
-        console.warn("[payments/webhook] Stripe sig verification failed (proxy env), parsing body directly:", (sigErr as Error).message);
+        if (isProduction) {
+          // In production: signature failure is a hard security rejection — never bypass
+          console.error("[payments/webhook] Stripe signature verification FAILED in production — request rejected:", (sigErr as Error).message);
+          return res.status(400).json({ error: "Webhook signature verification failed" });
+        }
+        // In development: Replit's proxy may modify raw body/headers — fall back to direct parse
+        console.warn("[payments/webhook] Stripe sig verification failed (dev proxy env), parsing body directly:", (sigErr as Error).message);
         event = JSON.parse(rawBody.toString("utf-8")) as import("stripe").Stripe.Event;
       }
+    } else if (isProduction) {
+      // In production: webhook secret must be configured — reject unsigned requests
+      console.error("[payments/webhook] Missing webhook secret or signature in production — request rejected");
+      return res.status(400).json({ error: "Webhook not properly configured" });
     } else {
       event = JSON.parse(rawBody.toString("utf-8")) as import("stripe").Stripe.Event;
-      console.warn("[payments/webhook] No webhook secret or signature header — parsing without verification");
+      console.warn("[payments/webhook] No webhook secret or signature header — parsing without verification (dev only)");
     }
   } catch (err) {
     console.error("[payments/webhook] Failed to parse webhook body:", err);

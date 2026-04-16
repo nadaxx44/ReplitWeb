@@ -13,7 +13,7 @@ import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM_EMAIL = "onboarding@resend.dev";
+const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 
 async function sendLmsEmail(to: string, subject: string, html: string) {
   try {

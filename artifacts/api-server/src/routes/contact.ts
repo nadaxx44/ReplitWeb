@@ -6,8 +6,8 @@ import { contactSubmissions } from "@workspace/db/schema";
 const router = Router();
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const BUSINESS_EMAIL = "mohmmadqahtani@hotmail.com";
-const FROM_EMAIL = "onboarding@resend.dev";
+const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "mohmmadqahtani@hotmail.com";
+const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 
 const serviceLabels: Record<string, string> = {
   consult: "Cybersecurity Consulting",
