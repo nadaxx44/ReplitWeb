@@ -14,3 +14,322 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List enabled bookable services (public)
+ */
+export const GetBookingServicesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const GetBookingServicesResponse = zod.array(
+  GetBookingServicesResponseItem,
+);
+
+/**
+ * @summary List all bookable services (admin)
+ */
+export const GetAdminBookingServicesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const GetAdminBookingServicesResponse = zod.array(
+  GetAdminBookingServicesResponseItem,
+);
+
+/**
+ * @summary Create a bookable service (admin)
+ */
+export const CreateBookingServiceBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number().optional(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update a bookable service (admin)
+ */
+export const UpdateBookingServiceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBookingServiceBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number().optional(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean().optional(),
+});
+
+export const UpdateBookingServiceResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Delete a bookable service (admin)
+ */
+export const DeleteBookingServiceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteBookingServiceResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Toggle a bookable service enabled/disabled (admin)
+ */
+export const ToggleBookingServiceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ToggleBookingServiceResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  duration: zod.number(),
+  price: zod.string().nullish(),
+  category: zod.string().nullish(),
+  enabled: zod.boolean(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Get availability configuration (admin)
+ */
+export const GetAvailabilityConfigResponse = zod.object({
+  id: zod.number(),
+  workingDays: zod.array(zod.number()).describe("Days of week (0=Sun, 6=Sat)"),
+  workingHoursStart: zod.string().describe("Start time in HH:MM format"),
+  workingHoursEnd: zod.string().describe("End time in HH:MM format"),
+  sessionDuration: zod.number().describe("Duration in minutes"),
+  blockedDates: zod.array(zod.date()),
+  blockedTimeSlots: zod.array(
+    zod.object({
+      date: zod.date(),
+      time: zod.string(),
+    }),
+  ),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Update availability configuration (admin)
+ */
+export const UpdateAvailabilityConfigBody = zod.object({
+  workingDays: zod.array(zod.number()).optional(),
+  workingHoursStart: zod.string().optional(),
+  workingHoursEnd: zod.string().optional(),
+  sessionDuration: zod.number().optional(),
+  blockedDates: zod.array(zod.date()).optional(),
+  blockedTimeSlots: zod
+    .array(
+      zod.object({
+        date: zod.date(),
+        time: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+export const UpdateAvailabilityConfigResponse = zod.object({
+  id: zod.number(),
+  workingDays: zod.array(zod.number()).describe("Days of week (0=Sun, 6=Sat)"),
+  workingHoursStart: zod.string().describe("Start time in HH:MM format"),
+  workingHoursEnd: zod.string().describe("End time in HH:MM format"),
+  sessionDuration: zod.number().describe("Duration in minutes"),
+  blockedDates: zod.array(zod.date()),
+  blockedTimeSlots: zod.array(
+    zod.object({
+      date: zod.date(),
+      time: zod.string(),
+    }),
+  ),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Get public availability info (working days, blocked dates)
+ */
+export const GetPublicAvailabilityConfigResponse = zod.object({
+  workingDays: zod.array(zod.number()),
+  blockedDates: zod.array(zod.string()),
+});
+
+/**
+ * @summary Get available time slots for a given date (public)
+ */
+export const GetAvailabilitySlotsQueryParams = zod.object({
+  date: zod.date().describe("Date in YYYY-MM-DD format"),
+});
+
+export const GetAvailabilitySlotsResponse = zod.object({
+  slots: zod.array(zod.string()),
+});
+
+/**
+ * @summary List bookings with optional filters (admin)
+ */
+export const GetAdminBookingsQueryParams = zod.object({
+  status: zod
+    .enum(["pending", "confirmed", "rescheduled", "cancelled", "completed"])
+    .optional(),
+  date: zod.date().optional(),
+  serviceId: zod.coerce.number().optional(),
+});
+
+export const GetAdminBookingsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().nullish(),
+  service: zod.string().nullish(),
+  serviceId: zod.number().nullish(),
+  date: zod.date(),
+  time: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "rescheduled",
+    "cancelled",
+    "completed",
+  ]),
+  rescheduledAt: zod.date().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const GetAdminBookingsResponse = zod.array(GetAdminBookingsResponseItem);
+
+/**
+ * @summary Reschedule a booking (admin)
+ */
+export const RescheduleBookingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RescheduleBookingBody = zod.object({
+  date: zod.date(),
+  time: zod.string(),
+});
+
+export const RescheduleBookingResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().nullish(),
+  service: zod.string().nullish(),
+  serviceId: zod.number().nullish(),
+  date: zod.date(),
+  time: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "rescheduled",
+    "cancelled",
+    "completed",
+  ]),
+  rescheduledAt: zod.date().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Cancel a booking (admin)
+ */
+export const CancelBookingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CancelBookingResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().nullish(),
+  service: zod.string().nullish(),
+  serviceId: zod.number().nullish(),
+  date: zod.date(),
+  time: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "rescheduled",
+    "cancelled",
+    "completed",
+  ]),
+  rescheduledAt: zod.date().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Update booking status (admin)
+ */
+export const UpdateBookingStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBookingStatusBody = zod.object({
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "rescheduled",
+    "cancelled",
+    "completed",
+  ]),
+});
+
+export const UpdateBookingStatusResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().nullish(),
+  service: zod.string().nullish(),
+  serviceId: zod.number().nullish(),
+  date: zod.date(),
+  time: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "rescheduled",
+    "cancelled",
+    "completed",
+  ]),
+  rescheduledAt: zod.date().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});

@@ -22,6 +22,9 @@ import { ServicesSection } from "@/components/admin-services-section";
 import { AdminCouponsSection } from "@/components/admin-coupons-section";
 import { AdminBookingsSection } from "@/components/admin-bookings-section";
 import { AdminSessionsSection } from "@/components/admin-sessions-section";
+import { AdminBookableServicesSection } from "@/components/admin-bookable-services-section";
+import { AdminAvailabilitySection } from "@/components/admin-availability-section";
+import { AdminBookingManagementSection } from "@/components/admin-booking-management-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -29,6 +32,7 @@ import {
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
   Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag,
+  CalendarCheck, Calendar, Layers,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -1082,7 +1086,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1160,8 +1164,11 @@ export default function AdminPage() {
                 { id: "bookings",    icon: CalendarDays,     en: "Bookings",     ar: "الحجوزات"         },
                 { id: "sessions",    icon: Clock,            en: "Schedule",     ar: "الجدول الزمني"    },
                 { id: "services",    icon: Briefcase,        en: "Services",     ar: "الخدمات"          },
-                { id: "coupons",     icon: Tag,              en: "Coupons",      ar: "أكواد الخصم"      },
-                { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
+                { id: "coupons",           icon: Tag,          en: "Coupons",        ar: "أكواد الخصم"       },
+                { id: "booking_services", icon: Layers,       en: "Book.Services",  ar: "خدمات الحجز"       },
+                { id: "availability",     icon: Calendar,     en: "Availability",   ar: "التوفر"            },
+                { id: "booking_management", icon: CalendarCheck, en: "Bookings Mgmt", ar: "إدارة الحجوزات"  },
+                { id: "settings",         icon: Sliders,      en: "Settings",       ar: "الإعدادات"         },
               ] as const).map(tab => {
                 const Icon = tab.icon;
                 const isPendingTab = tab.id === "approvals" && pendingApprovals > 0;
@@ -1503,6 +1510,69 @@ export default function AdminPage() {
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminCouponsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "booking_services" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                    <Layers className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة خدمات الحجز" : "Booking Services Manager"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إضافة وتعديل وتفعيل/تعطيل الخدمات المتاحة للحجز" : "Create, edit, and enable/disable services available for booking"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminBookableServicesSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "availability" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+                    <Calendar className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إعدادات التوفر" : "Availability Settings"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "أيام وساعات العمل ومدة الجلسة والتواريخ المحجوبة" : "Working days, hours, session duration, and blocked dates"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminAvailabilitySection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "booking_management" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
+                    <CalendarCheck className="w-4 h-4 text-green-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة الحجوزات" : "Bookings Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "عرض وتصفية وإعادة جدولة وإلغاء الحجوزات" : "View, filter, reschedule, and cancel bookings"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminBookingManagementSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

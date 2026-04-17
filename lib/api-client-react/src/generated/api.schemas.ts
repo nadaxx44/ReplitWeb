@@ -8,3 +8,141 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface BookableService {
+  id: number;
+  name: string;
+  description?: string | null;
+  duration: number;
+  price?: string | null;
+  category?: string | null;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BookableServiceInput {
+  name: string;
+  description?: string | null;
+  duration?: number;
+  price?: string | null;
+  category?: string | null;
+  enabled?: boolean;
+}
+
+export interface BlockedTimeSlot {
+  date: string;
+  time: string;
+}
+
+export interface AvailabilityConfig {
+  id: number;
+  /** Days of week (0=Sun, 6=Sat) */
+  workingDays: number[];
+  /** Start time in HH:MM format */
+  workingHoursStart: string;
+  /** End time in HH:MM format */
+  workingHoursEnd: string;
+  /** Duration in minutes */
+  sessionDuration: number;
+  blockedDates: string[];
+  blockedTimeSlots: BlockedTimeSlot[];
+  updatedAt: string;
+}
+
+export interface AvailabilityConfigInput {
+  workingDays?: number[];
+  workingHoursStart?: string;
+  workingHoursEnd?: string;
+  sessionDuration?: number;
+  blockedDates?: string[];
+  blockedTimeSlots?: BlockedTimeSlot[];
+}
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
+
+export const BookingStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  rescheduled: "rescheduled",
+  cancelled: "cancelled",
+  completed: "completed",
+} as const;
+
+export interface Booking {
+  id: number;
+  userId?: string | null;
+  name: string;
+  email: string;
+  phone?: string | null;
+  service?: string | null;
+  serviceId?: number | null;
+  date: string;
+  time: string;
+  notes?: string | null;
+  status: BookingStatus;
+  rescheduledAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DeleteBookingService200 = {
+  ok: boolean;
+};
+
+export type GetPublicAvailabilityConfig200 = {
+  workingDays: number[];
+  blockedDates: string[];
+};
+
+export type GetAvailabilitySlotsParams = {
+  /**
+   * Date in YYYY-MM-DD format
+   */
+  date: string;
+};
+
+export type GetAvailabilitySlots200 = {
+  slots: string[];
+};
+
+export type GetAdminBookingsParams = {
+  status?: GetAdminBookingsStatus;
+  date?: string;
+  serviceId?: number;
+};
+
+export type GetAdminBookingsStatus =
+  (typeof GetAdminBookingsStatus)[keyof typeof GetAdminBookingsStatus];
+
+export const GetAdminBookingsStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  rescheduled: "rescheduled",
+  cancelled: "cancelled",
+  completed: "completed",
+} as const;
+
+export type RescheduleBookingBody = {
+  date: string;
+  time: string;
+};
+
+export type UpdateBookingStatusBodyStatus =
+  (typeof UpdateBookingStatusBodyStatus)[keyof typeof UpdateBookingStatusBodyStatus];
+
+export const UpdateBookingStatusBodyStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  rescheduled: "rescheduled",
+  cancelled: "cancelled",
+  completed: "completed",
+} as const;
+
+export type UpdateBookingStatusBody = {
+  status: UpdateBookingStatusBodyStatus;
+};

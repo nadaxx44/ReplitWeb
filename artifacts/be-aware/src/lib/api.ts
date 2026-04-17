@@ -454,6 +454,7 @@ export const api = {
     email: string;
     phone?: string;
     service?: string;
+    serviceId?: number;
     date: string;
     time: string;
     notes?: string;
@@ -1430,6 +1431,93 @@ export const api = {
   deleteTestimonial: (id: number) =>
     fetch(`${API_ROOT}/testimonials/${id}`, { method: "DELETE", credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
+
+  // ── Bookable Services ──────────────────────────────────────────────────────
+  getBookingServices: () =>
+    fetch(`${API_ROOT}/booking/services`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<BookableService[]>; }),
+
+  getAdminBookingServices: () =>
+    fetch(`${API_ROOT}/admin/booking/services`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<BookableService[]>; }),
+
+  createBookingService: (data: Omit<BookableService, "id" | "createdAt" | "updatedAt">) =>
+    fetch(`${API_ROOT}/admin/booking/services`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService; }),
+
+  updateBookingService: (id: number, data: Partial<BookableService>) =>
+    fetch(`${API_ROOT}/admin/booking/services/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService; }),
+
+  toggleBookingService: (id: number) =>
+    fetch(`${API_ROOT}/admin/booking/services/${id}/toggle`, {
+      method: "PATCH", credentials: "include",
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService; }),
+
+  deleteBookingService: (id: number) =>
+    fetch(`${API_ROOT}/admin/booking/services/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
+
+  // ── Availability Config ────────────────────────────────────────────────────
+  getPublicAvailabilityConfig: () =>
+    fetch(`${API_ROOT}/availability/config/public`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<Pick<AvailabilityConfig, "workingDays" | "blockedDates">>; }),
+
+  getAvailabilityConfig: () =>
+    fetch(`${API_ROOT}/availability`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AvailabilityConfig>; }),
+
+  updateAvailabilityConfig: (data: Partial<AvailabilityConfig>) =>
+    fetch(`${API_ROOT}/availability`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AvailabilityConfig; }),
+
+  getAvailabilitySlots: (date: string) =>
+    fetch(`${API_ROOT}/availability/slots?date=${date}`)
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<{ slots: string[] }>; }),
+
+  // ── Admin Bookings (v2 with reschedule/cancel/pagination) ──────────────────
+  getAdminBookingsV2: (params?: { serviceId?: number; date?: string; status?: string; page?: number; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.serviceId) qs.set("serviceId", String(params.serviceId));
+    if (params?.date) qs.set("date", params.date);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.limit) qs.set("limit", String(params.limit));
+    const query = qs.toString() ? `?${qs}` : "";
+    return fetch(`${API_ROOT}/admin/bookings${query}`, { credentials: "include" })
+      .then(async r => {
+        if (!r.ok) throw new Error("Failed");
+        return r.json() as Promise<{ data: AdminBookingV2[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>;
+      });
+  },
+
+  rescheduleBooking: (id: number, date: string, time: string) =>
+    fetch(`${API_ROOT}/admin/bookings/${id}/reschedule`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date, time }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminBookingV2; }),
+
+  cancelBooking: (id: number) =>
+    fetch(`${API_ROOT}/admin/bookings/${id}/cancel`, {
+      method: "PATCH", credentials: "include",
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminBookingV2; }),
+
+  updateAdminBookingStatus: (id: number, status: string) =>
+    fetch(`${API_ROOT}/admin/bookings/${id}/status`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminBookingV2; }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1827,4 +1915,46 @@ export interface AdminTestimonial {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ── Bookable Services ──────────────────────────────────────────────────────────
+export interface BookableService {
+  id: number;
+  name: string;
+  description: string | null;
+  duration: number;
+  price: string | null;
+  category: string | null;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ── Availability Config ────────────────────────────────────────────────────────
+export interface AvailabilityConfig {
+  id: number;
+  workingDays: number[];
+  workingHoursStart: string;
+  workingHoursEnd: string;
+  sessionDuration: number;
+  blockedDates: string[];
+  blockedTimeSlots: { date: string; time: string }[];
+  updatedAt: string;
+}
+
+// ── Admin Booking V2 ───────────────────────────────────────────────────────────
+export interface AdminBookingV2 {
+  id: number;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  service: string | null;
+  serviceId: number | null;
+  date: string;
+  time: string;
+  notes: string | null;
+  status: string;
+  rescheduledAt: string | null;
+  createdAt: string;
 }

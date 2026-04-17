@@ -6,4 +6,21 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./availabilityConfig";
+export * from "./availabilityConfigInput";
+export * from "./blockedTimeSlot";
+export * from "./bookableService";
+export * from "./bookableServiceInput";
+export * from "./booking";
+export * from "./bookingStatus";
+export * from "./deleteBookingService200";
+export * from "./errorResponse";
+export * from "./getAdminBookingsParams";
+export * from "./getAdminBookingsStatus";
+export * from "./getAvailabilitySlots200";
+export * from "./getAvailabilitySlotsParams";
+export * from "./getPublicAvailabilityConfig200";
 export * from "./healthStatus";
+export * from "./rescheduleBookingBody";
+export * from "./updateBookingStatusBody";
+export * from "./updateBookingStatusBodyStatus";

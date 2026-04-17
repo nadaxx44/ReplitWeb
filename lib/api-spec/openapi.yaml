@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: booking-services
+    description: Bookable services for the booking wizard
+  - name: availability
+    description: Availability configuration and slot computation
+  - name: admin-bookings
+    description: Admin booking management
 paths:
   /healthz:
     get:
@@ -24,6 +30,328 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /booking/services:
+    get:
+      operationId: getBookingServices
+      tags: [booking-services]
+      summary: List enabled bookable services (public)
+      responses:
+        "200":
+          description: List of enabled bookable services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookableService"
+
+  /admin/booking/services:
+    get:
+      operationId: getAdminBookingServices
+      tags: [booking-services]
+      summary: List all bookable services (admin)
+      responses:
+        "200":
+          description: List of all bookable services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookableService"
+    post:
+      operationId: createBookingService
+      tags: [booking-services]
+      summary: Create a bookable service (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookableServiceInput"
+      responses:
+        "201":
+          description: Created service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookableService"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/booking/services/{id}:
+    put:
+      operationId: updateBookingService
+      tags: [booking-services]
+      summary: Update a bookable service (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookableServiceInput"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookableService"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteBookingService
+      tags: [booking-services]
+      summary: Delete a bookable service (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+
+  /admin/booking/services/{id}/toggle:
+    patch:
+      operationId: toggleBookingService
+      tags: [booking-services]
+      summary: Toggle a bookable service enabled/disabled (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Toggled service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookableService"
+
+  /availability:
+    get:
+      operationId: getAvailabilityConfig
+      tags: [availability]
+      summary: Get availability configuration (admin)
+      responses:
+        "200":
+          description: Availability config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityConfig"
+    put:
+      operationId: updateAvailabilityConfig
+      tags: [availability]
+      summary: Update availability configuration (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityConfigInput"
+      responses:
+        "200":
+          description: Updated config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityConfig"
+
+  /availability/config/public:
+    get:
+      operationId: getPublicAvailabilityConfig
+      tags: [availability]
+      summary: Get public availability info (working days, blocked dates)
+      responses:
+        "200":
+          description: Public availability info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  workingDays:
+                    type: array
+                    items:
+                      type: integer
+                  blockedDates:
+                    type: array
+                    items:
+                      type: string
+                required: [workingDays, blockedDates]
+
+  /availability/slots:
+    get:
+      operationId: getAvailabilitySlots
+      tags: [availability]
+      summary: Get available time slots for a given date (public)
+      parameters:
+        - in: query
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Date in YYYY-MM-DD format
+      responses:
+        "200":
+          description: Available time slots
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slots:
+                    type: array
+                    items:
+                      type: string
+                required: [slots]
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/bookings:
+    get:
+      operationId: getAdminBookings
+      tags: [admin-bookings]
+      summary: List bookings with optional filters (admin)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, confirmed, rescheduled, cancelled, completed]
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: serviceId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+  /admin/bookings/{id}/reschedule:
+    patch:
+      operationId: rescheduleBooking
+      tags: [admin-bookings]
+      summary: Reschedule a booking (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                time:
+                  type: string
+              required: [date, time]
+      responses:
+        "200":
+          description: Rescheduled booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /admin/bookings/{id}/cancel:
+    patch:
+      operationId: cancelBooking
+      tags: [admin-bookings]
+      summary: Cancel a booking (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancelled booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /admin/bookings/{id}/status:
+    patch:
+      operationId: updateBookingStatus
+      tags: [admin-bookings]
+      summary: Update booking status (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, confirmed, rescheduled, cancelled, completed]
+              required: [status]
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +362,168 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    BookableService:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+        price:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, duration, enabled, createdAt, updatedAt]
+
+    BookableServiceInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+        price:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        enabled:
+          type: boolean
+      required: [name]
+
+    BlockedTimeSlot:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+      required: [date, time]
+
+    AvailabilityConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+        workingDays:
+          type: array
+          items:
+            type: integer
+          description: Days of week (0=Sun, 6=Sat)
+        workingHoursStart:
+          type: string
+          description: "Start time in HH:MM format"
+        workingHoursEnd:
+          type: string
+          description: "End time in HH:MM format"
+        sessionDuration:
+          type: integer
+          description: Duration in minutes
+        blockedDates:
+          type: array
+          items:
+            type: string
+            format: date
+        blockedTimeSlots:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlockedTimeSlot"
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, workingDays, workingHoursStart, workingHoursEnd, sessionDuration, blockedDates, blockedTimeSlots, updatedAt]
+
+    AvailabilityConfigInput:
+      type: object
+      properties:
+        workingDays:
+          type: array
+          items:
+            type: integer
+        workingHoursStart:
+          type: string
+        workingHoursEnd:
+          type: string
+        sessionDuration:
+          type: integer
+        blockedDates:
+          type: array
+          items:
+            type: string
+            format: date
+        blockedTimeSlots:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlockedTimeSlot"
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+          nullable: true
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        service:
+          type: string
+          nullable: true
+        serviceId:
+          type: integer
+          nullable: true
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, confirmed, rescheduled, cancelled, completed]
+        rescheduledAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, email, date, time, status, createdAt, updatedAt]

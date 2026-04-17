@@ -21,6 +21,9 @@ import paymentsRouter from "./payments";
 import translateRouter from "./translate";
 import servicesRouter from "./services";
 import couponsRouter from "./coupons";
+import bookableServicesRouter from "./bookable-services";
+import availabilityRouter from "./availability";
+import adminBookingsRouter from "./admin-bookings";
 
 const router: IRouter = Router();
 
@@ -46,5 +49,8 @@ router.use(paymentsRouter);
 router.use(translateRouter);
 router.use(servicesRouter);
 router.use(couponsRouter);
+router.use(bookableServicesRouter);
+router.use(availabilityRouter);
+router.use(adminBookingsRouter);
 
 export default router;

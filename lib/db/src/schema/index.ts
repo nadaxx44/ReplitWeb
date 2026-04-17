@@ -35,3 +35,5 @@ export * from "./coupon-uses";
 export * from "./course-enrollments";
 export * from "./lms-access-revocations";
 export * from "./survey-submissions";
+export * from "./bookable-services";
+export * from "./availability-config";

@@ -2,54 +2,42 @@ import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useUser } from "@clerk/react";
+import { useQuery } from "@tanstack/react-query";
 import { track } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
-import { api } from "@/lib/api";
+import { api, BookableService, AvailabilityConfig } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Layout } from "@/components/layout";
 import {
-  Shield, Users, Target, GraduationCap, ClipboardList,
-  Palette, BookOpen, ChevronRight, ChevronLeft, CheckCircle,
+  Shield, ChevronRight, ChevronLeft, CheckCircle,
   Calendar, Clock, User, Mail, Phone, Building2, FileText,
-  ArrowLeft, CalendarCheck, Home, Sparkles, Pencil, UserCheck
+  CalendarCheck, Home, Sparkles, Pencil, UserCheck, Loader2
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45 } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.07 } } };
 
-const SERVICES_EN = [
-  { title: "Cybersecurity Consulting", short: "Building secure and compliant environments aligned with NCA, SAMA, and ISO.", icon: Shield, bg: "bg-blue-50", border: "border-blue-200", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
-  { title: "Virtual CISO (vCISO)", short: "Strategic cybersecurity leadership without full-time hiring.", icon: Users, bg: "bg-indigo-50", border: "border-indigo-200", iconBg: "bg-indigo-100", iconColor: "text-indigo-600" },
-  { title: "Penetration Testing & Vulnerability Assessment", short: "Identify vulnerabilities through real-world attack simulations.", icon: Target, bg: "bg-violet-50", border: "border-violet-200", iconBg: "bg-violet-100", iconColor: "text-violet-600" },
-  { title: "Cybersecurity Awareness & Training", short: "Enhancing employee awareness to reduce human-related risks.", icon: GraduationCap, bg: "bg-teal-50", border: "border-teal-200", iconBg: "bg-teal-100", iconColor: "text-teal-600" },
-  { title: "Assessments & Surveys", short: "Measuring security maturity and identifying gaps.", icon: ClipboardList, bg: "bg-cyan-50", border: "border-cyan-200", iconBg: "bg-cyan-100", iconColor: "text-cyan-700" },
-  { title: "Cyber Knowledge Hub", short: "Professional awareness content to strengthen security culture.", icon: Palette, bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
-  { title: "Cybersecurity Framework Awareness", short: "Simplifying cybersecurity frameworks into practical understanding.", icon: BookOpen, bg: "bg-green-50", border: "border-green-200", iconBg: "bg-green-100", iconColor: "text-green-600" },
+const SERVICE_STYLE = [
+  { bg: "bg-blue-50",   border: "border-blue-200",   iconBg: "bg-blue-100",   iconColor: "text-blue-600"  },
+  { bg: "bg-indigo-50", border: "border-indigo-200", iconBg: "bg-indigo-100", iconColor: "text-indigo-600"},
+  { bg: "bg-violet-50", border: "border-violet-200", iconBg: "bg-violet-100", iconColor: "text-violet-600"},
+  { bg: "bg-teal-50",   border: "border-teal-200",   iconBg: "bg-teal-100",   iconColor: "text-teal-600"  },
+  { bg: "bg-cyan-50",   border: "border-cyan-200",   iconBg: "bg-cyan-100",   iconColor: "text-cyan-700"  },
+  { bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600"},
+  { bg: "bg-green-50",  border: "border-green-200",  iconBg: "bg-green-100",  iconColor: "text-green-600" },
+  { bg: "bg-pink-50",   border: "border-pink-200",   iconBg: "bg-pink-100",   iconColor: "text-pink-600"  },
 ];
 
-const SERVICES_AR = [
-  { title: "الاستشارات السيبرانية", short: "بناء بيئات آمنة ومتوافقة مع NCA وSAMA وISO." },
-  { title: "مدير الأمن السيبراني الافتراضي (vCISO)", short: "قيادة أمنية استراتيجية دون توظيف دائم." },
-  { title: "اختبار الاختراق وتقييم الثغرات", short: "اكتشف الثغرات من خلال محاكاة هجمات واقعية." },
-  { title: "التوعية والتدريب الأمني", short: "رفع وعي الموظفين للحد من المخاطر البشرية." },
-  { title: "الاختبارات والاستبيانات", short: "قياس نضج الأمن السيبراني وتحديد الفجوات." },
-  { title: "مركز المعرفة السيبراني", short: "محتوى توعوي احترافي يعزز الثقافة الأمنية." },
-  { title: "التوعية بالأطر السيبرانية", short: "تبسيط الأطر السيبرانية إلى فهم عملي." },
-];
+function getServiceStyle(i: number) {
+  return SERVICE_STYLE[i % SERVICE_STYLE.length];
+}
 
-const TIME_SLOTS_EN = [
-  { group: "Morning", slots: ["9:00 AM", "10:00 AM", "11:00 AM"] },
-  { group: "Afternoon", slots: ["1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"] },
-];
-const TIME_SLOTS_AR = [
-  { group: "الصباح", slots: ["9:00 ص", "10:00 ص", "11:00 ص"] },
-  { group: "بعد الظهر", slots: ["1:00 م", "2:00 م", "3:00 م", "4:00 م"] },
-];
-
-function getWorkingDays(count = 14): Date[] {
+function getAvailableDates(config: Pick<AvailabilityConfig, "workingDays" | "blockedDates"> | undefined, count = 30): Date[] {
+  const workingDays: number[] = (config?.workingDays as number[]) ?? [1, 2, 3, 4];
+  const blockedDates: string[] = (config?.blockedDates as string[]) ?? [];
   const days: Date[] = [];
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -57,8 +45,12 @@ function getWorkingDays(count = 14): Date[] {
   cursor.setDate(cursor.getDate() + 1);
   while (days.length < count) {
     const dow = cursor.getDay();
-    if (dow !== 5 && dow !== 6) days.push(new Date(cursor));
+    const iso = cursor.toISOString().split("T")[0];
+    if (workingDays.includes(dow) && !blockedDates.includes(iso)) {
+      days.push(new Date(cursor));
+    }
     cursor.setDate(cursor.getDate() + 1);
+    if (cursor.getTime() - today.getTime() > 90 * 24 * 60 * 60 * 1000) break;
   }
   return days;
 }
@@ -77,6 +69,7 @@ const STEPS_AR_AUTH   = ["اختر الخدمة",   "التاريخ والوقت
 
 interface BookingState {
   serviceIdx: number | null;
+  serviceId: number | null;
   date: Date | null;
   time: string | null;
   name: string;
@@ -94,11 +87,41 @@ export default function BookASessionPage() {
 
   const [step, setStep] = useState(0);
   const [booking, setBooking] = useState<BookingState>({
-    serviceIdx: null, date: null, time: null,
+    serviceIdx: null, serviceId: null, date: null, time: null,
     name: "", email: "", phone: "", org: "", notes: "",
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  // Pre-fill from Clerk profile when user data loads
+  const { data: rawServices = [], isLoading: servicesLoading } = useQuery({
+    queryKey: ["public-booking-services"],
+    queryFn: () => api.getBookingServices(),
+    staleTime: 120_000,
+  });
+
+  const { data: availabilityConfig } = useQuery({
+    queryKey: ["availability-config-public"],
+    queryFn: async () => {
+      try { return await api.getPublicAvailabilityConfig(); }
+      catch { return undefined; }
+    },
+    staleTime: 120_000,
+  });
+
+  const selectedDateIso = booking.date ? booking.date.toISOString().split("T")[0] : null;
+
+  const { data: slotsData, isLoading: slotsLoading } = useQuery({
+    queryKey: ["availability-slots", selectedDateIso],
+    queryFn: () => api.getAvailabilitySlots(selectedDateIso!),
+    enabled: !!selectedDateIso,
+    staleTime: 30_000,
+  });
+
+  const services = rawServices.map((s: BookableService, i: number) => ({
+    ...s,
+    ...getServiceStyle(i),
+  }));
+
   useEffect(() => {
     if (isLoaded && isSignedIn && user) {
       const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
@@ -113,16 +136,37 @@ export default function BookASessionPage() {
     }
   }, [isLoaded, isSignedIn, user]);
 
-  // Reset on unmount (page re-mount)
   useEffect(() => {
-    return () => {
-      setStep(0);
-    };
+    return () => { setStep(0); };
   }, []);
 
-  const workingDays = useMemo(() => getWorkingDays(14), []);
-  const services = SERVICES_EN.map((s, i) => ({ ...s, ...(ar ? SERVICES_AR[i] : {}) }));
-  const timeSlots = ar ? TIME_SLOTS_AR : TIME_SLOTS_EN;
+  const availableDates = useMemo(() => getAvailableDates(availabilityConfig, 14), [availabilityConfig]);
+
+  const availableSlots: string[] = slotsData?.slots ?? [];
+  const timeSlotGroups = useMemo(() => {
+    if (!availableSlots.length) return [];
+    const morning: string[] = [];
+    const afternoon: string[] = [];
+    const evening: string[] = [];
+    for (const slot of availableSlots) {
+      const isPM = slot.endsWith("PM");
+      const hourStr = slot.split(":")[0];
+      const hour = parseInt(hourStr, 10);
+      if (!isPM || hour === 12) {
+        morning.push(slot);
+      } else if (hour < 5) {
+        afternoon.push(slot);
+      } else {
+        evening.push(slot);
+      }
+    }
+    const groups: { group: string; slots: string[] }[] = [];
+    if (morning.length) groups.push({ group: ar ? "الصباح" : "Morning", slots: morning });
+    if (afternoon.length) groups.push({ group: ar ? "بعد الظهر" : "Afternoon", slots: afternoon });
+    if (evening.length) groups.push({ group: ar ? "المساء" : "Evening", slots: evening });
+    return groups;
+  }, [availableSlots, ar]);
+
   const steps = ar
     ? (isSignedIn ? STEPS_AR_AUTH : STEPS_AR_GUEST)
     : (isSignedIn ? STEPS_EN_AUTH : STEPS_EN_GUEST);
@@ -133,19 +177,28 @@ export default function BookASessionPage() {
     booking.name.trim() !== "" && /\S+@\S+\.\S+/.test(booking.email),
   ];
 
-  const submit = () => {
-    const selectedService = booking.serviceIdx !== null ? services[booking.serviceIdx] : null;
-    api.saveBooking({
-      name: booking.name,
-      email: booking.email,
-      phone: booking.phone || undefined,
-      service: selectedService?.title || undefined,
-      date: booking.date ? booking.date.toISOString().split("T")[0] : "",
-      time: booking.time || "",
-      notes: booking.notes || undefined,
-    }).catch(() => {});
-    track("booking_submit", { service: selectedService?.title });
-    setStep(3);
+  const submit = async () => {
+    const selectedSvc = booking.serviceIdx !== null ? services[booking.serviceIdx] : null;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await api.saveBooking({
+        name: booking.name,
+        email: booking.email,
+        phone: booking.phone || undefined,
+        service: selectedSvc?.name || undefined,
+        serviceId: selectedSvc?.id,
+        date: booking.date ? booking.date.toISOString().split("T")[0] : "",
+        time: booking.time || "",
+        notes: booking.notes || undefined,
+      });
+      track("booking_submit", { service: selectedSvc?.name });
+      setStep(3);
+    } catch (err: any) {
+      setSubmitError(err.message || (ar ? "حدث خطأ، حاول مرة أخرى" : "Something went wrong, please try again"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const selectedService = booking.serviceIdx !== null ? services[booking.serviceIdx] : null;
@@ -201,20 +254,21 @@ export default function BookASessionPage() {
           {/* Step content */}
           <AnimatePresence mode="wait">
             {step === 0 && (
-              <StepService key="s0" ar={ar} isRtl={isRtl} services={services}
+              <StepService key="s0" ar={ar} isRtl={isRtl} services={services} loading={servicesLoading}
                 selected={booking.serviceIdx}
-                onSelect={i => setBooking(b => ({ ...b, serviceIdx: i }))}
+                onSelect={i => setBooking(b => ({ ...b, serviceIdx: i, serviceId: services[i]?.id ?? null }))}
                 onNext={() => {
-                  const svc = booking.serviceIdx !== null ? services[booking.serviceIdx]?.title : undefined;
+                  const svc = booking.serviceIdx !== null ? services[booking.serviceIdx]?.name : undefined;
                   track("booking_start", { service: svc });
                   setStep(1);
                 }} canNext={canNext[0]} />
             )}
             {step === 1 && (
               <StepDateTime key="s1" ar={ar} isRtl={isRtl}
-                workingDays={workingDays} timeSlots={timeSlots}
+                availableDates={availableDates} timeSlotGroups={timeSlotGroups}
+                slotsLoading={slotsLoading}
                 selectedDate={booking.date} selectedTime={booking.time}
-                onDate={d => setBooking(b => ({ ...b, date: d }))}
+                onDate={d => setBooking(b => ({ ...b, date: d, time: null }))}
                 onTime={t => setBooking(b => ({ ...b, time: t }))}
                 onNext={() => setStep(2)} canNext={canNext[1]}
                 selectedService={selectedService} />
@@ -223,7 +277,9 @@ export default function BookASessionPage() {
               <StepDetails key="s2" ar={ar} isRtl={isRtl}
                 booking={booking}
                 onChange={(k, v) => setBooking(b => ({ ...b, [k]: v }))}
-                onSubmit={submit} canSubmit={canNext[2]}
+                onSubmit={submit} canSubmit={canNext[2] && !submitting}
+                submitting={submitting}
+                submitError={submitError}
                 selectedService={selectedService}
                 selectedDate={booking.date} selectedTime={booking.time}
                 isSignedIn={!!isSignedIn}
@@ -232,7 +288,7 @@ export default function BookASessionPage() {
             {step === 3 && (
               <StepConfirmed key="s3" ar={ar} isRtl={isRtl}
                 booking={booking} selectedService={selectedService}
-                onNew={() => { setBooking({ serviceIdx: null, date: null, time: null, name: "", email: "", phone: "", org: "", notes: "" }); setStep(0); }}
+                onNew={() => { setBooking({ serviceIdx: null, serviceId: null, date: null, time: null, name: "", email: "", phone: "", org: "", notes: "" }); setStep(0); }}
                 onHome={() => setLocation("/")} />
             )}
           </AnimatePresence>
@@ -243,11 +299,35 @@ export default function BookASessionPage() {
 }
 
 /* ── STEP 1: SERVICE SELECTION ── */
-function StepService({ ar, services, selected, onSelect, onNext, canNext }: {
-  ar: boolean; isRtl?: boolean;
-  services: (typeof SERVICES_EN[0] & { short: string })[]; selected: number | null;
+function StepService({ ar, services, selected, onSelect, onNext, canNext, loading }: {
+  ar: boolean; isRtl?: boolean; loading: boolean;
+  services: (BookableService & { bg: string; border: string; iconBg: string; iconColor: string })[];
+  selected: number | null;
   onSelect: (i: number) => void; onNext: () => void; canNext: boolean;
 }) {
+  if (loading) {
+    return (
+      <motion.div initial="hidden" animate="visible" variants={stagger}>
+        <div className="grid sm:grid-cols-2 gap-4 mb-8">
+          {[0,1,2,3,4,5].map(i => (
+            <div key={i} className="h-24 rounded-3xl bg-slate-100 animate-pulse" />
+          ))}
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (!services.length) {
+    return (
+      <motion.div initial="hidden" animate="visible" variants={stagger}>
+        <div className="text-center py-16 text-slate-400">
+          <Shield className="w-12 h-12 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">{ar ? "لا توجد خدمات متاحة حالياً" : "No services available at the moment"}</p>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
       <motion.p variants={fadeUp} className="text-sm font-semibold text-slate-600 mb-5">
@@ -255,7 +335,6 @@ function StepService({ ar, services, selected, onSelect, onNext, canNext }: {
       </motion.p>
       <motion.div variants={stagger} className="grid sm:grid-cols-2 gap-4 mb-8">
         {services.map((s, i) => {
-          const IconComp = s.icon;
           const isSelected = selected === i;
           return (
             <motion.button key={i} variants={fadeUp} onClick={() => onSelect(i)}
@@ -263,11 +342,17 @@ function StepService({ ar, services, selected, onSelect, onNext, canNext }: {
                 isSelected ? `${s.border} ${s.bg} shadow-md scale-[1.01]` : "border-slate-100 bg-white hover:border-slate-200 hover:shadow-sm"
               }`}>
               <div className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center transition-colors ${isSelected ? s.iconBg : "bg-slate-100 group-hover:bg-slate-200"}`}>
-                <IconComp className={`w-5 h-5 transition-colors ${isSelected ? s.iconColor : "text-slate-500"}`} />
+                <Shield className={`w-5 h-5 transition-colors ${isSelected ? s.iconColor : "text-slate-500"}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`font-bold text-sm leading-tight mb-1 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{s.title}</p>
-                <p className="text-xs text-slate-500 leading-relaxed">{s.short}</p>
+                <p className={`font-bold text-sm leading-tight mb-1 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{s.name}</p>
+                {s.description && <p className="text-xs text-slate-500 leading-relaxed">{s.description}</p>}
+                {s.duration && (
+                  <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />{s.duration} {ar ? "دقيقة" : "min"}
+                    {s.price && Number(s.price) > 0 && ` · ${s.price} SAR`}
+                  </p>
+                )}
               </div>
               <div className={`shrink-0 w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center transition-all ${isSelected ? `${s.border.replace("border-", "border-")} ${s.iconBg}` : "border-slate-200"}`}>
                 {isSelected && <div className={`w-2.5 h-2.5 rounded-full ${s.iconBg.replace("-100", "-500")}`} />}
@@ -287,20 +372,22 @@ function StepService({ ar, services, selected, onSelect, onNext, canNext }: {
 }
 
 /* ── STEP 2: DATE & TIME ── */
-function StepDateTime({ ar, isRtl, workingDays, timeSlots, selectedDate, selectedTime, onDate, onTime, onNext, canNext, selectedService }: {
+function StepDateTime({ ar, isRtl, availableDates, timeSlotGroups, slotsLoading, selectedDate, selectedTime, onDate, onTime, onNext, canNext, selectedService }: {
   ar: boolean; isRtl: boolean;
-  workingDays: Date[]; timeSlots: { group: string; slots: string[] }[];
+  availableDates: Date[];
+  timeSlotGroups: { group: string; slots: string[] }[];
+  slotsLoading: boolean;
   selectedDate: Date | null; selectedTime: string | null;
   onDate: (d: Date) => void; onTime: (t: string) => void;
   onNext: () => void; canNext: boolean;
-  selectedService: (typeof SERVICES_EN[0] & { short: string }) | null;
+  selectedService: (BookableService & { bg: string; border: string; iconBg: string; iconColor: string }) | null;
 }) {
   return (
     <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
       {selectedService && (
         <motion.div variants={fadeUp} className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${selectedService.bg} ${selectedService.border} border mb-6 text-sm font-semibold ${selectedService.iconColor}`}>
-          <selectedService.icon className="w-4 h-4" />
-          {selectedService.title}
+          <Shield className="w-4 h-4" />
+          {selectedService.name}
         </motion.div>
       )}
 
@@ -309,25 +396,29 @@ function StepDateTime({ ar, isRtl, workingDays, timeSlots, selectedDate, selecte
           <Calendar className="w-4 h-4 text-[#0F4C81]" />
           <h3 className="text-sm font-bold text-slate-800">{ar ? "اختر التاريخ" : "Select a Date"}</h3>
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2">
-          {workingDays.map((d, i) => {
-            const isSelected = selectedDate?.toDateString() === d.toDateString();
-            return (
-              <button key={i} onClick={() => onDate(d)}
-                className={`flex flex-col items-center p-3 rounded-2xl border-2 text-center transition-all duration-150 ${
-                  isSelected ? "border-[#0F4C81] bg-[#0F4C81] text-white shadow-md" : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
-                }`}>
-                <span className="text-[10px] font-bold uppercase opacity-75 mb-0.5">
-                  {d.toLocaleDateString(ar ? "ar-SA" : "en-US", { weekday: "short" })}
-                </span>
-                <span className="text-xl font-black font-display">{d.getDate()}</span>
-                <span className="text-[10px] opacity-75">
-                  {d.toLocaleDateString(ar ? "ar-SA" : "en-US", { month: "short" })}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {availableDates.length === 0 ? (
+          <p className="text-sm text-slate-400">{ar ? "لا توجد مواعيد متاحة حالياً" : "No available dates at the moment"}</p>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2">
+            {availableDates.map((d, i) => {
+              const isSelected = selectedDate?.toDateString() === d.toDateString();
+              return (
+                <button key={i} onClick={() => onDate(d)}
+                  className={`flex flex-col items-center p-3 rounded-2xl border-2 text-center transition-all duration-150 ${
+                    isSelected ? "border-[#0F4C81] bg-[#0F4C81] text-white shadow-md" : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
+                  }`}>
+                  <span className="text-[10px] font-bold uppercase opacity-75 mb-0.5">
+                    {d.toLocaleDateString(ar ? "ar-SA" : "en-US", { weekday: "short" })}
+                  </span>
+                  <span className="text-xl font-black font-display">{d.getDate()}</span>
+                  <span className="text-[10px] opacity-75">
+                    {d.toLocaleDateString(ar ? "ar-SA" : "en-US", { month: "short" })}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </motion.div>
 
       <motion.div variants={fadeUp} className="mb-8">
@@ -335,24 +426,35 @@ function StepDateTime({ ar, isRtl, workingDays, timeSlots, selectedDate, selecte
           <Clock className="w-4 h-4 text-[#0F4C81]" />
           <h3 className="text-sm font-bold text-slate-800">{ar ? "اختر الوقت" : "Select a Time Slot"}</h3>
         </div>
-        {timeSlots.map(group => (
-          <div key={group.group} className="mb-4">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{group.group}</p>
-            <div className="flex flex-wrap gap-2">
-              {group.slots.map(slot => {
-                const isSelected = selectedTime === slot;
-                return (
-                  <button key={slot} onClick={() => onTime(slot)}
-                    className={`px-5 py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-150 ${
-                      isSelected ? "border-[#0F4C81] bg-[#0F4C81] text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                    }`}>
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
+        {!selectedDate ? (
+          <p className="text-xs text-slate-400">{ar ? "اختر تاريخاً أولاً" : "Please select a date first"}</p>
+        ) : slotsLoading ? (
+          <div className="flex items-center gap-2 text-slate-400">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span className="text-sm">{ar ? "جاري تحميل المواعيد..." : "Loading available slots..."}</span>
           </div>
-        ))}
+        ) : timeSlotGroups.length === 0 ? (
+          <p className="text-sm text-slate-400">{ar ? "لا توجد مواعيد متاحة في هذا اليوم" : "No available slots for this date"}</p>
+        ) : (
+          timeSlotGroups.map(group => (
+            <div key={group.group} className="mb-4">
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{group.group}</p>
+              <div className="flex flex-wrap gap-2">
+                {group.slots.map(slot => {
+                  const isSelected = selectedTime === slot;
+                  return (
+                    <button key={slot} onClick={() => onTime(slot)}
+                      className={`px-5 py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-150 ${
+                        isSelected ? "border-[#0F4C81] bg-[#0F4C81] text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                      }`}>
+                      {slot}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
       </motion.div>
 
       {selectedDate && selectedTime && (
@@ -376,25 +478,24 @@ function StepDateTime({ ar, isRtl, workingDays, timeSlots, selectedDate, selecte
 }
 
 /* ── STEP 3: CONTACT DETAILS ── */
-function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, selectedService, selectedDate, selectedTime, isSignedIn, userAvatar }: {
+function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, submitting, submitError, selectedService, selectedDate, selectedTime, isSignedIn, userAvatar }: {
   ar: boolean; isRtl: boolean;
   booking: BookingState;
   onChange: (key: string, val: string) => void;
-  onSubmit: () => void; canSubmit: boolean;
-  selectedService: (typeof SERVICES_EN[0] & { short: string }) | null;
+  onSubmit: () => void; canSubmit: boolean; submitting: boolean; submitError: string | null;
+  selectedService: (BookableService & { bg: string; border: string; iconBg: string; iconColor: string }) | null;
   selectedDate: Date | null; selectedTime: string | null;
   isSignedIn: boolean;
   userAvatar?: string;
 }) {
   const [showEditForm, setShowEditForm] = useState(false);
 
-  /* ── Booking summary chips (shared) ── */
   const summaryChips = (
     <div className="flex flex-wrap gap-3">
       {selectedService && (
         <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${selectedService.bg} ${selectedService.iconColor} border ${selectedService.border}`}>
-          <selectedService.icon className="w-3.5 h-3.5" />
-          {selectedService.title}
+          <Shield className="w-3.5 h-3.5" />
+          {selectedService.name}
         </span>
       )}
       {selectedDate && (
@@ -412,7 +513,6 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
     </div>
   );
 
-  /* ── Full form (guests always, signed-in users optionally) ── */
   const fullForm = (
     <>
       <motion.div variants={stagger} className="grid sm:grid-cols-2 gap-4 mb-6">
@@ -459,54 +559,46 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
         <motion.div variants={fadeUp} className="sm:col-span-2">
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
             <FileText className="w-3.5 h-3.5 inline me-1" />
-            {ar ? "ملاحظات أو تفاصيل إضافية" : "Additional Notes"} <span className="text-xs font-normal text-slate-400">({ar ? "اختياري" : "optional"})</span>
+            {ar ? "ملاحظات إضافية" : "Additional Notes"} <span className="text-xs font-normal text-slate-400">({ar ? "اختياري" : "optional"})</span>
           </label>
           <Textarea value={booking.notes} onChange={e => onChange("notes", e.target.value)}
             placeholder={ar ? "أي معلومات إضافية تودّ مشاركتها..." : "Any additional context or questions..."}
-            rows={3}
-            className="bg-white border-slate-200 rounded-2xl resize-none focus:border-[#0F4C81]" />
+            rows={3} className="bg-white border-slate-200 rounded-2xl resize-none focus:border-[#0F4C81]" />
         </motion.div>
       </motion.div>
 
+      {submitError && (
+        <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-2xl text-sm text-red-700 font-medium">
+          {submitError}
+        </div>
+      )}
+
       <motion.div variants={fadeUp}>
         <p className="text-xs text-slate-400 mb-4">
-          {ar ? "* سيتم التواصل معك لتأكيد موعد الجلسة خلال يوم عمل واحد."
-               : "* We'll reach out to confirm your session within one business day."}
+          {ar ? "* سيتم إرسال رسالة تأكيد عبر البريد الإلكتروني فور إتمام الحجز."
+               : "* A confirmation email will be sent immediately upon booking."}
         </p>
-        <Button onClick={onSubmit} disabled={!canSubmit}
-          className="w-full sm:w-auto bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-10 h-13 font-bold shadow-lg disabled:opacity-40 text-base">
+        <Button
+          onClick={onSubmit}
+          disabled={!canSubmit}
+          className="w-full sm:w-auto bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-12 h-13 font-bold shadow-lg shadow-blue-900/20 disabled:opacity-40 text-base gap-2"
+        >
+          {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CalendarCheck className="w-5 h-5" />}
           {ar ? "تأكيد الحجز" : "Confirm Booking"}
-          <CalendarCheck className="w-5 h-5 ms-2" />
         </Button>
       </motion.div>
     </>
   );
 
-  /* ────────────────────────────────────────
-     SIGNED-IN: compact confirmation view
-  ──────────────────────────────────────── */
   if (isSignedIn && !showEditForm) {
     return (
-      <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger} className="space-y-5">
-
-        {/* Session summary */}
-        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-            {ar ? "الجلسة المختارة" : "Selected Session"}
-          </p>
+      <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
+        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-5">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">{ar ? "ملخص الحجز" : "Booking Summary"}</p>
           {summaryChips}
-          {selectedDate && selectedTime && (
-            <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-green-700 bg-green-50 border border-green-200 rounded-2xl px-4 py-2.5">
-              <CheckCircle className="w-4 h-4 shrink-0" />
-              {ar
-                ? `${formatDateLong(selectedDate, ar)} — ${selectedTime}`
-                : `${formatDateLong(selectedDate, ar)} at ${selectedTime}`}
-            </div>
-          )}
         </motion.div>
 
-        {/* User info (read-only) */}
-        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
+        <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-5">
           <div className="flex items-center justify-between mb-4">
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
               {ar ? "بياناتك" : "Your Details"}
@@ -547,7 +639,6 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
           </div>
         </motion.div>
 
-        {/* Optional notes for signed-in users */}
         <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
           <label className="block text-xs font-bold text-slate-700 mb-2">
             <FileText className="w-3.5 h-3.5 inline me-1" />
@@ -562,37 +653,37 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
           />
         </motion.div>
 
-        {/* Confirm button */}
-        <motion.div variants={fadeUp} className="pt-1">
+        {submitError && (
+          <div className="mt-4 px-4 py-3 bg-red-50 border border-red-200 rounded-2xl text-sm text-red-700 font-medium">
+            {submitError}
+          </div>
+        )}
+
+        <motion.div variants={fadeUp} className="pt-4">
           <p className="text-xs text-slate-400 mb-4">
-            {ar ? "* سيتم التواصل معك لتأكيد موعد الجلسة خلال يوم عمل واحد."
-                 : "* We'll reach out to confirm your session within one business day."}
+            {ar ? "* سيتم إرسال رسالة تأكيد عبر البريد الإلكتروني فور إتمام الحجز."
+                 : "* A confirmation email will be sent immediately upon booking."}
           </p>
           <Button
             onClick={onSubmit}
             disabled={!canSubmit}
-            className="w-full sm:w-auto bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-12 h-13 font-bold shadow-lg shadow-blue-900/20 disabled:opacity-40 text-base"
+            className="w-full sm:w-auto bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-12 h-13 font-bold shadow-lg shadow-blue-900/20 disabled:opacity-40 text-base gap-2"
           >
+            {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CalendarCheck className="w-5 h-5" />}
             {ar ? "تأكيد الحجز" : "Confirm Booking"}
-            <CalendarCheck className="w-5 h-5 ms-2" />
           </Button>
         </motion.div>
       </motion.div>
     );
   }
 
-  /* ────────────────────────────────────────
-     GUEST or "Edit Details" mode: full form
-  ──────────────────────────────────────── */
   return (
     <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
-      {/* Booking summary */}
       <motion.div variants={fadeUp} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             {ar ? "ملخص الحجز" : "Booking Summary"}
           </p>
-          {/* Back to confirm view for signed-in users */}
           {isSignedIn && (
             <button
               onClick={() => setShowEditForm(false)}
@@ -615,7 +706,7 @@ function StepDetails({ ar, isRtl, booking, onChange, onSubmit, canSubmit, select
 function StepConfirmed({ ar, isRtl, booking, selectedService, onNew, onHome }: {
   ar: boolean; isRtl: boolean;
   booking: BookingState;
-  selectedService: (typeof SERVICES_EN[0] & { short: string }) | null;
+  selectedService: (BookableService & { bg: string; border: string; iconBg: string; iconColor: string }) | null;
   onNew: () => void; onHome: () => void;
 }) {
   return (
@@ -630,11 +721,11 @@ function StepConfirmed({ ar, isRtl, booking, selectedService, onNew, onHome }: {
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <h2 className="text-3xl font-black font-display text-slate-900 mb-2">
-          {ar ? "تم إرسال طلبك بنجاح!" : "Booking Request Sent!"}
+          {ar ? "تم الحجز بنجاح!" : "Booking Confirmed!"}
         </h2>
         <p className="text-slate-500 text-lg mb-8">
-          {ar ? `شكراً ${booking.name}، سنتواصل معك قريباً لتأكيد موعدك.`
-               : `Thank you, ${booking.name}! We'll be in touch soon to confirm your session.`}
+          {ar ? `شكراً ${booking.name}، ستصلك رسالة تأكيد على بريدك الإلكتروني.`
+               : `Thank you, ${booking.name}! A confirmation email has been sent to you.`}
         </p>
       </motion.div>
 
@@ -643,18 +734,18 @@ function StepConfirmed({ ar, isRtl, booking, selectedService, onNew, onHome }: {
           <div className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 px-6 py-4">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-white/80" />
-              <span className="text-white text-sm font-bold">{ar ? "ملخص طلب الحجز" : "Booking Request Summary"}</span>
+              <span className="text-white text-sm font-bold">{ar ? "ملخص الحجز" : "Booking Summary"}</span>
             </div>
           </div>
           <CardContent className="p-6 space-y-3">
             {selectedService && (
               <div className="flex items-start gap-3">
                 <div className={`shrink-0 w-8 h-8 rounded-xl ${selectedService.iconBg} flex items-center justify-center`}>
-                  <selectedService.icon className={`w-4 h-4 ${selectedService.iconColor}`} />
+                  <Shield className={`w-4 h-4 ${selectedService.iconColor}`} />
                 </div>
                 <div>
                   <p className="text-xs text-slate-400 font-medium">{ar ? "الخدمة" : "Service"}</p>
-                  <p className="text-sm font-bold text-slate-800">{selectedService.title}</p>
+                  <p className="text-sm font-bold text-slate-800">{selectedService.name}</p>
                 </div>
               </div>
             )}

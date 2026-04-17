@@ -5,10 +5,22 @@ import {
   quizResultsTable,
   bookingsTable,
   surveyResponsesTable,
+  availabilityConfigTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
-import { eq } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
+
+function hhmmToAmpm(t: string): string {
+  if (t.includes(" ")) return t;
+  const [hStr, mStr] = t.split(":");
+  const h = parseInt(hStr, 10);
+  const m = parseInt(mStr, 10);
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h > 12 ? h - 12 : h === 0 ? 12 : h;
+  return `${h12}:${m.toString().padStart(2, "0")} ${suffix}`;
+}
 import { createNotification } from "./notifications";
+import { sendBookingConfirmedEmails } from "../lib/sendBookingEmail";
 
 const router = Router();
 
@@ -89,37 +101,89 @@ router.get("/quiz-results", requireAuth, async (req, res) => {
 router.post("/bookings", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
-    const { name, email, phone, service, date, time, notes } = req.body;
+    const { name, email, phone, service, serviceId, date, time, notes } = req.body;
+
+    if (!date || !time) {
+      return res.status(400).json({ error: "date and time are required" });
+    }
+
+    // Validate slot availability
+    const configRows = await db.select().from(availabilityConfigTable).limit(1);
+    if (configRows.length > 0) {
+      const config = configRows[0];
+      const workingDays = (config.workingDays as number[]) ?? [1, 2, 3, 4];
+      const blockedDates = (config.blockedDates as string[]) ?? [];
+      const blockedTimeSlots = (config.blockedTimeSlots as { date: string; time: string }[]) ?? [];
+
+      const dateObj = new Date(`${date}T00:00:00`);
+      const dayOfWeek = dateObj.getDay();
+
+      if (!workingDays.includes(dayOfWeek)) {
+        return res.status(409).json({ error: "Selected date is not a working day" });
+      }
+      if (blockedDates.includes(date)) {
+        return res.status(409).json({ error: "Selected date is blocked" });
+      }
+      const normalizedTime = hhmmToAmpm(time);
+      const isBlockedSlot = blockedTimeSlots.some(
+        s => s.date === date && hhmmToAmpm(s.time) === normalizedTime
+      );
+      if (isBlockedSlot) {
+        return res.status(409).json({ error: "Selected time slot is blocked" });
+      }
+
+      // Check double-booking (exclude cancelled and completed so rescheduled slots are also protected)
+      const existing = await db.select({ id: bookingsTable.id })
+        .from(bookingsTable)
+        .where(
+          and(
+            eq(bookingsTable.date, date),
+            eq(bookingsTable.time, normalizedTime),
+            notInArray(bookingsTable.status, ["cancelled", "completed"])
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        return res.status(409).json({ error: "This time slot is already booked" });
+      }
+    }
+
     const [booking] = await db.insert(bookingsTable).values({
       userId,
       name,
       email,
       phone,
       service,
+      serviceId: serviceId ? parseInt(serviceId, 10) : undefined,
       date,
-      time,
+      time: normalizedTime,
       notes,
+      status: "confirmed",
     }).returning();
 
-    const serviceLabels: Record<string, { en: string; ar: string }> = {
-      consult:   { en: "Consulting",       ar: "استشارات"         },
-      vciso:     { en: "Virtual CISO",     ar: "CISO افتراضي"    },
-      vapt:      { en: "Pen Testing",      ar: "اختبار الاختراق"  },
-      awareness: { en: "Awareness",        ar: "توعية"            },
-      survey:    { en: "Assessments",      ar: "تقييمات"          },
-      other:     { en: "Other",            ar: "أخرى"             },
-    };
-    const svcEn = serviceLabels[service]?.en ?? service ?? "session";
-    const svcAr = serviceLabels[service]?.ar ?? service ?? "جلسة";
+    // Send notification
+    const svcName = service ?? "Consulting Session";
     createNotification({
       userId,
       type: "booking",
-      title: `Booking Confirmed: ${svcEn}`,
-      titleAr: `تم تأكيد الحجز: ${svcAr}`,
-      message: `Your session for "${svcEn}" has been booked for ${date} at ${time}. We will confirm it shortly.`,
-      messageAr: `تم حجز جلستك لـ "${svcAr}" في ${date} الساعة ${time}. سنؤكد الحجز قريباً.`,
+      title: `Booking Confirmed: ${svcName}`,
+      titleAr: `تم تأكيد الحجز: ${svcName}`,
+      message: `Your session for "${svcName}" has been booked for ${date} at ${time}.`,
+      messageAr: `تم حجز جلستك لـ "${svcName}" في ${date} الساعة ${time}.`,
       link: "/profile",
     });
+
+    // Send confirmation emails (non-blocking)
+    sendBookingConfirmedEmails({
+      name,
+      email,
+      service: svcName,
+      date,
+      time,
+      notes,
+      bookingId: booking.id,
+    }).catch(e => console.error("Booking confirmation email error:", e));
 
     res.json(booking);
   } catch (err) {
