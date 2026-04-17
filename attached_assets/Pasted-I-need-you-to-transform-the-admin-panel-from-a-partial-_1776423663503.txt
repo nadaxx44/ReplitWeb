@@ -1,0 +1,106 @@
+I need you to transform the admin panel from a partial interface into a full system control layer.
+
+Based on the audit, several backend features already exist but are NOT exposed in the admin UI. I want you to fix this properly.
+
+1. Fix existing broken / hidden features
+A. Course Bookings (CRITICAL)
+The AdminBookingsSection component already exists but is NOT rendered.
+Mount and integrate it into:
+Admin → Submissions → Add new tab "Course Bookings"
+It must:
+Display all records from course_bookings
+Show: user, course, session, date, time, status
+Allow: confirm, cancel, delete bookings
+Add filtering (date, user, course)
+B. Payments Dashboard
+
+Create a new tab:
+Admin → Payments
+
+Features required:
+
+Show all records from payments table
+Columns:
+user
+amount
+currency
+status (pending / completed / failed / refunded)
+couponCode
+discountAmount
+createdAt
+Add:
+filtering (date, status)
+total revenue summary
+export capability (optional)
+C. Payment Audit Log
+
+Inside:
+Admin → Payments → Audit Log
+
+Show data from payment_audit_log
+Columns:
+event type
+Stripe event ID
+metadata
+admin user
+timestamp
+D. Assessment Results
+
+Create:
+Admin → Assessments
+
+Fetch from assessment_results
+Show:
+user
+score
+maturity level
+date
+Add basic filtering
+E. Notifications Management
+
+Create:
+Admin → Notifications
+
+Allow:
+send notification to user(s)
+broadcast to all users
+view notification history
+Use existing notifications table
+F. Content Version History
+
+Inside:
+Admin → Approvals
+
+Add version history view per content item
+Use existing API:
+/api/approvals/versions/:type/:id
+Allow:
+view versions
+revert to previous version
+G. LMS Revocations (Visibility fix)
+
+Inside:
+Admin → LMS
+
+Add:
+Revocations tab
+Show all records from lms_access_revocations
+2. Keep architecture clean
+DO NOT redesign UI layout
+Follow existing admin design system
+Reuse existing API methods where possible
+Only extend backend if absolutely necessary
+3. Backend validation
+
+Ensure:
+
+No orphan features (everything visible in UI)
+Proper error handling
+Secure admin-only access
+4. Final requirement
+
+After implementation:
+
+Confirm that:
+
+"Admin panel is now a FULL control layer over the system"
