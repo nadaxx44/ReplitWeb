@@ -105,10 +105,16 @@ router.post("/bookings", requireAuth, async (req, res) => {
     const { name, email, phone, service, serviceId, date, time, notes } = req.body;
 
     if (!date || !time) {
-      return res.status(400).json({ error: "date and time are required" });
+      return res.status(400).json({ error: "Date and time are required" });
+    }
+    if (!name || !email) {
+      return res.status(400).json({ error: "Name and email are required" });
     }
 
-    // Validate slot availability
+    // Normalise time to 12-hour AM/PM format once — used throughout validation and storage
+    const normalizedTime = hhmmToAmpm(time);
+
+    // Validate slot availability against the current config
     const configRows = await db.select().from(availabilityConfigTable).limit(1);
     if (configRows.length > 0) {
       const config = configRows[0];
@@ -125,7 +131,6 @@ router.post("/bookings", requireAuth, async (req, res) => {
       if (blockedDates.includes(date)) {
         return res.status(409).json({ error: "Selected date is blocked" });
       }
-      const normalizedTime = hhmmToAmpm(time);
       const isBlockedSlot = blockedTimeSlots.some(
         s => s.date === date && hhmmToAmpm(s.time) === normalizedTime
       );
@@ -133,7 +138,7 @@ router.post("/bookings", requireAuth, async (req, res) => {
         return res.status(409).json({ error: "Selected time slot is blocked" });
       }
 
-      // Check double-booking (exclude cancelled and completed so rescheduled slots are also protected)
+      // Check double-booking (exclude cancelled and completed so rescheduled slots are freed)
       const existing = await db.select({ id: bookingsTable.id })
         .from(bookingsTable)
         .where(
@@ -170,8 +175,8 @@ router.post("/bookings", requireAuth, async (req, res) => {
       type: "booking",
       title: `Booking Confirmed: ${svcName}`,
       titleAr: `تم تأكيد الحجز: ${svcName}`,
-      message: `Your session for "${svcName}" has been booked for ${date} at ${time}.`,
-      messageAr: `تم حجز جلستك لـ "${svcName}" في ${date} الساعة ${time}.`,
+      message: `Your session for "${svcName}" has been booked for ${date} at ${normalizedTime}.`,
+      messageAr: `تم حجز جلستك لـ "${svcName}" في ${date} الساعة ${normalizedTime}.`,
       link: "/profile",
     });
 
@@ -181,15 +186,16 @@ router.post("/bookings", requireAuth, async (req, res) => {
       email,
       service: svcName,
       date,
-      time,
+      time: normalizedTime,
       notes,
       bookingId: booking.id,
     }).catch(e => console.error("Booking confirmation email error:", e));
 
     res.json(booking);
   } catch (err) {
-    console.error("bookings error", err);
-    res.status(500).json({ error: "Failed to save booking" });
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("POST /bookings error:", msg, err);
+    res.status(500).json({ error: `Booking failed: ${msg}` });
   }
 });
 
