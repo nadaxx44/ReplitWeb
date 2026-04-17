@@ -36,7 +36,7 @@ import {
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
   Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag,
   CalendarCheck, Calendar, Layers,
-  CreditCard, Bell,
+  CreditCard, Bell, Menu,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -91,6 +91,74 @@ const METRIC_META: Record<string, {
     updateWhenAr: "زِد القيمة عند إتمام جلسة تدريبية أو مشاركة استشارية أو تأهيل مُعتمد على المنصة.",
   },
 };
+
+const NAV_GROUPS = [
+  {
+    labelEn: "Core", labelAr: "الأساسيات",
+    color: "text-blue-700", headerBg: "bg-blue-50",
+    items: [
+      { id: "dashboard",  icon: LayoutDashboard, en: "Dashboard", ar: "الرئيسية"     },
+      { id: "analytics",  icon: BarChart3,        en: "Analytics", ar: "التحليلات"   },
+      { id: "stats",      icon: TrendingUp,       en: "Stats",     ar: "الإحصائيات"  },
+    ],
+  },
+  {
+    labelEn: "Content & Learning", labelAr: "المحتوى والتعلم",
+    color: "text-emerald-700", headerBg: "bg-emerald-50",
+    items: [
+      { id: "courses", icon: GraduationCap, en: "Courses", ar: "الدورات"       },
+      { id: "lms",     icon: Award,         en: "LMS",     ar: "نظام التعلم"   },
+      { id: "videos",  icon: Film,          en: "Videos",  ar: "الفيديوهات"    },
+      { id: "hub",     icon: BookOpen,      en: "Hub",     ar: "مركز المعرفة"  },
+    ],
+  },
+  {
+    labelEn: "Users & Access", labelAr: "المستخدمون والوصول",
+    color: "text-amber-700", headerBg: "bg-amber-50",
+    items: [
+      { id: "users",       icon: UserCog,      en: "Users",       ar: "المستخدمون"        },
+      { id: "approvals",   icon: ClipboardCheck, en: "Approvals", ar: "الاعتمادات"        },
+      { id: "submissions", icon: Inbox,          en: "Submissions", ar: "الطلبات والرسائل" },
+    ],
+  },
+  {
+    labelEn: "Business & Operations", labelAr: "الأعمال والعمليات",
+    color: "text-orange-700", headerBg: "bg-orange-50",
+    items: [
+      { id: "bookings",          icon: CalendarDays,  en: "Bookings",      ar: "الحجوزات"        },
+      { id: "booking_services",  icon: Layers,        en: "Book Services", ar: "خدمات الحجز"     },
+      { id: "sessions",          icon: Clock,         en: "Schedule",      ar: "الجدول الزمني"   },
+      { id: "services",          icon: Briefcase,     en: "Services",      ar: "الخدمات"         },
+      { id: "booking_management", icon: CalendarCheck, en: "Bookings Mgmt", ar: "إدارة الحجوزات" },
+    ],
+  },
+  {
+    labelEn: "Financial", labelAr: "المالية",
+    color: "text-violet-700", headerBg: "bg-violet-50",
+    items: [
+      { id: "payments", icon: CreditCard, en: "Payments", ar: "المدفوعات"  },
+      { id: "coupons",  icon: Tag,        en: "Coupons",  ar: "أكواد الخصم" },
+    ],
+  },
+  {
+    labelEn: "Platform & Config", labelAr: "المنصة والضبط",
+    color: "text-red-700", headerBg: "bg-red-50",
+    items: [
+      { id: "settings",      icon: Sliders,  en: "Settings",      ar: "الإعدادات" },
+      { id: "availability",  icon: Calendar, en: "Availability",  ar: "التوفر"    },
+      { id: "notifications", icon: Bell,     en: "Notifications", ar: "الإشعارات" },
+    ],
+  },
+  {
+    labelEn: "Growth & Engagement", labelAr: "النمو والتفاعل",
+    color: "text-purple-700", headerBg: "bg-purple-50",
+    items: [
+      { id: "assessments", icon: Target,       en: "Assessments", ar: "التقييمات"      },
+      { id: "surveys",     icon: ClipboardList, en: "Surveys",    ar: "الاستطلاعات"   },
+      { id: "roadmap",     icon: Map,           en: "Roadmap",    ar: "خارطة الطريق"  },
+    ],
+  },
+];
 
 function validateMetricValue(raw: string, isAr: boolean): string {
   if (raw.trim() === "") return isAr ? "القيمة مطلوبة." : "Value is required.";
@@ -1091,6 +1159,7 @@ export default function AdminPage() {
   });
 
   const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1148,54 +1217,86 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <section className="py-8 bg-gradient-to-br from-slate-50 to-blue-50/30">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div className="flex flex-wrap gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm w-full">
-              {([
-                { id: "dashboard",   icon: LayoutDashboard, en: "Dashboard",    ar: "الرئيسية"         },
-                { id: "hub",         icon: BookOpen,         en: "Hub",          ar: "مركز المعرفة السيبراني" },
-                { id: "videos",      icon: Film,             en: "Videos",       ar: "الفيديوهات"       },
-                { id: "courses",     icon: GraduationCap,    en: "Courses",      ar: "الدورات"          },
-                { id: "lms",         icon: Award,            en: "LMS",          ar: "نظام التعلم"      },
-                { id: "surveys",     icon: ClipboardList,    en: "Surveys",      ar: "الاستطلاعات"      },
-                { id: "stats",       icon: TrendingUp,       en: "Stats",        ar: "الإحصائيات"       },
-                { id: "analytics",   icon: BarChart3,        en: "Analytics",    ar: "التحليلات"        },
-                { id: "submissions", icon: Inbox,            en: "Submissions",  ar: "الطلبات والرسائل" },
-                { id: "roadmap",     icon: Map,              en: "Roadmap",      ar: "خارطة الطريق"     },
-                { id: "approvals",   icon: ClipboardCheck,   en: "Approvals",    ar: "الاعتمادات"       },
-                { id: "users",       icon: UserCog,          en: "Users",        ar: "المستخدمون"       },
-                { id: "bookings",    icon: CalendarDays,     en: "Bookings",     ar: "الحجوزات"         },
-                { id: "sessions",    icon: Clock,            en: "Schedule",     ar: "الجدول الزمني"    },
-                { id: "services",    icon: Briefcase,        en: "Services",     ar: "الخدمات"          },
-                { id: "coupons",           icon: Tag,          en: "Coupons",        ar: "أكواد الخصم"       },
-                { id: "booking_services", icon: Layers,       en: "Book.Services",  ar: "خدمات الحجز"       },
-                { id: "availability",     icon: Calendar,     en: "Availability",   ar: "التوفر"            },
-                { id: "booking_management", icon: CalendarCheck, en: "Bookings Mgmt", ar: "إدارة الحجوزات"  },
-                { id: "payments",         icon: CreditCard,   en: "Payments",       ar: "المدفوعات"         },
-                { id: "assessments",      icon: Target,       en: "Assessments",    ar: "التقييمات"         },
-                { id: "notifications",    icon: Bell,         en: "Notifications",  ar: "الإشعارات"         },
-                { id: "settings",         icon: Sliders,      en: "Settings",       ar: "الإعدادات"         },
-              ] as const).map(tab => {
-                const Icon = tab.icon;
-                const isPendingTab = tab.id === "approvals" && pendingApprovals > 0;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === tab.id ? "bg-[#0F4C81] text-white shadow-sm" : "text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50"}`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {isAr ? tab.ar : tab.en}
-                    {isPendingTab && (
-                      <span className="ml-0.5 bg-amber-400 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none animate-pulse">
-                        {pendingApprovals}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            {/* Mobile sidebar toggle */}
+            <div className="md:hidden mb-4">
+              <button
+                onClick={() => setSidebarOpen(v => !v)}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-semibold text-slate-700"
+              >
+                {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                {isAr ? "القائمة" : "Menu"}
+              </button>
             </div>
+
+            <div className="flex gap-6 items-start">
+
+              {/* Mobile overlay */}
+              {sidebarOpen && (
+                <div
+                  className="fixed inset-0 bg-black/40 z-30 md:hidden"
+                  onClick={() => setSidebarOpen(false)}
+                />
+              )}
+
+              {/* Sidebar */}
+              <aside className={[
+                "shrink-0 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-y-auto",
+                "md:w-56 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:block",
+                sidebarOpen
+                  ? "fixed inset-y-0 left-0 z-40 w-64 rounded-none border-r-2 shadow-2xl overflow-y-auto"
+                  : "hidden",
+              ].join(" ")}>
+                {/* Mobile sidebar header */}
+                <div className="flex items-center justify-between p-4 border-b border-slate-100 md:hidden">
+                  <span className="font-bold text-slate-700 text-sm">{isAr ? "القائمة" : "Navigation"}</span>
+                  <button onClick={() => setSidebarOpen(false)}>
+                    <X className="w-4 h-4 text-slate-500" />
+                  </button>
+                </div>
+                <nav className="p-3 space-y-1">
+                  {NAV_GROUPS.map(group => (
+                    <div key={group.labelEn} className="mb-1">
+                      <div className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg mb-0.5 ${group.headerBg}`}>
+                        <span className={`text-[10px] font-bold uppercase tracking-widest leading-none ${group.color}`}>
+                          {isAr ? group.labelAr : group.labelEn}
+                        </span>
+                      </div>
+                      {group.items.map(item => {
+                        const Icon = item.icon;
+                        const isPendingItem = item.id === "approvals" && pendingApprovals > 0;
+                        const isActive = activeTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => { setActiveTab(item.id as typeof activeTab); setSidebarOpen(false); }}
+                            className={[
+                              "w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all",
+                              isAr ? "text-right" : "text-left",
+                              isActive
+                                ? "bg-[#0F4C81] text-white shadow-sm"
+                                : "text-slate-600 hover:bg-slate-50 hover:text-[#0F4C81]",
+                            ].join(" ")}
+                          >
+                            <Icon className="w-3.5 h-3.5 shrink-0" />
+                            <span className="flex-1 truncate">{isAr ? item.ar : item.en}</span>
+                            {isPendingItem && (
+                              <span className="bg-amber-400 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none animate-pulse">
+                                {pendingApprovals}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </nav>
+              </aside>
+
+              {/* Main content pane */}
+              <div className="flex-1 min-w-0 space-y-10 py-2">
 
             {activeTab === "dashboard" && (<>
 
@@ -1660,7 +1761,9 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-          </div>
+              </div>{/* end content pane */}
+            </div>{/* end flex row */}
+          </div>{/* end max-w-7xl */}
         </section>
       </div>
     </Layout>
