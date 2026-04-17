@@ -71,10 +71,11 @@ interface BookingForm {
 }
 
 export default function FrameworkAwarenessPage() {
-  const [, setLocation] = useLocation();
+  const [, navigate] = useLocation();
   const search = useSearch();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
+  const { isSignedIn } = useUser();
 
   const [activeFramework, setActiveFramework] = useState<FrameworkKey>("nca");
   const [levelFilter, setLevelFilter] = useState<Level | "all">("all");
@@ -92,6 +93,15 @@ export default function FrameworkAwarenessPage() {
     queryFn: () => api.getCourses(),
     staleTime: 60_000,
   });
+
+  // Fetch all courses the current user is enrolled in (paid + booked + assigned)
+  const { data: myLearning = [] } = useQuery({
+    queryKey: ["my-learning"],
+    queryFn: () => api.getMyLearning(),
+    enabled: !!isSignedIn,
+    staleTime: 60_000,
+  });
+  const enrolledCourseIds = new Set(myLearning.map((c) => c.id));
 
   // Auto-open the course drawer when navigated from My Learning
   useEffect(() => {
@@ -265,8 +275,10 @@ export default function FrameworkAwarenessPage() {
                       <motion.div key={course.id} variants={fadeUp}>
                         <CourseCard
                           course={course} isAr={isAr} fw={currentFw} lbl={lbl}
+                          isEnrolled={enrolledCourseIds.has(course.id)}
                           onViewDetails={() => setSelectedCourse(course)}
                           onEnroll={() => setEnrollCourse(course)}
+                          onGoToCourse={() => navigate(`/learn/${course.id}`)}
                         />
                       </motion.div>
                     ))}
@@ -285,8 +297,10 @@ export default function FrameworkAwarenessPage() {
               isAr={isAr} isRtl={isRtl}
               fw={FRAMEWORKS.find(f => f.key === selectedCourse.framework) ?? FRAMEWORKS[0]}
               lbl={lbl}
+              isEnrolled={enrolledCourseIds.has(selectedCourse.id)}
               onClose={() => setSelectedCourse(null)}
               onEnroll={() => { setSelectedCourse(null); setEnrollCourse(selectedCourse); }}
+              onGoToCourse={() => { setSelectedCourse(null); navigate(`/learn/${selectedCourse.id}`); }}
             />
           )}
         </AnimatePresence>
@@ -310,10 +324,11 @@ export default function FrameworkAwarenessPage() {
 }
 
 // ── Course Card ───────────────────────────────────────────────────────────────
-function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
+function CourseCard({ course, isAr, fw, lbl, isEnrolled, onViewDetails, onEnroll, onGoToCourse }: {
   course: AdminCourse; isAr: boolean;
   fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
-  onViewDetails: () => void; onEnroll: () => void;
+  isEnrolled?: boolean;
+  onViewDetails: () => void; onEnroll: () => void; onGoToCourse: () => void;
 }) {
   return (
     <Card className="border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200 rounded-3xl overflow-hidden group">
@@ -386,16 +401,27 @@ function CourseCard({ course, isAr, fw, lbl, onViewDetails, onEnroll }: {
 
           {/* CTAs */}
           <div className="flex gap-2 pt-1">
-            <Button variant="outline" size="sm"
-              className="flex-1 rounded-xl text-xs border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
-              onClick={onViewDetails}>
-              <BookOpen className="w-3.5 h-3.5 me-1.5" /> {lbl.viewDetails}
-            </Button>
-            <Button size="sm"
-              className="flex-1 rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white"
-              onClick={onEnroll}>
-              <CalendarCheck className="w-3.5 h-3.5 me-1.5" /> {lbl.enroll}
-            </Button>
+            {isEnrolled ? (
+              <Button size="sm"
+                className="flex-1 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                onClick={onGoToCourse}>
+                <BookOpen className="w-3.5 h-3.5 me-1.5" />
+                {isAr ? "الذهاب إلى دورتي" : "Go to My Course"}
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm"
+                  className="flex-1 rounded-xl text-xs border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]"
+                  onClick={onViewDetails}>
+                  <BookOpen className="w-3.5 h-3.5 me-1.5" /> {lbl.viewDetails}
+                </Button>
+                <Button size="sm"
+                  className="flex-1 rounded-xl text-xs bg-[#0F4C81] hover:bg-[#0a3a6b] text-white"
+                  onClick={onEnroll}>
+                  <CalendarCheck className="w-3.5 h-3.5 me-1.5" /> {lbl.enroll}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </CardContent>
@@ -618,10 +644,11 @@ function extractYouTubeId(url: string): string {
 }
 
 // ── Course Detail Drawer ──────────────────────────────────────────────────────
-function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }: {
+function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose, onEnroll, onGoToCourse }: {
   course: AdminCourse; isAr: boolean; isRtl: boolean;
   fw: typeof FRAMEWORKS[number]; lbl: Record<string, string>;
-  onClose: () => void; onEnroll: () => void;
+  isEnrolled?: boolean;
+  onClose: () => void; onEnroll: () => void; onGoToCourse: () => void;
 }) {
   const { isSignedIn } = useUser();
   const { openSignIn } = useClerk();
@@ -983,17 +1010,14 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, onClose, onEnroll }:
               </Button>
             )}
             <div className="flex gap-3">
-              {/* Replace "Book this Course" with "Already Enrolled" badge when user has access */}
-              {isSignedIn && frameworkAccess?.hasAccess ? (
-                <div className="flex-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-sm font-semibold text-emerald-800">
-                    {isAr ? "مسجّل بالفعل" : "Already Enrolled"}
-                  </span>
-                  <span className="ms-auto text-[11px] font-bold text-emerald-600 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    {frameworkAccess.source === "payment" ? (isAr ? "مدفوع" : "Paid") : (isAr ? "محجوز" : "Booked")}
-                  </span>
-                </div>
+              {/* CTA: Go to My Course if enrolled; otherwise Book this Course */}
+              {isEnrolled || (isSignedIn && frameworkAccess?.hasAccess) ? (
+                <Button
+                  className="flex-1 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                  onClick={onGoToCourse}>
+                  <BookOpen className="w-4 h-4" />
+                  {isAr ? "الذهاب إلى دورتي" : "Go to My Course"}
+                </Button>
               ) : (
                 <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
                   <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}

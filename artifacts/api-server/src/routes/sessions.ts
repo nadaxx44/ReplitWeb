@@ -5,6 +5,7 @@ import {
   courseBookingsTable,
   coursesTable,
   paymentsTable,
+  courseEnrollmentsTable,
   type InsertCourseSession,
   type InsertCourseBooking,
 } from "@workspace/db/schema";
@@ -304,6 +305,12 @@ router.get("/my-learning", requireAuth, async (req, res) => {
         eq(paymentsTable.status, "completed"),
       ));
 
+    // 3. Manually assigned enrollments
+    const assignments = await db
+      .select()
+      .from(courseEnrollmentsTable)
+      .where(eq(courseEnrollmentsTable.userId, userId));
+
     // Build a deduplicated set of courseIds
     const courseIdSet = new Set<number>();
     bookings.forEach(b => courseIdSet.add(b.courseId));
@@ -311,11 +318,12 @@ router.get("/my-learning", requireAuth, async (req, res) => {
       if (p.type === "framework_course") courseIdSet.add(p.referenceId);
       if (p.type === "session" && p.parentCourseId) courseIdSet.add(p.parentCourseId);
     });
+    assignments.forEach(a => courseIdSet.add(a.courseId));
 
     const courseIds = Array.from(courseIdSet);
     if (courseIds.length === 0) return res.json([]);
 
-    // 3. Fetch the actual course records
+    // 4. Fetch the actual course records
     const courses = await db
       .select()
       .from(coursesTable)
@@ -323,6 +331,11 @@ router.get("/my-learning", requireAuth, async (req, res) => {
 
     // Build enrollment metadata map
     const enrollmentMap = new Map<number, { source: string; enrolledAt: string }>();
+    assignments.forEach(a => {
+      if (!enrollmentMap.has(a.courseId)) {
+        enrollmentMap.set(a.courseId, { source: "assigned", enrolledAt: a.createdAt.toISOString() });
+      }
+    });
     bookings.forEach(b => {
       if (!enrollmentMap.has(b.courseId)) {
         enrollmentMap.set(b.courseId, { source: "booking", enrolledAt: b.createdAt.toISOString() });
