@@ -16,6 +16,7 @@ export const bookingsTable = pgTable("bookings", {
   notes: text("notes"),
   status: text("status").default("confirmed").notNull(),
   rescheduledAt: timestamp("rescheduled_at"),
+  reminderSentAt: timestamp("reminder_sent_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

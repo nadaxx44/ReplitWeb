@@ -159,6 +159,35 @@ export async function sendBookingRescheduledEmail(data: BookingEmailData) {
   ]);
 }
 
+export async function sendBookingReminderEmail(data: BookingEmailData) {
+  const userHtml = wrapHtml(
+    headerHtml("Session Reminder — Tomorrow"),
+    `
+    <p style="color: #334155; line-height: 1.7;">Dear ${data.name},</p>
+    <p style="color: #334155; line-height: 1.7;">
+      This is a friendly reminder that your upcoming session is scheduled for <strong>tomorrow</strong>. Here are your booking details:
+    </p>
+    ${bookingDetailsTable(data)}
+    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-top: 16px;">
+      <p style="margin: 0; color: #1d4ed8; font-size: 14px;">
+        If you need to reschedule or have any questions, please contact us as soon as possible.
+      </p>
+    </div>
+    <p style="color: #334155; line-height: 1.7; margin-top: 24px;">
+      Best regards,<br/>
+      <strong>BeAware Cybersecurity Team</strong>
+    </p>
+  `
+  );
+
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: data.email,
+    subject: `Reminder: Your Session Tomorrow — BeAware Cybersecurity`,
+    html: userHtml,
+  });
+}
+
 export async function sendBookingCancelledEmails(data: BookingEmailData) {
   const userHtml = wrapHtml(
     headerHtml("Booking Cancelled"),
