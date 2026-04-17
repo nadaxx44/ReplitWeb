@@ -3,10 +3,11 @@ import { db } from "@workspace/db";
 import {
   paymentsTable, paymentAuditLogTable,
   lmsCoursesTable, courseBookingsTable, lmsUserProgressTable,
-  couponsTable, couponUsesTable,
+  couponsTable, couponUsesTable, lmsCourseAccessRevocationsTable,
 } from "@workspace/db/schema";
 import { eq, and, or, sql } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
+import { requireAdmin } from "../middlewares/requireAdmin";
 import { getStripeClient, getStripePublishableKey } from "../stripe-client";
 import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
@@ -440,10 +441,126 @@ router.post("/payments/webhook", async (req, res) => {
       }
     }
 
+    // ── Handle refund events ─────────────────────────────────────────────────
+    if (event.type === "charge.refunded") {
+      const charge = event.data.object as import("stripe").Stripe.Charge;
+      const paymentIntentId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
+      if (paymentIntentId) {
+        const [payment] = await db.select().from(paymentsTable)
+          .where(eq(paymentsTable.stripePaymentIntentId, paymentIntentId))
+          .limit(1);
+
+        if (payment && payment.status === "completed") {
+          await db.update(paymentsTable)
+            .set({ status: "refunded", updatedAt: new Date() })
+            .where(eq(paymentsTable.id, payment.id));
+
+          await db.insert(paymentAuditLogTable).values({
+            paymentId: payment.id, stripeEventId: event.id,
+            event: "payment_refunded",
+            metadata: { amount: charge.amount_refunded, reason: charge.refunds?.data?.[0]?.reason ?? null },
+          });
+
+          // Auto-revoke course access — preserves history while blocking entry
+          const courseId = payment.type === "framework_course" || payment.type === "lms_course"
+            ? payment.referenceId
+            : payment.parentCourseId;
+
+          if (courseId) {
+            const [existing] = await db.select().from(lmsCourseAccessRevocationsTable)
+              .where(and(
+                eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+                eq(lmsCourseAccessRevocationsTable.userId, payment.userId),
+              )).limit(1);
+            if (!existing) {
+              await db.insert(lmsCourseAccessRevocationsTable).values({
+                courseId, userId: payment.userId, paymentId: payment.id,
+                revokedBy: "system", reason: "refunded",
+              });
+            }
+          }
+
+          // Notify user
+          await createNotification({
+            userId: payment.userId,
+            type: "learning",
+            title: "Refund Processed — Access Revoked",
+            titleAr: "تمت معالجة الاسترداد — تم إلغاء الوصول",
+            message: "Your payment has been refunded. Course access has been revoked. Your order history is preserved.",
+            messageAr: "تم استرداد مبلغ الدفع. تم إلغاء الوصول إلى الدورة. يتم الاحتفاظ بسجل طلبك.",
+          });
+
+          console.log(`[payments/webhook] Refund processed: payment ${payment.id}, access revoked for course ${courseId}`);
+        }
+      }
+    }
+
     res.json({ received: true });
   } catch (err) {
     console.error("Webhook processing error:", err);
     res.status(500).json({ error: "Webhook processing failed" });
+  }
+});
+
+// ── POST /payments/admin/:id/refund — Admin manual refund (marks as refunded + revokes access) ──
+router.post("/payments/admin/:id/refund", requireAdmin, async (req, res) => {
+  try {
+    const paymentId = parseInt(req.params.id, 10);
+    const auth = (req as any).auth;
+    const adminUserId = auth?.userId ?? "admin";
+
+    const [payment] = await db.select().from(paymentsTable)
+      .where(eq(paymentsTable.id, paymentId)).limit(1);
+
+    if (!payment) return res.status(404).json({ error: "Payment not found" });
+    if (payment.status === "refunded") return res.json({ message: "Already refunded" });
+    if (payment.status !== "completed") return res.status(400).json({ error: "Only completed payments can be refunded" });
+
+    // Update payment status
+    await db.update(paymentsTable)
+      .set({ status: "refunded", updatedAt: new Date() })
+      .where(eq(paymentsTable.id, paymentId));
+
+    // Audit log
+    await db.insert(paymentAuditLogTable).values({
+      paymentId, stripeEventId: null,
+      event: "payment_refunded_manual",
+      metadata: { adminUserId, reason: req.body?.reason ?? null },
+    });
+
+    // Revoke course access
+    const courseId = payment.type === "framework_course" || payment.type === "lms_course"
+      ? payment.referenceId
+      : payment.parentCourseId;
+
+    if (courseId) {
+      const [existing] = await db.select().from(lmsCourseAccessRevocationsTable)
+        .where(and(
+          eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+          eq(lmsCourseAccessRevocationsTable.userId, payment.userId),
+        )).limit(1);
+      if (!existing) {
+        await db.insert(lmsCourseAccessRevocationsTable).values({
+          courseId, userId: payment.userId, paymentId,
+          revokedBy: adminUserId, reason: "refunded",
+        });
+      }
+    }
+
+    // In-app notification
+    await createNotification({
+      userId: payment.userId,
+      type: "learning",
+      title: "Refund Processed — Access Revoked",
+      titleAr: "تمت معالجة الاسترداد — تم إلغاء الوصول",
+      message: "Your payment has been refunded. Course access has been revoked. Your order history is preserved.",
+      messageAr: "تم استرداد مبلغ الدفع. تم إلغاء الوصول إلى الدورة. يتم الاحتفاظ بسجل طلبك.",
+    });
+
+    res.json({ message: "Payment marked as refunded, access revoked" });
+  } catch (err) {
+    console.error("POST /payments/admin/:id/refund", err);
+    res.status(500).json({ error: "Failed to process refund" });
   }
 });
 

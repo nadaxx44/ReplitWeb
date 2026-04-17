@@ -849,14 +849,14 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
     const assignments = await db.select().from(courseEnrollmentsTable)
       .where(eq(courseEnrollmentsTable.courseId, courseId));
 
-    // Paid via Stripe (framework_course or session type)
+    // Paid via Stripe (framework_course or session type) — include refunded for audit display
     const paid = await db.select().from(paymentsTable)
       .where(and(
         or(
           and(eq(paymentsTable.type, "framework_course"), eq(paymentsTable.referenceId, courseId)),
           and(eq(paymentsTable.type, "session"), eq(paymentsTable.parentCourseId, courseId)),
         ),
-        eq(paymentsTable.status, "completed"),
+        or(eq(paymentsTable.status, "completed"), eq(paymentsTable.status, "refunded")),
       ));
 
     // Session bookings
@@ -907,14 +907,16 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
     }
     for (const p of paid) {
       if (!enrolleeMap[p.userId]) {
+        const isRefunded = p.status === "refunded";
+        const baseSource = p.type === "session" ? "booked (paid)" : "paid";
         enrolleeMap[p.userId] = {
           userId: p.userId,
           name: clerkUsers[p.userId]?.name ?? p.userId,
           email: clerkUsers[p.userId]?.email ?? "",
-          source: p.type === "session" ? "booked (paid)" : "paid",
+          source: isRefunded ? "refunded" : baseSource,
           enrolledAt: p.createdAt.toISOString(),
           paymentId: p.id,
-          accessRevoked: revokedSet.has(p.userId),
+          accessRevoked: isRefunded ? true : revokedSet.has(p.userId),
         };
       }
     }

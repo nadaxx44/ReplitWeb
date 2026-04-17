@@ -712,9 +712,12 @@ router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
   try {
     // All manual enrollments
     const manual = await db.select().from(lmsCourseEnrollmentsTable);
-    // All paid enrollments
+    // All paid enrollments — include refunded for audit display
     const paid = await db.select().from(paymentsTable)
-      .where(and(eq(paymentsTable.type, "lms_course"), eq(paymentsTable.status, "completed")));
+      .where(and(
+        eq(paymentsTable.type, "lms_course"),
+        or(eq(paymentsTable.status, "completed"), eq(paymentsTable.status, "refunded")),
+      ));
     // All progress records
     const progress = await db.select().from(lmsUserProgressTable);
     // All courses (for name lookup)
@@ -774,12 +777,12 @@ router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
         videoProgress: pr?.videoProgress ?? 0,
         passed: pr?.passed ?? false,
         completedAt: pr?.completedAt?.toISOString() ?? null,
-        accessRevoked: revokedSet.has(`${userId}:${courseId}`),
+        accessRevoked: source === "refunded" ? true : revokedSet.has(`${userId}:${courseId}`),
       });
     };
 
     for (const m of manual) addRecord(m.userId, m.courseId, "assigned", m.createdAt);
-    for (const p of paid) addRecord(p.userId, p.referenceId, "paid", p.createdAt, p.id);
+    for (const p of paid) addRecord(p.userId, p.referenceId, p.status === "refunded" ? "refunded" : "paid", p.createdAt, p.id);
     for (const pr of progress) {
       const key = `${pr.userId}:${pr.courseId}:self`;
       if (!seen.has(key)) addRecord(pr.userId, pr.courseId, "self", pr.startedAt);
@@ -801,9 +804,13 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
     const manual = await db.select().from(lmsCourseEnrollmentsTable)
       .where(eq(lmsCourseEnrollmentsTable.courseId, courseId));
 
-    // Paid enrollments
+    // Paid enrollments — include refunded for audit display
     const paid = await db.select().from(paymentsTable)
-      .where(and(eq(paymentsTable.type, "lms_course"), eq(paymentsTable.referenceId, courseId), eq(paymentsTable.status, "completed")));
+      .where(and(
+        eq(paymentsTable.type, "lms_course"),
+        eq(paymentsTable.referenceId, courseId),
+        or(eq(paymentsTable.status, "completed"), eq(paymentsTable.status, "refunded")),
+      ));
 
     // Progress records (may include free enrollments)
     const progress = await db.select().from(lmsUserProgressTable)
@@ -865,18 +872,19 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
     for (const p of paid) {
       if (!enrolleeMap[p.userId]) {
         const pr = progressMap[p.userId];
+        const isRefunded = p.status === "refunded";
         enrolleeMap[p.userId] = {
           userId: p.userId,
           name: clerkUsers[p.userId]?.name ?? p.userId,
           email: clerkUsers[p.userId]?.email ?? "",
-          source: "paid",
+          source: isRefunded ? "refunded" : "paid",
           paymentId: p.id,
           enrolledAt: p.createdAt.toISOString(),
           videoProgress: pr?.videoProgress ?? 0,
           passed: pr?.passed ?? false,
           completedAt: pr?.completedAt ?? null,
           certificateToken: pr?.certificateToken ?? null,
-          accessRevoked: revokedUserIds.has(p.userId),
+          accessRevoked: isRefunded ? true : revokedUserIds.has(p.userId),
         };
       }
     }

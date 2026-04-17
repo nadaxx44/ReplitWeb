@@ -602,6 +602,7 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
     "booked (paid)": "bg-violet-100 text-violet-700",
     booked: "bg-amber-100 text-amber-700",
     self: "bg-slate-100 text-slate-600",
+    refunded: "bg-rose-100 text-rose-700",
   };
 
   return (
@@ -674,8 +675,12 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
               </div>
               <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>{e.source}</span>
               <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
-              {/* Action — Revoke/Restore for paid/booked; Unenroll for assigned */}
-              {(e.source === "paid" || e.source === "booked" || e.source === "booked (paid)") ? (
+              {/* Action — Refunded (static audit badge); Revoke/Restore for paid/booked; Unenroll for assigned */}
+              {e.source === "refunded" ? (
+                <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 cursor-default select-none">
+                  {isAr ? "مُسترد" : "Refunded"}
+                </span>
+              ) : (e.source === "paid" || e.source === "booked" || e.source === "booked (paid)") ? (
                 e.accessRevoked ? (
                   <div className="flex items-center gap-1 shrink-0">
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">
