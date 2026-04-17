@@ -532,6 +532,7 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
   const [assignInput, setAssignInput] = useState("");
   const [assignNotes, setAssignNotes] = useState("");
   const [showAssignForm, setShowAssignForm] = useState(false);
+  const [confirmUserId, setConfirmUserId] = useState<string | null>(null);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["course-enrollments", courseId],
@@ -562,7 +563,12 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
 
   const removeMut = useMutation({
     mutationFn: (userId: string) => api.removeCourseEnrollment(courseId, userId),
-    onSuccess: () => { refetch(); toast({ title: isAr ? "تم إلغاء التسجيل" : "Enrollment removed" }); },
+    onSuccess: () => {
+      refetch();
+      setConfirmUserId(null);
+      toast({ title: isAr ? "تم إلغاء تسجيل المتعلم من الدورة" : "Learner unenrolled from course" });
+    },
+    onError: () => toast({ title: isAr ? "فشل إلغاء التسجيل" : "Failed to unenroll", variant: "destructive" }),
   });
 
   function handleAssign() {
@@ -649,9 +655,36 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
               </div>
               <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>{e.source}</span>
               <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
-              {e.source === "assigned" && (
-                <button onClick={() => { if (window.confirm(isAr ? "إلغاء تسجيل المستخدم؟" : "Remove this enrollment?")) removeMut.mutate(e.userId); }}
-                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors">
+              {/* Unenroll — allowed for assigned + self; locked for paid/booked */}
+              {(e.source === "paid" || e.source === "booked" || e.source === "booked (paid)") ? (
+                <span
+                  title={isAr ? "لا يمكن إزالة هذا النوع من التسجيل هنا" : "This enrollment type cannot be removed here"}
+                  className="p-0.5 text-slate-200 cursor-not-allowed"
+                >
+                  <X className="w-3 h-3" />
+                </span>
+              ) : confirmUserId === e.userId ? (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => removeMut.mutate(e.userId)}
+                    disabled={removeMut.isPending}
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-60"
+                  >
+                    {removeMut.isPending ? "…" : (isAr ? "تأكيد" : "Confirm")}
+                  </button>
+                  <button
+                    onClick={() => setConfirmUserId(null)}
+                    className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                  >
+                    {isAr ? "إلغاء" : "Cancel"}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmUserId(e.userId)}
+                  title={isAr ? "إلغاء تسجيل المتعلم" : "Unenroll learner"}
+                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors"
+                >
                   <X className="w-3 h-3" />
                 </button>
               )}

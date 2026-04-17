@@ -515,6 +515,7 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
   const [showAssignForm, setShowAssignForm] = useState(false);
   const [assignMode, setAssignMode] = useState<"picker" | "email">("picker");
   const [search, setSearch] = useState("");
+  const [confirmUserId, setConfirmUserId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [assignNotes, setAssignNotes] = useState("");
   const [emailInput, setEmailInput] = useState("");
@@ -573,9 +574,12 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
     mutationFn: (userId: string) => api.removeLmsCourseEnrollment(courseId, userId),
     onSuccess: () => {
       refetch();
+      setConfirmUserId(null);
       qc.invalidateQueries({ queryKey: ["lms-enrollment-stats"] });
-      toast({ title: isAr ? "تم إلغاء التسجيل" : "Enrollment removed" });
+      qc.invalidateQueries({ queryKey: ["lms-all-learners"] });
+      toast({ title: isAr ? "تم إلغاء تسجيل المتعلم" : "Learner unenrolled from course" });
     },
+    onError: () => toast({ title: isAr ? "فشل إلغاء التسجيل" : "Failed to unenroll learner", variant: "destructive" }),
   });
 
   function handlePickerAssign() {
@@ -785,9 +789,31 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
                 )}
               </div>
               <span className="text-[10px] text-slate-300 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
-              {e.source === "assigned" && (
+              {/* Unenroll action — allowed for assigned + self; locked for paid */}
+              {e.source === "paid" ? (
+                <span title={isAr ? "لا يمكن إزالة التسجيل المدفوع" : "Paid enrollment — cannot remove"} className="p-0.5 text-slate-200 cursor-not-allowed">
+                  <X className="w-3 h-3" />
+                </span>
+              ) : confirmUserId === e.userId ? (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => removeMut.mutate(e.userId)}
+                    disabled={removeMut.isPending}
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-60"
+                  >
+                    {removeMut.isPending ? "…" : (isAr ? "تأكيد" : "Confirm")}
+                  </button>
+                  <button
+                    onClick={() => setConfirmUserId(null)}
+                    className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                  >
+                    {isAr ? "إلغاء" : "Cancel"}
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={() => { if (window.confirm(isAr ? "إلغاء التسجيل؟" : "Remove enrollment?")) removeMut.mutate(e.userId); }}
+                  onClick={() => setConfirmUserId(e.userId)}
+                  title={isAr ? "إلغاء تسجيل المتعلم" : "Unenroll learner"}
                   className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors"
                 >
                   <X className="w-3 h-3" />
@@ -990,14 +1016,29 @@ function AssignmentPanel({ isAr, courses }: { isAr: boolean; courses: LmsCourse[
 // ── LMS Global Learners Section ───────────────────────────────────────────────
 function LmsLearnersSection({ isAr, courses }: { isAr: boolean; courses: LmsCourse[] }) {
   const qc = useQueryClient();
+  const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [filterCourse, setFilterCourse] = useState<string>("");
   const [filterSource, setFilterSource] = useState<string>("");
+  const [confirmKey, setConfirmKey] = useState<string | null>(null); // "userId:courseId"
 
   const { data: learners = [], isLoading, refetch } = useQuery<LmsLearnerRecord[]>({
     queryKey: ["lms-all-learners"],
     queryFn: () => api.getLmsAllLearners(),
     staleTime: 30_000,
+  });
+
+  const removeMut = useMutation({
+    mutationFn: ({ courseId, userId }: { courseId: number; userId: string }) =>
+      api.removeLmsCourseEnrollment(courseId, userId),
+    onSuccess: () => {
+      setConfirmKey(null);
+      refetch();
+      qc.invalidateQueries({ queryKey: ["lms-enrollment-stats"] });
+      qc.invalidateQueries({ queryKey: ["lms-admin-courses"] });
+      toast({ title: isAr ? "تم إلغاء تسجيل المتعلم من الدورة" : "Learner unenrolled from course" });
+    },
+    onError: () => toast({ title: isAr ? "فشل إلغاء التسجيل" : "Failed to unenroll", variant: "destructive" }),
   });
 
   const filtered = useMemo(() => {
@@ -1107,8 +1148,11 @@ function LmsLearnersSection({ isAr, courses }: { isAr: boolean; courses: LmsCour
         <div className="space-y-2">
           {filtered.map((l, i) => {
             const courseTitle = isAr && l.courseTitleAr ? l.courseTitleAr : l.courseTitleEn;
+            const rowKey = `${l.userId}:${l.courseId}`;
+            const isConfirming = confirmKey === rowKey;
+            const canRemove = l.source !== "paid";
             return (
-              <div key={`${l.userId}-${l.courseId}-${i}`} className="flex flex-wrap items-center gap-3 bg-white border border-slate-100 rounded-xl px-4 py-3 hover:border-slate-200 transition-colors">
+              <div key={`${l.userId}-${l.courseId}-${i}`} className={`flex flex-wrap items-center gap-3 bg-white border rounded-xl px-4 py-3 transition-colors ${isConfirming ? "border-rose-200 bg-rose-50/30" : "border-slate-100 hover:border-slate-200"}`}>
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-xs font-bold text-primary">
                   {l.name[0]?.toUpperCase() ?? "?"}
                 </div>
@@ -1130,6 +1174,41 @@ function LmsLearnersSection({ isAr, courses }: { isAr: boolean; courses: LmsCour
                   )}
                   <span className="text-[10px] text-slate-300">{new Date(l.enrolledAt).toLocaleDateString()}</span>
                 </div>
+                {/* Unenroll action */}
+                {isConfirming ? (
+                  <div className="flex items-center gap-1.5 shrink-0 ms-auto">
+                    <span className="text-xs text-rose-600 font-medium">{isAr ? "إلغاء التسجيل؟" : "Unenroll?"}</span>
+                    <button
+                      onClick={() => removeMut.mutate({ courseId: l.courseId, userId: l.userId })}
+                      disabled={removeMut.isPending}
+                      className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-60"
+                    >
+                      {removeMut.isPending ? "…" : (isAr ? "تأكيد الإلغاء" : "Confirm")}
+                    </button>
+                    <button
+                      onClick={() => setConfirmKey(null)}
+                      className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                    >
+                      {isAr ? "إلغاء" : "Cancel"}
+                    </button>
+                  </div>
+                ) : canRemove ? (
+                  <button
+                    onClick={() => setConfirmKey(rowKey)}
+                    title={isAr ? "إلغاء تسجيل المتعلم من هذه الدورة" : "Unenroll learner from this course"}
+                    className="ms-auto shrink-0 flex items-center gap-1 text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors border border-transparent hover:border-rose-100"
+                  >
+                    <X className="w-3 h-3" />
+                    <span className="hidden sm:inline">{isAr ? "إلغاء التسجيل" : "Unenroll"}</span>
+                  </button>
+                ) : (
+                  <span
+                    title={isAr ? "لا يمكن إزالة التسجيل المدفوع" : "Paid enrollment — cannot be removed here"}
+                    className="ms-auto shrink-0 text-[10px] text-slate-300 cursor-not-allowed px-2 py-1"
+                  >
+                    {isAr ? "مدفوع" : "Paid"}
+                  </span>
+                )}
               </div>
             );
           })}
