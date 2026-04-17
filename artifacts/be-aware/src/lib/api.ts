@@ -155,6 +155,9 @@ export interface CourseSession {
   notes: string;
   createdAt: string;
   updatedAt: string;
+  courseNameEn?: string | null;
+  courseNameAr?: string | null;
+  framework?: string | null;
 }
 
 export interface AdminCourseBooking {
@@ -169,6 +172,13 @@ export interface AdminCourseBooking {
   notes: string;
   status: string;
   createdAt: string;
+  sessionDate: string | null;
+  sessionTime: string | null;
+  sessionEndTime: string | null;
+  sessionMode: string | null;
+  sessionLocation: string | null;
+  courseNameEn: string | null;
+  courseNameAr: string | null;
 }
 
 export interface SurveyQuestion {
@@ -679,6 +689,10 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourseBooking>; }),
+
+  deleteCourseBooking: (id: number) =>
+    fetch(`${API_ROOT}/admin/course-bookings/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 
   // ── Public Surveys ─────────────────────────────────────────────────────────
   getPublicSurvey: (id: number) =>

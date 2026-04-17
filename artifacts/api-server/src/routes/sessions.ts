@@ -174,13 +174,35 @@ router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
   }
 });
 
-// ── Admin: get ALL sessions (optionally filtered by courseId) ─────────────────
+// ── Admin: get ALL sessions enriched with course name + booking count ──────────
 router.get("/admin/sessions", requireAdmin, async (req, res) => {
   try {
     const courseId = req.query.courseId ? parseInt(req.query.courseId as string) : null;
-    const rows = courseId
-      ? await db.select().from(courseSessionsTable).where(eq(courseSessionsTable.courseId, courseId)).orderBy(asc(courseSessionsTable.date))
-      : await db.select().from(courseSessionsTable).orderBy(asc(courseSessionsTable.date));
+    const rows = await db
+      .select({
+        id: courseSessionsTable.id,
+        courseId: courseSessionsTable.courseId,
+        date: courseSessionsTable.date,
+        time: courseSessionsTable.time,
+        endTime: courseSessionsTable.endTime,
+        mode: courseSessionsTable.mode,
+        location: courseSessionsTable.location,
+        capacity: courseSessionsTable.capacity,
+        registeredCount: courseSessionsTable.registeredCount,
+        timezone: courseSessionsTable.timezone,
+        registrationOpen: courseSessionsTable.registrationOpen,
+        isActive: courseSessionsTable.isActive,
+        notes: courseSessionsTable.notes,
+        createdAt: courseSessionsTable.createdAt,
+        updatedAt: courseSessionsTable.updatedAt,
+        courseNameEn: coursesTable.nameEn,
+        courseNameAr: coursesTable.nameAr,
+        framework: coursesTable.framework,
+      })
+      .from(courseSessionsTable)
+      .leftJoin(coursesTable, eq(courseSessionsTable.courseId, coursesTable.id))
+      .where(courseId ? eq(courseSessionsTable.courseId, courseId) : undefined)
+      .orderBy(asc(courseSessionsTable.date));
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -257,17 +279,50 @@ router.delete("/admin/sessions/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// ── Admin: get all course bookings ────────────────────────────────────────────
+// ── Admin: get all course bookings (enriched with session + course info) ──────
 router.get("/admin/course-bookings", requireAdmin, async (req, res) => {
   try {
     const rows = await db
-      .select()
+      .select({
+        id: courseBookingsTable.id,
+        sessionId: courseBookingsTable.sessionId,
+        courseId: courseBookingsTable.courseId,
+        userId: courseBookingsTable.userId,
+        name: courseBookingsTable.name,
+        email: courseBookingsTable.email,
+        phone: courseBookingsTable.phone,
+        organization: courseBookingsTable.organization,
+        notes: courseBookingsTable.notes,
+        status: courseBookingsTable.status,
+        createdAt: courseBookingsTable.createdAt,
+        sessionDate: courseSessionsTable.date,
+        sessionTime: courseSessionsTable.time,
+        sessionEndTime: courseSessionsTable.endTime,
+        sessionMode: courseSessionsTable.mode,
+        sessionLocation: courseSessionsTable.location,
+        courseNameEn: coursesTable.nameEn,
+        courseNameAr: coursesTable.nameAr,
+      })
       .from(courseBookingsTable)
+      .leftJoin(courseSessionsTable, eq(courseBookingsTable.sessionId, courseSessionsTable.id))
+      .leftJoin(coursesTable, eq(courseBookingsTable.courseId, coursesTable.id))
       .orderBy(desc(courseBookingsTable.createdAt));
     res.json(rows);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch course bookings" });
+  }
+});
+
+// ── Admin: delete a booking ───────────────────────────────────────────────────
+router.delete("/admin/course-bookings/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(courseBookingsTable).where(eq(courseBookingsTable.id, id));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to delete booking" });
   }
 });
 

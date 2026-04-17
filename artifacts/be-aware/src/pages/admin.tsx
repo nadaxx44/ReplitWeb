@@ -20,6 +20,8 @@ import { AdminApprovalsSection } from "@/components/admin-approvals-section";
 import { AdminUsersSection } from "@/components/admin-users-section";
 import { ServicesSection } from "@/components/admin-services-section";
 import { AdminCouponsSection } from "@/components/admin-coupons-section";
+import { AdminBookingsSection } from "@/components/admin-bookings-section";
+import { AdminSessionsSection } from "@/components/admin-sessions-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -1080,7 +1082,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1155,6 +1157,8 @@ export default function AdminPage() {
                 { id: "roadmap",     icon: Map,              en: "Roadmap",      ar: "خارطة الطريق"     },
                 { id: "approvals",   icon: ClipboardCheck,   en: "Approvals",    ar: "الاعتمادات"       },
                 { id: "users",       icon: UserCog,          en: "Users",        ar: "المستخدمون"       },
+                { id: "bookings",    icon: CalendarDays,     en: "Bookings",     ar: "الحجوزات"         },
+                { id: "sessions",    icon: Clock,            en: "Schedule",     ar: "الجدول الزمني"    },
                 { id: "services",    icon: Briefcase,        en: "Services",     ar: "الخدمات"          },
                 { id: "coupons",     icon: Tag,              en: "Coupons",      ar: "أكواد الخصم"      },
                 { id: "settings",    icon: Sliders,          en: "Settings",     ar: "الإعدادات"        },
@@ -1433,6 +1437,44 @@ export default function AdminPage() {
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminUsersSection isAr={isAr} />
                 </div>
+              </motion.div>
+            )}
+
+            {activeTab === "bookings" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                    <CalendarDays className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "إدارة الحجوزات" : "Bookings Management"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "عرض جميع حجوزات الجلسات وتأكيدها أو إلغائها" : "View, confirm, and cancel all session bookings"}
+                    </p>
+                  </div>
+                </div>
+                <AdminBookingsSection isAr={isAr} />
+              </motion.div>
+            )}
+
+            {activeTab === "sessions" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                    <Clock className="w-4 h-4 text-violet-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "الجدول الزمني للجلسات" : "Session Schedule"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إضافة وتعديل وإدارة جلسات الدورات التدريبية" : "Add, edit, and manage course training sessions"}
+                    </p>
+                  </div>
+                </div>
+                <AdminSessionsSection isAr={isAr} />
               </motion.div>
             )}
 
