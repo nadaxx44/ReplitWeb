@@ -244,10 +244,10 @@ export default function LmsCoursePage() {
                 : "Your access to this course has been revoked by an administrator. Please contact support if you believe this is an error."}
             </p>
             <button
-              onClick={() => setLocation("/lms")}
+              onClick={() => setLocation("/my-learning")}
               className="text-sm text-slate-400 hover:text-slate-600 underline"
             >
-              {isAr ? "← العودة إلى الدورات" : "← Back to Courses"}
+              {isAr ? "← العودة إلى تعلمي" : "← Back to My Learning"}
             </button>
           </div>
         </div>

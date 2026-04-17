@@ -361,8 +361,8 @@ export default function FrameworkLearnPage() {
                 ? "تم إلغاء وصولك إلى هذه الدورة من قِبل المسؤول. يرجى التواصل مع الدعم إذا كنت تعتقد أن هذا خطأ."
                 : "Your access to this course has been revoked by an administrator. Please contact support if you believe this is an error."}
             </p>
-            <Button variant="outline" onClick={() => setLocation("/framework-awareness")}>
-              {isAr ? "← العودة إلى الإطارات" : "← Back to Courses"}
+            <Button variant="outline" onClick={() => setLocation("/my-learning")}>
+              {isAr ? "← العودة إلى تعلمي" : "← Back to My Learning"}
             </Button>
           </div>
         </div>
