@@ -29,6 +29,8 @@ interface Question {
   question: string;
   options: { A: string; B: string; C: string; D: string; E?: string; F?: string };
   correct: string;
+  explanation?: string;
+  explanationAr?: string;
 }
 
 const allQuestions = questionsRaw as Question[];
@@ -680,8 +682,8 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                       const parts = fullText.split(" / ");
                       const enText = parts[0]?.trim() || fullText;
                       const arText = parts[1]?.trim() || "";
-                      const explanation = ar ? ((q as any).explanationAr || (q as any).explanation) : ((q as any).explanation || (q as any).explanationAr);
-                      const explanationSecondary = ar ? (q as any).explanation : (q as any).explanationAr;
+                      const explanation = ar ? (q.explanationAr || q.explanation) : (q.explanation || q.explanationAr);
+                      const explanationSecondary = ar ? q.explanation : q.explanationAr;
                       return (
                         <div className="mt-2 space-y-1">
                           <p className="text-xs font-semibold text-red-600">
@@ -700,9 +702,9 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                               <p className="text-xs font-semibold text-red-600 mb-1">
                                 {ar ? "السبب:" : "Why:"}
                               </p>
-                              <p className="text-sm text-slate-700 leading-relaxed">{explanation}</p>
+                              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{explanation}</p>
                               {explanationSecondary && (
-                                <p className="text-xs text-slate-400 mt-1 leading-relaxed">{explanationSecondary}</p>
+                                <p className="text-xs text-slate-400 mt-1 leading-relaxed whitespace-pre-line">{explanationSecondary}</p>
                               )}
                             </div>
                           )}
@@ -886,8 +888,8 @@ function ResultsScreen({ ar, isRtl, userName, difficulty, questions, answers, sc
               const parts = fullText.split(" / ");
               const enText = parts[0]?.trim() || fullText;
               const arText = parts[1]?.trim() || "";
-              const explanation = ar ? ((q as any).explanationAr || (q as any).explanation) : ((q as any).explanation || (q as any).explanationAr);
-              const explanationSecondary = ar ? (q as any).explanation : (q as any).explanationAr;
+              const explanation = ar ? (q.explanationAr || q.explanation) : (q.explanation || q.explanationAr);
+              const explanationSecondary = ar ? q.explanation : q.explanationAr;
               return (
                 <div key={q.id} className="rounded-2xl border border-red-200 bg-red-50 p-4">
                   <p className="text-xs text-slate-400 mb-1">Q{idx + 1} · {q.category}</p>
@@ -901,9 +903,9 @@ function ResultsScreen({ ar, isRtl, userName, difficulty, questions, answers, sc
                     {explanation && (
                       <div className="mt-2 pt-2 border-t border-red-200">
                         <p className="text-xs font-semibold text-red-600 mb-1">{ar ? "السبب:" : "Why:"}</p>
-                        <p className="text-sm text-slate-700 leading-relaxed">{explanation}</p>
+                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{explanation}</p>
                         {explanationSecondary && (
-                          <p className="text-xs text-slate-400 mt-1 leading-relaxed">{explanationSecondary}</p>
+                          <p className="text-xs text-slate-400 mt-1 leading-relaxed whitespace-pre-line">{explanationSecondary}</p>
                         )}
                       </div>
                     )}
