@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { bookableServicesTable } from "@workspace/db/schema";
+import { bookableServicesTable, servicesTable } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc } from "drizzle-orm";
 
@@ -23,8 +23,23 @@ router.get("/booking/services", async (_req, res) => {
 router.get("/admin/booking/services", requireAdmin, async (_req, res) => {
   try {
     const rows = await db
-      .select()
+      .select({
+        id: bookableServicesTable.id,
+        name: bookableServicesTable.name,
+        description: bookableServicesTable.description,
+        duration: bookableServicesTable.duration,
+        price: bookableServicesTable.price,
+        category: bookableServicesTable.category,
+        enabled: bookableServicesTable.enabled,
+        serviceId: bookableServicesTable.serviceId,
+        createdAt: bookableServicesTable.createdAt,
+        updatedAt: bookableServicesTable.updatedAt,
+        serviceNameEn: servicesTable.nameEn,
+        serviceNameAr: servicesTable.nameAr,
+        serviceSlug: servicesTable.slug,
+      })
       .from(bookableServicesTable)
+      .leftJoin(servicesTable, eq(bookableServicesTable.serviceId, servicesTable.id))
       .orderBy(asc(bookableServicesTable.id));
     res.json(rows);
   } catch (err) {
@@ -35,11 +50,19 @@ router.get("/admin/booking/services", requireAdmin, async (_req, res) => {
 
 router.post("/admin/booking/services", requireAdmin, async (req, res) => {
   try {
-    const { name, description, duration, price, category } = req.body;
+    const { name, description, duration, price, category, serviceId } = req.body;
     if (!name) return res.status(400).json({ error: "name is required" });
     const [row] = await db
       .insert(bookableServicesTable)
-      .values({ name, description, duration: duration ?? 60, price: price ?? "0", category: category ?? "general", updatedAt: new Date() })
+      .values({
+        name,
+        description,
+        duration: duration ?? 60,
+        price: price ?? "0",
+        category: category ?? "general",
+        serviceId: serviceId ?? null,
+        updatedAt: new Date(),
+      })
       .returning();
     res.status(201).json(row);
   } catch (err) {
@@ -52,10 +75,18 @@ router.put("/admin/booking/services/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-    const { name, description, duration, price, category } = req.body;
+    const { name, description, duration, price, category, serviceId } = req.body;
     const [row] = await db
       .update(bookableServicesTable)
-      .set({ name, description, duration, price, category, updatedAt: new Date() })
+      .set({
+        name,
+        description,
+        duration,
+        price,
+        category,
+        serviceId: serviceId !== undefined ? serviceId : undefined,
+        updatedAt: new Date(),
+      })
       .where(eq(bookableServicesTable.id, id))
       .returning();
     if (!row) return res.status(404).json({ error: "Service not found" });

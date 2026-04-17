@@ -1441,14 +1441,14 @@ export const api = {
     fetch(`${API_ROOT}/admin/booking/services`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<BookableService[]>; }),
 
-  createBookingService: (data: Omit<BookableService, "id" | "createdAt" | "updatedAt">) =>
+  createBookingService: (data: CreateBookableServiceInput) =>
     fetch(`${API_ROOT}/admin/booking/services`, {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService; }),
 
-  updateBookingService: (id: number, data: Partial<BookableService>) =>
+  updateBookingService: (id: number, data: UpdateBookableServiceInput) =>
     fetch(`${API_ROOT}/admin/booking/services/${id}`, {
       method: "PUT", credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -1462,6 +1462,21 @@ export const api = {
 
   deleteBookingService: (id: number) =>
     fetch(`${API_ROOT}/admin/booking/services/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
+
+  getServiceBookable: (serviceId: number) =>
+    fetch(`${API_ROOT}/services/${serviceId}/bookable`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService | null; }),
+
+  setServiceBookable: (serviceId: number, data: { duration?: number; price?: string; category?: string; description?: string; enabled?: boolean }) =>
+    fetch(`${API_ROOT}/services/${serviceId}/bookable`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as BookableService; }),
+
+  removeServiceBookable: (serviceId: number) =>
+    fetch(`${API_ROOT}/services/${serviceId}/bookable`, { method: "DELETE", credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean }; }),
 
   // ── Availability Config ────────────────────────────────────────────────────
@@ -2034,8 +2049,32 @@ export interface BookableService {
   price: string | null;
   category: string | null;
   enabled: boolean;
+  serviceId: number | null;
+  serviceNameEn?: string | null;
+  serviceNameAr?: string | null;
+  serviceSlug?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CreateBookableServiceInput {
+  name: string;
+  description?: string | null;
+  duration: number;
+  price?: string;
+  category?: string;
+  enabled: boolean;
+  serviceId?: number | null;
+}
+
+export interface UpdateBookableServiceInput {
+  name?: string;
+  description?: string | null;
+  duration?: number;
+  price?: string;
+  category?: string;
+  enabled?: boolean;
+  serviceId?: number | null;
 }
 
 // ── Availability Config ────────────────────────────────────────────────────────

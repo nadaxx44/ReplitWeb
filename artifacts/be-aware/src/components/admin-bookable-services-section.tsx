@@ -4,7 +4,7 @@ import { api, BookableService } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, X, Check, Clock, DollarSign, Tag } from "lucide-react";
+import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, X, Check, Clock, DollarSign, Tag, Link2 } from "lucide-react";
 
 interface ServiceFormData {
   name: string;
@@ -132,7 +132,7 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="font-bold text-slate-800">{isAr ? "خدمات الحجز" : "Bookable Services"}</h3>
           <p className="text-xs text-slate-500 mt-0.5">{isAr ? "الخدمات المتاحة في نموذج الحجز" : "Services shown in the booking wizard"}</p>
@@ -140,6 +140,15 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
         <Button size="sm" onClick={() => { setShowCreate(true); setForm(emptyForm); }} className="gap-1.5 bg-[#0F4C81] text-white">
           <Plus className="w-3.5 h-3.5" />{isAr ? "إضافة خدمة" : "Add Service"}
         </Button>
+      </div>
+
+      <div className="rounded-xl bg-blue-50 border border-blue-100 px-3 py-2.5 mb-4 flex items-start gap-2">
+        <Link2 className="w-3.5 h-3.5 text-[#0F4C81] mt-0.5 shrink-0" />
+        <p className="text-xs text-slate-600">
+          {isAr
+            ? "الخدمات المرتبطة بخدمة تسويقية تظهر ببطاقة زرقاء. يمكن إدارة ربط الخدمات من قسم الخدمات التسويقية ← تبويب \"الحجز\"."
+            : "Services linked to a marketing service show a blue badge. Manage the link from the Services section → \"Booking\" tab on any service."}
+        </p>
       </div>
 
       {showCreate && (
@@ -182,6 +191,12 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
                       )}
                       {!svc.enabled && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">{isAr ? "معطل" : "Disabled"}</span>
+                      )}
+                      {svc.serviceId && svc.serviceNameEn && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
+                          <Link2 className="w-2.5 h-2.5" />
+                          {isAr ? (svc.serviceNameAr || svc.serviceNameEn) : svc.serviceNameEn}
+                        </span>
                       )}
                     </div>
                     {svc.description && <p className="text-xs text-slate-500 mt-0.5 truncate">{svc.description}</p>}

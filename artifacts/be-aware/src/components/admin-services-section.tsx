@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminService, AdminTestimonial, ServiceScopeItem, ServiceApproachStep, ServiceBilingualItem } from "@/lib/api";
+import { api, AdminService, AdminTestimonial, ServiceScopeItem, ServiceApproachStep, ServiceBilingualItem, BookableService } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import {
   Map, MonitorPlay, FileText, Shield, Lock, Globe, Users,
   BarChart2, Zap, Star, Server, Network, AlertTriangle,
   ArrowUp, ArrowDown, Languages, Loader2, Sparkles, ChevronDown, ChevronUp,
-  Quote, MessageSquare, Settings2,
+  Quote, MessageSquare, Settings2, Calendar, Clock, DollarSign, ToggleLeft, ToggleRight, Link2, Unlink,
 } from "lucide-react";
 
 // ── Icon registry ─────────────────────────────────────────────────────────────
@@ -107,10 +107,53 @@ function ServiceFormPanel({ isAr, editing, onClose }: { isAr: boolean; editing: 
   const [form, setForm] = useState<Omit<AdminService, "id" | "createdAt" | "updatedAt" | "createdBy" | "lastEditedBy">>(
     editing ? { ...editing } : blankService()
   );
-  const [formTab, setFormTab] = useState<"basic" | "detail" | "sections" | "cta">("basic");
+  const [formTab, setFormTab] = useState<"basic" | "detail" | "sections" | "cta" | "booking">("basic");
   const [translating, setTranslating] = useState(false);
   const [pointsEnText, setPointsEnText] = useState((editing?.pointsEn ?? []).join("\n"));
   const [pointsArText, setPointsArText] = useState((editing?.pointsAr ?? []).join("\n"));
+
+  const [bookingForm, setBookingForm] = useState({ duration: 60, price: "0", category: "general", description: "" });
+  const [showBookingCreate, setShowBookingCreate] = useState(false);
+
+  const { data: linkedBookable, isLoading: bookableLoading } = useQuery<BookableService | null>({
+    queryKey: ["service-bookable", editing?.id],
+    queryFn: () => editing ? api.getServiceBookable(editing.id) : Promise.resolve(null),
+    enabled: !!editing,
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    if (linkedBookable) {
+      setBookingForm({
+        duration: linkedBookable.duration,
+        price: linkedBookable.price ?? "0",
+        category: linkedBookable.category ?? "general",
+        description: linkedBookable.description ?? "",
+      });
+    }
+  }, [linkedBookable]);
+
+  const setBookableMut = useMutation({
+    mutationFn: (data: Parameters<typeof api.setServiceBookable>[1]) =>
+      api.setServiceBookable(editing!.id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["service-bookable", editing?.id] });
+      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+      toast({ title: isAr ? "تم تحديث إعدادات الحجز" : "Booking settings saved" });
+      setShowBookingCreate(false);
+    },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const removeBookableMut = useMutation({
+    mutationFn: () => api.removeServiceBookable(editing!.id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["service-bookable", editing?.id] });
+      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+      toast({ title: isAr ? "تم إلغاء ربط خدمة الحجز" : "Booking service unlinked" });
+    },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
 
   function set<K extends keyof typeof form>(k: K, v: (typeof form)[K]) {
     setForm(f => ({ ...f, [k]: v }));
@@ -188,6 +231,7 @@ function ServiceFormPanel({ isAr, editing, onClose }: { isAr: boolean; editing: 
     { key: "detail", label: isAr ? "تفاصيل" : "Detail" },
     { key: "sections", label: isAr ? "الأقسام" : "Sections" },
     { key: "cta", label: isAr ? "إعدادات" : "Settings" },
+    ...(editing ? [{ key: "booking", label: isAr ? "الحجز" : "Booking" }] : []),
   ] as const;
 
   return (
@@ -395,15 +439,166 @@ function ServiceFormPanel({ isAr, editing, onClose }: { isAr: boolean; editing: 
               </label>
             </div>
           )}
+          {/* ── BOOKING TAB ──────────────────────────────────────────── */}
+          {formTab === "booking" && editing && (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4">
+                <div className="flex items-start gap-3">
+                  <Calendar className="w-4 h-4 text-[#0F4C81] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#0F4C81]">{isAr ? "ربط بنظام الحجز" : "Booking Wizard Integration"}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {isAr
+                        ? "يمكنك ربط هذه الخدمة بنظام الحجز حتى يتمكن العملاء من حجزها مباشرة. إعدادات الحجز (المدة والسعر) مستقلة عن محتوى صفحة التسويق."
+                        : "Link this marketing service to the booking wizard so clients can schedule it directly. Booking settings (duration, price) are separate from the marketing page content."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {bookableLoading ? (
+                <div className="flex items-center gap-2 text-slate-400 py-4">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="text-sm">{isAr ? "جارٍ التحميل..." : "Loading..."}</span>
+                </div>
+              ) : linkedBookable ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2">
+                    <Link2 className="w-4 h-4 shrink-0" />
+                    <span className="text-xs font-semibold">{isAr ? "مرتبطة بنظام الحجز" : "Linked to booking wizard"}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1"><Clock className="w-3 h-3" />{isAr ? "المدة (دقيقة)" : "Duration (min)"}</span>
+                      <Input
+                        type="number" min={15} max={480}
+                        value={bookingForm.duration}
+                        onChange={e => setBookingForm(f => ({ ...f, duration: Number(e.target.value) }))}
+                        className="h-8 text-sm rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1"><DollarSign className="w-3 h-3" />{isAr ? "السعر (SAR)" : "Price (SAR)"}</span>
+                      <Input
+                        type="number" min={0}
+                        value={bookingForm.price}
+                        onChange={e => setBookingForm(f => ({ ...f, price: e.target.value }))}
+                        className="h-8 text-sm rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الفئة" : "Category"}</span>
+                      <Input
+                        value={bookingForm.category}
+                        onChange={e => setBookingForm(f => ({ ...f, category: e.target.value }))}
+                        className="h-8 text-sm rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1 flex flex-col justify-end">
+                      <label className="flex items-center gap-2 cursor-pointer pb-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setBookableMut.mutate({ enabled: !linkedBookable.enabled })}
+                          className="focus:outline-none"
+                        >
+                          {linkedBookable.enabled
+                            ? <ToggleRight className="w-6 h-6 text-green-600" />
+                            : <ToggleLeft className="w-6 h-6 text-slate-400" />}
+                        </button>
+                        <span className="text-sm font-medium text-slate-700">{linkedBookable.enabled ? (isAr ? "مفعّل" : "Enabled") : (isAr ? "معطّل" : "Disabled")}</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الوصف في نموذج الحجز" : "Description in booking form"}</span>
+                    <Input
+                      value={bookingForm.description}
+                      onChange={e => setBookingForm(f => ({ ...f, description: e.target.value }))}
+                      placeholder={isAr ? "وصف مختصر للعميل" : "Brief description for the client"}
+                      className="h-8 text-sm rounded-lg"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      className="gap-1.5 bg-[#0F4C81] text-white rounded-xl"
+                      onClick={() => setBookableMut.mutate(bookingForm)}
+                      disabled={setBookableMut.isPending}
+                    >
+                      {setBookableMut.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
+                      {isAr ? "حفظ إعدادات الحجز" : "Save Booking Settings"}
+                    </Button>
+                    <Button
+                      size="sm" variant="outline"
+                      className="gap-1.5 text-rose-600 border-rose-200 hover:bg-rose-50 rounded-xl"
+                      onClick={() => removeBookableMut.mutate()}
+                      disabled={removeBookableMut.isPending}
+                    >
+                      {removeBookableMut.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
+                      <Unlink className="w-3.5 h-3.5" />
+                      {isAr ? "إلغاء الربط وحذف من الحجز" : "Remove from booking wizard"}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <Unlink className="w-4 h-4 shrink-0" />
+                    <span className="text-xs">{isAr ? "هذه الخدمة غير مرتبطة بنظام الحجز بعد" : "This service is not yet linked to the booking wizard"}</span>
+                  </div>
+                  {!showBookingCreate ? (
+                    <Button
+                      size="sm"
+                      className="gap-1.5 bg-[#0F4C81] text-white rounded-xl"
+                      onClick={() => {
+                        setBookingForm({ duration: 60, price: "0", category: form.category ?? "general", description: form.shortDescEn ?? "" });
+                        setShowBookingCreate(true);
+                      }}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      {isAr ? "إضافة إلى نظام الحجز" : "Add to booking wizard"}
+                    </Button>
+                  ) : (
+                    <div className="border border-blue-200 bg-blue-50 rounded-2xl p-4 space-y-3">
+                      <p className="text-xs font-bold text-[#0F4C81]">{isAr ? "إعدادات الحجز" : "Booking Configuration"}</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1"><Clock className="w-3 h-3" />{isAr ? "المدة (دقيقة)" : "Duration (min)"}</span>
+                          <Input type="number" min={15} max={480} value={bookingForm.duration} onChange={e => setBookingForm(f => ({ ...f, duration: Number(e.target.value) }))} className="h-8 text-sm rounded-lg" />
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1"><DollarSign className="w-3 h-3" />{isAr ? "السعر (SAR)" : "Price (SAR)"}</span>
+                          <Input type="number" min={0} value={bookingForm.price} onChange={e => setBookingForm(f => ({ ...f, price: e.target.value }))} className="h-8 text-sm rounded-lg" />
+                        </div>
+                        <div className="col-span-2 space-y-1">
+                          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الوصف في نموذج الحجز" : "Description in booking form"}</span>
+                          <Input value={bookingForm.description} onChange={e => setBookingForm(f => ({ ...f, description: e.target.value }))} placeholder={isAr ? "وصف مختصر للعميل" : "Brief description for the client"} className="h-8 text-sm rounded-lg" />
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" className="gap-1.5 bg-[#0F4C81] text-white rounded-xl" onClick={() => setBookableMut.mutate(bookingForm)} disabled={setBookableMut.isPending}>
+                          {setBookableMut.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
+                          {isAr ? "إضافة إلى نظام الحجز" : "Add to booking wizard"}
+                        </Button>
+                        <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setShowBookingCreate(false)}>{isAr ? "إلغاء" : "Cancel"}</Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-100 bg-slate-50/50">
           <Button variant="ghost" size="sm" className="rounded-xl" onClick={onClose}>{isAr ? "إلغاء" : "Cancel"}</Button>
-          <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3d6b] text-white gap-1.5" onClick={() => saveMut.mutate()} disabled={saveMut.isPending || !form.slug || !form.nameEn}>
-            {saveMut.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {isAr ? "حفظ" : "Save"}
-          </Button>
+          {formTab !== "booking" && (
+            <Button size="sm" className="rounded-xl bg-[#0F4C81] hover:bg-[#0a3d6b] text-white gap-1.5" onClick={() => saveMut.mutate()} disabled={saveMut.isPending || !form.slug || !form.nameEn}>
+              {saveMut.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isAr ? "حفظ" : "Save"}
+            </Button>
+          )}
         </div>
       </motion.div>
     </motion.div>

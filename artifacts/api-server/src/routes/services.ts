@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { servicesTable, testimonialsTable } from "@workspace/db/schema";
+import { servicesTable, testimonialsTable, bookableServicesTable } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { getAuth } from "@clerk/express";
 import { eq, asc, desc } from "drizzle-orm";
@@ -145,6 +145,98 @@ router.patch("/services/reorder", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("PATCH /services/reorder", err);
     res.status(500).json({ error: "Failed to reorder services" });
+  }
+});
+
+// ── GET /services/:id/bookable ────────────────────────────────────────────────
+// Admin — get the linked bookable service for a marketing service
+router.get("/services/:id/bookable", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+    const [row] = await db
+      .select()
+      .from(bookableServicesTable)
+      .where(eq(bookableServicesTable.serviceId, id))
+      .limit(1);
+    res.json(row ?? null);
+  } catch (err) {
+    console.error("GET /services/:id/bookable", err);
+    res.status(500).json({ error: "Failed to fetch bookable service" });
+  }
+});
+
+// ── POST /services/:id/bookable ───────────────────────────────────────────────
+// Admin — create or update the linked bookable service for a marketing service
+router.post("/services/:id/bookable", requireAdmin, async (req, res) => {
+  try {
+    const serviceId = parseInt(req.params.id, 10);
+    if (isNaN(serviceId)) return res.status(400).json({ error: "Invalid id" });
+
+    const [service] = await db.select().from(servicesTable).where(eq(servicesTable.id, serviceId)).limit(1);
+    if (!service) return res.status(404).json({ error: "Service not found" });
+
+    const { duration, price, category, description, enabled } = req.body;
+
+    const [existing] = await db
+      .select()
+      .from(bookableServicesTable)
+      .where(eq(bookableServicesTable.serviceId, serviceId))
+      .limit(1);
+
+    if (existing) {
+      const [row] = await db
+        .update(bookableServicesTable)
+        .set({
+          duration: duration ?? existing.duration,
+          price: price ?? existing.price,
+          category: category ?? existing.category,
+          description: description !== undefined ? description : existing.description,
+          enabled: enabled !== undefined ? enabled : existing.enabled,
+          updatedAt: new Date(),
+        })
+        .where(eq(bookableServicesTable.id, existing.id))
+        .returning();
+      return res.json(row);
+    }
+
+    const [row] = await db
+      .insert(bookableServicesTable)
+      .values({
+        name: service.nameEn,
+        description: description ?? service.shortDescEn ?? null,
+        duration: duration ?? 60,
+        price: price ?? "0",
+        category: category ?? service.category ?? "general",
+        enabled: enabled !== undefined ? enabled : true,
+        serviceId,
+        updatedAt: new Date(),
+      })
+      .returning();
+    res.status(201).json(row);
+  } catch (err) {
+    console.error("POST /services/:id/bookable", err);
+    res.status(500).json({ error: "Failed to update bookable service" });
+  }
+});
+
+// ── DELETE /services/:id/bookable ─────────────────────────────────────────────
+// Admin — unlink / remove the bookable service for a marketing service
+router.delete("/services/:id/bookable", requireAdmin, async (req, res) => {
+  try {
+    const serviceId = parseInt(req.params.id, 10);
+    if (isNaN(serviceId)) return res.status(400).json({ error: "Invalid id" });
+    const [existing] = await db
+      .select()
+      .from(bookableServicesTable)
+      .where(eq(bookableServicesTable.serviceId, serviceId))
+      .limit(1);
+    if (!existing) return res.status(404).json({ error: "No linked bookable service" });
+    await db.delete(bookableServicesTable).where(eq(bookableServicesTable.id, existing.id));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE /services/:id/bookable", err);
+    res.status(500).json({ error: "Failed to remove bookable service" });
   }
 });
 

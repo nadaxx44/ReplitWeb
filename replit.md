@@ -43,7 +43,9 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - PostgreSQL database managed with Drizzle ORM.
 - Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, `courses`, `services`, `testimonials`, `coupons`, `coupon_uses`, `course_enrollments`, and `lms_course_enrollments`.
 - `services` table: full bilingual CMS for all 8 homepage service cards — slug, iconName, nameEn/Ar, shortDescEn/Ar, descEn/Ar, pointsEn/Ar (JSONB), hero/detail page fields, scopeItems/approachSteps/deliverables/businessValues (JSONB), ctaText/Link, status, isVisible, sortOrder.
+- `bookable_services` table: services for the booking wizard (name, description, duration, price, category, enabled). Now includes optional `service_id` FK referencing `services.id` (set to NULL on delete), linking a bookable service to a marketing service.
 - `testimonials` table: bilingual testimonials for the homepage SocialProof section — nameEn/Ar, roleEn/Ar, orgEn/Ar, quoteEn/Ar, rating, isVisible, sortOrder.
+- Admin "Booking" tab on each marketing service: GET/POST/DELETE `/api/services/:id/bookable` endpoints allow creating, updating, and removing the link between a marketing service and the booking wizard. The admin bookable services list now joins with `services` and shows a blue badge when linked.
 
 **Code Generation:**
 - `lib/api-spec` manages the OpenAPI spec and Orval configuration.
