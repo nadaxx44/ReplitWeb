@@ -8,7 +8,8 @@ import {
   availabilityConfigTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
-import { and, eq, notInArray } from "drizzle-orm";
+import { requireAdmin } from "../middlewares/requireAdmin";
+import { and, desc, eq, notInArray } from "drizzle-orm";
 
 function hhmmToAmpm(t: string): string {
   if (t.includes(" ")) return t;
@@ -230,6 +231,20 @@ router.get("/survey-responses", requireAuth, async (req, res) => {
     res.json(results);
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch survey responses" });
+  }
+});
+
+// ── Admin: all assessment results ─────────────────────────────────────────────
+router.get("/assessment-results/admin", requireAdmin, async (_req, res) => {
+  try {
+    const results = await db
+      .select()
+      .from(assessmentResultsTable)
+      .orderBy(desc(assessmentResultsTable.completedAt));
+    res.json(results);
+  } catch (err) {
+    console.error("GET /assessment-results/admin", err);
+    res.status(500).json({ error: "Failed to fetch assessment results" });
   }
 });
 

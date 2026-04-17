@@ -1518,6 +1518,44 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminBookingV2; }),
+
+  // ── Admin: Payments ──────────────────────────────────────────────────────────
+  getAdminPayments: () =>
+    fetch(`${API_ROOT}/payments/admin/all`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminPayment[]; }),
+
+  getAdminPaymentAuditLog: () =>
+    fetch(`${API_ROOT}/payments/admin/audit-log`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminPaymentAuditLog[]; }),
+
+  // ── Admin: Assessments ───────────────────────────────────────────────────────
+  getAdminAssessmentResults: () =>
+    fetch(`${API_ROOT}/assessment-results/admin`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminAssessmentResult[]; }),
+
+  // ── Admin: Notifications ─────────────────────────────────────────────────────
+  getAdminNotifications: () =>
+    fetch(`${API_ROOT}/notifications/admin/all`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as AdminNotification[]; }),
+
+  sendAdminNotification: (userId: string, title: string, message: string) =>
+    fetch(`${API_ROOT}/notifications/admin/send`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, title, message }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
+
+  broadcastAdminNotification: (title: string, message: string) =>
+    fetch(`${API_ROOT}/notifications/admin/broadcast`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, message }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { sent: number }; }),
+
+  // ── Admin: LMS Revocations ───────────────────────────────────────────────────
+  getAdminLmsRevocations: () =>
+    fetch(`${API_ROOT}/lms/admin/revocations`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsAccessRevocation[]; }),
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────
@@ -1915,6 +1953,72 @@ export interface AdminTestimonial {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ── Admin Payments ─────────────────────────────────────────────────────────────
+export interface AdminPayment {
+  id: number;
+  userId: string;
+  type: string;
+  referenceId: number;
+  parentCourseId: number | null;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  amount: number;
+  currency: string;
+  status: string;
+  couponCode: string | null;
+  discountAmount: number;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPaymentAuditLog {
+  id: number;
+  paymentId: number | null;
+  stripeEventId: string | null;
+  event: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+// ── Admin Assessment Results ───────────────────────────────────────────────────
+export interface AdminAssessmentResult {
+  id: number;
+  userId: string;
+  userName: string | null;
+  difficulty: string;
+  score: number;
+  total: number;
+  percentage: number;
+  categoryBreakdown: Record<string, unknown> | null;
+  completedAt: string;
+}
+
+// ── Admin Notifications ────────────────────────────────────────────────────────
+export interface AdminNotification {
+  id: number;
+  userId: string;
+  type: string;
+  title: string;
+  titleAr: string;
+  message: string;
+  messageAr: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+// ── LMS Access Revocation ──────────────────────────────────────────────────────
+export interface LmsAccessRevocation {
+  id: number;
+  courseId: number;
+  userId: string;
+  paymentId: number | null;
+  revokedBy: string;
+  reason: string | null;
+  revokedAt: string;
 }
 
 // ── Bookable Services ──────────────────────────────────────────────────────────

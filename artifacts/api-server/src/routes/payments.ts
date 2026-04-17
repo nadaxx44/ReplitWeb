@@ -700,4 +700,32 @@ router.post("/payments/confirm/:paymentId", requireAuth, async (req, res) => {
   }
 });
 
+// ── GET /payments/admin/all ─────────────────────────────────────────────────
+router.get("/payments/admin/all", requireAdmin, async (_req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(paymentsTable)
+      .orderBy(paymentsTable.createdAt);
+    res.json(rows);
+  } catch (err) {
+    console.error("GET /payments/admin/all", err);
+    res.status(500).json({ error: "Failed to fetch payments" });
+  }
+});
+
+// ── GET /payments/admin/audit-log ────────────────────────────────────────────
+router.get("/payments/admin/audit-log", requireAdmin, async (_req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(paymentAuditLogTable)
+      .orderBy(paymentAuditLogTable.createdAt);
+    res.json(rows);
+  } catch (err) {
+    console.error("GET /payments/admin/audit-log", err);
+    res.status(500).json({ error: "Failed to fetch audit log" });
+  }
+});
+
 export default router;

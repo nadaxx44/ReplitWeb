@@ -8,6 +8,7 @@ import {
   Calendar, Mail, Phone, User, MessageSquare,
   Inbox, CheckCircle, Clock, XCircle, BookOpen, Eye, EyeOff,
 } from "lucide-react";
+import { AdminBookingsSection } from "@/components/admin-bookings-section";
 
 const STATUS_COLORS: Record<string, string> = {
   pending:   "bg-amber-50 text-amber-700 border-amber-200",
@@ -36,7 +37,7 @@ function fmtDateTime(s: string) {
 }
 
 export function SubmissionsSection({ isAr }: { isAr: boolean }) {
-  const [subTab, setSubTab] = useState<"bookings" | "contacts">("bookings");
+  const [subTab, setSubTab] = useState<"bookings" | "contacts" | "course_bookings">("bookings");
   const [expandedMsg, setExpandedMsg] = useState<number | null>(null);
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -95,6 +96,13 @@ export function SubmissionsSection({ isAr }: { isAr: boolean }) {
           {unreadCount > 0 && (
             <span className="ml-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{unreadCount}</span>
           )}
+        </button>
+        <button
+          onClick={() => setSubTab("course_bookings")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${subTab === "course_bookings" ? "bg-[#0F4C81] text-white" : "text-slate-500 hover:bg-slate-100"}`}
+        >
+          <BookOpen className="w-4 h-4" />
+          {isAr ? "حجوزات الدورات" : "Course Bookings"}
         </button>
       </div>
 
@@ -248,6 +256,9 @@ export function SubmissionsSection({ isAr }: { isAr: boolean }) {
             </div>
           )}
         </div>
+      )}
+      {subTab === "course_bookings" && (
+        <AdminBookingsSection isAr={isAr} />
       )}
     </div>
   );

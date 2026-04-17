@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdminUser, LmsCourseEnrollee, LmsEnrollmentStats, LmsLearnerRecord } from "@/lib/api";
+import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdminUser, LmsCourseEnrollee, LmsEnrollmentStats, LmsLearnerRecord, LmsAccessRevocation } from "@/lib/api";
 import {
   Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Eye, EyeOff, GraduationCap, Target, Users, CheckCircle2,
-  X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck, UserPlus, Search, Check,
+  X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck, UserPlus, Search, Check, ShieldOff,
 } from "lucide-react";
 
 interface Props { isAr: boolean }
@@ -1409,7 +1409,7 @@ function LmsProgressSection({ isAr, courses }: { isAr: boolean; courses: LmsCour
 export function LmsSection({ isAr }: Props) {
   const qc = useQueryClient();
   const [modalData, setModalData] = useState<Partial<LmsCourse> | null>(null);
-  const [tab, setTab] = useState<"courses" | "learners" | "assignments" | "progress">("courses");
+  const [tab, setTab] = useState<"courses" | "learners" | "assignments" | "progress" | "revocations">("courses");
 
   const { data: courses = [], isLoading } = useQuery({
     queryKey: ["lms-admin-courses"],
@@ -1427,11 +1427,19 @@ export function LmsSection({ isAr }: Props) {
   const totalCompletions = Object.values(enrollmentStats).reduce((s, v) => s + (v.completed ?? 0), 0);
   const published = courses.filter(c => c.isPublished).length;
 
-  const childNav: { key: "courses" | "learners" | "assignments" | "progress"; icon: typeof GraduationCap; enLabel: string; arLabel: string; badge?: number }[] = [
+  const { data: revocations = [] } = useQuery<LmsAccessRevocation[]>({
+    queryKey: ["lms-admin-revocations"],
+    queryFn: () => api.getAdminLmsRevocations(),
+    enabled: tab === "revocations",
+    staleTime: 60_000,
+  });
+
+  const childNav: { key: "courses" | "learners" | "assignments" | "progress" | "revocations"; icon: typeof GraduationCap; enLabel: string; arLabel: string; badge?: number }[] = [
     { key: "courses",     icon: GraduationCap, enLabel: "Courses",     arLabel: "الدورات",        badge: courses.length },
     { key: "learners",    icon: Users,          enLabel: "Learners",    arLabel: "المتعلمون",      badge: totalLearners },
     { key: "assignments", icon: UserCheck,      enLabel: "Assignments", arLabel: "التعيينات"       },
     { key: "progress",    icon: Target,         enLabel: "Progress",    arLabel: "التقدم",         badge: totalCompletions },
+    { key: "revocations", icon: ShieldOff,      enLabel: "Revocations", arLabel: "سحب الوصول",    badge: revocations.length },
   ];
 
   return (
@@ -1524,6 +1532,50 @@ export function LmsSection({ isAr }: Props) {
       {tab === "assignments" && <AssignmentPanel isAr={isAr} courses={courses} />}
 
       {tab === "progress" && <LmsProgressSection isAr={isAr} courses={courses} />}
+
+      {tab === "revocations" && (
+        revocations.length === 0 ? (
+          <div className="text-center py-16 text-slate-400">
+            <ShieldOff className="w-10 h-10 mx-auto mb-3 opacity-30" />
+            <p className="text-sm">{isAr ? "لا توجد إلغاءات وصول" : "No access revocations"}</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-slate-100">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-100 text-left">
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Course ID</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">User ID</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Payment</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Revoked By</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Reason</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {revocations.map(r => (
+                  <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600">#{r.courseId}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-slate-500 max-w-[140px] truncate">
+                      {r.userId.length > 20 ? `${r.userId.slice(0, 12)}…${r.userId.slice(-6)}` : r.userId}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{r.paymentId ? `#${r.paymentId}` : "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-700">{r.revokedBy}</td>
+                    <td className="px-4 py-3">
+                      {r.reason && (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">{r.reason}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">
+                      {new Date(r.revokedAt).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      )}
 
       {/* Modal */}
       {modalData && (

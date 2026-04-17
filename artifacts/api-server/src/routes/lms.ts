@@ -1056,6 +1056,20 @@ router.delete("/lms/admin/courses/:id/revoke/:userId", requireAdmin, async (req,
   }
 });
 
+// ── GET /lms/admin/revocations ────────────────────────────────────────────────
+router.get("/lms/admin/revocations", requireAdmin, async (_req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(lmsCourseAccessRevocationsTable)
+      .orderBy(desc(lmsCourseAccessRevocationsTable.revokedAt));
+    res.json(rows);
+  } catch (err) {
+    console.error("GET /lms/admin/revocations", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 // ── GET /lms/admin/enrollment-stats ──────────────────────────────────────────
 router.get("/lms/admin/enrollment-stats", requireAdmin, async (_req, res) => {
   try {

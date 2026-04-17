@@ -25,6 +25,9 @@ import { AdminSessionsSection } from "@/components/admin-sessions-section";
 import { AdminBookableServicesSection } from "@/components/admin-bookable-services-section";
 import { AdminAvailabilitySection } from "@/components/admin-availability-section";
 import { AdminBookingManagementSection } from "@/components/admin-booking-management-section";
+import { AdminPaymentsSection } from "@/components/admin-payments-section";
+import { AdminAssessmentsSection } from "@/components/admin-assessments-section";
+import { AdminNotificationsSection } from "@/components/admin-notifications-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -33,6 +36,7 @@ import {
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
   Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag,
   CalendarCheck, Calendar, Layers,
+  CreditCard, Bell,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -1086,7 +1090,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -1168,6 +1172,9 @@ export default function AdminPage() {
                 { id: "booking_services", icon: Layers,       en: "Book.Services",  ar: "خدمات الحجز"       },
                 { id: "availability",     icon: Calendar,     en: "Availability",   ar: "التوفر"            },
                 { id: "booking_management", icon: CalendarCheck, en: "Bookings Mgmt", ar: "إدارة الحجوزات"  },
+                { id: "payments",         icon: CreditCard,   en: "Payments",       ar: "المدفوعات"         },
+                { id: "assessments",      icon: Target,       en: "Assessments",    ar: "التقييمات"         },
+                { id: "notifications",    icon: Bell,         en: "Notifications",  ar: "الإشعارات"         },
                 { id: "settings",         icon: Sliders,      en: "Settings",       ar: "الإعدادات"         },
               ] as const).map(tab => {
                 const Icon = tab.icon;
@@ -1573,6 +1580,57 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminBookingManagementSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "payments" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                    <CreditCard className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">{isAr ? "المدفوعات" : "Payments"}</h2>
+                    <p className="text-sm text-slate-500">{isAr ? "جميع المعاملات وسجل التدقيق" : "All transactions and audit log"}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminPaymentsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "assessments" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                    <Target className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">{isAr ? "نتائج التقييمات" : "Assessment Results"}</h2>
+                    <p className="text-sm text-slate-500">{isAr ? "جميع نتائج تقييمات المستخدمين" : "All user assessment results"}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminAssessmentsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "notifications" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                    <Bell className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">{isAr ? "الإشعارات" : "Notifications"}</h2>
+                    <p className="text-sm text-slate-500">{isAr ? "إرسال إشعارات وعرض السجل الكامل" : "Send notifications and view full history"}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminNotificationsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
