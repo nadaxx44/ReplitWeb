@@ -12,7 +12,7 @@ import {
   Shield, ShieldCheck, BookOpen, Eye, Cloud, BarChart3,
   ClipboardList, FileCheck, ChevronRight, ChevronLeft,
   CheckCircle, XCircle, ArrowLeft, Trophy, AlertCircle,
-  Plus, Minus, RefreshCw, Home, Layers, Zap, UserCheck, Award,
+  Plus, Minus, RefreshCw, Home, Layers, Zap, UserCheck, Award, Activity,
 } from "lucide-react";
 import questionsRaw from "@/data/questions.json";
 
@@ -35,6 +35,12 @@ interface Question {
 
 const allQuestions = questionsRaw as Question[];
 
+function isCorrectAnswer(q: Question, answer: string | undefined): boolean {
+  if (!answer) return false;
+  if (!q.correct.includes(",")) return answer === q.correct;
+  return answer.split(",").sort().join(",") === q.correct.split(",").sort().join(",");
+}
+
 const CATEGORIES = [
   { key: "Cybersecurity Fundamentals", icon: Shield,      color: "blue",   bg: "bg-blue-50",   border: "border-blue-200",   iconBg: "bg-blue-100",   iconColor: "text-blue-600" },
   { key: "GRC",                         icon: BarChart3,   color: "indigo", bg: "bg-indigo-50", border: "border-indigo-200", iconBg: "bg-indigo-100", iconColor: "text-indigo-600" },
@@ -44,6 +50,7 @@ const CATEGORIES = [
   { key: "NCA Frameworks",              icon: ShieldCheck, color: "orange", bg: "bg-orange-50", border: "border-orange-200", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
   { key: "Scenario Questions",          icon: ClipboardList,color:"green",  bg: "bg-green-50",  border: "border-green-200",  iconBg: "bg-green-100",  iconColor: "text-green-600" },
   { key: "Security+",                   icon: Award,       color: "rose",   bg: "bg-rose-50",   border: "border-rose-200",   iconBg: "bg-rose-100",   iconColor: "text-rose-600" },
+  { key: "CySA+",                       icon: Activity,    color: "purple", bg: "bg-purple-50", border: "border-purple-200", iconBg: "bg-purple-100", iconColor: "text-purple-600" },
 ];
 
 const DIFFICULTIES: { key: Difficulty; label: string; labelAr: string; color: string; activeBg: string }[] = [
@@ -155,7 +162,7 @@ export default function QuestionBankPage() {
   };
 
   const score = useMemo(() =>
-    testQuestions.filter(q => answers[q.id] === q.correct).length,
+    testQuestions.filter(q => isCorrectAnswer(q, answers[q.id])).length,
   [testQuestions, answers]);
 
   const pct = testQuestions.length > 0 ? Math.round((score / testQuestions.length) * 100) : 0;
@@ -165,7 +172,7 @@ export default function QuestionBankPage() {
     testQuestions.forEach(q => {
       if (!map[q.category]) map[q.category] = { total: 0, correct: 0 };
       map[q.category].total++;
-      if (answers[q.id] === q.correct) map[q.category].correct++;
+      if (isCorrectAnswer(q, answers[q.id])) map[q.category].correct++;
     });
     return map;
   }, [testQuestions, answers]);
@@ -543,6 +550,10 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
   const isRevealed = quizMode === "immediate" ? revealedIds.has(q.id) : submitted;
   const isLast = currentIdx === questions.length - 1;
 
+  const isMulti = q.correct.includes(",");
+  const correctSet = new Set(q.correct.split(","));
+  const selectedSet = new Set((answers[q.id] || "").split(",").filter(Boolean));
+
   const diffColor: Record<Difficulty, string> = {
     Easy: "bg-green-100 text-green-700",
     Medium: "bg-amber-100 text-amber-700",
@@ -552,9 +563,19 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
 
   const handleOptionClick = (opt: string) => {
     if (isRevealed || submitted) return;
-    onAnswer(q.id, opt);
-    if (quizMode === "immediate") {
-      setRevealedIds(prev => new Set(prev).add(q.id));
+    if (isMulti) {
+      const next = new Set(selectedSet);
+      if (next.has(opt)) next.delete(opt); else next.add(opt);
+      const val = [...next].sort().join(",");
+      onAnswer(q.id, val);
+      if (quizMode === "immediate" && next.size === correctSet.size) {
+        setRevealedIds(prev => new Set(prev).add(q.id));
+      }
+    } else {
+      onAnswer(q.id, opt);
+      if (quizMode === "immediate") {
+        setRevealedIds(prev => new Set(prev).add(q.id));
+      }
     }
   };
 
@@ -625,17 +646,23 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
             </div>
 
             <CardContent className="p-6">
-              <p className="text-base font-semibold text-slate-800 leading-relaxed mb-7">{q.question}</p>
+              <p className="text-base font-semibold text-slate-800 leading-relaxed mb-2">{q.question}</p>
+              {isMulti && (
+                <p className="text-xs font-semibold text-purple-600 bg-purple-50 border border-purple-200 rounded-lg px-3 py-1.5 mb-5 inline-block">
+                  {ar ? `اختر ${correctSet.size} إجابات` : `Select ${correctSet.size} answers`}
+                </p>
+              )}
+              {!isMulti && <div className="mb-5" />}
 
               <div className="space-y-3">
                 {opts.map(opt => {
-                  const selected = answers[q.id] === opt;
-                  const isCorrect = q.correct === opt;
+                  const isSelected = selectedSet.has(opt);
+                  const isCorrectOpt = correctSet.has(opt);
                   let cls = "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 cursor-pointer";
-                  if (selected && !isRevealed) cls = `${catMeta.border} ${catMeta.bg} cursor-pointer`;
-                  if (isRevealed && isCorrect) cls = "border-green-400 bg-green-50 cursor-default";
-                  if (isRevealed && selected && !isCorrect) cls = "border-red-400 bg-red-50 cursor-default";
-                  if (isRevealed && !selected && !isCorrect) cls = "border-slate-100 bg-slate-50/50 opacity-60 cursor-default";
+                  if (isSelected && !isRevealed) cls = `${catMeta.border} ${catMeta.bg} cursor-pointer`;
+                  if (isRevealed && isCorrectOpt) cls = "border-green-400 bg-green-50 cursor-default";
+                  if (isRevealed && isSelected && !isCorrectOpt) cls = "border-red-400 bg-red-50 cursor-default";
+                  if (isRevealed && !isSelected && !isCorrectOpt) cls = "border-slate-100 bg-slate-50/50 opacity-60 cursor-default";
 
                   return (
                     <button
@@ -644,59 +671,57 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                       disabled={isRevealed}
                       className={`w-full flex items-start gap-4 p-4 rounded-2xl border-2 transition-all duration-150 text-start ${cls}`}
                     >
-                      <span className={`shrink-0 w-7 h-7 rounded-full text-xs font-black flex items-center justify-center transition-colors ${
-                        selected && !isRevealed ? `${catMeta.iconBg} ${catMeta.iconColor}` :
-                        isRevealed && isCorrect ? "bg-green-500 text-white" :
-                        isRevealed && selected && !isCorrect ? "bg-red-500 text-white" :
+                      <span className={`shrink-0 w-7 h-7 ${isMulti ? "rounded-lg" : "rounded-full"} text-xs font-black flex items-center justify-center transition-colors ${
+                        isSelected && !isRevealed ? `${catMeta.iconBg} ${catMeta.iconColor}` :
+                        isRevealed && isCorrectOpt ? "bg-green-500 text-white" :
+                        isRevealed && isSelected && !isCorrectOpt ? "bg-red-500 text-white" :
                         "bg-slate-100 text-slate-500"
                       }`}>
                         {opt}
                       </span>
                       <span className="text-sm font-medium text-slate-700 leading-relaxed flex-1">{q.options[opt]}</span>
-                      {isRevealed && isCorrect && <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />}
-                      {isRevealed && selected && !isCorrect && <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
+                      {isRevealed && isCorrectOpt && <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />}
+                      {isRevealed && isSelected && !isCorrectOpt && <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
                     </button>
                   );
                 })}
               </div>
 
               {/* Feedback banner */}
-              {isRevealed && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  className={`mt-4 p-4 rounded-2xl flex items-start gap-3 ${
-                    answers[q.id] === q.correct ? "bg-green-50 border border-green-200" : "bg-red-50 border border-red-200"
-                  }`}
-                >
-                  {answers[q.id] === q.correct
-                    ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
-                    : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-bold ${answers[q.id] === q.correct ? "text-green-800" : "text-red-700"}`}>
-                      {answers[q.id] === q.correct
-                        ? (ar ? "إجابة صحيحة!" : "Correct!")
-                        : (ar ? "إجابة خاطئة" : "Incorrect")}
-                    </p>
-                    {answers[q.id] !== q.correct && (() => {
-                      const fullText = q.options[q.correct as keyof typeof q.options] || "";
-                      const parts = fullText.split(" / ");
-                      const enText = parts[0]?.trim() || fullText;
-                      const arText = parts[1]?.trim() || "";
-                      const explanation = ar ? (q.explanationAr || q.explanation) : (q.explanation || q.explanationAr);
-                      const explanationSecondary = ar ? q.explanation : q.explanationAr;
-                      return (
+              {isRevealed && (() => {
+                const answered = isCorrectAnswer(q, answers[q.id]);
+                const explanation = ar ? (q.explanationAr || q.explanation) : (q.explanation || q.explanationAr);
+                const explanationSecondary = ar ? q.explanation : q.explanationAr;
+                const correctLetters = q.correct.split(",");
+                const correctTexts = correctLetters.map(l => {
+                  const raw = q.options[l as keyof typeof q.options] || "";
+                  const parts = raw.split(" / ");
+                  return ar ? (parts[1]?.trim() || parts[0]?.trim() || raw) : (parts[0]?.trim() || raw);
+                });
+                return (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                    className={`mt-4 p-4 rounded-2xl flex items-start gap-3 ${
+                      answered ? "bg-green-50 border border-green-200" : "bg-red-50 border border-red-200"
+                    }`}
+                  >
+                    {answered
+                      ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                      : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm font-bold ${answered ? "text-green-800" : "text-red-700"}`}>
+                        {answered
+                          ? (ar ? "إجابة صحيحة!" : "Correct!")
+                          : (ar ? "إجابة خاطئة" : "Incorrect")}
+                      </p>
+                      {!answered && (
                         <div className="mt-2 space-y-1">
                           <p className="text-xs font-semibold text-red-600">
-                            {ar ? "الإجابة الصحيحة:" : "Correct answer:"}
+                            {ar ? (isMulti ? "الإجابات الصحيحة:" : "الإجابة الصحيحة:") : (isMulti ? "Correct answers:" : "Correct answer:")}
                           </p>
-                          <p className="text-sm font-bold text-slate-800">
-                            {ar ? (arText || enText) : enText}
-                          </p>
-                          {((ar && enText) || (!ar && arText)) && (
-                            <p className="text-xs text-slate-500">
-                              {ar ? enText : arText}
-                            </p>
-                          )}
+                          {correctTexts.map((t, i) => (
+                            <p key={i} className="text-sm font-bold text-slate-800">{correctLetters[i]}. {t}</p>
+                          ))}
                           {explanation && (
                             <div className="mt-3 pt-3 border-t border-red-200">
                               <p className="text-xs font-semibold text-red-600 mb-1">
@@ -709,11 +734,11 @@ function TestScreen({ ar, isRtl, quizMode, testName, difficulty, questions, curr
                             </div>
                           )}
                         </div>
-                      );
-                    })()}
-                  </div>
-                </motion.div>
-              )}
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })()}
             </CardContent>
           </Card>
         </motion.div>
@@ -876,30 +901,34 @@ function ResultsScreen({ ar, isRtl, userName, difficulty, questions, answers, sc
       </div>
 
       {/* Wrong Answers Review */}
-      {questions.filter(q => answers[q.id] && answers[q.id] !== q.correct).length > 0 && (
+      {questions.filter(q => answers[q.id] && !isCorrectAnswer(q, answers[q.id])).length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
             <XCircle className="w-5 h-5 text-red-500" />
             {ar ? "مراجعة الإجابات الخاطئة" : "Wrong Answers Review"}
           </h2>
           <div className="space-y-4">
-            {questions.filter(q => answers[q.id] && answers[q.id] !== q.correct).map((q, idx) => {
-              const fullText = q.options[q.correct as keyof typeof q.options] || "";
-              const parts = fullText.split(" / ");
-              const enText = parts[0]?.trim() || fullText;
-              const arText = parts[1]?.trim() || "";
+            {questions.filter(q => answers[q.id] && !isCorrectAnswer(q, answers[q.id])).map((q, idx) => {
+              const isMultiQ = q.correct.includes(",");
+              const correctLetters = q.correct.split(",");
+              const correctTexts = correctLetters.map(l => {
+                const raw = q.options[l as keyof typeof q.options] || "";
+                const parts = raw.split(" / ");
+                return ar ? (parts[1]?.trim() || parts[0]?.trim() || raw) : (parts[0]?.trim() || raw);
+              });
               const explanation = ar ? (q.explanationAr || q.explanation) : (q.explanation || q.explanationAr);
               const explanationSecondary = ar ? q.explanation : q.explanationAr;
               return (
                 <div key={q.id} className="rounded-2xl border border-red-200 bg-red-50 p-4">
-                  <p className="text-xs text-slate-400 mb-1">Q{idx + 1} · {q.category}</p>
+                  <p className="text-xs text-slate-400 mb-1">Q{idx + 1} · {q.category}{isMultiQ ? (ar ? " · اختر متعدد" : " · Multi-select") : ""}</p>
                   <p className="text-sm font-semibold text-slate-800 mb-3">{q.question}</p>
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-red-600">{ar ? "الإجابة الصحيحة:" : "Correct answer:"}</p>
-                    <p className="text-sm font-bold text-slate-800">{ar ? (arText || enText) : enText}</p>
-                    {((ar && enText) || (!ar && arText)) && (
-                      <p className="text-xs text-slate-500">{ar ? enText : arText}</p>
-                    )}
+                    <p className="text-xs font-semibold text-red-600">
+                      {ar ? (isMultiQ ? "الإجابات الصحيحة:" : "الإجابة الصحيحة:") : (isMultiQ ? "Correct answers:" : "Correct answer:")}
+                    </p>
+                    {correctTexts.map((t, i) => (
+                      <p key={i} className="text-sm font-bold text-slate-800">{correctLetters[i]}. {t}</p>
+                    ))}
                     {explanation && (
                       <div className="mt-2 pt-2 border-t border-red-200">
                         <p className="text-xs font-semibold text-red-600 mb-1">{ar ? "السبب:" : "Why:"}</p>
