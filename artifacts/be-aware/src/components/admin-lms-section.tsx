@@ -791,32 +791,37 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
               <span className="text-[10px] text-slate-300 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
               {/* Unenroll action — allowed for assigned + self; locked for paid */}
               {e.source === "paid" ? (
-                <span title={isAr ? "لا يمكن إزالة التسجيل المدفوع" : "Paid enrollment — cannot remove"} className="p-0.5 text-slate-200 cursor-not-allowed">
-                  <X className="w-3 h-3" />
+                <span
+                  title={isAr ? "لا يمكن إزالة التسجيل المدفوع هنا" : "Paid enrollment — cannot remove here"}
+                  className="shrink-0 flex items-center gap-1 text-[10px] text-slate-300 border border-slate-100 rounded-md px-1.5 py-0.5 cursor-not-allowed select-none"
+                >
+                  <X className="w-2.5 h-2.5" />
+                  {isAr ? "محمي" : "Locked"}
                 </span>
               ) : confirmUserId === e.userId ? (
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0 ms-auto">
+                  <span className="text-[10px] text-rose-600 font-medium hidden sm:inline">{isAr ? "تأكيد؟" : "Sure?"}</span>
                   <button
                     onClick={() => removeMut.mutate(e.userId)}
                     disabled={removeMut.isPending}
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-60"
+                    className="text-[10px] font-bold px-2 py-1 rounded-md bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-60"
                   >
-                    {removeMut.isPending ? "…" : (isAr ? "تأكيد" : "Confirm")}
+                    {removeMut.isPending ? "…" : (isAr ? "نعم، إلغاء" : "Yes, Remove")}
                   </button>
                   <button
                     onClick={() => setConfirmUserId(null)}
-                    className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                    className="text-[10px] px-2 py-1 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
                   >
-                    {isAr ? "إلغاء" : "Cancel"}
+                    {isAr ? "لا" : "No"}
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={() => setConfirmUserId(e.userId)}
-                  title={isAr ? "إلغاء تسجيل المتعلم" : "Unenroll learner"}
-                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors"
+                  className="shrink-0 flex items-center gap-1 text-[10px] font-medium text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-2.5 h-2.5" />
+                  {isAr ? "إلغاء التسجيل" : "Unenroll"}
                 </button>
               )}
             </div>
