@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdm
 import {
   Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Eye, EyeOff, GraduationCap, Target, Users, CheckCircle2,
-  X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck, UserPlus,
+  X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck, UserPlus, Search, Check,
 } from "lucide-react";
 
 interface Props { isAr: boolean }
@@ -312,7 +312,7 @@ function CourseModal({
   );
 }
 
-function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean; onEdit: () => void }) {
+function CourseCard({ course, isAr, onEdit, enrollCount }: { course: LmsCourse; isAr: boolean; onEdit: () => void; enrollCount?: number }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState(false);
@@ -410,6 +410,11 @@ function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean
                 >
                   <UserCheck className="w-3 h-3" />
                   {isAr ? "المسجّلون" : "Learners"}
+                  {enrollCount !== undefined && enrollCount > 0 && (
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${showEnroll ? "bg-white/20 text-white" : "bg-emerald-600 text-white"}`}>
+                      {enrollCount}
+                    </span>
+                  )}
                   {showEnroll ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                 </button>
                 <button
@@ -506,9 +511,13 @@ function CourseCard({ course, isAr, onEdit }: { course: LmsCourse; isAr: boolean
 // ── LMS Enrollment Panel ──────────────────────────────────────────────────────
 function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
   const { toast } = useToast();
-  const [assignInput, setAssignInput] = useState("");
-  const [assignNotes, setAssignNotes] = useState("");
+  const qc = useQueryClient();
   const [showAssignForm, setShowAssignForm] = useState(false);
+  const [assignMode, setAssignMode] = useState<"picker" | "email">("picker");
+  const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [assignNotes, setAssignNotes] = useState("");
+  const [emailInput, setEmailInput] = useState("");
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["lms-enrollments", courseId],
@@ -516,21 +525,44 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
     staleTime: 30_000,
   });
 
+  const { data: clerkUsers = [], isLoading: usersLoading } = useQuery<LmsAdminUser[]>({
+    queryKey: ["lms-admin-users"],
+    queryFn: () => api.getLmsAdminUsers(),
+    enabled: showAssignForm && assignMode === "picker",
+    staleTime: 5 * 60_000,
+  });
+
   const enrollees: LmsCourseEnrollee[] = data?.enrollees ?? [];
   const stats: LmsEnrollmentStats | undefined = data?.stats;
+
+  const enrolledIds = useMemo(() => new Set(enrollees.map(e => e.userId)), [enrollees]);
+
+  const filteredUsers = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return clerkUsers.filter(u =>
+      !enrolledIds.has(u.id) &&
+      (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+    );
+  }, [clerkUsers, search, enrolledIds]);
 
   const assignMut = useMutation({
     mutationFn: (emails: string[]) => api.assignUsersToLmsCourse(courseId, emails, assignNotes),
     onSuccess: (result) => {
       refetch();
+      qc.invalidateQueries({ queryKey: ["lms-enrollment-stats"] });
       const created = result.created.length;
       const errCount = result.errors.length;
       toast({
-        title: created > 0 ? (isAr ? `تمت إضافة ${created} مستخدم` : `${created} user(s) assigned`) : (isAr ? "لم يتم إضافة أي مستخدم" : "No users assigned"),
-        description: errCount > 0 ? (isAr ? `${errCount} أخطاء` : `${errCount} error(s): ${result.errors.map(e => e.email).join(", ")}`) : undefined,
+        title: created > 0
+          ? (isAr ? `تمت إضافة ${created} مستخدم` : `${created} user(s) enrolled`)
+          : (isAr ? "لم يتم إضافة أي مستخدم" : "No users enrolled"),
+        description: errCount > 0
+          ? (isAr ? `${errCount} أخطاء` : `${errCount} error(s): ${result.errors.map(e => e.email).join(", ")}`)
+          : undefined,
         variant: errCount > 0 && created === 0 ? "destructive" : "default",
       });
-      setAssignInput("");
+      setSelectedIds(new Set());
+      setEmailInput("");
       setAssignNotes("");
       setShowAssignForm(false);
     },
@@ -539,13 +571,40 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
 
   const removeMut = useMutation({
     mutationFn: (userId: string) => api.removeLmsCourseEnrollment(courseId, userId),
-    onSuccess: () => { refetch(); toast({ title: isAr ? "تم إلغاء التسجيل" : "Enrollment removed" }); },
+    onSuccess: () => {
+      refetch();
+      qc.invalidateQueries({ queryKey: ["lms-enrollment-stats"] });
+      toast({ title: isAr ? "تم إلغاء التسجيل" : "Enrollment removed" });
+    },
   });
 
-  function handleAssign() {
-    const emails = assignInput.split(/[\n,;]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes("@"));
-    if (!emails.length) { toast({ title: isAr ? "أدخل بريد إلكتروني واحداً على الأقل" : "Enter at least one email", variant: "destructive" }); return; }
+  function handlePickerAssign() {
+    const emails = clerkUsers
+      .filter(u => selectedIds.has(u.id))
+      .map(u => u.email)
+      .filter(Boolean);
+    if (!emails.length) {
+      toast({ title: isAr ? "اختر مستخدماً واحداً على الأقل" : "Select at least one user", variant: "destructive" });
+      return;
+    }
     assignMut.mutate(emails);
+  }
+
+  function handleEmailAssign() {
+    const emails = emailInput.split(/[\n,;]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes("@"));
+    if (!emails.length) {
+      toast({ title: isAr ? "أدخل بريد إلكتروني واحداً على الأقل" : "Enter at least one email", variant: "destructive" });
+      return;
+    }
+    assignMut.mutate(emails);
+  }
+
+  function toggleUser(id: string) {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
   }
 
   const sourceColor: Record<string, string> = {
@@ -555,72 +614,182 @@ function LmsEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boolea
   };
 
   return (
-    <div className="border border-t-0 border-border rounded-b-xl bg-emerald-50/30 p-4 space-y-3">
-      {stats && (
-        <div className="flex flex-wrap gap-3 text-xs">
-          <span className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 font-semibold text-slate-700">
-            {isAr ? "الكل:" : "Total:"} <span className="text-primary">{stats.total}</span>
-          </span>
-          <span className="bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 font-semibold text-blue-700">
-            {isAr ? "مُعيَّن:" : "Assigned:"} {stats.assigned}
-          </span>
-          <span className="bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1 font-semibold text-emerald-700">
-            {isAr ? "مدفوع:" : "Paid:"} {stats.paid}
-          </span>
-          <button
-            onClick={() => setShowAssignForm(!showAssignForm)}
-            className="ms-auto flex items-center gap-1 px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors"
-          >
-            <UserPlus className="w-3 h-3" /> {isAr ? "إضافة مستخدمين" : "Assign Users"}
-          </button>
-        </div>
-      )}
+    <div className="border border-t-0 border-border rounded-b-xl bg-slate-50/50 p-4 space-y-3">
 
+      {/* Stats row */}
+      <div className="flex flex-wrap gap-2 text-xs items-center">
+        <span className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 font-semibold text-slate-700">
+          {isAr ? "الكل:" : "Total:"} <span className="text-primary">{stats?.total ?? 0}</span>
+        </span>
+        <span className="bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1 font-semibold text-blue-700">
+          {isAr ? "مُعيَّن:" : "Assigned:"} {stats?.assigned ?? 0}
+        </span>
+        <span className="bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1 font-semibold text-emerald-700">
+          {isAr ? "مدفوع:" : "Paid:"} {stats?.paid ?? 0}
+        </span>
+        <span className="bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1 font-semibold text-violet-700">
+          {isAr ? "مكتمل:" : "Completed:"} {stats?.completed ?? 0}
+        </span>
+        <button
+          onClick={() => { setShowAssignForm(v => !v); setSelectedIds(new Set()); setSearch(""); }}
+          className="ms-auto flex items-center gap-1 px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors"
+        >
+          <UserPlus className="w-3 h-3" /> {isAr ? "إضافة مستخدمين" : "Assign Users"}
+        </button>
+      </div>
+
+      {/* Assign form */}
       {showAssignForm && (
-        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-          <p className="text-xs font-semibold text-slate-700">{isAr ? "أضف مستخدمين بالبريد الإلكتروني:" : "Assign users by email:"}</p>
-          <textarea
-            value={assignInput}
-            onChange={e => setAssignInput(e.target.value)}
-            placeholder="user@example.com&#10;user2@example.com"
-            rows={3}
-            className="w-full text-xs rounded-lg border border-slate-200 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
-          />
+        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+          {/* Mode toggle */}
+          <div className="flex gap-1 bg-slate-100 rounded-lg p-0.5 w-fit">
+            <button
+              onClick={() => setAssignMode("picker")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${assignMode === "picker" ? "bg-white text-primary shadow-sm" : "text-slate-500"}`}
+            >
+              <Users className="w-3 h-3 inline me-1" />
+              {isAr ? "اختر من القائمة" : "Pick from list"}
+            </button>
+            <button
+              onClick={() => setAssignMode("email")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${assignMode === "email" ? "bg-white text-primary shadow-sm" : "text-slate-500"}`}
+            >
+              <Mail className="w-3 h-3 inline me-1" />
+              {isAr ? "أدخل بالبريد" : "Enter by email"}
+            </button>
+          </div>
+
+          {assignMode === "picker" ? (
+            <>
+              {/* Search box */}
+              <div className="relative">
+                <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
+                <Input
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder={isAr ? "بحث بالاسم أو البريد..." : "Search by name or email..."}
+                  className="ps-7 text-xs rounded-lg h-8"
+                />
+              </div>
+
+              {/* User list */}
+              {usersLoading ? (
+                <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-slate-400" /></div>
+              ) : filteredUsers.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-3 italic">
+                  {clerkUsers.length === 0
+                    ? (isAr ? "لا يوجد مستخدمون في النظام بعد" : "No users in the system yet")
+                    : (isAr ? "جميع المستخدمين مسجّلون بالفعل أو لا يوجد تطابق" : "All users are already enrolled or no match found")}
+                </p>
+              ) : (
+                <div className="max-h-48 overflow-y-auto space-y-1 border border-slate-100 rounded-lg p-1">
+                  {filteredUsers.map(u => {
+                    const checked = selectedIds.has(u.id);
+                    return (
+                      <button
+                        key={u.id}
+                        onClick={() => toggleUser(u.id)}
+                        className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left transition-colors ${checked ? "bg-primary/10 border border-primary/20" : "hover:bg-slate-50 border border-transparent"}`}
+                      >
+                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${checked ? "border-primary bg-primary" : "border-slate-300"}`}>
+                          {checked && <Check className="w-2.5 h-2.5 text-white" />}
+                        </div>
+                        <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-xs font-bold text-primary">
+                          {u.name[0]?.toUpperCase() ?? "?"}
+                        </div>
+                        <div className="min-w-0 flex-1 text-start">
+                          <p className="text-xs font-semibold text-slate-800 truncate">{u.name}</p>
+                          <p className="text-[10px] text-slate-400 truncate">{u.email}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedIds.size > 0 && (
+                <p className="text-xs text-primary font-semibold">
+                  {isAr ? `تم اختيار ${selectedIds.size} مستخدم(ين)` : `${selectedIds.size} user(s) selected`}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-xs font-semibold text-slate-700">{isAr ? "أضف مستخدمين بالبريد الإلكتروني:" : "Add users by email:"}</p>
+              <textarea
+                value={emailInput}
+                onChange={e => setEmailInput(e.target.value)}
+                placeholder={"user@example.com\nuser2@example.com"}
+                rows={3}
+                className="w-full text-xs rounded-lg border border-slate-200 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+              />
+            </>
+          )}
+
           <Input
             value={assignNotes}
             onChange={e => setAssignNotes(e.target.value)}
             placeholder={isAr ? "ملاحظات (اختياري)" : "Notes (optional)"}
             className="rounded-lg text-xs"
           />
+
           <div className="flex gap-2">
-            <Button size="sm" onClick={handleAssign} disabled={assignMut.isPending} className="rounded-lg text-xs">
-              {assignMut.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : (isAr ? "إضافة" : "Assign")}
+            <Button
+              size="sm"
+              onClick={assignMode === "picker" ? handlePickerAssign : handleEmailAssign}
+              disabled={assignMut.isPending || (assignMode === "picker" && selectedIds.size === 0)}
+              className="rounded-lg text-xs"
+            >
+              {assignMut.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : (isAr ? "تسجيل" : "Enroll")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setShowAssignForm(false)} className="rounded-lg text-xs border-slate-200">
+            <Button size="sm" variant="outline" onClick={() => { setShowAssignForm(false); setSelectedIds(new Set()); }} className="rounded-lg text-xs border-slate-200">
               {isAr ? "إلغاء" : "Cancel"}
             </Button>
           </div>
         </div>
       )}
 
+      {/* Enrollees list */}
       {isLoading ? (
         <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-slate-400" /></div>
       ) : enrollees.length === 0 ? (
-        <p className="text-xs text-slate-400 text-center py-3">{isAr ? "لا يوجد مسجّلون بعد" : "No enrollees yet"}</p>
+        <div className="text-center py-5 space-y-1">
+          <Users className="w-7 h-7 mx-auto text-slate-300" />
+          <p className="text-xs text-slate-400">{isAr ? "لا يوجد مسجّلون بعد" : "No learners enrolled yet"}</p>
+          <p className="text-[10px] text-slate-300">{isAr ? "انقر على \"إضافة مستخدمين\" لتسجيل المتعلمين" : "Click \"Assign Users\" to enroll learners"}</p>
+        </div>
       ) : (
-        <div className="space-y-1 max-h-52 overflow-y-auto">
+        <div className="space-y-1 max-h-56 overflow-y-auto">
           {enrollees.map(e => (
-            <div key={e.userId} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-slate-100">
-              <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div key={e.userId} className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-slate-100 hover:border-slate-200 transition-colors">
+              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-xs font-bold text-primary">
+                {e.name[0]?.toUpperCase() ?? "?"}
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-800 truncate">{e.name}</p>
-                <p className="text-[10px] text-slate-400 truncate flex items-center gap-1"><Mail className="w-2.5 h-2.5" />{e.email}</p>
+                <p className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                  <Mail className="w-2.5 h-2.5" />{e.email || "—"}
+                </p>
               </div>
-              <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>{e.source}</span>
-              <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>
+                  {e.source === "assigned" ? (isAr ? "معيّن" : "Assigned") : e.source === "paid" ? (isAr ? "مدفوع" : "Paid") : (isAr ? "ذاتي" : "Self")}
+                </span>
+                {e.passed && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-green-100 text-green-700">
+                    {isAr ? "مكتمل" : "Done"}
+                  </span>
+                )}
+                {(e.videoProgress ?? 0) > 0 && !e.passed && (
+                  <span className="text-[10px] text-slate-400">{e.videoProgress}%</span>
+                )}
+              </div>
+              <span className="text-[10px] text-slate-300 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
               {e.source === "assigned" && (
-                <button onClick={() => { if (window.confirm(isAr ? "إلغاء التسجيل؟" : "Remove enrollment?")) removeMut.mutate(e.userId); }}
-                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors">
+                <button
+                  onClick={() => { if (window.confirm(isAr ? "إلغاء التسجيل؟" : "Remove enrollment?")) removeMut.mutate(e.userId); }}
+                  className="p-0.5 rounded hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-colors"
+                >
                   <X className="w-3 h-3" />
                 </button>
               )}
@@ -843,6 +1012,12 @@ export function LmsSection({ isAr }: Props) {
     staleTime: 5 * 60 * 1000,
   });
 
+  const { data: enrollmentStats = {} } = useQuery<Record<number, { assigned: number; paid: number; completed: number; total: number }>>({
+    queryKey: ["lms-enrollment-stats"],
+    queryFn: () => api.getLmsEnrollmentStats(),
+    staleTime: 60_000,
+  });
+
   const userMap = Object.fromEntries(clerkUsers.map(u => [u.id, u]));
 
   const totalCompletions = courses.reduce((s, c) => s + (c.completionCount ?? 0), 0);
@@ -906,7 +1081,7 @@ export function LmsSection({ isAr }: Props) {
         ) : (
           <div className="space-y-4">
             {courses.map(c => (
-              <CourseCard key={c.id} course={c} isAr={isAr} onEdit={() => setModalData(c)} />
+              <CourseCard key={c.id} course={c} isAr={isAr} onEdit={() => setModalData(c)} enrollCount={enrollmentStats[c.id]?.total} />
             ))}
           </div>
         )
