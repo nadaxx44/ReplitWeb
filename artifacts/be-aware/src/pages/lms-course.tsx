@@ -14,7 +14,7 @@ import {
   GraduationCap, Play, CheckCircle2, XCircle, Clock, Trophy,
   ArrowLeft, ArrowRight, Download, AlertCircle, RefreshCw,
   BookOpen, Target, Award, ChevronRight, Loader2, Layers,
-  Lock, CreditCard, ShieldCheck, Tag, CheckCheck, ClipboardList, ExternalLink,
+  Lock, CreditCard, ShieldCheck, Tag, CheckCheck, ClipboardList, ExternalLink, ShieldOff,
 } from "lucide-react";
 
 const fade = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -104,7 +104,7 @@ export default function LmsCoursePage() {
     queryKey: ["payment-status", "lms_course", courseId],
     queryFn: () => api.getPaymentStatus("lms_course", courseId),
     enabled: !!courseId && !!isSignedIn && !!course?.isPaid,
-    staleTime: 60 * 1000,
+    staleTime: 0,
   });
 
   const { data: surveyStatus, refetch: refetchSurveyStatus } = useQuery({
@@ -217,6 +217,39 @@ export default function LmsCoursePage() {
           <AlertCircle className="w-12 h-12 text-red-400" />
           <h2 className="text-xl font-bold">{isAr ? "الدورة غير موجودة" : "Course not found"}</h2>
           <Button variant="outline" onClick={() => setLocation("/knowledge-hub")}>{isAr ? "العودة" : "Go back"}</Button>
+        </div>
+      </Layout>
+    );
+  }
+
+  // ── Revocation gate — checked before payment gate ───────────────────────────
+  // If the backend returns revoked: true, the user's access has been explicitly
+  // revoked by an admin. This takes full priority over payment status.
+  if (course.isPaid && paymentStatus?.revoked === true) {
+    const title = isAr && course.titleAr ? course.titleAr : course.titleEn;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-red-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-xl p-10 max-w-lg w-full text-center">
+            <div className="w-20 h-20 rounded-full bg-red-50 border-2 border-red-100 flex items-center justify-center mx-auto mb-6">
+              <ShieldOff className="w-10 h-10 text-red-500" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-800 mb-2">
+              {isAr ? "تم إلغاء الوصول" : "Access Revoked"}
+            </h1>
+            <p className="text-slate-500 mb-2 font-medium">{title}</p>
+            <p className="text-sm text-slate-400 mb-6">
+              {isAr
+                ? "تم إلغاء وصولك إلى هذه الدورة من قِبل المسؤول. يرجى التواصل مع الدعم إذا كنت تعتقد أن هذا خطأ."
+                : "Your access to this course has been revoked by an administrator. Please contact support if you believe this is an error."}
+            </p>
+            <button
+              onClick={() => setLocation("/lms")}
+              className="text-sm text-slate-400 hover:text-slate-600 underline"
+            >
+              {isAr ? "← العودة إلى الدورات" : "← Back to Courses"}
+            </button>
+          </div>
         </div>
       </Layout>
     );

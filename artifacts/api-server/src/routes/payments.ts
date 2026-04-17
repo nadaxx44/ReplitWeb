@@ -52,7 +52,26 @@ router.get("/payments/status/:type/:referenceId", requireAuth, async (req, res) 
       )
       .limit(1);
 
-    res.json({ paid: !!payment, payment: payment ?? null });
+    // For LMS courses: revocation takes priority over payment status.
+    // A completed payment does NOT grant access if a revocation record exists.
+    if (payment && type === "lms_course") {
+      const [revocation] = await db
+        .select({ id: lmsCourseAccessRevocationsTable.id, reason: lmsCourseAccessRevocationsTable.reason })
+        .from(lmsCourseAccessRevocationsTable)
+        .where(
+          and(
+            eq(lmsCourseAccessRevocationsTable.userId, userId),
+            eq(lmsCourseAccessRevocationsTable.courseId, refId),
+          )
+        )
+        .limit(1);
+
+      if (revocation) {
+        return res.json({ paid: false, revoked: true, reason: revocation.reason ?? "access_revoked" });
+      }
+    }
+
+    res.json({ paid: !!payment, revoked: false, payment: payment ?? null });
   } catch (err) {
     console.error("GET /payments/status", err);
     res.status(500).json({ error: "Failed to check payment status" });
