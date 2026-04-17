@@ -96,7 +96,7 @@ export default function BookASessionPage() {
   const { data: rawServices = [], isLoading: servicesLoading } = useQuery({
     queryKey: ["public-booking-services"],
     queryFn: () => api.getBookingServices(),
-    staleTime: 120_000,
+    staleTime: 30_000,
   });
 
   const { data: availabilityConfig } = useQuery({

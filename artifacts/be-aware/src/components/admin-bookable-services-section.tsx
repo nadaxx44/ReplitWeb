@@ -36,6 +36,11 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
     staleTime: 30_000,
   });
 
+  function invalidateAll() {
+    qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+    qc.invalidateQueries({ queryKey: ["public-booking-services"] });
+  }
+
   const createMutation = useMutation({
     mutationFn: () => api.createBookingService({
       name: form.name,
@@ -46,7 +51,7 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
       enabled: true,
     }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+      invalidateAll();
       toast({ title: isAr ? "تم إنشاء الخدمة" : "Service created" });
       setShowCreate(false);
       setForm(emptyForm);
@@ -63,7 +68,7 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
       category: form.category || "general",
     }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+      invalidateAll();
       toast({ title: isAr ? "تم التحديث" : "Service updated" });
       setEditingId(null);
     },
@@ -72,16 +77,14 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
 
   const toggleMutation = useMutation({
     mutationFn: (id: number) => api.toggleBookingService(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
-    },
+    onSuccess: () => { invalidateAll(); },
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => api.deleteBookingService(id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-bookable-services"] });
+      invalidateAll();
       toast({ title: isAr ? "تم الحذف" : "Service deleted" });
       setConfirmDelete(null);
     },
