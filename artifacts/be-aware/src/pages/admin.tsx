@@ -1340,19 +1340,6 @@ export default function AdminPage() {
 
             {activeTab === "lms" && (
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                    <Award className="w-4 h-4 text-amber-600" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "نظام إدارة التعلم (LMS)" : "Learning Management System (LMS)"}
-                    </h2>
-                    <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة الدورات التدريبية المتتبعة، الاختبارات، الشهادات، التعيينات، ومتابعة تقدم المتعلمين" : "Manage tracked training courses, quizzes, certificates, assignments, and learner progress"}
-                    </p>
-                  </div>
-                </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <LmsSection isAr={isAr} />
                 </div>

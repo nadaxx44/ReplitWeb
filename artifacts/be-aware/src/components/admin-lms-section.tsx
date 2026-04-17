@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdminUser, LmsCourseEnrollee, LmsEnrollmentStats } from "@/lib/api";
+import { api, LmsCourse, LmsQuizQuestion, LmsUserProgress, LmsAssignment, LmsAdminUser, LmsCourseEnrollee, LmsEnrollmentStats, LmsLearnerRecord } from "@/lib/api";
 import {
   Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Eye, EyeOff, GraduationCap, Target, Users, CheckCircle2,
@@ -987,60 +987,51 @@ function AssignmentPanel({ isAr, courses }: { isAr: boolean; courses: LmsCourse[
   );
 }
 
-export function LmsSection({ isAr }: Props) {
+// ── LMS Global Learners Section ───────────────────────────────────────────────
+function LmsLearnersSection({ isAr, courses }: { isAr: boolean; courses: LmsCourse[] }) {
   const qc = useQueryClient();
-  const [modalData, setModalData] = useState<Partial<LmsCourse> | null>(null);
-  const [tab, setTab] = useState<"courses" | "assignments" | "progress">("courses");
+  const [search, setSearch] = useState("");
+  const [filterCourse, setFilterCourse] = useState<string>("");
+  const [filterSource, setFilterSource] = useState<string>("");
 
-  const { data: courses = [], isLoading } = useQuery({
-    queryKey: ["lms-admin-courses"],
-    queryFn: () => api.getLmsAdminCourses(),
-    staleTime: 60 * 1000,
+  const { data: learners = [], isLoading, refetch } = useQuery<LmsLearnerRecord[]>({
+    queryKey: ["lms-all-learners"],
+    queryFn: () => api.getLmsAllLearners(),
+    staleTime: 30_000,
   });
 
-  const { data: allProgress = [] } = useQuery<LmsUserProgress[]>({
-    queryKey: ["lms-admin-progress"],
-    queryFn: () => api.getLmsAdminProgress(),
-    enabled: tab === "progress",
-    staleTime: 60 * 1000,
-  });
+  const filtered = useMemo(() => {
+    let r = learners;
+    if (filterCourse) r = r.filter(l => String(l.courseId) === filterCourse);
+    if (filterSource) r = r.filter(l => l.source === filterSource);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      r = r.filter(l => l.name.toLowerCase().includes(q) || l.email.toLowerCase().includes(q));
+    }
+    return r;
+  }, [learners, filterCourse, filterSource, search]);
 
-  const { data: clerkUsers = [] } = useQuery<LmsAdminUser[]>({
-    queryKey: ["lms-admin-users"],
-    queryFn: () => api.getLmsAdminUsers(),
-    enabled: tab === "progress",
-    staleTime: 5 * 60 * 1000,
-  });
+  const uniqueUsers = new Set(learners.map(l => l.userId)).size;
+  const completed = learners.filter(l => l.passed).length;
 
-  const { data: enrollmentStats = {} } = useQuery<Record<number, { assigned: number; paid: number; completed: number; total: number }>>({
-    queryKey: ["lms-enrollment-stats"],
-    queryFn: () => api.getLmsEnrollmentStats(),
-    staleTime: 60_000,
-  });
-
-  const userMap = Object.fromEntries(clerkUsers.map(u => [u.id, u]));
-
-  const totalCompletions = courses.reduce((s, c) => s + (c.completionCount ?? 0), 0);
-  const published = courses.filter(c => c.isPublished).length;
-
-  const tabs = [
-    { key: "courses" as const, label: isAr ? "الدورات" : "Courses" },
-    { key: "assignments" as const, label: isAr ? "تعيين الدورات" : "Assignments" },
-    { key: "progress" as const, label: isAr ? "تقرير التقدم" : "Progress" },
-  ];
+  const sourceColor: Record<string, string> = {
+    assigned: "bg-blue-100 text-blue-700",
+    paid: "bg-emerald-100 text-emerald-700",
+    self: "bg-slate-100 text-slate-600",
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div className="space-y-5">
+      {/* Stats row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: isAr ? "إجمالي الدورات" : "Total Courses", value: courses.length, icon: GraduationCap, color: "text-primary bg-primary/10" },
-          { label: isAr ? "منشورة" : "Published", value: published, icon: Eye, color: "text-green-600 bg-green-50" },
-          { label: isAr ? "الإكمالات" : "Completions", value: totalCompletions, icon: CheckCircle2, color: "text-amber-600 bg-amber-50" },
-          { label: isAr ? "المتعلمون" : "Learners", value: allProgress.length, icon: Users, color: "text-violet-600 bg-violet-50" },
+          { label: isAr ? "إجمالي التسجيلات" : "Total Enrollments", value: learners.length, color: "text-primary bg-primary/10", icon: UserCheck },
+          { label: isAr ? "مستخدمون فريدون" : "Unique Users", value: uniqueUsers, color: "text-violet-600 bg-violet-50", icon: Users },
+          { label: isAr ? "اكتملوا" : "Completed", value: completed, color: "text-green-600 bg-green-50", icon: CheckCircle2 },
+          { label: isAr ? "الدورات النشطة" : "Active Courses", value: courses.filter(c => c.isPublished).length, color: "text-amber-600 bg-amber-50", icon: GraduationCap },
         ].map(m => (
           <div key={m.label} className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-            <div className={`w-8 h-8 rounded-xl ${m.color} flex items-center justify-center mb-3`}>
+            <div className={`w-8 h-8 rounded-xl ${m.color} flex items-center justify-center mb-2`}>
               <m.icon className="w-4 h-4" />
             </div>
             <div className="text-2xl font-bold">{m.value}</div>
@@ -1049,34 +1040,288 @@ export function LmsSection({ isAr }: Props) {
         ))}
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === t.key ? "bg-primary text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
-          >
-            {t.label}
-          </button>
-        ))}
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2 items-center">
+        <div className="relative flex-1 min-w-[160px]">
+          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <Input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder={isAr ? "بحث بالاسم أو البريد..." : "Search by name or email..."}
+            className="ps-8 text-xs rounded-xl h-9"
+          />
+        </div>
+        <select
+          value={filterCourse}
+          onChange={e => setFilterCourse(e.target.value)}
+          className="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+        >
+          <option value="">{isAr ? "كل الدورات" : "All Courses"}</option>
+          {courses.map(c => (
+            <option key={c.id} value={String(c.id)}>
+              {isAr && c.titleAr ? c.titleAr : c.titleEn}
+            </option>
+          ))}
+        </select>
+        <select
+          value={filterSource}
+          onChange={e => setFilterSource(e.target.value)}
+          className="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+        >
+          <option value="">{isAr ? "كل المصادر" : "All Sources"}</option>
+          <option value="assigned">{isAr ? "معيّن" : "Assigned"}</option>
+          <option value="paid">{isAr ? "مدفوع" : "Paid"}</option>
+          <option value="self">{isAr ? "ذاتي" : "Self"}</option>
+        </select>
+        <button
+          onClick={() => { refetch(); qc.invalidateQueries({ queryKey: ["lms-all-learners"] }); }}
+          className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition-colors border border-slate-200"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* Results count */}
+      {(search || filterCourse || filterSource) && (
+        <p className="text-xs text-slate-500">{isAr ? `عرض ${filtered.length} من ${learners.length}` : `Showing ${filtered.length} of ${learners.length}`}</p>
+      )}
+
+      {/* Learners list */}
+      {isLoading ? (
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-16 space-y-2">
+          <Users className="w-12 h-12 mx-auto text-slate-200" />
+          <p className="text-sm text-slate-400 font-medium">
+            {learners.length === 0
+              ? (isAr ? "لا يوجد متعلمون مسجّلون بعد" : "No learners enrolled yet")
+              : (isAr ? "لا توجد نتائج مطابقة" : "No matching results")}
+          </p>
+          {learners.length === 0 && (
+            <p className="text-xs text-slate-300">
+              {isAr ? "قم بتسجيل متعلمين من تبويب \"الدورات\"" : "Enroll learners from the Courses tab"}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {filtered.map((l, i) => {
+            const courseTitle = isAr && l.courseTitleAr ? l.courseTitleAr : l.courseTitleEn;
+            return (
+              <div key={`${l.userId}-${l.courseId}-${i}`} className="flex flex-wrap items-center gap-3 bg-white border border-slate-100 rounded-xl px-4 py-3 hover:border-slate-200 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-xs font-bold text-primary">
+                  {l.name[0]?.toUpperCase() ?? "?"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800">{l.name}</p>
+                  <p className="text-xs text-slate-400 flex items-center gap-1"><Mail className="w-3 h-3" />{l.email || "—"}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                  <span className="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1 max-w-[150px] truncate" title={courseTitle}>
+                    <GraduationCap className="w-3 h-3 inline me-1 text-primary" />{courseTitle}
+                  </span>
+                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[l.source] ?? "bg-slate-100 text-slate-600"}`}>
+                    {l.source === "assigned" ? (isAr ? "معيّن" : "Assigned") : l.source === "paid" ? (isAr ? "مدفوع" : "Paid") : (isAr ? "ذاتي" : "Self")}
+                  </span>
+                  {l.passed ? (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-green-100 text-green-700">{isAr ? "مكتمل" : "Done"}</span>
+                  ) : (
+                    <span className="text-[10px] text-slate-400">{l.videoProgress}%</span>
+                  )}
+                  <span className="text-[10px] text-slate-300">{new Date(l.enrolledAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── LMS Progress Section ──────────────────────────────────────────────────────
+function LmsProgressSection({ isAr, courses }: { isAr: boolean; courses: LmsCourse[] }) {
+  const qc = useQueryClient();
+
+  const { data: allProgress = [], isLoading } = useQuery<LmsUserProgress[]>({
+    queryKey: ["lms-admin-progress"],
+    queryFn: () => api.getLmsAdminProgress(),
+    staleTime: 60_000,
+  });
+
+  const { data: clerkUsers = [] } = useQuery<LmsAdminUser[]>({
+    queryKey: ["lms-admin-users"],
+    queryFn: () => api.getLmsAdminUsers(),
+    staleTime: 5 * 60_000,
+  });
+
+  const userMap = Object.fromEntries(clerkUsers.map(u => [u.id, u]));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-sm text-muted-foreground">{isAr ? "سجل التقدم" : "Progress Log"} ({allProgress.length})</h3>
+        <button onClick={() => qc.invalidateQueries({ queryKey: ["lms-admin-progress"] })} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
+          <RefreshCw className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      {isLoading ? (
+        <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+      ) : allProgress.length === 0 ? (
+        <div className="text-center py-12 space-y-2">
+          <Target className="w-10 h-10 mx-auto text-slate-200" />
+          <p className="text-sm text-muted-foreground italic">{isAr ? "لا يوجد تقدم بعد" : "No learner progress yet"}</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {allProgress.map(p => {
+            const course = courses.find(c => c.id === p.courseId);
+            const cTitle = course ? (isAr && course.titleAr ? course.titleAr : course.titleEn) : `Course #${p.courseId}`;
+            const clerkUser = userMap[p.userId];
+            return (
+              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-xs line-clamp-1 text-primary">{cTitle}</p>
+                  {clerkUser ? (
+                    <div>
+                      <p className="text-xs font-semibold text-slate-700">{clerkUser.name}</p>
+                      <p className="text-xs text-muted-foreground">{clerkUser.email}</p>
+                    </div>
+                  ) : (
+                    <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 24)}…</p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
+                    {isAr ? `فيديو: ${p.videoProgress}%` : `Video: ${p.videoProgress}%`}
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-full font-medium ${p.passed ? "bg-green-50 text-green-600" : p.quizAttempts > 0 ? "bg-red-50 text-red-500" : "bg-slate-100 text-slate-500"}`}>
+                    {p.passed
+                      ? (isAr ? `نجح ${p.lastScore ? `(${p.lastScore}%)` : ""}` : `Passed ${p.lastScore ? `(${p.lastScore}%)` : ""}`)
+                      : p.quizAttempts > 0
+                        ? (isAr ? `رسب (${p.lastScore}%)` : `Failed (${p.lastScore}%)`)
+                        : (isAr ? "لم يبدأ" : "Not started")}
+                  </span>
+                  {p.passed && p.certificateToken && (
+                    <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                      <Award className="w-3 h-3" />{isAr ? "شهادة" : "Cert"}
+                    </span>
+                  )}
+                  <span className="text-muted-foreground">{new Date(p.startedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── LMS Section (main) ────────────────────────────────────────────────────────
+export function LmsSection({ isAr }: Props) {
+  const qc = useQueryClient();
+  const [modalData, setModalData] = useState<Partial<LmsCourse> | null>(null);
+  const [tab, setTab] = useState<"courses" | "learners" | "assignments" | "progress">("courses");
+
+  const { data: courses = [], isLoading } = useQuery({
+    queryKey: ["lms-admin-courses"],
+    queryFn: () => api.getLmsAdminCourses(),
+    staleTime: 60 * 1000,
+  });
+
+  const { data: enrollmentStats = {} } = useQuery<Record<number, { assigned: number; paid: number; completed: number; total: number }>>({
+    queryKey: ["lms-enrollment-stats"],
+    queryFn: () => api.getLmsEnrollmentStats(),
+    staleTime: 60_000,
+  });
+
+  const totalLearners = Object.values(enrollmentStats).reduce((s, v) => s + (v.total ?? 0), 0);
+  const totalCompletions = Object.values(enrollmentStats).reduce((s, v) => s + (v.completed ?? 0), 0);
+  const published = courses.filter(c => c.isPublished).length;
+
+  const childNav: { key: "courses" | "learners" | "assignments" | "progress"; icon: typeof GraduationCap; enLabel: string; arLabel: string; badge?: number }[] = [
+    { key: "courses",     icon: GraduationCap, enLabel: "Courses",     arLabel: "الدورات",        badge: courses.length },
+    { key: "learners",    icon: Users,          enLabel: "Learners",    arLabel: "المتعلمون",      badge: totalLearners },
+    { key: "assignments", icon: UserCheck,      enLabel: "Assignments", arLabel: "التعيينات"       },
+    { key: "progress",    icon: Target,         enLabel: "Progress",    arLabel: "التقدم",         badge: totalCompletions },
+  ];
+
+  return (
+    <div className="space-y-0">
+      {/* LMS module header */}
+      <div className="flex items-center gap-3 pb-5 border-b border-slate-100 mb-5">
+        <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+          <Award className="w-5 h-5 text-amber-600" />
+        </div>
+        <div>
+          <h2 className="text-base font-bold text-foreground">{isAr ? "نظام إدارة التعلم" : "Learning Management System"}</h2>
+          <p className="text-xs text-muted-foreground">{isAr ? "إدارة الدورات · المتعلمون · التعيينات · التقدم" : "Courses · Learners · Assignments · Progress"}</p>
+        </div>
+        <div className="ms-auto flex gap-4 text-center">
+          <div>
+            <div className="text-lg font-bold text-primary">{courses.length}</div>
+            <div className="text-[10px] text-slate-400">{isAr ? "دورة" : "Courses"}</div>
+          </div>
+          <div>
+            <div className="text-lg font-bold text-violet-600">{totalLearners}</div>
+            <div className="text-[10px] text-slate-400">{isAr ? "متعلم" : "Learners"}</div>
+          </div>
+          <div>
+            <div className="text-lg font-bold text-green-600">{totalCompletions}</div>
+            <div className="text-[10px] text-slate-400">{isAr ? "اكتمال" : "Done"}</div>
+          </div>
+          <div>
+            <div className="text-lg font-bold text-slate-500">{published}</div>
+            <div className="text-[10px] text-slate-400">{isAr ? "منشور" : "Published"}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Module child navigation */}
+      <div className="flex flex-wrap gap-1 bg-slate-50 border border-slate-200 rounded-2xl p-1.5 mb-6">
+        {childNav.map(n => {
+          const Icon = n.icon;
+          const active = tab === n.key;
+          return (
+            <button
+              key={n.key}
+              onClick={() => setTab(n.key)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-1 justify-center ${
+                active
+                  ? "bg-white text-primary shadow-sm border border-slate-200"
+                  : "text-slate-500 hover:text-primary hover:bg-white/60"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{isAr ? n.arLabel : n.enLabel}</span>
+              {n.badge !== undefined && n.badge > 0 && (
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none ${active ? "bg-primary text-white" : "bg-slate-200 text-slate-600"}`}>
+                  {n.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
         {tab === "courses" && (
-          <Button size="sm" onClick={() => setModalData(BLANK_COURSE)} className="rounded-full ms-auto flex items-center gap-1.5">
+          <Button size="sm" onClick={() => setModalData(BLANK_COURSE)} className="rounded-xl flex items-center gap-1.5 ms-auto">
             <Plus className="w-3.5 h-3.5" />
-            {isAr ? "دورة جديدة" : "New Course"}
+            <span className="hidden sm:inline">{isAr ? "دورة جديدة" : "New Course"}</span>
           </Button>
         )}
       </div>
 
+      {/* Child content panels */}
       {tab === "courses" && (
         isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : courses.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">
-            <GraduationCap className="w-10 h-10 mx-auto mb-3 text-muted-foreground/30" />
-            <p>{isAr ? "لا توجد دورات بعد. أضف دورتك الأولى." : "No courses yet. Create your first course."}</p>
+          <div className="text-center py-16 text-muted-foreground space-y-2">
+            <GraduationCap className="w-12 h-12 mx-auto text-muted-foreground/20" />
+            <p className="font-medium">{isAr ? "لا توجد دورات بعد" : "No courses yet"}</p>
+            <p className="text-xs">{isAr ? "انقر على \"دورة جديدة\" لإنشاء أول دورة" : "Click \"New Course\" to create your first course"}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -1087,63 +1332,11 @@ export function LmsSection({ isAr }: Props) {
         )
       )}
 
+      {tab === "learners" && <LmsLearnersSection isAr={isAr} courses={courses} />}
+
       {tab === "assignments" && <AssignmentPanel isAr={isAr} courses={courses} />}
 
-      {tab === "progress" && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm text-muted-foreground">{isAr ? "سجل التقدم" : "Progress Log"} ({allProgress.length})</h3>
-            <button onClick={() => qc.invalidateQueries({ queryKey: ["lms-admin-progress"] })} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          {allProgress.length === 0 ? (
-            <p className="text-sm text-muted-foreground italic py-8 text-center">{isAr ? "لا يوجد تقدم بعد" : "No learner progress yet"}</p>
-          ) : (
-            <div className="space-y-2">
-              {allProgress.map(p => {
-                const course = courses.find(c => c.id === p.courseId);
-                const cTitle = course ? (isAr && course.titleAr ? course.titleAr : course.titleEn) : `Course #${p.courseId}`;
-                const clerkUser = userMap[p.userId];
-                return (
-                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-xs line-clamp-1">{cTitle}</p>
-                      {clerkUser ? (
-                        <div>
-                          <p className="text-xs font-medium text-slate-700">{clerkUser.name}</p>
-                          <p className="text-xs text-muted-foreground">{clerkUser.email}</p>
-                        </div>
-                      ) : (
-                        <p className="font-mono text-xs text-muted-foreground">{p.userId.slice(0, 28)}…</p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
-                        {isAr ? `فيديو: ${p.videoProgress}%` : `Video: ${p.videoProgress}%`}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full font-medium ${p.passed ? "bg-green-50 text-green-600" : p.quizAttempts > 0 ? "bg-red-50 text-red-500" : "bg-slate-100 text-slate-500"}`}>
-                        {p.passed
-                          ? (isAr ? `نجح ${p.lastScore ? `(${p.lastScore}%)` : ""}` : `Passed ${p.lastScore ? `(${p.lastScore}%)` : ""}`)
-                          : p.quizAttempts > 0
-                            ? (isAr ? `رسب (${p.lastScore}%)` : `Failed (${p.lastScore}%)`)
-                            : (isAr ? "لم يبدأ" : "Not started")}
-                      </span>
-                      {p.passed && p.certificateToken && (
-                        <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
-                          <Award className="w-3 h-3" />
-                          {isAr ? "شهادة" : "Cert"}
-                        </span>
-                      )}
-                      <span className="text-muted-foreground">{new Date(p.startedAt).toLocaleDateString()}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+      {tab === "progress" && <LmsProgressSection isAr={isAr} courses={courses} />}
 
       {/* Modal */}
       {modalData && (
@@ -1151,7 +1344,7 @@ export function LmsSection({ isAr }: Props) {
           isAr={isAr}
           initial={modalData}
           onClose={() => setModalData(null)}
-          onSaved={() => qc.invalidateQueries({ queryKey: ["lms-admin-courses"] })}
+          onSaved={() => { qc.invalidateQueries({ queryKey: ["lms-admin-courses"] }); }}
         />
       )}
     </div>

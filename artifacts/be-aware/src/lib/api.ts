@@ -1266,6 +1266,10 @@ export const api = {
     fetch(`${API_ROOT}/lms/admin/enrollment-stats`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as Record<number, LmsEnrollmentStats>; }),
 
+  getLmsAllLearners: () =>
+    fetch(`${API_ROOT}/lms/admin/learners`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsLearnerRecord[]; }),
+
   // ── Services CMS ───────────────────────────────────────────────────────────
   getServices: (all = false) =>
     fetch(`${API_ROOT}/services${all ? "?all=1" : ""}`, { credentials: "include" })
@@ -1517,6 +1521,20 @@ export interface LmsEnrollmentStats {
   assigned: number;
   paid: number;
   completed: number;
+}
+
+export interface LmsLearnerRecord {
+  userId: string;
+  name: string;
+  email: string;
+  courseId: number;
+  courseTitleEn: string;
+  courseTitleAr: string;
+  source: string;
+  enrolledAt: string;
+  videoProgress: number;
+  passed: boolean;
+  completedAt: string | null;
 }
 
 export interface LmsQuizQuestion {

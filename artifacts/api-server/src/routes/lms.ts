@@ -707,6 +707,84 @@ router.get("/lms/admin/progress", requireAdmin, async (_req, res) => {
 // ENROLLMENT MANAGEMENT — LMS Courses
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// ── GET /lms/admin/learners ── all enrollees across all courses ───────────────
+router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
+  try {
+    // All manual enrollments
+    const manual = await db.select().from(lmsCourseEnrollmentsTable);
+    // All paid enrollments
+    const paid = await db.select().from(paymentsTable)
+      .where(and(eq(paymentsTable.type, "lms_course"), eq(paymentsTable.status, "completed")));
+    // All progress records
+    const progress = await db.select().from(lmsUserProgressTable);
+    // All courses (for name lookup)
+    const courses = await db.select({ id: lmsCoursesTable.id, titleEn: lmsCoursesTable.titleEn, titleAr: lmsCoursesTable.titleAr })
+      .from(lmsCoursesTable);
+    const courseMap: Record<number, { titleEn: string; titleAr: string }> = {};
+    for (const c of courses) courseMap[c.id] = { titleEn: c.titleEn, titleAr: c.titleAr };
+
+    // Collect unique user IDs
+    const userIds = new Set<string>();
+    manual.forEach(m => userIds.add(m.userId));
+    paid.forEach(p => userIds.add(p.userId));
+    progress.forEach(pr => userIds.add(pr.userId));
+
+    // Fetch Clerk user details
+    const clerkUsers: Record<string, { name: string; email: string }> = {};
+    for (const uid of Array.from(userIds)) {
+      if (!uid) continue;
+      try {
+        const u = await clerkClient.users.getUser(uid);
+        clerkUsers[uid] = {
+          name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "User",
+          email: u.emailAddresses[0]?.emailAddress ?? "",
+        };
+      } catch { clerkUsers[uid] = { name: uid, email: "" }; }
+    }
+
+    // Build progress map keyed by userId+courseId
+    const progressMap: Record<string, typeof progress[0]> = {};
+    for (const pr of progress) progressMap[`${pr.userId}:${pr.courseId}`] = pr;
+
+    // Build per-user, per-course records
+    const records: any[] = [];
+    const seen = new Set<string>();
+
+    const addRecord = (userId: string, courseId: number, source: string, enrolledAt: Date) => {
+      const key = `${userId}:${courseId}:${source}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const pr = progressMap[`${userId}:${courseId}`];
+      const course = courseMap[courseId];
+      records.push({
+        userId,
+        name: clerkUsers[userId]?.name ?? userId,
+        email: clerkUsers[userId]?.email ?? "",
+        courseId,
+        courseTitleEn: course?.titleEn ?? `Course #${courseId}`,
+        courseTitleAr: course?.titleAr ?? `Course #${courseId}`,
+        source,
+        enrolledAt: enrolledAt.toISOString(),
+        videoProgress: pr?.videoProgress ?? 0,
+        passed: pr?.passed ?? false,
+        completedAt: pr?.completedAt?.toISOString() ?? null,
+      });
+    };
+
+    for (const m of manual) addRecord(m.userId, m.courseId, "assigned", m.createdAt);
+    for (const p of paid) addRecord(p.userId, p.referenceId, "paid", p.createdAt);
+    for (const pr of progress) {
+      const key = `${pr.userId}:${pr.courseId}:self`;
+      if (!seen.has(key)) addRecord(pr.userId, pr.courseId, "self", pr.startedAt);
+    }
+
+    res.json(records);
+  } catch (err) {
+    console.error("GET /lms/admin/learners", err);
+    res.status(500).json({ error: "Failed to fetch learners" });
+  }
+});
+
 // ── GET /lms/admin/courses/:id/enrollments ────────────────────────────────────
 router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) => {
   try {
