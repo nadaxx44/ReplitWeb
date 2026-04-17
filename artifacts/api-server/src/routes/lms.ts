@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
   lmsCourseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable,
+  surveySubmissionsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
@@ -100,6 +101,27 @@ router.get("/lms/courses/:id/my-progress", requireAuth, async (req, res) => {
     res.json(progress ?? null);
   } catch (err) {
     console.error("GET /lms/courses/:id/my-progress", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ── Auth: check if user has submitted the post-course survey ──────────────────
+router.get("/lms/courses/:id/post-survey-status", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).userId as string;
+    const courseId = parseInt(req.params.id, 10);
+    const [course] = await db.select({ postCourseSurveyId: lmsCoursesTable.postCourseSurveyId })
+      .from(lmsCoursesTable).where(eq(lmsCoursesTable.id, courseId)).limit(1);
+    if (!course?.postCourseSurveyId) return res.json({ submitted: false });
+    const [sub] = await db.select({ id: surveySubmissionsTable.id })
+      .from(surveySubmissionsTable)
+      .where(and(
+        eq(surveySubmissionsTable.surveyId, course.postCourseSurveyId),
+        eq(surveySubmissionsTable.userId, userId),
+      )).limit(1);
+    res.json({ submitted: !!sub });
+  } catch (err) {
+    console.error("GET /lms/courses/:id/post-survey-status", err);
     res.status(500).json({ error: "Failed" });
   }
 });

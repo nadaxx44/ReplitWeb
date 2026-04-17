@@ -4,11 +4,12 @@ import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
+import { api, MyLearningCourse } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n";
 import {
   BookOpen, Clock, BarChart2, ChevronRight, GraduationCap,
   Loader2, ShieldCheck, Lock, Calendar, CreditCard,
+  Trophy, AlertCircle, Play,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } } };
@@ -24,6 +25,45 @@ const FW_COLORS: Record<string, string> = {
   pdpl:  "from-teal-600 to-teal-800",
   default: "from-[#0F4C81] to-[#0a3a6b]",
 };
+
+function DeadlineBadge({ deadline, isAr }: { deadline: string; isAr: boolean }) {
+  const d = new Date(deadline);
+  const now = new Date();
+  const daysLeft = Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const isOverdue = daysLeft < 0;
+  const isUrgent = daysLeft >= 0 && daysLeft <= 7;
+  const label = isOverdue
+    ? (isAr ? "انتهى الموعد" : "Overdue")
+    : isUrgent
+    ? (isAr ? `${daysLeft} أيام متبقية` : `${daysLeft}d left`)
+    : d.toLocaleDateString(isAr ? "ar-SA" : "en-GB", { month: "short", day: "numeric" });
+
+  return (
+    <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+      isOverdue ? "bg-red-100 text-red-700" : isUrgent ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500"
+    }`}>
+      <AlertCircle className="w-2.5 h-2.5" />
+      {label}
+    </span>
+  );
+}
+
+function ProgressBar({ pct, passed }: { pct: number; passed: boolean }) {
+  const clamp = Math.min(100, Math.max(0, pct));
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between items-center text-[10px] text-slate-400">
+        <span>{passed ? "✓ Completed" : `${clamp}%`}</span>
+      </div>
+      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${passed ? "bg-green-500" : "bg-[#0F4C81]"}`}
+          style={{ width: `${clamp}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function MyLearningPage() {
   const { isSignedIn, isLoaded } = useUser();
@@ -45,12 +85,13 @@ export default function MyLearningPage() {
     empty:     isAr ? "لم تسجّل في أي دورة بعد" : "You haven't enrolled in any courses yet",
     explore:   isAr ? "استعرض الدورات" : "Browse Courses",
     continue:  isAr ? "متابعة التعلّم" : "Continue Learning",
+    start:     isAr ? "ابدأ الدورة" : "Start Course",
     level:     isAr ? "المستوى" : "Level",
     duration:  isAr ? "المدة" : "Duration",
     enrolled:  isAr ? "مسجّل عبر" : "Enrolled via",
     booking:   isAr ? "حجز" : "Booking",
     payment:   isAr ? "شراء" : "Purchase",
-    since:     isAr ? "منذ" : "Since",
+    assigned:  isAr ? "مُعيّن" : "Assigned",
     signIn:    isAr ? "سجّل الدخول لرؤية مساراتك" : "Sign in to see your courses",
     signInBtn: isAr ? "تسجيل الدخول" : "Sign In",
   };
@@ -69,6 +110,14 @@ export default function MyLearningPage() {
       </Layout>
     );
   }
+
+  const getCoursePath = (c: MyLearningCourse) =>
+    c.courseType === "lms" ? `/lms/${c.id}` : `/learn/${c.id}`;
+
+  const getProgress = (c: MyLearningCourse) => {
+    if (c.courseType === "lms") return c.videoProgress ?? 0;
+    return 0;
+  };
 
   return (
     <Layout>
@@ -113,32 +162,58 @@ export default function MyLearningPage() {
             <motion.div variants={stagger} initial="hidden" animate="visible"
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {courses.map(course => {
-                const name = isAr ? course.nameAr || course.nameEn : course.nameEn || course.nameAr;
-                const desc = isAr ? course.shortDescAr || course.shortDescEn : course.shortDescEn || course.shortDescAr;
+                const name = isAr ? (course.nameAr || course.nameEn) : (course.nameEn || course.nameAr);
+                const desc = isAr ? (course.shortDescAr || course.shortDescEn) : (course.shortDescEn || course.shortDescAr);
                 const fwKey = course.framework?.toLowerCase() ?? "";
                 const grad = FW_COLORS[fwKey] ?? FW_COLORS.default;
                 const enrolledDate = new Date(course.enrolledAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
                 const totalItems = (course.modules ?? []).reduce((sum, m: any) => sum + (m.contentItems?.length ?? 0), 0);
+                const pct = getProgress(course);
+                const isLms = course.courseType === "lms";
+                const hasStarted = pct > 0 || course.passed;
 
                 return (
-                  <motion.div key={course.id} variants={fadeUp}
-                    className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
+                  <motion.div key={`${course.courseType}-${course.id}`} variants={fadeUp}
+                    className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group flex flex-col">
                     {/* Card header */}
                     <div className={`bg-gradient-to-br ${grad} p-5`}>
                       <div className="flex items-start justify-between">
                         <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
-                          <ShieldCheck className="w-5 h-5 text-white" />
+                          {course.passed
+                            ? <Trophy className="w-5 h-5 text-amber-300" />
+                            : isLms
+                            ? <Play className="w-5 h-5 text-white" />
+                            : <ShieldCheck className="w-5 h-5 text-white" />}
                         </div>
-                        <span className="text-[11px] font-bold text-white/80 uppercase tracking-widest bg-white/10 px-2.5 py-1 rounded-full">
-                          {course.framework?.toUpperCase()}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {isLms && (
+                            <span className="text-[10px] font-bold text-white/80 bg-white/10 px-2 py-0.5 rounded-full uppercase tracking-widest">
+                              LMS
+                            </span>
+                          )}
+                          {course.framework && (
+                            <span className="text-[10px] font-bold text-white/80 bg-white/10 px-2 py-0.5 rounded-full uppercase tracking-widest">
+                              {course.framework.toUpperCase()}
+                            </span>
+                          )}
+                          {course.passed && (
+                            <span className="text-[10px] font-bold text-amber-200 bg-amber-500/20 px-2 py-0.5 rounded-full">
+                              {isAr ? "مكتمل" : "Done"}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <h3 className="mt-4 text-base font-bold text-white leading-snug line-clamp-2">{name}</h3>
                     </div>
 
                     {/* Card body */}
-                    <div className="p-4 space-y-3">
+                    <div className="p-4 space-y-3 flex-1 flex flex-col">
                       {desc && <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{desc}</p>}
+
+                      {/* LMS progress bar */}
+                      {isLms && (
+                        <ProgressBar pct={pct} passed={course.passed} />
+                      )}
 
                       {/* Meta row */}
                       <div className="flex flex-wrap gap-2">
@@ -152,10 +227,18 @@ export default function MyLearningPage() {
                             <Clock className="w-3 h-3" />{course.duration}
                           </span>
                         )}
+                        {isLms && course.estimatedMinutes && (
+                          <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                            <Clock className="w-3 h-3" />{course.estimatedMinutes}{isAr ? " د" : "min"}
+                          </span>
+                        )}
                         {totalItems > 0 && (
                           <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                             <BookOpen className="w-3 h-3" />{totalItems} {isAr ? "درس" : "lessons"}
                           </span>
+                        )}
+                        {course.deadline && !course.passed && (
+                          <DeadlineBadge deadline={course.deadline} isAr={isAr} />
                         )}
                       </div>
 
@@ -164,19 +247,25 @@ export default function MyLearningPage() {
                         {course.enrollmentSource === "payment"
                           ? <CreditCard className="w-3 h-3 shrink-0" />
                           : <Calendar className="w-3 h-3 shrink-0" />}
-                        <span>{course.enrollmentSource === "payment" ? lbl.payment : lbl.booking}</span>
+                        <span>
+                          {course.enrollmentSource === "payment" ? lbl.payment
+                            : course.enrollmentSource === "assigned" ? lbl.assigned
+                            : lbl.booking}
+                        </span>
                         <span className="text-slate-300">·</span>
                         <span>{enrolledDate}</span>
                       </div>
 
-                      {/* CTA — navigates to the dedicated course learning page */}
+                      <div className="flex-1" />
+
+                      {/* CTA */}
                       <Button
                         size="sm"
                         className="w-full rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white text-xs gap-1.5 group-hover:gap-2.5 transition-all"
-                        onClick={() => navigate(`/learn/${course.id}`)}
+                        onClick={() => navigate(getCoursePath(course))}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
-                        {lbl.continue}
+                        {hasStarted ? lbl.continue : lbl.start}
                         <ChevronRight className="w-3.5 h-3.5 ms-auto" />
                       </Button>
                     </div>

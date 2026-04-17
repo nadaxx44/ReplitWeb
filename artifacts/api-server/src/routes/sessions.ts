@@ -6,6 +6,10 @@ import {
   coursesTable,
   paymentsTable,
   courseEnrollmentsTable,
+  lmsCoursesTable,
+  lmsAssignmentsTable,
+  lmsUserProgressTable,
+  lmsCourseEnrollmentsTable,
   type InsertCourseSession,
   type InsertCourseBooking,
 } from "@workspace/db/schema";
@@ -289,29 +293,17 @@ router.get("/my-learning", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId as string;
 
-    // 1. All booking-based enrollments for this user
-    const bookings = await db
-      .select()
-      .from(courseBookingsTable)
-      .where(eq(courseBookingsTable.userId, userId))
-      .orderBy(desc(courseBookingsTable.createdAt));
+    // ── Framework courses ────────────────────────────────────────────────────
+    const [bookings, payments, assignments] = await Promise.all([
+      db.select().from(courseBookingsTable)
+        .where(eq(courseBookingsTable.userId, userId))
+        .orderBy(desc(courseBookingsTable.createdAt)),
+      db.select().from(paymentsTable)
+        .where(and(eq(paymentsTable.userId, userId), eq(paymentsTable.status, "completed"))),
+      db.select().from(courseEnrollmentsTable)
+        .where(eq(courseEnrollmentsTable.userId, userId)),
+    ]);
 
-    // 2. All completed direct-purchase payments (framework_course or session type)
-    const payments = await db
-      .select()
-      .from(paymentsTable)
-      .where(and(
-        eq(paymentsTable.userId, userId),
-        eq(paymentsTable.status, "completed"),
-      ));
-
-    // 3. Manually assigned enrollments
-    const assignments = await db
-      .select()
-      .from(courseEnrollmentsTable)
-      .where(eq(courseEnrollmentsTable.userId, userId));
-
-    // Build a deduplicated set of courseIds
     const courseIdSet = new Set<number>();
     bookings.forEach(b => courseIdSet.add(b.courseId));
     payments.forEach(p => {
@@ -321,38 +313,91 @@ router.get("/my-learning", requireAuth, async (req, res) => {
     assignments.forEach(a => courseIdSet.add(a.courseId));
 
     const courseIds = Array.from(courseIdSet);
-    if (courseIds.length === 0) return res.json([]);
+    const frameworkCourses = courseIds.length > 0
+      ? await db.select().from(coursesTable).where(inArray(coursesTable.id, courseIds))
+      : [];
 
-    // 4. Fetch the actual course records
-    const courses = await db
-      .select()
-      .from(coursesTable)
-      .where(inArray(coursesTable.id, courseIds));
-
-    // Build enrollment metadata map
     const enrollmentMap = new Map<number, { source: string; enrolledAt: string }>();
     assignments.forEach(a => {
-      if (!enrollmentMap.has(a.courseId)) {
+      if (!enrollmentMap.has(a.courseId))
         enrollmentMap.set(a.courseId, { source: "assigned", enrolledAt: a.createdAt.toISOString() });
-      }
     });
     bookings.forEach(b => {
-      if (!enrollmentMap.has(b.courseId)) {
+      if (!enrollmentMap.has(b.courseId))
         enrollmentMap.set(b.courseId, { source: "booking", enrolledAt: b.createdAt.toISOString() });
-      }
     });
     payments.forEach(p => {
       const cid = p.type === "framework_course" ? p.referenceId : p.parentCourseId;
-      if (cid && !enrollmentMap.has(cid)) {
+      if (cid && !enrollmentMap.has(cid))
         enrollmentMap.set(cid, { source: "payment", enrolledAt: p.createdAt.toISOString() });
-      }
     });
 
-    const result = courses.map(c => ({
+    const result: any[] = frameworkCourses.map(c => ({
       ...c,
+      courseType: "framework",
       enrollmentSource: enrollmentMap.get(c.id)?.source ?? "booking",
       enrolledAt: enrollmentMap.get(c.id)?.enrolledAt ?? new Date().toISOString(),
+      videoProgress: 0, passed: false, completedAt: null, deadline: null,
     }));
+
+    // ── LMS courses ──────────────────────────────────────────────────────────
+    const [lmsPayments, lmsAssignments, lmsManualEnrollments] = await Promise.all([
+      db.select().from(paymentsTable)
+        .where(and(eq(paymentsTable.userId, userId), eq(paymentsTable.type, "lms_course"), eq(paymentsTable.status, "completed"))),
+      db.select().from(lmsAssignmentsTable)
+        .where(eq(lmsAssignmentsTable.userId, userId)),
+      db.select().from(lmsCourseEnrollmentsTable)
+        .where(eq(lmsCourseEnrollmentsTable.userId, userId)),
+    ]);
+
+    const lmsCourseIdSet = new Set<number>();
+    lmsPayments.forEach(p => lmsCourseIdSet.add(p.referenceId));
+    lmsAssignments.forEach(a => lmsCourseIdSet.add(a.courseId));
+    lmsManualEnrollments.forEach(e => lmsCourseIdSet.add(e.courseId));
+
+    const lmsCourseIds = Array.from(lmsCourseIdSet);
+    if (lmsCourseIds.length > 0) {
+      const [lmsCourses, lmsProgress] = await Promise.all([
+        db.select().from(lmsCoursesTable).where(inArray(lmsCoursesTable.id, lmsCourseIds)),
+        db.select().from(lmsUserProgressTable)
+          .where(and(eq(lmsUserProgressTable.userId, userId), inArray(lmsUserProgressTable.courseId, lmsCourseIds))),
+      ]);
+
+      const progressMap = new Map(lmsProgress.map(p => [p.courseId, p]));
+      const deadlineMap = new Map<number, string | null>();
+      lmsAssignments.forEach(a => deadlineMap.set(a.courseId, a.deadline?.toISOString() ?? null));
+
+      const lmsEnrollmentMap = new Map<number, { source: string; enrolledAt: string }>();
+      lmsAssignments.forEach(a => {
+        if (!lmsEnrollmentMap.has(a.courseId))
+          lmsEnrollmentMap.set(a.courseId, { source: "assigned", enrolledAt: a.createdAt.toISOString() });
+      });
+      lmsManualEnrollments.forEach(e => {
+        if (!lmsEnrollmentMap.has(e.courseId))
+          lmsEnrollmentMap.set(e.courseId, { source: "assigned", enrolledAt: e.createdAt.toISOString() });
+      });
+      lmsPayments.forEach(p => {
+        if (!lmsEnrollmentMap.has(p.referenceId))
+          lmsEnrollmentMap.set(p.referenceId, { source: "payment", enrolledAt: p.createdAt.toISOString() });
+      });
+
+      lmsCourses.forEach(c => {
+        const prog = progressMap.get(c.id);
+        result.push({
+          ...c,
+          courseType: "lms",
+          // Remap to unified naming for the frontend
+          nameEn: c.titleEn, nameAr: c.titleAr,
+          shortDescEn: c.descEn, shortDescAr: c.descAr,
+          enrollmentSource: lmsEnrollmentMap.get(c.id)?.source ?? "assigned",
+          enrolledAt: lmsEnrollmentMap.get(c.id)?.enrolledAt ?? new Date().toISOString(),
+          videoProgress: prog?.videoProgress ?? 0,
+          passed: prog?.passed ?? false,
+          completedAt: prog?.completedAt?.toISOString() ?? null,
+          deadline: deadlineMap.get(c.id) ?? null,
+        });
+      });
+    }
 
     res.json(result);
   } catch (err) {

@@ -1237,7 +1237,11 @@ export const api = {
   // ── My Learning — all enrolled framework courses ──────────────────────────
   getMyLearning: () =>
     fetch(`${API_ROOT}/my-learning`, { credentials: "include" })
-      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as Array<AdminCourse & { enrollmentSource: string; enrolledAt: string }>; }),
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as MyLearningCourse[]; }),
+
+  getLmsPostSurveyStatus: (courseId: number) =>
+    fetch(`${API_ROOT}/lms/courses/${courseId}/post-survey-status`, { credentials: "include" })
+      .then(async r => { if (!r.ok) return { submitted: false }; return r.json() as Promise<{ submitted: boolean }>; }),
 
   // ── Payments ──────────────────────────────────────────────────────────────
   getPaymentStatus: (type: string, referenceId: number) =>
@@ -1517,11 +1521,12 @@ export interface LmsCourse {
   lmsContentType: string;
   sortOrder: number;
   isPaid: boolean;
-  price: number;       // smallest currency unit (halalat for SAR)
-  currency: string;    // 'sar' | 'usd' etc.
+  price: number;
+  currency: string;
   questionCount?: number;
   completionCount?: number;
   hubContentId?: number | null;
+  postCourseSurveyId?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1641,6 +1646,28 @@ export interface LmsQuizQuestion {
 
 export interface LmsCourseDetail extends LmsCourse {
   questions: Omit<LmsQuizQuestion, "correctIndex">[];
+}
+
+export interface MyLearningCourse {
+  id: number;
+  nameEn: string;
+  nameAr: string;
+  shortDescEn: string;
+  shortDescAr: string;
+  framework: string;
+  level?: string;
+  duration?: string;
+  modules?: unknown[];
+  courseType: "framework" | "lms";
+  enrollmentSource: "booking" | "payment" | "assigned";
+  enrolledAt: string;
+  videoProgress: number;
+  passed: boolean;
+  completedAt: string | null;
+  deadline: string | null;
+  postCourseSurveyId?: number | null;
+  estimatedMinutes?: number;
+  certificateToken?: string | null;
 }
 
 export interface LmsUserProgress {

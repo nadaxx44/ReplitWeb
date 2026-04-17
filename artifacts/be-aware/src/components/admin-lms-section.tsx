@@ -21,7 +21,7 @@ const BLANK_COURSE: Partial<LmsCourse> = {
   passingScore: 75, maxAttempts: 3, estimatedMinutes: 30,
   category: "awareness", audience: "general", framework: "",
   tags: [], tagsAr: [], isPublished: false, sortOrder: 0,
-  isPaid: false, price: 0, currency: "sar",
+  isPaid: false, price: 0, currency: "sar", postCourseSurveyId: null,
 };
 
 const BLANK_QUESTION: Omit<LmsQuizQuestion, "id" | "courseId"> = {
@@ -132,6 +132,13 @@ function CourseModal({
   });
 
   const set = (k: keyof LmsCourse, v: unknown) => setForm(f => ({ ...f, [k]: v }));
+
+  const { data: adminSurveys = [] } = useQuery({
+    queryKey: ["admin-surveys-list"],
+    queryFn: () => api.getAdminSurveys(),
+    staleTime: 60 * 1000,
+  });
+  const publishedSurveys = (adminSurveys as any[]).filter(s => s.isPublished);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
@@ -295,6 +302,28 @@ function CourseModal({
               </div>
             )}
           </div>
+          {/* Post-Course Survey */}
+          <div className="border rounded-xl p-4 bg-slate-50 space-y-2">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              {isAr ? "استبيان ما بعد الدورة" : "Post-Course Survey"}
+            </p>
+            <select
+              value={form.postCourseSurveyId ?? ""}
+              onChange={e => set("postCourseSurveyId", e.target.value ? parseInt(e.target.value) : null)}
+              className="w-full border rounded-lg px-3 py-2 text-sm bg-background"
+            >
+              <option value="">{isAr ? "— بدون استبيان —" : "— No survey —"}</option>
+              {publishedSurveys.map((s: any) => (
+                <option key={s.id} value={s.id}>
+                  {s.titleEn || s.titleAr || `Survey #${s.id}`}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-slate-400">
+              {isAr ? "سيظهر الاستبيان للمتعلمين بعد إتمام الدورة" : "Shown to learners after they complete the course"}
+            </p>
+          </div>
+
           <div className="flex items-center gap-3">
             <input type="checkbox" id="published" checked={form.isPublished ?? false} onChange={e => set("isPublished", e.target.checked)} className="w-4 h-4 rounded" />
             <label htmlFor="published" className="text-sm font-medium">{isAr ? "نشر الدورة" : "Published (visible to users)"}</label>

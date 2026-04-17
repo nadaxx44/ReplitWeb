@@ -14,7 +14,7 @@ import {
   GraduationCap, Play, CheckCircle2, XCircle, Clock, Trophy,
   ArrowLeft, ArrowRight, Download, AlertCircle, RefreshCw,
   BookOpen, Target, Award, ChevronRight, Loader2, Layers,
-  Lock, CreditCard, ShieldCheck, Tag, CheckCheck,
+  Lock, CreditCard, ShieldCheck, Tag, CheckCheck, ClipboardList, ExternalLink,
 } from "lucide-react";
 
 const fade = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -85,6 +85,7 @@ export default function LmsCoursePage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [quizResult, setQuizResult] = useState<LmsQuizResult | null>(null);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [surveyJustOpened, setSurveyJustOpened] = useState(false);
 
   const { data: course, isLoading: courseLoading } = useQuery({
     queryKey: ["lms-course", courseId],
@@ -104,6 +105,13 @@ export default function LmsCoursePage() {
     queryFn: () => api.getPaymentStatus("lms_course", courseId),
     enabled: !!courseId && !!isSignedIn && !!course?.isPaid,
     staleTime: 60 * 1000,
+  });
+
+  const { data: surveyStatus, refetch: refetchSurveyStatus } = useQuery({
+    queryKey: ["lms-post-survey-status", courseId],
+    queryFn: () => api.getLmsPostSurveyStatus(courseId),
+    enabled: !!courseId && !!isSignedIn && !!course?.postCourseSurveyId,
+    staleTime: 30 * 1000,
   });
 
   const [paymentPending, setPaymentPending] = useState(false);
@@ -368,11 +376,15 @@ export default function LmsCoursePage() {
   const questionsAnswered = Object.keys(selectedAnswers).length;
   const allAnswered = course.questions.length > 0 && questionsAnswered === course.questions.length;
 
+  const hasSurvey = !!course.postCourseSurveyId;
+  const surveyStepdone = hasSurvey && !!surveyStatus?.submitted;
+
   // Step indicator config based on mode
   const steps = isVideoOnly
     ? [
         { label: isAr ? "الفيديو" : "Video", icon: Play, done: isVideoWatched },
         { label: isAr ? "الإتمام" : "Complete", icon: CheckCircle2, done: alreadyPassed },
+        ...(hasSurvey ? [{ label: isAr ? "الاستبيان" : "Survey", icon: ClipboardList, done: surveyStepdone }] : []),
         ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
       ]
     : isMultiModule
@@ -380,11 +392,13 @@ export default function LmsCoursePage() {
         { label: isAr ? "الوحدات" : "Modules", icon: Layers, done: isVideoWatched },
         ...(quizEnabled ? [{ label: isAr ? "الاختبار" : "Final Quiz", icon: Target, done: alreadyPassed }] : []),
         { label: isAr ? "الإتمام" : "Complete", icon: CheckCircle2, done: alreadyPassed },
+        ...(hasSurvey ? [{ label: isAr ? "الاستبيان" : "Survey", icon: ClipboardList, done: surveyStepdone }] : []),
         ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
       ]
     : [
         { label: isAr ? "الفيديو" : "Video", icon: Play, done: isVideoWatched },
         { label: isAr ? "الاختبار" : "Quiz", icon: Target, done: alreadyPassed },
+        ...(hasSurvey ? [{ label: isAr ? "الاستبيان" : "Survey", icon: ClipboardList, done: surveyStepdone }] : []),
         ...(certEnabled ? [{ label: isAr ? "الشهادة" : "Certificate", icon: Award, done: !!certToken }] : []),
       ];
 
@@ -529,6 +543,54 @@ export default function LmsCoursePage() {
                       {isAr ? "جارٍ إعداد الشهادة…" : "Certificate being prepared…"}
                     </div>
                   )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Post-course survey card — shown after course is passed */}
+            <AnimatePresence>
+              {alreadyPassed && hasSurvey && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <Card className={`border-2 ${surveyStepdone ? "border-green-200 bg-green-50/40" : "border-primary/30 bg-primary/5"}`}>
+                    <CardContent className="p-5 flex flex-col sm:flex-row items-center gap-4">
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${surveyStepdone ? "bg-green-100" : "bg-primary/10"}`}>
+                        {surveyStepdone
+                          ? <CheckCheck className="w-6 h-6 text-green-600" />
+                          : <ClipboardList className="w-6 h-6 text-primary" />}
+                      </div>
+                      <div className="flex-1 text-center sm:text-start">
+                        <p className="font-semibold text-sm">
+                          {surveyStepdone
+                            ? (isAr ? "شكراً! لقد أكملت الاستبيان" : "Thank you! You completed the survey")
+                            : (isAr ? "شارك برأيك — أكمل الاستبيان" : "Share your feedback — complete the survey")}
+                        </p>
+                        {!surveyStepdone && (
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {isAr ? "استبيان قصير لتحسين تجربة التعلم" : "A short survey to improve your learning experience"}
+                          </p>
+                        )}
+                      </div>
+                      {!surveyStepdone && (
+                        <a
+                          href={`/survey/${course.postCourseSurveyId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => {
+                            setSurveyJustOpened(true);
+                            setTimeout(() => refetchSurveyStatus(), 5000);
+                          }}
+                          className="inline-flex items-center gap-2 bg-primary text-white rounded-full px-4 py-2 text-sm font-medium hover:bg-primary/90 transition-colors shrink-0"
+                        >
+                          {isAr ? "بدء الاستبيان" : "Start Survey"}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </CardContent>
+                  </Card>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -30,7 +30,9 @@ export const lmsCoursesTable = pgTable("lms_courses", {
   currency:           text("currency").notNull().default("sar"),
   // ── Hub content link (nullable — null means standalone LMS course) ──────────
   hubContentId:       integer("hub_content_id"),
-  // ───────────────────────────────────────────────────────────────────────────
+  // ── Post-course survey (optional — shown after completion) ───────────────
+  postCourseSurveyId: integer("post_course_survey_id"),
+  // ─────────────────────────────────────────────────────────────────────────
   createdAt:          timestamp("created_at").defaultNow().notNull(),
   updatedAt:          timestamp("updated_at").defaultNow().notNull(),
 });

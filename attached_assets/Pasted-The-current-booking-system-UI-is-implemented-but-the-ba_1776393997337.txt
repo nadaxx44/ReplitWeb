@@ -1,0 +1,133 @@
+The current booking system UI is implemented, but the backend booking logic and admin controls need to be completed.
+
+### Goal
+
+Turn the booking page into a fully functional session scheduling system.
+
+---
+
+### 1. Admin Control for Time Slots
+
+Create an admin configuration for availability:
+
+* workingDays (e.g., Sunday–Thursday)
+* workingHours (e.g., 9:00–17:00)
+* sessionDuration (30 / 60 / 90 minutes)
+* blockedDates (holidays or manual blocks)
+* blockedTimeSlots
+
+---
+
+### 2. Service Management (Admin)
+
+Make services dynamic (not hardcoded):
+
+Each service should have:
+
+* name
+* description
+* duration
+* optional price
+* category/type
+
+Admin must be able to:
+
+* create
+* edit
+* enable/disable services
+
+---
+
+### 3. Booking System (Backend)
+
+Create a bookings table:
+
+* id
+* userId
+* serviceId
+* datetime
+* status (pending / confirmed / rescheduled / cancelled)
+* notes
+
+---
+
+### 4. Booking Flow
+
+User:
+
+* selects service
+* selects available time
+* submits booking
+
+System:
+
+* validates time availability
+* creates booking
+* sets status = confirmed
+
+---
+
+### 5. Email Notifications (CRITICAL)
+
+Send emails using existing email system (e.g., Resend):
+
+On booking:
+
+* send confirmation email to user
+* send notification email to admin
+
+On reschedule:
+
+* notify user of new date/time
+* notify admin
+
+On cancellation:
+
+* notify both sides
+
+---
+
+### 6. Admin Booking Management
+
+Admin panel must include:
+
+* list of bookings
+* filter by:
+
+  * service
+  * date
+  * status
+
+Actions:
+
+* reschedule booking
+* cancel booking
+* update status
+
+---
+
+### 7. Rescheduling
+
+When admin changes the date/time:
+
+* update booking record
+* set status = rescheduled
+* send notification email to user
+
+---
+
+### 8. UI Behavior
+
+* show only available time slots
+* prevent double booking
+* disable past times
+
+---
+
+### Expected Result
+
+* Admin can fully control availability
+* Users can book sessions easily
+* Both user and admin receive confirmations
+* Bookings can be rescheduled or cancelled
+* System behaves like a professional scheduling tool
