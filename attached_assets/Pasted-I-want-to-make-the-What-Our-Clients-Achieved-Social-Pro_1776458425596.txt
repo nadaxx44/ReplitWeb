@@ -1,0 +1,104 @@
+I want to make the "What Our Clients Achieved" (Social Proof section) dynamically controlled from Site Settings in the admin panel.
+
+DO NOT remove the section from the code.
+Instead, implement a feature toggle controlled from the database.
+
+========================
+1) DATABASE UPDATE
+========================
+
+Update the existing site_settings (or settings) table and add a new boolean field:
+
+show_social_proof BOOLEAN DEFAULT true
+
+If a JSON config is used, add:
+
+{
+  "showSocialProof": true
+}
+
+========================
+2) BACKEND API
+========================
+
+Ensure the existing endpoint:
+GET /api/site-settings
+
+returns the new field:
+
+showSocialProof: true | false
+
+And the admin update endpoint (PUT /api/site-settings) allows updating it.
+
+========================
+3) ADMIN PANEL UI
+========================
+
+In /admin → Site Settings page:
+
+Add a toggle switch:
+
+Label:
+"Show Social Proof Section"
+
+Description:
+"Control visibility of the 'What Our Clients Achieved' section on the homepage."
+
+Bind it to:
+showSocialProof
+
+========================
+4) FRONTEND IMPLEMENTATION
+========================
+
+In the homepage component:
+
+Fetch site settings (already exists likely)
+
+Then wrap the section:
+
+{settings?.showSocialProof && (
+  <SocialProofSection />
+)}
+
+OR if inline:
+
+{settings?.showSocialProof && (
+  <section id="social-proof">
+    ...existing content...
+  </section>
+)}
+
+========================
+5) UX BEHAVIOR
+========================
+
+- Default = visible
+- When disabled → section completely hidden
+- No layout break
+- No empty spacing
+
+========================
+6) PERFORMANCE
+========================
+
+- Use existing cached site settings (if 30s cache exists, keep it)
+- No extra API calls
+
+========================
+7) OPTIONAL (BEST PRACTICE)
+========================
+
+Apply same pattern for future sections:
+
+showTestimonials
+showMetrics
+showCTA
+showKnowledgeHub
+
+Make system scalable.
+
+========================
+
+Do not change design, styling, or layout.
+Only add visibility control logic.

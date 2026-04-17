@@ -689,7 +689,9 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose,
     onError: () => setPurchasing(false),
   });
 
-  const hasPaid = !course.isPaid || frameworkAccess?.hasAccess === true;
+  // Revocation overrides all access sources in the drawer too
+  const isRevoked = course.isPaid && frameworkAccess?.revoked === true;
+  const hasPaid = !course.isPaid || (frameworkAccess?.hasAccess === true && !isRevoked);
   const priceDisplay = course.isPaid && course.price > 0
     ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)
     : null;
@@ -1011,18 +1013,18 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose,
             )}
             <div className="flex gap-3">
               {/* CTA: Go to My Course if enrolled; otherwise Book this Course */}
-              {isEnrolled || (isSignedIn && frameworkAccess?.hasAccess) ? (
+              {(isEnrolled || (isSignedIn && frameworkAccess?.hasAccess)) && !isRevoked ? (
                 <Button
                   className="flex-1 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
                   onClick={onGoToCourse}>
                   <BookOpen className="w-4 h-4" />
                   {isAr ? "الذهاب إلى دورتي" : "Go to My Course"}
                 </Button>
-              ) : (
+              ) : !isRevoked ? (
                 <Button className="flex-1 rounded-2xl bg-[#0F4C81] hover:bg-[#0a3a6b] text-white gap-2" onClick={onEnroll}>
                   <CalendarCheck className="w-4 h-4" /> {lbl.bookThisCourse}
                 </Button>
-              )}
+              ) : null}
               <Button variant="outline" className="rounded-2xl border-slate-200 hover:border-[#0F4C81] hover:text-[#0F4C81]" onClick={onClose}>
                 {lbl.close}
               </Button>
@@ -1200,7 +1202,9 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   const stepIdx = STEPS.indexOf(step);
 
   // ── Already Enrolled guard — show access state, skip booking flow ───────────
-  if (isSignedIn && frameworkAccess?.hasAccess) {
+  // Skip this guard if access is revoked so the revoked user is NOT shown a
+  // "You already have access" panel — the framework-learn page will gate them.
+  if (isSignedIn && frameworkAccess?.hasAccess && !frameworkAccess?.revoked) {
     return (
       <>
         <motion.div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"

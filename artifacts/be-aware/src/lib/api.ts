@@ -1247,7 +1247,7 @@ export const api = {
   // ── Framework course access (booking OR payment) ──────────────────────────
   getFrameworkAccess: (courseId: number) =>
     fetch(`${API_ROOT}/courses/${courseId}/my-access`, { credentials: "include" })
-      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { hasAccess: boolean; source: "payment" | "booking" | null; booking: Record<string, unknown> | null }; }),
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { hasAccess: boolean; revoked: boolean; reason?: string; source: "payment" | "booking" | null; booking: Record<string, unknown> | null }; }),
 
   // ── My Learning — all enrolled framework courses ──────────────────────────
   getMyLearning: () =>

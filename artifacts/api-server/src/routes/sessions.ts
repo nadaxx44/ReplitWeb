@@ -10,6 +10,7 @@ import {
   lmsAssignmentsTable,
   lmsUserProgressTable,
   lmsCourseEnrollmentsTable,
+  lmsCourseAccessRevocationsTable,
   type InsertCourseSession,
   type InsertCourseBooking,
 } from "@workspace/db/schema";
@@ -123,14 +124,15 @@ router.post("/courses/book", async (req, res) => {
 });
 
 // ── Auth: check user's access to a framework course ──────────────────────────
-// Access = confirmed/pending booking OR completed payment of type "framework_course"
+// Revocation takes full priority — if a revocation record exists, access is denied
+// regardless of any payment or booking record.
 router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId as string;
     const courseId = parseInt(req.params.courseId, 10);
     if (isNaN(courseId)) return res.status(400).json({ error: "Invalid course id" });
 
-    const [[booking], [fwPayment], [sessionPayment]] = await Promise.all([
+    const [[booking], [fwPayment], [sessionPayment], [revocation]] = await Promise.all([
       // 1. Any confirmed booking for this course (free or post-webhook paid)
       db.select()
         .from(courseBookingsTable)
@@ -160,11 +162,31 @@ router.get("/courses/:courseId/my-access", requireAuth, async (req, res) => {
           eq(paymentsTable.status, "completed"),
         ))
         .limit(1),
+      // 4. Revocation check — overrides all other access sources
+      db.select({ id: lmsCourseAccessRevocationsTable.id, reason: lmsCourseAccessRevocationsTable.reason })
+        .from(lmsCourseAccessRevocationsTable)
+        .where(and(
+          eq(lmsCourseAccessRevocationsTable.userId, userId),
+          eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+        ))
+        .limit(1),
     ]);
+
+    // Revocation overrides everything: even if there is a booking or payment
+    if (revocation) {
+      return res.json({
+        hasAccess: false,
+        revoked: true,
+        reason: revocation.reason ?? "access_revoked",
+        source: null,
+        booking: null,
+      });
+    }
 
     const payment = fwPayment ?? sessionPayment ?? null;
     res.json({
       hasAccess: !!(booking || payment),
+      revoked: false,
       source: payment ? "payment" : booking ? "booking" : null,
       booking: booking ?? null,
     });

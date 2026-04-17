@@ -11,7 +11,7 @@ import {
   ArrowLeft, ArrowRight, Lock, Loader2, AlertCircle,
   Play, FileDown, FileText, ExternalLink, Link2, Calendar,
   Video, ChevronDown, ChevronRight, Layers, Clock,
-  BookOpen, CheckCircle2, GraduationCap, ShieldCheck, Eye,
+  BookOpen, CheckCircle2, GraduationCap, ShieldCheck, Eye, ShieldOff,
 } from "lucide-react";
 
 // ── YouTube / Vimeo helpers ────────────────────────────────────────────────────
@@ -327,7 +327,8 @@ export default function FrameworkLearnPage() {
 
   // ── Access gate ──────────────────────────────────────────────────────────────
   const isPaid = course.isPaid && course.price > 0;
-  const hasAccess = !isPaid || access?.hasAccess === true;
+  const isRevoked = access?.revoked === true;
+  const hasAccess = !isPaid || (access?.hasAccess === true && !isRevoked);
   const isCheckingAccess = isPaid && !!isSignedIn && accessLoading;
 
   if (isCheckingAccess) {
@@ -335,6 +336,35 @@ export default function FrameworkLearnPage() {
       <Layout>
         <div className="min-h-screen flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-[#0F4C81]" />
+        </div>
+      </Layout>
+    );
+  }
+
+  // Revocation gate — must come before the general access gate so a revoked user
+  // cannot re-enter via the payment flow or any other access source.
+  if (isRevoked) {
+    const name = isAr ? course.nameAr || course.nameEn : course.nameEn || course.nameAr;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-red-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-xl p-10 max-w-md w-full text-center">
+            <div className="w-20 h-20 rounded-full bg-red-50 border-2 border-red-100 flex items-center justify-center mx-auto mb-6">
+              <ShieldOff className="w-10 h-10 text-red-500" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-800 mb-2">
+              {isAr ? "تم إلغاء الوصول" : "Access Revoked"}
+            </h1>
+            <p className="text-slate-500 mb-2 font-medium">{name}</p>
+            <p className="text-sm text-slate-400 mb-6">
+              {isAr
+                ? "تم إلغاء وصولك إلى هذه الدورة من قِبل المسؤول. يرجى التواصل مع الدعم إذا كنت تعتقد أن هذا خطأ."
+                : "Your access to this course has been revoked by an administrator. Please contact support if you believe this is an error."}
+            </p>
+            <Button variant="outline" onClick={() => setLocation("/framework-awareness")}>
+              {isAr ? "← العودة إلى الإطارات" : "← Back to Courses"}
+            </Button>
+          </div>
         </div>
       </Layout>
     );
