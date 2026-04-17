@@ -1,0 +1,128 @@
+Before implementing any new LMS features, I want you to first perform a **full assessment of the current LMS implementation**.
+
+### Goal
+
+Identify:
+
+* What is already implemented
+* What is partially implemented
+* What is missing
+* What needs improvement
+
+Do NOT start building anything yet.
+
+---
+
+### 1. LMS Capability Assessment
+
+Analyze the current system and list clearly:
+
+#### A. Course Management
+
+* Can admin create courses?
+* Can admin edit/delete courses?
+* Is there support for:
+
+  * modules
+  * lessons
+  * ordering content
+* Are courses structured or just flat content?
+
+#### B. Learner Management
+
+* Are users linked to courses?
+* Is enrollment working correctly?
+* Are there:
+
+  * manual enrollments
+  * paid enrollments
+* Can admin:
+
+  * assign users
+  * remove users (with proper rules)
+
+#### C. Learning Experience
+
+* Is there progress tracking?
+* Can users resume where they left off?
+* Is completion tracked?
+* Is there a "My Courses" dashboard?
+
+#### D. Access Control
+
+* Are paid enrollments protected?
+* Is refund logic implemented correctly?
+* Is access revoked after refund?
+
+#### E. Course Flow
+
+* Are there quizzes/tests linked to courses?
+* Is there any completion flow?
+* Is there any post-course action (survey, certificate)?
+
+#### F. Survey Integration
+
+* Can surveys be linked to courses?
+* Are they standalone only or integrated?
+
+#### G. Custom Test System
+
+* Is it connected to LMS or standalone?
+* Can it be triggered after course completion?
+
+#### H. UI/UX
+
+* Is LMS structured as a module?
+* Are Courses, Learners, Sessions clearly organized?
+* Is navigation consistent?
+
+#### I. Analytics
+
+* Can admin see:
+
+  * enrollments
+  * completion rate
+  * engagement
+* Or is there no analytics yet?
+
+---
+
+### 2. Output Format (IMPORTANT)
+
+Provide the result in a structured table:
+
+| Area | Status | Notes | Recommendation |
+| ---- | ------ | ----- | -------------- |
+
+Status must be one of:
+
+* Implemented
+* Partial
+* Missing
+
+---
+
+### 3. Improvement Priorities
+
+After assessment, provide:
+
+* Top 5 missing features
+* Top 5 improvements needed
+* Quick wins (fast to implement, high impact)
+* Critical gaps (must be fixed for production)
+
+---
+
+### 4. Important
+
+* Be honest and technical
+* Do not assume features exist unless verified
+* Do not suggest implementation yet
+* Focus only on assessment and analysis
+
+---
+
+### Expected Result
+
+A clear technical + product-level evaluation of the LMS,
+so we can decide what to build next based on facts, not assumptions.
