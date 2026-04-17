@@ -52,7 +52,12 @@ export function AdminAvailabilitySection({ isAr }: { isAr: boolean }) {
       blockedTimeSlots: blockedSlots,
     }),
     onSuccess: () => {
+      // Invalidate the admin config cache
       qc.invalidateQueries({ queryKey: ["availability-config"] });
+      // Invalidate the public config cache used by /book-a-session
+      qc.invalidateQueries({ queryKey: ["availability-config-public"] });
+      // Invalidate all cached slot queries (prefix match clears every date variant)
+      qc.invalidateQueries({ queryKey: ["availability-slots"] });
       toast({ title: isAr ? "تم الحفظ" : "Availability settings saved" });
     },
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
