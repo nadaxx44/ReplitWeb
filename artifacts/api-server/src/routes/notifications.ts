@@ -4,7 +4,7 @@ import { notificationsTable } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { clerkClient } from "@clerk/express";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, asc } from "drizzle-orm";
 
 export async function createNotification(data: {
   userId: string;
@@ -137,6 +137,10 @@ router.post("/notifications/admin/send", requireAdmin, async (req, res) => {
 });
 
 // ── Admin: broadcast notification to all users ────────────────────────────────
+// User IDs are collected from two sources and merged:
+//   1. Distinct userId values already in notificationsTable (DB-based, efficient)
+//   2. Clerk user list pagination (catches users who have no prior notifications)
+// Both sources yield Clerk user IDs since the platform uses Clerk for auth.
 router.post("/notifications/admin/broadcast", requireAdmin, async (req, res) => {
   try {
     const { title, titleAr, message, messageAr, type } = req.body as {
@@ -146,19 +150,24 @@ router.post("/notifications/admin/broadcast", requireAdmin, async (req, res) => 
       return res.status(400).json({ error: "title and message are required" });
     }
 
-    // Paginate through all Clerk users to handle user bases > 500
+    // Source 1: distinct user IDs already known in the notifications table (DB-based)
+    const dbRows = await db
+      .selectDistinct({ userId: notificationsTable.userId })
+      .from(notificationsTable)
+      .orderBy(asc(notificationsTable.userId));
+    const dbUserIds = new Set(dbRows.map(r => r.userId));
+
+    // Source 2: paginate Clerk user list to include users with no prior notifications
     const PAGE_SIZE = 500;
     let offset = 0;
-    const allUserIds: string[] = [];
-
     for (;;) {
       const page = await clerkClient.users.getUserList({ limit: PAGE_SIZE, offset });
-      const ids = page.data.map(u => u.id);
-      allUserIds.push(...ids);
-      if (ids.length < PAGE_SIZE) break;
+      page.data.forEach(u => dbUserIds.add(u.id));
+      if (page.data.length < PAGE_SIZE) break;
       offset += PAGE_SIZE;
     }
 
+    const allUserIds = [...dbUserIds];
     if (allUserIds.length === 0) {
       return res.json({ sent: 0 });
     }

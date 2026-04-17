@@ -701,13 +701,27 @@ router.post("/payments/confirm/:paymentId", requireAuth, async (req, res) => {
 });
 
 // ── GET /payments/admin/all ─────────────────────────────────────────────────
+// Returns all payment rows enriched with user metadata extracted from the JSONB
+// metadata column (name, email, productName, originalAmount stored at checkout time).
 router.get("/payments/admin/all", requireAdmin, async (_req, res) => {
   try {
     const rows = await db
       .select()
       .from(paymentsTable)
       .orderBy(paymentsTable.createdAt);
-    res.json(rows);
+
+    const enriched = rows.map(row => {
+      const meta = (row.metadata ?? {}) as Record<string, unknown>;
+      return {
+        ...row,
+        userDisplayName: typeof meta.name  === "string" ? meta.name  : null,
+        userEmail:       typeof meta.email === "string" ? meta.email : null,
+        productName:     typeof meta.productName === "string" ? meta.productName : null,
+        originalAmount:  typeof meta.originalAmount === "number" ? meta.originalAmount : null,
+      };
+    });
+
+    res.json(enriched);
   } catch (err) {
     console.error("GET /payments/admin/all", err);
     res.status(500).json({ error: "Failed to fetch payments" });

@@ -1972,6 +1972,10 @@ export interface AdminPayment {
   metadata: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
+  userDisplayName: string | null;
+  userEmail: string | null;
+  productName: string | null;
+  originalAmount: number | null;
 }
 
 export interface AdminPaymentAuditLog {

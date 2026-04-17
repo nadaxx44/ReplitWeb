@@ -151,38 +151,33 @@ function TransactionsTab({ isAr }: Props) {
               </tr>
             </thead>
             <tbody>
-              {filtered.map(p => {
-                const name  = metaStr(p.metadata, "name");
-                const email = metaStr(p.metadata, "email");
-                const product = metaStr(p.metadata, "productName");
-                return (
-                  <tr key={p.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500">#{p.id}</td>
-                    <td className="px-4 py-3 text-xs text-slate-700 max-w-[160px]">
-                      {name && <div className="font-medium truncate">{name}</div>}
-                      {email && <div className="text-slate-400 truncate">{email}</div>}
-                      {!name && !email && <span className="font-mono text-slate-400">{shortId(p.userId)}</span>}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 max-w-[140px] truncate">{product || "—"}</td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">{p.type}</span>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap">
-                      {fmtAmount(p.amount, p.currency)}
-                      {p.discountAmount > 0 && (
-                        <span className="ml-1 text-green-600 font-normal">(-{fmtAmount(p.discountAmount, p.currency)})</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${STATUS_COLORS[p.status] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
-                        {p.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{p.couponCode ?? "—"}</td>
-                    <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(p.createdAt)}</td>
-                  </tr>
-                );
-              })}
+              {filtered.map(p => (
+                <tr key={p.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
+                  <td className="px-4 py-3 font-mono text-xs text-slate-500">#{p.id}</td>
+                  <td className="px-4 py-3 text-xs text-slate-700 max-w-[160px]">
+                    {p.userDisplayName && <div className="font-medium truncate">{p.userDisplayName}</div>}
+                    {p.userEmail && <div className="text-slate-400 truncate">{p.userEmail}</div>}
+                    {!p.userDisplayName && !p.userEmail && <span className="font-mono text-slate-400">{shortId(p.userId)}</span>}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-600 max-w-[140px] truncate">{p.productName || "—"}</td>
+                  <td className="px-4 py-3">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">{p.type}</span>
+                  </td>
+                  <td className="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap">
+                    {fmtAmount(p.amount, p.currency)}
+                    {p.discountAmount > 0 && (
+                      <span className="ml-1 text-green-600 font-normal">(-{fmtAmount(p.discountAmount, p.currency)})</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${STATUS_COLORS[p.status] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                      {p.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">{p.couponCode ?? "—"}</td>
+                  <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(p.createdAt)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -213,28 +208,42 @@ function AuditLogTab({ isAr }: Props) {
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</th>
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الدفع" : "Payment"}</th>
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الحدث" : "Event"}</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "المنفذ" : "Actor"}</th>
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "Stripe ID" : "Stripe Event"}</th>
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "البيانات" : "Metadata"}</th>
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "التاريخ" : "Date"}</th>
           </tr>
         </thead>
         <tbody>
-          {logs.map(l => (
-            <tr key={l.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
-              <td className="px-4 py-3 font-mono text-xs text-slate-500">#{l.id}</td>
-              <td className="px-4 py-3 text-xs text-slate-600">{l.paymentId ? `#${l.paymentId}` : "—"}</td>
-              <td className="px-4 py-3">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-50 text-slate-700 border border-slate-200 font-mono">{l.event}</span>
-              </td>
-              <td className="px-4 py-3 font-mono text-xs text-slate-400 max-w-[160px] truncate" title={l.stripeEventId ?? ""}>{l.stripeEventId ?? "—"}</td>
-              <td className="px-4 py-3 text-xs text-slate-400 max-w-[200px]">
-                {Object.keys(l.metadata).length > 0
-                  ? <pre className="whitespace-pre-wrap break-all text-[10px] bg-slate-50 rounded p-1">{JSON.stringify(l.metadata, null, 2)}</pre>
-                  : "—"}
-              </td>
-              <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(l.createdAt)}</td>
-            </tr>
-          ))}
+          {logs.map(l => {
+            const actor = metaStr(l.metadata, "adminUserId");
+            const metaDisplay = Object.fromEntries(
+              Object.entries(l.metadata).filter(([k]) => k !== "adminUserId")
+            );
+            return (
+              <tr key={l.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
+                <td className="px-4 py-3 font-mono text-xs text-slate-500">#{l.id}</td>
+                <td className="px-4 py-3 text-xs text-slate-600">{l.paymentId ? `#${l.paymentId}` : "—"}</td>
+                <td className="px-4 py-3">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-50 text-slate-700 border border-slate-200 font-mono">{l.event}</span>
+                </td>
+                <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                  {actor ? (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">{shortId(actor)}</span>
+                  ) : (
+                    <span className="text-slate-300">stripe</span>
+                  )}
+                </td>
+                <td className="px-4 py-3 font-mono text-xs text-slate-400 max-w-[160px] truncate" title={l.stripeEventId ?? ""}>{l.stripeEventId ?? "—"}</td>
+                <td className="px-4 py-3 text-xs text-slate-400 max-w-[200px]">
+                  {Object.keys(metaDisplay).length > 0
+                    ? <pre className="whitespace-pre-wrap break-all text-[10px] bg-slate-50 rounded p-1">{JSON.stringify(metaDisplay, null, 2)}</pre>
+                    : "—"}
+                </td>
+                <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(l.createdAt)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
