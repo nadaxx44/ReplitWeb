@@ -571,6 +571,25 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
     onError: () => toast({ title: isAr ? "فشل إلغاء التسجيل" : "Failed to unenroll", variant: "destructive" }),
   });
 
+  const revokeMut = useMutation({
+    mutationFn: ({ userId, paymentId }: { userId: string; paymentId?: number }) =>
+      api.revokeCourseAccess(courseId, userId, paymentId),
+    onSuccess: () => {
+      refetch();
+      toast({ title: isAr ? "تم إلغاء الوصول — سجل الدفع محفوظ" : "Access revoked — payment record preserved" });
+    },
+    onError: () => toast({ title: isAr ? "فشل إلغاء الوصول" : "Failed to revoke access", variant: "destructive" }),
+  });
+
+  const restoreMut = useMutation({
+    mutationFn: (userId: string) => api.restoreCourseAccess(courseId, userId),
+    onSuccess: () => {
+      refetch();
+      toast({ title: isAr ? "تم استعادة الوصول" : "Access restored" });
+    },
+    onError: () => toast({ title: isAr ? "فشل استعادة الوصول" : "Failed to restore access", variant: "destructive" }),
+  });
+
   function handleAssign() {
     const emails = assignInput.split(/[\n,;]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes("@"));
     if (!emails.length) { toast({ title: isAr ? "أدخل بريد إلكتروني واحداً على الأقل" : "Enter at least one email", variant: "destructive" }); return; }
@@ -655,15 +674,33 @@ function CourseEnrollmentPanel({ courseId, isAr }: { courseId: number; isAr: boo
               </div>
               <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${sourceColor[e.source] ?? "bg-slate-100 text-slate-600"}`}>{e.source}</span>
               <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.enrolledAt).toLocaleDateString()}</span>
-              {/* Unenroll — allowed for assigned + self; locked for paid/booked */}
+              {/* Action — Revoke/Restore for paid/booked; Unenroll for assigned */}
               {(e.source === "paid" || e.source === "booked" || e.source === "booked (paid)") ? (
-                <span
-                  title={isAr ? "لا يمكن إزالة هذا النوع من التسجيل هنا" : "Paid/booked enrollment — cannot remove here"}
-                  className="shrink-0 flex items-center gap-1 text-[10px] text-slate-300 border border-slate-100 rounded-md px-1.5 py-0.5 cursor-not-allowed select-none"
-                >
-                  <X className="w-2.5 h-2.5" />
-                  {isAr ? "محمي" : "Locked"}
-                </span>
+                e.accessRevoked ? (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">
+                      {isAr ? "مُوقَف" : "Revoked"}
+                    </span>
+                    <button
+                      onClick={() => restoreMut.mutate(e.userId)}
+                      disabled={restoreMut.isPending}
+                      title={isAr ? "استعادة وصول المتعلم للدورة" : "Restore course access"}
+                      className="text-[10px] font-medium px-1.5 py-0.5 rounded-md border border-emerald-200 text-emerald-700 hover:bg-emerald-50 transition-colors disabled:opacity-60"
+                    >
+                      {restoreMut.isPending ? "…" : (isAr ? "استعادة" : "Restore")}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => revokeMut.mutate({ userId: e.userId, paymentId: e.paymentId })}
+                    disabled={revokeMut.isPending}
+                    title={isAr ? "إلغاء الوصول — يحافظ على سجل الدفع" : "Revoke access — payment record stays intact"}
+                    className="shrink-0 flex items-center gap-1 text-[10px] font-medium text-amber-600 border border-amber-200 rounded-md px-1.5 py-0.5 hover:bg-amber-50 transition-colors disabled:opacity-60"
+                  >
+                    <X className="w-2.5 h-2.5" />
+                    {isAr ? "إلغاء الوصول" : "Revoke Access"}
+                  </button>
+                )
               ) : confirmUserId === e.userId ? (
                 <div className="flex items-center gap-1 shrink-0">
                   <span className="text-[10px] text-rose-600 font-medium hidden sm:inline">{isAr ? "تأكيد؟" : "Sure?"}</span>

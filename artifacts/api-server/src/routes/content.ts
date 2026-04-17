@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, courseEnrollmentsTable, paymentsTable, type InsertCourse } from "@workspace/db/schema";
+import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, courseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable, type InsertCourse } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getAuth } from "@clerk/express";
@@ -882,10 +882,17 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
       } catch { clerkUsers[uid] = { name: uid, email: "" }; }
     }
 
+    // Fetch active revocations for this course
+    const revocations = await db.select().from(lmsCourseAccessRevocationsTable)
+      .where(eq(lmsCourseAccessRevocationsTable.courseId, courseId));
+    const revokedSet = new Set(revocations.map(r => r.userId));
+    const revocationByUser: Record<string, typeof revocations[0]> = {};
+    for (const r of revocations) revocationByUser[r.userId] = r;
+
     // Merge into a single map (keyed by userId, deduplicating)
     const enrolleeMap: Record<string, {
       userId: string; name: string; email: string;
-      source: string; enrolledAt: string;
+      source: string; enrolledAt: string; paymentId?: number; accessRevoked: boolean;
     }> = {};
 
     for (const a of assignments) {
@@ -895,6 +902,7 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
         email: clerkUsers[a.userId]?.email ?? "",
         source: "assigned",
         enrolledAt: a.createdAt.toISOString(),
+        accessRevoked: revokedSet.has(a.userId),
       };
     }
     for (const p of paid) {
@@ -905,6 +913,8 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
           email: clerkUsers[p.userId]?.email ?? "",
           source: p.type === "session" ? "booked (paid)" : "paid",
           enrolledAt: p.createdAt.toISOString(),
+          paymentId: p.id,
+          accessRevoked: revokedSet.has(p.userId),
         };
       }
     }
@@ -916,6 +926,7 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
           email: clerkUsers[b.userId]?.email ?? b.email ?? "",
           source: "booked",
           enrolledAt: b.createdAt.toISOString(),
+          accessRevoked: revokedSet.has(b.userId),
         };
       }
     }
@@ -932,6 +943,50 @@ router.get("/content/admin/courses/:id/enrollments", requireAdmin, async (req, r
   } catch (err) {
     console.error("GET /content/admin/courses/:id/enrollments", err);
     res.status(500).json({ error: "Failed to fetch enrollments" });
+  }
+});
+
+// ── POST /content/admin/courses/:id/revoke/:userId — Revoke paid enrollment access ──
+router.post("/content/admin/courses/:id/revoke/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const { userId } = req.params;
+    const auth = (req as any).auth;
+    const revokedBy = auth?.userId ?? "admin";
+    const { paymentId, reason } = req.body as { paymentId?: number; reason?: string };
+
+    // Upsert: if already revoked, do nothing
+    const existing = await db.select().from(lmsCourseAccessRevocationsTable)
+      .where(and(
+        eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+        eq(lmsCourseAccessRevocationsTable.userId, userId),
+      )).limit(1);
+    if (existing.length > 0) return res.json({ message: "Already revoked" });
+
+    await db.insert(lmsCourseAccessRevocationsTable).values({
+      courseId, userId, paymentId: paymentId ?? null, revokedBy, reason: reason ?? null,
+    });
+    res.json({ message: "Access revoked" });
+  } catch (err) {
+    console.error("POST /content/admin/courses/:id/revoke/:userId", err);
+    res.status(500).json({ error: "Failed to revoke access" });
+  }
+});
+
+// ── DELETE /content/admin/courses/:id/revoke/:userId — Restore access ─────────
+router.delete("/content/admin/courses/:id/revoke/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const { userId } = req.params;
+    await db.delete(lmsCourseAccessRevocationsTable)
+      .where(and(
+        eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+        eq(lmsCourseAccessRevocationsTable.userId, userId),
+      ));
+    res.json({ message: "Access restored" });
+  } catch (err) {
+    console.error("DELETE /content/admin/courses/:id/revoke/:userId", err);
+    res.status(500).json({ error: "Failed to restore access" });
   }
 });
 
