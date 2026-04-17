@@ -174,7 +174,9 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
     );
   }
 
-  const orgSetting = settingMap["section_org_visibility"];
+  const orgSetting         = settingMap["section_org_visibility"];
+  const socialProofSetting = settingMap["section_social_proof_visibility"];
+  const visibilitySettings = [orgSetting, socialProofSetting].filter(Boolean) as SiteSetting[];
 
   return (
     <div className="space-y-8">
@@ -188,7 +190,7 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
       </div>
 
       {/* Content Visibility Controls */}
-      {orgSetting && (
+      {visibilitySettings.length > 0 && (
         <div className="border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
           <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50">
             <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center">
@@ -200,7 +202,9 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
             </div>
           </div>
           <div className="p-4 bg-white space-y-2">
-            <VisibilityToggleRow setting={orgSetting} isAr={isAr} />
+            {visibilitySettings.map(s => (
+              <VisibilityToggleRow key={s.key} setting={s} isAr={isAr} />
+            ))}
           </div>
         </div>
       )}

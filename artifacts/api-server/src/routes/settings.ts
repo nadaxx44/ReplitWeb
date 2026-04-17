@@ -16,7 +16,8 @@ const DEFAULT_SETTINGS = [
   { key: "hero_cta_secondary_en", value: "", labelEn: "Secondary CTA Button (English)",  labelAr: "زر الدعوة الثانوي (إنجليزي)"     },
   { key: "hero_cta_secondary_ar", value: "", labelEn: "Secondary CTA Button (Arabic)",   labelAr: "زر الدعوة الثانوي (عربي)"        },
   { key: "contact_email",         value: "mohmmadqahtani@hotmail.com", labelEn: "Business Contact Email", labelAr: "البريد الإلكتروني للأعمال" },
-  { key: "section_org_visibility", value: "hidden", labelEn: "For Organizations Section", labelAr: "قسم 'للمؤسسات'" },
+  { key: "section_org_visibility",          value: "hidden",    labelEn: "For Organizations Section",              labelAr: "قسم 'للمؤسسات'"              },
+  { key: "section_social_proof_visibility", value: "published", labelEn: "Social Proof Section (Client Achievements)", labelAr: "قسم ما حققه عملاؤنا"          },
 ];
 
 async function seedSettings() {

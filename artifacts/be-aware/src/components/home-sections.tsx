@@ -1471,6 +1471,14 @@ export function SocialProof() {
   const { language } = useLanguage();
   const ar = language === "ar";
 
+  const { data: settings = [] } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => api.getSettings(),
+    staleTime: 60_000,
+  });
+  const socialProofVisibility = (settings as { key: string; value: string }[])
+    .find(s => s.key === "section_social_proof_visibility")?.value ?? "published";
+
   const { data: apiTestimonials = [] } = useQuery({
     queryKey: ["testimonials-public"],
     queryFn: () => api.getTestimonials(false),
@@ -1485,6 +1493,8 @@ export function SocialProof() {
         rating: t.rating ?? 5,
       }))
     : HARDCODED_TESTIMONIALS;
+
+  if (socialProofVisibility !== "published") return null;
 
   return (
     <section className="py-20 bg-white">
