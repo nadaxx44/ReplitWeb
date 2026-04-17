@@ -14,6 +14,7 @@ import KnowledgeHubPage from "@/pages/knowledge-hub";
 import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
 import SurveyPage from "@/pages/survey";
+import PublicSurveyPage from "@/pages/public-survey";
 import RoadmapPage from "@/pages/roadmap";
 import SignInPage from "@/pages/sign-in";
 import SignUpPage from "@/pages/sign-up";
@@ -145,6 +146,7 @@ function Router() {
       <Route path="/survey">
         <ProtectedRoute><SurveyPage /></ProtectedRoute>
       </Route>
+      <Route path="/survey/:id" component={PublicSurveyPage} />
       <Route path="/roadmap">
         <ProtectedRoute><RoadmapPage /></ProtectedRoute>
       </Route>

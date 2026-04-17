@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion, CourseEnrollee, EnrollmentStats } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion, CourseEnrollee, EnrollmentStats, SurveyResponsesResult } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import {
   Video, FileText, Link, FileDown, CheckCircle2,
   ArrowUp, ArrowDown, AlertCircle, ExternalLink, Layers,
   Send, CheckCircle, Archive, History, XCircle, Languages, Loader2, UserPlus, UserCheck, Mail,
+  Share2, BarChart2, Download, MessageSquare, Lock, Unlock, Timer, Hash,
 } from "lucide-react";
 import type { MaturityScoreConfig } from "@/lib/api";
 
@@ -73,7 +74,13 @@ function StatusBadge({ status, isAr }: { status: string; isAr: boolean }) {
 
 // ── Survey form defaults ──────────────────────────────────────────────────────
 function blankSurvey(): Omit<AdminSurvey, "id" | "createdAt" | "updatedAt"> {
-  return { title: "", framework: "", description: "", questions: [], isPublished: true, scoreConfig: null };
+  return {
+    title: "", titleAr: "", framework: "", description: "", descriptionAr: "",
+    questions: [], isPublished: true, scoreConfig: null,
+    requireLogin: false, allowAnonymous: true,
+    oneResponsePerUser: false, oneResponsePerIp: false,
+    expiryDate: null, maxResponses: null,
+  };
 }
 
 function newQuestion(): SurveyQuestion {
@@ -977,6 +984,115 @@ function SessionPanel({ courseId, isAr }: { courseId: number; isAr: boolean }) {
   );
 }
 
+// ── Survey Responses Panel ────────────────────────────────────────────────────
+function SurveyResponsesPanel({ survey, isAr }: { survey: AdminSurvey; isAr: boolean }) {
+  const { toast } = useToast();
+  const { data, isLoading } = useQuery<SurveyResponsesResult>({
+    queryKey: ["admin-survey-responses", survey.id],
+    queryFn: () => api.getAdminSurveyResponses(survey.id),
+  });
+
+  const exportUrl = `/api/content/admin/surveys/${survey.id}/responses/export`;
+
+  if (isLoading) return <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>;
+
+  if (!data) return null;
+
+  return (
+    <div className="p-4 space-y-4">
+      {/* Stats row */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-3 text-center">
+          <p className="text-2xl font-bold text-[#0F4C81]">{data.total}</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{isAr ? "إجمالي الردود" : "Total Responses"}</p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-3 text-center">
+          <p className="text-2xl font-bold text-emerald-600">{data.aggregated.filter(a => a.type !== "text").length}</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{isAr ? "أسئلة قابلة للتجميع" : "Aggregatable Qs"}</p>
+        </div>
+        <div className="col-span-2 sm:col-span-1 flex items-center justify-center">
+          <a
+            href={exportUrl}
+            download
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C81] border border-[#0F4C81]/30 rounded-xl px-3 py-2 hover:bg-[#0F4C81]/5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {isAr ? "تصدير CSV" : "Export CSV"}
+          </a>
+        </div>
+      </div>
+
+      {/* Aggregated per question */}
+      {data.aggregated.length > 0 && (
+        <div className="space-y-4">
+          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{isAr ? "نتائج الأسئلة" : "Question Results"}</p>
+          {data.aggregated.map((agg, i) => (
+            <div key={agg.questionId} className="bg-white border border-slate-100 rounded-xl p-3 space-y-2">
+              <p className="text-xs font-semibold text-slate-700">Q{i + 1}. {agg.text}</p>
+              {agg.type === "text" ? (
+                <div className="space-y-1">
+                  {agg.textAnswers.length === 0
+                    ? <p className="text-[11px] text-slate-400 italic">{isAr ? "لا توجد ردود نصية" : "No text responses"}</p>
+                    : agg.textAnswers.slice(0, 5).map((t, j) => (
+                      <p key={j} className="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-100">"{t}"</p>
+                    ))
+                  }
+                  {agg.textAnswers.length > 5 && (
+                    <p className="text-[11px] text-slate-400 italic">+{agg.textAnswers.length - 5} {isAr ? "ردود أخرى" : "more"}</p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.entries(agg.tally).sort((a, b) => b[1] - a[1]).map(([opt, cnt]) => {
+                    const pct = data.total > 0 ? Math.round((cnt / data.total) * 100) : 0;
+                    return (
+                      <div key={opt} className="space-y-0.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-600 truncate max-w-[200px]">{opt}</span>
+                          <span className="text-slate-500 shrink-0 ms-2">{cnt} ({pct}%)</span>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-1.5">
+                          <div className="h-1.5 rounded-full bg-[#0F4C81]/70 transition-all" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {Object.keys(agg.tally).length === 0 && (
+                    <p className="text-[11px] text-slate-400 italic">{isAr ? "لا توجد ردود بعد" : "No responses yet"}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Recent submissions list */}
+      {data.submissions.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-2">{isAr ? "آخر الردود" : "Recent Responses"}</p>
+          <div className="space-y-1">
+            {data.submissions.slice(0, 8).map(sub => (
+              <div key={sub.id} className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-100 rounded-lg">
+                <MessageSquare className="w-3 h-3 text-slate-400 shrink-0" />
+                <span className="text-[11px] text-slate-500 flex-1">{sub.userId ? sub.userId.slice(0, 14) + "…" : (isAr ? "مجهول" : "Anonymous")}</span>
+                <span className="text-[10px] text-slate-400">{new Date(sub.submittedAt).toLocaleDateString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {data.total === 0 && (
+        <div className="text-center py-6 text-slate-400">
+          <MessageSquare className="w-7 h-7 mx-auto mb-2 opacity-30" />
+          <p className="text-xs">{isAr ? "لا توجد ردود بعد. شارك رابط الاستطلاع لبدء جمع البيانات." : "No responses yet. Share the survey link to start collecting responses."}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Survey Manager ────────────────────────────────────────────────────────────
 function SurveyManager({ isAr, lbl, onNew, onEdit }: {
   isAr: boolean;
@@ -986,6 +1102,7 @@ function SurveyManager({ isAr, lbl, onNew, onEdit }: {
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data: surveys = [], isLoading } = useQuery({ queryKey: ["admin-surveys"], queryFn: api.getAdminSurveys });
 
   const deleteMut = useMutation({
@@ -999,6 +1116,15 @@ function SurveyManager({ isAr, lbl, onNew, onEdit }: {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-surveys"] }),
     onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
   });
+
+  function copyLink(s: AdminSurvey) {
+    const origin = window.location.origin;
+    const basePath = "/be-aware";
+    const url = `${origin}${basePath}/survey/${s.id}`;
+    navigator.clipboard.writeText(url).then(() => {
+      toast({ title: isAr ? "تم نسخ الرابط!" : "Link copied!", description: url });
+    });
+  }
 
   return (
     <div className="space-y-4">
@@ -1020,24 +1146,77 @@ function SurveyManager({ isAr, lbl, onNew, onEdit }: {
         <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
           {surveys.map(s => (
             <motion.div key={s.id} variants={fadeUp}>
-              <Card className={`border ${s.isPublished ? "border-slate-100" : "border-dashed border-slate-300 opacity-70"} shadow-none hover:shadow-sm transition-all`}>
-                <CardContent className="px-4 py-3 flex items-center gap-3 flex-wrap">
-                  <span className="font-semibold text-sm text-slate-800 flex-1 min-w-0">{s.title}</span>
+              <div className={`border rounded-2xl overflow-hidden ${s.isPublished ? "border-slate-200" : "border-dashed border-slate-300"} bg-white shadow-none hover:shadow-sm transition-all`}>
+                {/* Header row */}
+                <div className="px-4 py-3 flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <ClipboardList className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className={`font-semibold text-sm text-slate-800 truncate ${!s.isPublished ? "opacity-60" : ""}`}>{s.title}</span>
+                  </div>
                   {s.framework && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-600 border-slate-200">{s.framework.toUpperCase()}</span>}
-                  <span className="text-xs text-slate-400">{s.questions.length} {isAr ? "أسئلة" : "questions"}</span>
+                  <span className="text-[10px] text-slate-400">{s.questions.length} {isAr ? "أسئلة" : "Qs"}</span>
+
+                  {/* Share button */}
+                  <button
+                    onClick={() => copyLink(s)}
+                    title={isAr ? "نسخ رابط الاستطلاع" : "Copy survey link"}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Responses toggle */}
+                  <button
+                    onClick={() => setExpandedId(expandedId === s.id ? null : s.id)}
+                    title={isAr ? "عرض الردود" : "View responses"}
+                    className={`p-1.5 rounded-lg transition-colors ${expandedId === s.id ? "text-[#0F4C81] bg-blue-50" : "text-slate-400 hover:text-[#0F4C81] hover:bg-blue-50"}`}
+                  >
+                    <BarChart2 className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Toggle published */}
                   <button
                     onClick={() => toggleMut.mutate({ id: s.id, val: !s.isPublished })}
-                    className={`shrink-0 p-1 rounded-lg transition-colors ${s.isPublished ? "text-green-600 bg-green-50" : "text-slate-400 bg-slate-100"}`}
+                    className={`shrink-0 p-1.5 rounded-lg transition-colors ${s.isPublished ? "text-green-600 bg-green-50" : "text-slate-400 bg-slate-100"}`}
+                    title={s.isPublished ? (isAr ? "إلغاء النشر" : "Unpublish") : (isAr ? "نشر" : "Publish")}
                   >
                     {s.isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                   </button>
-                  <button onClick={() => onEdit(s)} className="p-1 rounded-lg text-slate-500 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
+
+                  <button onClick={() => onEdit(s)} className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F4C81] hover:bg-blue-50 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
                   <button
                     onClick={() => { if (window.confirm(lbl.deleteConfirm)) deleteMut.mutate(s.id); }}
-                    className="p-1 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                   ><Trash2 className="w-3.5 h-3.5" /></button>
-                </CardContent>
-              </Card>
+                </div>
+
+                {/* Share URL row */}
+                {s.isPublished && (
+                  <div className="px-4 pb-2.5 flex items-center gap-2">
+                    <span className="text-[10px] text-slate-400 font-mono truncate flex-1">
+                      {window.location.origin}/be-aware/survey/{s.id}
+                    </span>
+                    <button onClick={() => copyLink(s)} className="text-[10px] text-[#0F4C81] hover:underline flex items-center gap-0.5 shrink-0">
+                      <Copy className="w-2.5 h-2.5" /> {isAr ? "نسخ" : "Copy"}
+                    </button>
+                  </div>
+                )}
+
+                {/* Responses expandable panel */}
+                <AnimatePresence>
+                  {expandedId === s.id && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden border-t border-slate-100 bg-slate-50/60"
+                    >
+                      <SurveyResponsesPanel survey={s} isAr={isAr} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </motion.div>
           ))}
         </motion.div>
@@ -1984,6 +2163,7 @@ function SurveyFormPanel({ isAr, editing, onClose }: {
   const { toast } = useToast();
   const isEdit = !!editing;
   const [scoreConfigOpen, setScoreConfigOpen] = useState(false);
+  const [sharingOpen, setSharingOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<string[]>([]);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -2131,10 +2311,87 @@ function SurveyFormPanel({ isAr, editing, onClose }: {
                 </label>
               </div>
             </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.desc}</label>
-              <textarea value={form.description ?? ""} onChange={e => set("description", e.target.value)} rows={2} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none" />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{lbl.desc} (EN)</label>
+                <textarea value={form.description ?? ""} onChange={e => set("description", e.target.value)} rows={2} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 block mb-1">{isAr ? "الوصف (AR)" : "Description (AR)"}</label>
+                <textarea value={(form as any).descriptionAr ?? ""} onChange={e => set("descriptionAr" as any, e.target.value)} rows={2} dir="rtl" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-[#0F4C81] resize-none text-right" />
+              </div>
             </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-500 block mb-1">{isAr ? "العنوان بالعربية" : "Arabic Title"}</label>
+              <Input value={(form as any).titleAr ?? ""} onChange={e => set("titleAr" as any, e.target.value)} dir="rtl" className="text-sm rounded-lg border-slate-200 text-right" placeholder="العنوان بالعربية..." />
+            </div>
+          </div>
+
+          {/* ── Sharing & Access Settings ── */}
+          <div className="border border-slate-200 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setSharingOpen(v => !v)}
+              className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <Share2 className="w-4 h-4 text-slate-600" />
+                <span className="text-sm font-bold text-slate-700">{isAr ? "إعدادات المشاركة والوصول" : "Sharing & Access Settings"}</span>
+              </div>
+              {sharingOpen ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+            </button>
+            <AnimatePresence>
+              {sharingOpen && (
+                <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
+                  <div className="p-4 space-y-4 bg-white border-t border-slate-100">
+                    {/* Toggles grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        { key: "requireLogin", label: isAr ? "يتطلب تسجيل دخول" : "Require Login", icon: Lock },
+                        { key: "allowAnonymous", label: isAr ? "السماح بالمجهول" : "Allow Anonymous", icon: Unlock },
+                        { key: "oneResponsePerUser", label: isAr ? "رد واحد لكل مستخدم" : "1 Response/User", icon: Users },
+                        { key: "oneResponsePerIp", label: isAr ? "رد واحد لكل IP" : "1 Response/IP", icon: Hash },
+                      ].map(({ key, label, icon: Icon }) => (
+                        <label key={key} className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                          <input
+                            type="checkbox"
+                            checked={!!(form as any)[key]}
+                            onChange={e => set(key as any, e.target.checked)}
+                            className="w-4 h-4 rounded accent-[#0F4C81] shrink-0"
+                          />
+                          <Icon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <span className="text-xs text-slate-700 leading-tight">{label}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    {/* Expiry & Max Responses */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-500 block mb-1 flex items-center gap-1"><Timer className="w-3 h-3" /> {isAr ? "تاريخ الانتهاء" : "Expiry Date"}</label>
+                        <input
+                          type="datetime-local"
+                          value={(form as any).expiryDate ? new Date((form as any).expiryDate).toISOString().slice(0, 16) : ""}
+                          onChange={e => set("expiryDate" as any, e.target.value ? new Date(e.target.value).toISOString() : null)}
+                          className="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0F4C81] bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-500 block mb-1 flex items-center gap-1"><Hash className="w-3 h-3" /> {isAr ? "حد الردود" : "Max Responses"}</label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={(form as any).maxResponses ?? ""}
+                          onChange={e => set("maxResponses" as any, e.target.value ? Number(e.target.value) : null)}
+                          placeholder={isAr ? "غير محدود" : "Unlimited"}
+                          className="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#0F4C81] bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Questions */}

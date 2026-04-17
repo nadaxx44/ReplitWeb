@@ -198,13 +198,62 @@ export interface MaturityScoreConfig {
 export interface AdminSurvey {
   id: number;
   title: string;
+  titleAr?: string;
   framework: string | null;
   description: string | null;
+  descriptionAr?: string;
   questions: SurveyQuestion[];
   isPublished: boolean;
   scoreConfig: MaturityScoreConfig | null;
+  // Sharing & access settings
+  requireLogin: boolean;
+  allowAnonymous: boolean;
+  oneResponsePerUser: boolean;
+  oneResponsePerIp: boolean;
+  expiryDate: string | null;
+  maxResponses: number | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PublicSurvey {
+  id: number;
+  title: string;
+  titleAr: string | null;
+  description: string | null;
+  descriptionAr: string | null;
+  questions: SurveyQuestion[];
+  requireLogin: boolean;
+  allowAnonymous: boolean;
+  oneResponsePerUser: boolean;
+  oneResponsePerIp: boolean;
+  expiryDate: string | null;
+  maxResponses: number | null;
+}
+
+export interface SurveySubmissionResponse {
+  ok: boolean;
+  id: number;
+}
+
+export interface SurveyResponsesResult {
+  survey: { id: number; title: string; titleAr: string | null };
+  total: number;
+  submissions: Array<{
+    id: number;
+    surveyId: number;
+    userId: string | null;
+    ip: string | null;
+    answers: Record<string, string | number | string[]>;
+    submittedAt: string;
+  }>;
+  aggregated: Array<{
+    questionId: string;
+    text: string;
+    type: string;
+    tally: Record<string, number>;
+    textAnswers: string[];
+  }>;
 }
 
 export interface AnalyticsSummary {
@@ -630,6 +679,21 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminCourseBooking>; }),
+
+  // ── Public Surveys ─────────────────────────────────────────────────────────
+  getPublicSurvey: (id: number) =>
+    fetch(`${API_ROOT}/public/surveys/${id}`)
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as PublicSurvey; }),
+
+  submitPublicSurvey: (id: number, data: { answers: Record<string, string | number | string[]>; userId?: string }) =>
+    fetch(`${API_ROOT}/public/surveys/${id}/submit`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as SurveySubmissionResponse; }),
+
+  getAdminSurveyResponses: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/responses`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as SurveyResponsesResult; }),
 
   // ── Content: Surveys ──────────────────────────────────────────────────────
   getAdminSurveys: () =>

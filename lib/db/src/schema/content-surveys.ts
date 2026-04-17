@@ -1,4 +1,4 @@
-import { pgTable, serial, text, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -12,6 +12,7 @@ export interface SurveyQuestion {
   shortDomain?: string;
   shortDomainAr?: string;
   options?: string[];
+  optionsAr?: string[];
   required?: boolean;
   scoreWeight?: number;
 }
@@ -31,15 +32,24 @@ export interface MaturityScoreConfig {
 }
 
 export const contentSurveysTable = pgTable("content_surveys", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  framework: text("framework").default(""),
-  description: text("description").default(""),
-  questions: jsonb("questions").$type<SurveyQuestion[]>().notNull().default([]),
-  isPublished: boolean("is_published").notNull().default(true),
-  scoreConfig: jsonb("score_config").$type<MaturityScoreConfig>(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  id:               serial("id").primaryKey(),
+  title:            text("title").notNull(),
+  titleAr:          text("title_ar").default(""),
+  framework:        text("framework").default(""),
+  description:      text("description").default(""),
+  descriptionAr:    text("description_ar").default(""),
+  questions:        jsonb("questions").$type<SurveyQuestion[]>().notNull().default([]),
+  isPublished:      boolean("is_published").notNull().default(true),
+  scoreConfig:      jsonb("score_config").$type<MaturityScoreConfig>(),
+  // Sharing & access settings
+  requireLogin:     boolean("require_login").notNull().default(false),
+  allowAnonymous:   boolean("allow_anonymous").notNull().default(true),
+  oneResponsePerUser: boolean("one_response_per_user").notNull().default(false),
+  oneResponsePerIp: boolean("one_response_per_ip").notNull().default(false),
+  expiryDate:       timestamp("expiry_date"),
+  maxResponses:     integer("max_responses"),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+  updatedAt:        timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const insertContentSurveySchema = createInsertSchema(contentSurveysTable).omit({ id: true, createdAt: true, updatedAt: true });

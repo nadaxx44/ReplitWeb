@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, courseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable, type InsertCourse } from "@workspace/db/schema";
+import { coursesTable, contentSurveysTable, contentSubmissionsTable, contentVersionsTable, courseSessionsTable, courseBookingsTable, courseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable, surveySubmissionsTable, type InsertCourse } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getAuth } from "@clerk/express";
@@ -832,6 +832,208 @@ router.delete("/content/admin/surveys/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("DELETE /content/admin/surveys/:id error", err);
     res.status(500).json({ error: "Failed to delete survey" });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PUBLIC SURVEY SUBMISSION SYSTEM
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// Simple in-memory rate limiter: max 5 submissions per IP per 10 min window
+const ipRateMap = new Map<string, { count: number; resetAt: number }>();
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipRateMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    ipRateMap.set(ip, { count: 1, resetAt: now + 10 * 60_000 });
+    return false;
+  }
+  entry.count++;
+  return entry.count > 5;
+}
+
+// ── Public: GET /public/surveys/:id ──────────────────────────────────────────
+router.get("/public/surveys/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, id)).limit(1);
+    if (!survey) return res.status(404).json({ error: "Survey not found" });
+    if (!survey.isPublished) return res.status(403).json({ error: "Survey is not active" });
+
+    // Check expiry
+    if (survey.expiryDate && new Date() > new Date(survey.expiryDate)) {
+      return res.status(410).json({ error: "Survey has expired" });
+    }
+    // Check max responses
+    if (survey.maxResponses) {
+      const [cnt] = await db.select({ count: count() }).from(surveySubmissionsTable).where(eq(surveySubmissionsTable.surveyId, id));
+      if ((cnt?.count ?? 0) >= survey.maxResponses) {
+        return res.status(410).json({ error: "Survey has reached its response limit" });
+      }
+    }
+
+    // Return survey without scoreConfig (internal)
+    const { scoreConfig: _sc, ...publicSurvey } = survey;
+    res.json(publicSurvey);
+  } catch (err) {
+    console.error("GET /public/surveys/:id", err);
+    res.status(500).json({ error: "Failed to load survey" });
+  }
+});
+
+// ── Public: POST /public/surveys/:id/submit ───────────────────────────────────
+router.post("/public/surveys/:id/submit", async (req, res) => {
+  try {
+    const surveyId = Number(req.params.id);
+    const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ?? req.socket.remoteAddress ?? "";
+    const { answers, userId } = req.body as { answers: Record<string, string | number | string[]>; userId?: string };
+
+    // Rate limit by IP
+    if (isRateLimited(ip)) {
+      return res.status(429).json({ error: "Too many submissions. Please wait before trying again." });
+    }
+
+    const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, surveyId)).limit(1);
+    if (!survey || !survey.isPublished) return res.status(404).json({ error: "Survey not found or inactive" });
+
+    // Check expiry
+    if (survey.expiryDate && new Date() > new Date(survey.expiryDate)) {
+      return res.status(410).json({ error: "Survey has expired" });
+    }
+
+    // Check max responses
+    if (survey.maxResponses) {
+      const [cnt] = await db.select({ count: count() }).from(surveySubmissionsTable).where(eq(surveySubmissionsTable.surveyId, surveyId));
+      if ((cnt?.count ?? 0) >= survey.maxResponses) {
+        return res.status(410).json({ error: "Survey has reached its response limit" });
+      }
+    }
+
+    // Require login check
+    if (survey.requireLogin && !userId) {
+      return res.status(401).json({ error: "Login required to submit this survey" });
+    }
+
+    // One response per user
+    if (survey.oneResponsePerUser && userId) {
+      const [existing] = await db.select({ id: surveySubmissionsTable.id }).from(surveySubmissionsTable)
+        .where(and(eq(surveySubmissionsTable.surveyId, surveyId), eq(surveySubmissionsTable.userId, userId))).limit(1);
+      if (existing) return res.status(409).json({ error: "You have already submitted this survey" });
+    }
+
+    // One response per IP
+    if (survey.oneResponsePerIp && ip) {
+      const [existing] = await db.select({ id: surveySubmissionsTable.id }).from(surveySubmissionsTable)
+        .where(and(eq(surveySubmissionsTable.surveyId, surveyId), eq(surveySubmissionsTable.ip, ip))).limit(1);
+      if (existing) return res.status(409).json({ error: "A response from your network has already been submitted" });
+    }
+
+    // Validate required questions
+    const questions = survey.questions ?? [];
+    for (const q of questions) {
+      if (q.required) {
+        const ans = answers[q.id];
+        if (ans === undefined || ans === null || ans === "" || (Array.isArray(ans) && ans.length === 0)) {
+          return res.status(422).json({ error: `Required question not answered: ${q.text}` });
+        }
+      }
+    }
+
+    // Save submission
+    const [submission] = await db.insert(surveySubmissionsTable).values({
+      surveyId,
+      userId: userId ?? null,
+      ip,
+      answers,
+    }).returning();
+
+    res.status(201).json({ ok: true, id: submission.id });
+  } catch (err) {
+    console.error("POST /public/surveys/:id/submit", err);
+    res.status(500).json({ error: "Failed to submit survey" });
+  }
+});
+
+// ── Admin: GET /content/admin/surveys/:id/responses ──────────────────────────
+router.get("/content/admin/surveys/:id/responses", requireAdmin, async (req, res) => {
+  try {
+    const surveyId = Number(req.params.id);
+    const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, surveyId)).limit(1);
+    if (!survey) return res.status(404).json({ error: "Survey not found" });
+
+    const submissions = await db.select().from(surveySubmissionsTable)
+      .where(eq(surveySubmissionsTable.surveyId, surveyId))
+      .orderBy(desc(surveySubmissionsTable.submittedAt));
+
+    const questions = (survey.questions ?? []) as Array<{ id: string; text: string; textAr?: string; type: string; options?: string[] }>;
+
+    // Aggregate answers per question
+    const aggregated: Record<string, { questionId: string; text: string; type: string; tally: Record<string, number>; textAnswers: string[] }> = {};
+    for (const q of questions) {
+      aggregated[q.id] = { questionId: q.id, text: q.text, type: q.type, tally: {}, textAnswers: [] };
+    }
+    for (const sub of submissions) {
+      const ans = sub.answers as Record<string, string | number | string[]>;
+      for (const [qId, val] of Object.entries(ans)) {
+        if (!aggregated[qId]) continue;
+        if (aggregated[qId].type === "text") {
+          if (typeof val === "string" && val) aggregated[qId].textAnswers.push(val);
+        } else {
+          const key = String(val);
+          aggregated[qId].tally[key] = (aggregated[qId].tally[key] ?? 0) + 1;
+        }
+      }
+    }
+
+    res.json({
+      survey: { id: survey.id, title: survey.title, titleAr: survey.titleAr },
+      total: submissions.length,
+      submissions: submissions.slice(0, 100), // limit to latest 100 for admin view
+      aggregated: Object.values(aggregated),
+    });
+  } catch (err) {
+    console.error("GET /content/admin/surveys/:id/responses", err);
+    res.status(500).json({ error: "Failed to fetch responses" });
+  }
+});
+
+// ── Admin: GET /content/admin/surveys/:id/responses/export ───────────────────
+router.get("/content/admin/surveys/:id/responses/export", requireAdmin, async (req, res) => {
+  try {
+    const surveyId = Number(req.params.id);
+    const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, surveyId)).limit(1);
+    if (!survey) return res.status(404).json({ error: "Survey not found" });
+
+    const submissions = await db.select().from(surveySubmissionsTable)
+      .where(eq(surveySubmissionsTable.surveyId, surveyId))
+      .orderBy(desc(surveySubmissionsTable.submittedAt));
+
+    const questions = (survey.questions ?? []) as Array<{ id: string; text: string; type: string }>;
+
+    // Build CSV
+    const headers = ["ID", "Submitted At", "User ID", "IP", ...questions.map(q => q.text)];
+    const escCsv = (v: unknown) => {
+      const s = String(v ?? "");
+      return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = submissions.map(s => {
+      const ans = s.answers as Record<string, string | number | string[]>;
+      return [
+        s.id,
+        s.submittedAt.toISOString(),
+        s.userId ?? "anonymous",
+        s.ip ?? "",
+        ...questions.map(q => ans[q.id] ?? ""),
+      ].map(escCsv).join(",");
+    });
+
+    const csv = [headers.map(escCsv).join(","), ...rows].join("\n");
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename="survey-${surveyId}-responses.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error("GET /content/admin/surveys/:id/responses/export", err);
+    res.status(500).json({ error: "Failed to export" });
   }
 });
 
