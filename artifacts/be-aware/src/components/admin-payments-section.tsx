@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, AdminPayment, AdminPaymentAuditLog } from "@/lib/api";
 import {
-  CreditCard, FileText, TrendingUp, Loader2, AlertCircle,
+  CreditCard, FileText, Loader2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const STATUS_COLORS: Record<string, string> = {
   completed: "bg-green-50 text-green-700 border-green-200",
@@ -22,14 +23,21 @@ function fmtAmount(amount: number, currency: string) {
   return `${(amount / 100).toFixed(2)} ${currency.toUpperCase()}`;
 }
 
-function shortUserId(id: string) {
+function shortId(id: string) {
   return id.length > 20 ? `${id.slice(0, 12)}…${id.slice(-6)}` : id;
+}
+
+function metaStr(meta: Record<string, unknown>, key: string): string {
+  const v = meta[key];
+  return typeof v === "string" && v ? v : "";
 }
 
 interface Props { isAr: boolean }
 
 function TransactionsTab({ isAr }: Props) {
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const { data: payments = [], isLoading } = useQuery<AdminPayment[]>({
     queryKey: ["admin-payments"],
@@ -37,10 +45,21 @@ function TransactionsTab({ isAr }: Props) {
     staleTime: 30_000,
   });
 
-  const filtered = statusFilter === "all" ? payments : payments.filter(p => p.status === statusFilter);
+  const filtered = payments.filter(p => {
+    if (statusFilter !== "all" && p.status !== statusFilter) return false;
+    if (dateFrom) {
+      const from = new Date(dateFrom);
+      if (new Date(p.createdAt) < from) return false;
+    }
+    if (dateTo) {
+      const to = new Date(dateTo);
+      to.setHours(23, 59, 59, 999);
+      if (new Date(p.createdAt) > to) return false;
+    }
+    return true;
+  });
 
   const completed = payments.filter(p => p.status === "completed");
-  const totalRevenue = completed.reduce((sum, p) => sum + p.amount, 0);
   const currencies = [...new Set(completed.map(p => p.currency))];
 
   return (
@@ -77,16 +96,36 @@ function TransactionsTab({ isAr }: Props) {
         </Card>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {["all", "completed", "pending", "failed", "refunded"].map(s => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${statusFilter === s ? "bg-[#0F4C81] text-white" : "text-slate-500 hover:bg-slate-100"}`}
-          >
-            {s === "all" ? (isAr ? "الكل" : "All") : s}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-2">
+          {["all", "completed", "pending", "failed", "refunded"].map(s => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${statusFilter === s ? "bg-[#0F4C81] text-white" : "text-slate-500 hover:bg-slate-100"}`}
+            >
+              {s === "all" ? (isAr ? "الكل" : "All") : s}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 ms-auto">
+          <div>
+            <label className="text-[10px] font-medium text-muted-foreground block mb-0.5">{isAr ? "من" : "From"}</label>
+            <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-8 text-xs w-36" />
+          </div>
+          <div>
+            <label className="text-[10px] font-medium text-muted-foreground block mb-0.5">{isAr ? "إلى" : "To"}</label>
+            <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-8 text-xs w-36" />
+          </div>
+          {(dateFrom || dateTo) && (
+            <button
+              onClick={() => { setDateFrom(""); setDateTo(""); }}
+              className="self-end mb-0.5 text-xs text-slate-400 hover:text-slate-600 underline"
+            >
+              {isAr ? "مسح" : "Clear"}
+            </button>
+          )}
+        </div>
       </div>
 
       {isLoading ? (
@@ -102,37 +141,48 @@ function TransactionsTab({ isAr }: Props) {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100 text-left">
                 <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">User</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Type</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Coupon</th>
-                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "المستخدم" : "User"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "المنتج" : "Product"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "النوع" : "Type"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "المبلغ" : "Amount"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الحالة" : "Status"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الكوبون" : "Coupon"}</th>
+                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "التاريخ" : "Date"}</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map(p => (
-                <tr key={p.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">#{p.id}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600 max-w-[140px] truncate">{shortUserId(p.userId)}</td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">{p.type}</span>
-                  </td>
-                  <td className="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap">
-                    {fmtAmount(p.amount, p.currency)}
-                    {p.discountAmount > 0 && (
-                      <span className="ml-1 text-green-600 font-normal">(-{fmtAmount(p.discountAmount, p.currency)})</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${STATUS_COLORS[p.status] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
-                      {p.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{p.couponCode ?? "—"}</td>
-                  <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(p.createdAt)}</td>
-                </tr>
-              ))}
+              {filtered.map(p => {
+                const name  = metaStr(p.metadata, "name");
+                const email = metaStr(p.metadata, "email");
+                const product = metaStr(p.metadata, "productName");
+                return (
+                  <tr key={p.id} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-500">#{p.id}</td>
+                    <td className="px-4 py-3 text-xs text-slate-700 max-w-[160px]">
+                      {name && <div className="font-medium truncate">{name}</div>}
+                      {email && <div className="text-slate-400 truncate">{email}</div>}
+                      {!name && !email && <span className="font-mono text-slate-400">{shortId(p.userId)}</span>}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-600 max-w-[140px] truncate">{product || "—"}</td>
+                    <td className="px-4 py-3">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">{p.type}</span>
+                    </td>
+                    <td className="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap">
+                      {fmtAmount(p.amount, p.currency)}
+                      {p.discountAmount > 0 && (
+                        <span className="ml-1 text-green-600 font-normal">(-{fmtAmount(p.discountAmount, p.currency)})</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${STATUS_COLORS[p.status] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                        {p.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{p.couponCode ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(p.createdAt)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -161,10 +211,11 @@ function AuditLogTab({ isAr }: Props) {
         <thead>
           <tr className="bg-slate-50 border-b border-slate-100 text-left">
             <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</th>
-            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Payment</th>
-            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Event</th>
-            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Stripe Event</th>
-            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الدفع" : "Payment"}</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "الحدث" : "Event"}</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "Stripe ID" : "Stripe Event"}</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "البيانات" : "Metadata"}</th>
+            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{isAr ? "التاريخ" : "Date"}</th>
           </tr>
         </thead>
         <tbody>
@@ -175,7 +226,12 @@ function AuditLogTab({ isAr }: Props) {
               <td className="px-4 py-3">
                 <span className="text-xs px-2 py-0.5 rounded-full bg-slate-50 text-slate-700 border border-slate-200 font-mono">{l.event}</span>
               </td>
-              <td className="px-4 py-3 font-mono text-xs text-slate-400 max-w-[160px] truncate">{l.stripeEventId ?? "—"}</td>
+              <td className="px-4 py-3 font-mono text-xs text-slate-400 max-w-[160px] truncate" title={l.stripeEventId ?? ""}>{l.stripeEventId ?? "—"}</td>
+              <td className="px-4 py-3 text-xs text-slate-400 max-w-[200px]">
+                {Object.keys(l.metadata).length > 0
+                  ? <pre className="whitespace-pre-wrap break-all text-[10px] bg-slate-50 rounded p-1">{JSON.stringify(l.metadata, null, 2)}</pre>
+                  : "—"}
+              </td>
               <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(l.createdAt)}</td>
             </tr>
           ))}

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Bell, Send, Radio } from "lucide-react";
 
+type SendResult = AdminNotification | { sent: number };
+
 function fmt(d: string) {
   try { return new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
   catch { return d; }
@@ -32,13 +34,14 @@ export function AdminNotificationsSection({ isAr }: Props) {
     staleTime: 30_000,
   });
 
-  const sendMut = useMutation({
+  const sendMut = useMutation<SendResult, Error>({
     mutationFn: () => broadcast
       ? api.broadcastAdminNotification(title, message)
       : api.sendAdminNotification(userId, title, message),
-    onSuccess: (data: any) => {
-      const msg = broadcast
-        ? (isAr ? `تم الإرسال لـ ${data.sent} مستخدم` : `Sent to ${data.sent} users`)
+    onSuccess: (data: SendResult) => {
+      const isBroadcastResult = "sent" in data;
+      const msg = isBroadcastResult
+        ? (isAr ? `تم الإرسال لـ ${(data as { sent: number }).sent} مستخدم` : `Sent to ${(data as { sent: number }).sent} users`)
         : (isAr ? "تم إرسال الإشعار" : "Notification sent");
       toast({ title: msg });
       setUserId(""); setTitle(""); setMessage("");
@@ -143,7 +146,7 @@ export function AdminNotificationsSection({ isAr }: Props) {
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       {!n.isRead && <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />}
                       <span className="font-semibold text-sm text-slate-800">{n.title}</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200`}>{n.type}</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">{n.type}</span>
                     </div>
                     <p className="text-xs text-slate-600 mb-1">{n.message}</p>
                     <div className="flex flex-wrap gap-2 text-[10px] text-slate-400">

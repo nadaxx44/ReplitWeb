@@ -94,14 +94,17 @@ router.patch("/notifications/:id/read", requireAuth, async (req, res) => {
   }
 });
 
-// ── Admin: get all notifications ─────────────────────────────────────────────
-router.get("/notifications/admin/all", requireAdmin, async (_req, res) => {
+// ── Admin: get all notifications (paginated; default limit=1000, offset=0) ────
+router.get("/notifications/admin/all", requireAdmin, async (req, res) => {
   try {
+    const limit  = Math.min(parseInt((req.query.limit  as string) ?? "1000", 10) || 1000, 5000);
+    const offset = Math.max(parseInt((req.query.offset as string) ?? "0",    10) || 0,    0);
     const rows = await db
       .select()
       .from(notificationsTable)
       .orderBy(desc(notificationsTable.createdAt))
-      .limit(500);
+      .limit(limit)
+      .offset(offset);
     res.json(rows);
   } catch (err) {
     console.error("GET /notifications/admin/all", err);
@@ -143,26 +146,40 @@ router.post("/notifications/admin/broadcast", requireAdmin, async (req, res) => 
       return res.status(400).json({ error: "title and message are required" });
     }
 
-    // Get all Clerk users and insert a notification for each
-    const clerkUsers = await clerkClient.users.getUserList({ limit: 500 });
-    const userIds = clerkUsers.data.map(u => u.id);
+    // Paginate through all Clerk users to handle user bases > 500
+    const PAGE_SIZE = 500;
+    let offset = 0;
+    const allUserIds: string[] = [];
 
-    if (userIds.length === 0) {
+    for (;;) {
+      const page = await clerkClient.users.getUserList({ limit: PAGE_SIZE, offset });
+      const ids = page.data.map(u => u.id);
+      allUserIds.push(...ids);
+      if (ids.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+
+    if (allUserIds.length === 0) {
       return res.json({ sent: 0 });
     }
 
-    await db.insert(notificationsTable).values(
-      userIds.map(uid => ({
-        userId: uid,
-        type: type ?? "system",
-        title,
-        titleAr: titleAr ?? title,
-        message,
-        messageAr: messageAr ?? message,
-      }))
-    );
+    // Insert in chunks of 500 to stay within DB parameter limits
+    const CHUNK = 500;
+    for (let i = 0; i < allUserIds.length; i += CHUNK) {
+      const chunk = allUserIds.slice(i, i + CHUNK);
+      await db.insert(notificationsTable).values(
+        chunk.map(uid => ({
+          userId: uid,
+          type: type ?? "system",
+          title,
+          titleAr: titleAr ?? title,
+          message,
+          messageAr: messageAr ?? message,
+        }))
+      );
+    }
 
-    res.json({ sent: userIds.length });
+    res.json({ sent: allUserIds.length });
   } catch (err) {
     console.error("POST /notifications/admin/broadcast", err);
     res.status(500).json({ error: "Failed to broadcast" });
