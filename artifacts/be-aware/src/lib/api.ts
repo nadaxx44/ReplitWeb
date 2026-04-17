@@ -1270,6 +1270,17 @@ export const api = {
     fetch(`${API_ROOT}/lms/admin/learners`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsLearnerRecord[]; }),
 
+  revokeLmsCourseAccess: (courseId: number, userId: string, paymentId?: number, reason?: string) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/revoke/${userId}`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId, reason }),
+    }).then(async r => { if (!r.ok) throw new Error("Failed to revoke access"); return r.json(); }),
+
+  restoreLmsCourseAccess: (courseId: number, userId: string) =>
+    fetch(`${API_ROOT}/lms/admin/courses/${courseId}/revoke/${userId}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed to restore access"); return r.json(); }),
+
   // ── Services CMS ───────────────────────────────────────────────────────────
   getServices: (all = false) =>
     fetch(`${API_ROOT}/services${all ? "?all=1" : ""}`, { credentials: "include" })
@@ -1509,11 +1520,13 @@ export interface LmsCourseEnrollee {
   name: string;
   email: string;
   source: string;
+  paymentId?: number;
   enrolledAt: string;
   videoProgress: number;
   passed: boolean;
   completedAt: string | null;
   certificateToken: string | null;
+  accessRevoked?: boolean;
 }
 
 export interface LmsEnrollmentStats {
@@ -1531,10 +1544,12 @@ export interface LmsLearnerRecord {
   courseTitleEn: string;
   courseTitleAr: string;
   source: string;
+  paymentId?: number | null;
   enrolledAt: string;
   videoProgress: number;
   passed: boolean;
   completedAt: string | null;
+  accessRevoked?: boolean;
 }
 
 export interface LmsQuizQuestion {

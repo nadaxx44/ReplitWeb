@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
-  lmsCourseEnrollmentsTable, paymentsTable,
+  lmsCourseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
@@ -723,6 +723,11 @@ router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
     const courseMap: Record<number, { titleEn: string; titleAr: string }> = {};
     for (const c of courses) courseMap[c.id] = { titleEn: c.titleEn, titleAr: c.titleAr };
 
+    // All access revocations — keyed by "userId:courseId"
+    const revocations = await db.select({ userId: lmsCourseAccessRevocationsTable.userId, courseId: lmsCourseAccessRevocationsTable.courseId })
+      .from(lmsCourseAccessRevocationsTable);
+    const revokedSet = new Set(revocations.map(r => `${r.userId}:${r.courseId}`));
+
     // Collect unique user IDs
     const userIds = new Set<string>();
     manual.forEach(m => userIds.add(m.userId));
@@ -750,7 +755,7 @@ router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
     const records: any[] = [];
     const seen = new Set<string>();
 
-    const addRecord = (userId: string, courseId: number, source: string, enrolledAt: Date) => {
+    const addRecord = (userId: string, courseId: number, source: string, enrolledAt: Date, paymentId?: number) => {
       const key = `${userId}:${courseId}:${source}`;
       if (seen.has(key)) return;
       seen.add(key);
@@ -764,15 +769,17 @@ router.get("/lms/admin/learners", requireAdmin, async (_req, res) => {
         courseTitleEn: course?.titleEn ?? `Course #${courseId}`,
         courseTitleAr: course?.titleAr ?? `Course #${courseId}`,
         source,
+        paymentId: paymentId ?? null,
         enrolledAt: enrolledAt.toISOString(),
         videoProgress: pr?.videoProgress ?? 0,
         passed: pr?.passed ?? false,
         completedAt: pr?.completedAt?.toISOString() ?? null,
+        accessRevoked: revokedSet.has(`${userId}:${courseId}`),
       });
     };
 
     for (const m of manual) addRecord(m.userId, m.courseId, "assigned", m.createdAt);
-    for (const p of paid) addRecord(p.userId, p.referenceId, "paid", p.createdAt);
+    for (const p of paid) addRecord(p.userId, p.referenceId, "paid", p.createdAt, p.id);
     for (const pr of progress) {
       const key = `${pr.userId}:${pr.courseId}:self`;
       if (!seen.has(key)) addRecord(pr.userId, pr.courseId, "self", pr.startedAt);
@@ -832,6 +839,12 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
       };
     }
 
+    // Fetch access revocations for this course
+    const revocations = await db.select({ userId: lmsCourseAccessRevocationsTable.userId })
+      .from(lmsCourseAccessRevocationsTable)
+      .where(eq(lmsCourseAccessRevocationsTable.courseId, courseId));
+    const revokedUserIds = new Set(revocations.map(r => r.userId));
+
     const enrolleeMap: Record<string, any> = {};
 
     for (const m of manual) {
@@ -846,6 +859,7 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
         passed: pr?.passed ?? false,
         completedAt: pr?.completedAt ?? null,
         certificateToken: pr?.certificateToken ?? null,
+        accessRevoked: false,
       };
     }
     for (const p of paid) {
@@ -856,11 +870,13 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
           name: clerkUsers[p.userId]?.name ?? p.userId,
           email: clerkUsers[p.userId]?.email ?? "",
           source: "paid",
+          paymentId: p.id,
           enrolledAt: p.createdAt.toISOString(),
           videoProgress: pr?.videoProgress ?? 0,
           passed: pr?.passed ?? false,
           completedAt: pr?.completedAt ?? null,
           certificateToken: pr?.certificateToken ?? null,
+          accessRevoked: revokedUserIds.has(p.userId),
         };
       }
     }
@@ -876,6 +892,7 @@ router.get("/lms/admin/courses/:id/enrollments", requireAdmin, async (req, res) 
           passed: pr.passed,
           completedAt: pr.completedAt?.toISOString() ?? null,
           certificateToken: pr.certificateToken ?? null,
+          accessRevoked: false,
         };
       }
     }
@@ -954,6 +971,58 @@ router.delete("/lms/admin/courses/:id/enrollments/:userId", requireAdmin, async 
   } catch (err) {
     console.error("DELETE /lms/admin/courses/:id/enrollments/:userId", err);
     res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ── POST /lms/admin/courses/:id/revoke/:userId — revoke paid access ───────────
+router.post("/lms/admin/courses/:id/revoke/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const userId = req.params.userId;
+    const revokedBy = (req as any).userId as string;
+    const { reason, paymentId } = req.body as { reason?: string; paymentId?: number };
+
+    // Upsert: if already revoked, do nothing
+    const existing = await db.select({ id: lmsCourseAccessRevocationsTable.id })
+      .from(lmsCourseAccessRevocationsTable)
+      .where(and(
+        eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+        eq(lmsCourseAccessRevocationsTable.userId, userId),
+      ));
+
+    if (existing.length > 0) {
+      return res.json({ ok: true, alreadyRevoked: true });
+    }
+
+    await db.insert(lmsCourseAccessRevocationsTable).values({
+      courseId,
+      userId,
+      paymentId: paymentId ?? null,
+      revokedBy,
+      reason: reason ?? null,
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("POST /lms/admin/courses/:id/revoke/:userId", err);
+    res.status(500).json({ error: "Failed to revoke access" });
+  }
+});
+
+// ── DELETE /lms/admin/courses/:id/revoke/:userId — restore paid access ────────
+router.delete("/lms/admin/courses/:id/revoke/:userId", requireAdmin, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+    const userId = req.params.userId;
+    await db.delete(lmsCourseAccessRevocationsTable)
+      .where(and(
+        eq(lmsCourseAccessRevocationsTable.courseId, courseId),
+        eq(lmsCourseAccessRevocationsTable.userId, userId),
+      ));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE /lms/admin/courses/:id/revoke/:userId", err);
+    res.status(500).json({ error: "Failed to restore access" });
   }
 });
 

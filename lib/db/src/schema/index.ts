@@ -33,3 +33,4 @@ export * from "./testimonials";
 export * from "./coupons";
 export * from "./coupon-uses";
 export * from "./course-enrollments";
+export * from "./lms-access-revocations";
