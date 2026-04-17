@@ -35,6 +35,12 @@ function getServiceStyle(i: number) {
   return SERVICE_STYLE[i % SERVICE_STYLE.length];
 }
 
+// Use local calendar date (not UTC) so dates always match what the admin typed
+// toISOString() converts to UTC first — in UTC+3, midnight local = prev day UTC.
+function toLocalDateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function getAvailableDates(config: Pick<AvailabilityConfig, "workingDays" | "blockedDates"> | undefined, count = 30): Date[] {
   const workingDays: number[] = (config?.workingDays as number[]) ?? [1, 2, 3, 4];
   const blockedDates: string[] = (config?.blockedDates as string[]) ?? [];
@@ -45,7 +51,7 @@ function getAvailableDates(config: Pick<AvailabilityConfig, "workingDays" | "blo
   cursor.setDate(cursor.getDate() + 1);
   while (days.length < count) {
     const dow = cursor.getDay();
-    const iso = cursor.toISOString().split("T")[0];
+    const iso = toLocalDateStr(cursor);
     if (workingDays.includes(dow) && !blockedDates.includes(iso)) {
       days.push(new Date(cursor));
     }
@@ -108,7 +114,7 @@ export default function BookASessionPage() {
     staleTime: 120_000,
   });
 
-  const selectedDateIso = booking.date ? booking.date.toISOString().split("T")[0] : null;
+  const selectedDateIso = booking.date ? toLocalDateStr(booking.date) : null;
 
   const { data: slotsData, isLoading: slotsLoading } = useQuery({
     queryKey: ["availability-slots", selectedDateIso],
@@ -188,7 +194,7 @@ export default function BookASessionPage() {
         phone: booking.phone || undefined,
         service: selectedSvc?.name || undefined,
         serviceId: selectedSvc?.id,
-        date: booking.date ? booking.date.toISOString().split("T")[0] : "",
+        date: booking.date ? toLocalDateStr(booking.date) : "",
         time: booking.time || "",
         notes: booking.notes || undefined,
       });

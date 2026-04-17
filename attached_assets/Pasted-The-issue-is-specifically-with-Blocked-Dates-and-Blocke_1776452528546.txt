@@ -1,0 +1,52 @@
+The issue is specifically with Blocked Dates and Blocked Time Slots.
+
+They are being added in the admin panel, but they are NOT being reflected correctly on the /book-a-session page.
+
+Please investigate and fix this end-to-end.
+
+What I need you to verify:
+
+1) Blocked Dates
+- Confirm that blocked dates saved in Availability Settings are returned correctly from the public availability API
+- Confirm that /book-a-session actually applies blocked dates when rendering selectable dates
+- If a date is blocked, it should not be selectable
+
+2) Blocked Time Slots
+- Confirm that blocked time slots are returned correctly from the API
+- Confirm that /book-a-session applies blocked slots when generating available times for a selected date
+- If a time slot is blocked, it should not appear as available
+
+3) Date/Time Format Consistency
+Please verify that date and time comparisons use the same normalized format across:
+- admin save
+- database storage
+- public API
+- frontend filtering
+
+Check for mismatches such as:
+- YYYY-MM-DD vs MM/DD/YYYY
+- 12:00 vs 12:00 PM vs 12:00:00
+- timezone / ISO string differences
+
+4) Slot Filtering Logic
+If the booking page uses a generated slots list, make sure blocked slots are applied AFTER slot generation and before rendering.
+
+5) Public API / Slot API
+Please confirm whether:
+- /api/availability/config/public includes blocked dates and blocked slots
+- /api/availability/slots?date=... respects both of them
+
+6) Final Expected Behavior
+- blocked dates must not be selectable
+- blocked time slots must not appear as available for that date
+- changes from admin must reflect correctly without manual intervention
+
+7) Final confirmation
+Please tell me clearly:
+- what the root cause was
+- whether it was a formatting issue, filtering issue, or API issue
+- what exact code path was fixed
+- and confirm that blocked dates and blocked time slots now work on /book-a-session
+
+FINAL GOAL:
+Make Blocked Dates and Blocked Time Slots fully effective on the booking page, not just saved in admin.
