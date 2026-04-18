@@ -186,9 +186,15 @@ export interface SurveyQuestion {
   type: "multiple_choice" | "text" | "rating";
   text: string;
   textAr?: string;
+  domain?: string;
+  domainAr?: string;
+  shortDomain?: string;
+  shortDomainAr?: string;
   options?: string[];
+  optionsAr?: string[];
   required?: boolean;
   scoreWeight?: number;
+  correctAnswer?: string;
 }
 
 export interface MaturityDomainRecommendation {
@@ -701,9 +707,13 @@ export const api = {
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
 
   // ── Public Surveys ─────────────────────────────────────────────────────────
-  getPublicSurvey: (id: number) =>
-    fetch(`${API_ROOT}/public/surveys/${id}`)
-      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as PublicSurvey; }),
+  getPublicSurvey: (id: number, userId?: string) => {
+    const url = userId
+      ? `${API_ROOT}/public/surveys/${id}?userId=${encodeURIComponent(userId)}`
+      : `${API_ROOT}/public/surveys/${id}`;
+    return fetch(url)
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as PublicSurvey; });
+  },
 
   submitPublicSurvey: (id: number, data: { answers: Record<string, string | number | string[]>; userId?: string }) =>
     fetch(`${API_ROOT}/public/surveys/${id}/submit`, {

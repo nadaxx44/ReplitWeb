@@ -1,0 +1,70 @@
+Can you fully improve the **Survey** section across the website?
+
+I want this module to be upgraded as a complete feature, not just a working route.
+
+### What I mean by “fully improve”
+
+Please review and enhance the Survey experience end-to-end, including:
+
+* **Information architecture**
+
+  * Clear structure for `/survey` as a proper module
+  * Clean separation between survey landing, survey detail, results, and admin management
+
+* **Frontend / UX**
+
+  * Better page layout and hierarchy
+  * Cleaner survey presentation
+  * Stronger visual design for cards, buttons, progress, states, and completion flow
+  * Better empty states, loading states, error states, and access states
+  * Mobile-friendly and responsive behavior
+  * Consistent bilingual support if applicable
+
+* **Survey discovery**
+
+  * Define the best approach for whether surveys should remain hidden, be listed publicly, or be shown conditionally
+  * If needed, prepare a proper survey landing/listing page for the future
+
+* **Access control and visibility**
+
+  * Keep the current visibility model
+  * Improve how each state is handled in the UI:
+
+    * Public
+    * Direct Link
+    * Hidden
+    * Authenticated
+    * Private
+  * Make the experience clear for users when access is restricted
+
+* **Survey experience**
+
+  * Improve how questions and options are displayed
+  * Add better step/progress behavior if suitable
+  * Improve submission flow and confirmation experience
+  * Make the overall experience feel polished and professional
+
+* **Admin experience**
+
+  * Improve the survey management UX in the admin panel if needed
+  * Make visibility, publishing state, and sharing behavior easier to understand and manage
+
+* **Scalability**
+
+  * Build it in a scalable way because this section will later include:
+
+    * awareness surveys
+    * maturity assessments
+    * role-specific questionnaires
+    * future reporting/results features
+
+### What I want from you
+
+Please:
+
+1. Review the current Survey implementation
+2. Identify improvement opportunities
+3. Apply the improvements directly
+4. Keep the architecture scalable and clean
+
+The goal is for the Survey section to feel like a mature, production-ready feature in the website.

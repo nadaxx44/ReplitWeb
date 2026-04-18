@@ -866,7 +866,8 @@ function isRateLimited(ip: string): boolean {
 router.get("/public/surveys/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const { userId } = req.body as { userId?: string };
+    // userId can come from query param (GET) or body (POST-style fetch)
+    const userId = (req.query.userId as string | undefined) ?? (req.body as any)?.userId;
     const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, id)).limit(1);
     if (!survey) return res.status(404).json({ error: "Survey not found" });
     if (!survey.isPublished) return res.status(403).json({ error: "Survey is not active" });
