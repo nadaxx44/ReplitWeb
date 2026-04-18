@@ -40,6 +40,13 @@ export const contentSurveysTable = pgTable("content_surveys", {
   descriptionAr:    text("description_ar").default(""),
   questions:        jsonb("questions").$type<SurveyQuestion[]>().notNull().default([]),
   isPublished:      boolean("is_published").notNull().default(true),
+  // Visibility: "public" | "hidden" | "private" | "direct-link" | "authenticated"
+  // public       → listed publicly + accessible
+  // hidden       → NOT listed publicly, accessible via direct link
+  // private      → NOT listed, NOT accessible (admin-only)
+  // direct-link  → NOT listed, accessible via direct link (default for new surveys)
+  // authenticated → NOT listed, accessible only when logged in
+  visibility:       text("visibility").notNull().default("direct-link"),
   scoreConfig:      jsonb("score_config").$type<MaturityScoreConfig>(),
   // Sharing & access settings
   requireLogin:     boolean("require_login").notNull().default(false),

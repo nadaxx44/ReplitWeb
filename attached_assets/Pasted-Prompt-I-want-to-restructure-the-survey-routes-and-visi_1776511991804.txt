@@ -1,0 +1,79 @@
+Prompt
+
+I want to restructure the survey routes and visibility model.
+
+Right now we have routes like:
+
+/survey
+/survey/1
+/survey/2
+
+But I do not want every survey link to be treated as fully public by default.
+
+I want the survey module to be reorganized in a cleaner and more controlled way.
+
+Required structure
+
+Create a parent survey section under:
+
+/survey
+
+This route should act as the main container for all surveys and future survey-related pages.
+
+What I want
+Make /survey the main survey section
+This should be the base route for the survey module
+It can later contain:
+survey listing
+survey categories
+access control logic
+visibility rules
+future survey landing page content
+Add a hidden-page style control similar to Section Visibility
+I want /survey to be available in the system
+But hidden from the public UI for now
+Meaning:
+no nav link yet
+no homepage link yet
+no public exposure for now
+It should exist structurally, but remain disabled/hidden until I decide to expose it
+
+Nest survey pages under the survey module properly
+
+Keep survey detail pages under the survey structure
+Example:
+/survey/:id
+
+or another clean nested structure if needed
+
+Do not assume every survey is public
+I want survey access to be flexible because not every survey should be generally accessible.
+Some surveys may be:
+public
+restricted
+private
+shared via direct link only
+assigned to a specific audience
+unpublished
+Prepare the survey model for controlled visibility
+Add or support a visibility/access model for surveys, such as:
+public
+hidden
+private
+direct-link-only
+authenticated-only
+role-based or audience-based later if needed
+Current goal
+For now:
+build the /survey section structurally
+keep it hidden like Section Visibility
+place all survey-related routes under it properly
+do not expose it in the website navigation yet
+Expected result
+/survey becomes the survey module root
+survey pages are organized cleanly beneath it
+visibility is controlled and scalable
+the section exists but is hidden for now
+not every survey is automatically treated as public
+
+Please implement this in a scalable way, because I plan to expand surveys later with assessments, awareness tests, and possibly role-specific questionnaires.

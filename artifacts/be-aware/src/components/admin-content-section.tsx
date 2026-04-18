@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { api, AdminCourse, AdminSurvey, SurveyQuestion, CourseSession, ContentItem, CourseModule, QuizQuestion, CourseEnrollee, EnrollmentStats, SurveyResponsesResult } from "@/lib/api";
+import { api, AdminCourse, AdminSurvey, SurveyQuestion, SurveyVisibility, CourseSession, ContentItem, CourseModule, QuizQuestion, CourseEnrollee, EnrollmentStats, SurveyResponsesResult } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,12 +76,20 @@ function StatusBadge({ status, isAr }: { status: string; isAr: boolean }) {
 function blankSurvey(): Omit<AdminSurvey, "id" | "createdAt" | "updatedAt"> {
   return {
     title: "", titleAr: "", framework: "", description: "", descriptionAr: "",
-    questions: [], isPublished: true, scoreConfig: null,
+    questions: [], isPublished: true, visibility: "direct-link", scoreConfig: null,
     requireLogin: false, allowAnonymous: true,
     oneResponsePerUser: false, oneResponsePerIp: false,
     expiryDate: null, maxResponses: null,
   };
 }
+
+const VISIBILITY_OPTIONS: { value: SurveyVisibility; labelEn: string; labelAr: string; color: string; desc: string; descAr: string }[] = [
+  { value: "public",        labelEn: "Public",        labelAr: "عام",              color: "text-green-600",  desc: "Listed publicly & accessible by anyone",         descAr: "مرئي للعموم ويمكن الوصول إليه من أي شخص" },
+  { value: "direct-link",   labelEn: "Direct Link",   labelAr: "رابط مباشر",       color: "text-blue-600",   desc: "Not listed, accessible via direct link only",     descAr: "غير مدرج، يمكن الوصول عبر الرابط المباشر فقط" },
+  { value: "hidden",        labelEn: "Hidden",        labelAr: "مخفي",             color: "text-amber-600",  desc: "Not listed, accessible via direct link (stealth)", descAr: "غير مدرج، يمكن الوصول عبر الرابط (مخفي)" },
+  { value: "authenticated", labelEn: "Authenticated", labelAr: "مستخدمون مسجلون", color: "text-purple-600", desc: "Requires login to access",                        descAr: "يتطلب تسجيل الدخول للوصول" },
+  { value: "private",       labelEn: "Private",       labelAr: "خاص",              color: "text-red-600",    desc: "Admin-only — never accessible publicly",          descAr: "للمشرفين فقط — غير متاح للعموم أبدًا" },
+];
 
 function newQuestion(): SurveyQuestion {
   return { id: crypto.randomUUID(), type: "multiple_choice", text: "", textAr: "", options: ["", ""], required: false };
@@ -1154,6 +1162,24 @@ function SurveyManager({ isAr, lbl, onNew, onEdit }: {
                     <span className={`font-semibold text-sm text-slate-800 truncate ${!s.isPublished ? "opacity-60" : ""}`}>{s.title}</span>
                   </div>
                   {s.framework && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-600 border-slate-200">{s.framework.toUpperCase()}</span>}
+                  {/* Visibility badge */}
+                  {(() => {
+                    const vis = (s as any).visibility as string | undefined;
+                    const opt = VISIBILITY_OPTIONS.find(o => o.value === vis);
+                    if (!opt) return null;
+                    const bg: Record<string, string> = {
+                      "public": "bg-green-50 border-green-200 text-green-700",
+                      "direct-link": "bg-blue-50 border-blue-200 text-blue-700",
+                      "hidden": "bg-amber-50 border-amber-200 text-amber-700",
+                      "authenticated": "bg-purple-50 border-purple-200 text-purple-700",
+                      "private": "bg-red-50 border-red-200 text-red-700",
+                    };
+                    return (
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${bg[opt.value] ?? "bg-slate-50 border-slate-200 text-slate-600"}`}>
+                        {isAr ? opt.labelAr : opt.labelEn}
+                      </span>
+                    );
+                  })()}
                   <span className="text-[10px] text-slate-400">{s.questions.length} {isAr ? "أسئلة" : "Qs"}</span>
 
                   {/* Share button */}
@@ -2344,6 +2370,37 @@ function SurveyFormPanel({ isAr, editing, onClose }: {
               {sharingOpen && (
                 <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
                   <div className="p-4 space-y-4 bg-white border-t border-slate-100">
+                    {/* Visibility selector */}
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-2 flex items-center gap-1">
+                        <Eye className="w-3 h-3" /> {isAr ? "مستوى الرؤية" : "Visibility"}
+                      </label>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {VISIBILITY_OPTIONS.map(opt => {
+                          const active = (form.visibility ?? "direct-link") === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => set("visibility", opt.value)}
+                              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border text-left transition-all ${
+                                active
+                                  ? "border-[#0F4C81] bg-blue-50 ring-1 ring-[#0F4C81]/20"
+                                  : "border-slate-200 bg-white hover:bg-slate-50"
+                              }`}
+                            >
+                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${active ? "bg-[#0F4C81]" : "bg-slate-300"}`} />
+                              <div className="flex-1 min-w-0">
+                                <div className={`text-xs font-semibold ${opt.color}`}>{isAr ? opt.labelAr : opt.labelEn}</div>
+                                <div className="text-[10px] text-slate-400 truncate">{isAr ? opt.descAr : opt.desc}</div>
+                              </div>
+                              {active && <Check className="w-3.5 h-3.5 text-[#0F4C81] shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {/* Toggles grid */}
                     <div className="grid grid-cols-2 gap-3">
                       {[

@@ -770,12 +770,16 @@ router.post("/content/admin/surveys/maturity/reset", requireAdmin, async (_req, 
 });
 
 // ── Public: GET /content/surveys ─────────────────────────────────────────────
+// Returns only surveys that are published AND have visibility = "public"
 router.get("/content/surveys", async (_req, res) => {
   try {
     const rows = await db
       .select()
       .from(contentSurveysTable)
-      .where(eq(contentSurveysTable.isPublished, true))
+      .where(and(
+        eq(contentSurveysTable.isPublished, true),
+        eq(contentSurveysTable.visibility, "public"),
+      ))
       .orderBy(asc(contentSurveysTable.id));
     res.json(rows);
   } catch (err) {
@@ -853,12 +857,28 @@ function isRateLimited(ip: string): boolean {
 }
 
 // ── Public: GET /public/surveys/:id ──────────────────────────────────────────
+// Visibility rules:
+//   "public"        → accessible (listed + direct link)
+//   "direct-link"   → accessible via direct link only (not listed)
+//   "hidden"        → accessible via direct link only (not listed)
+//   "authenticated" → accessible only with a valid userId in the request
+//   "private"       → never accessible via public API (admin-only)
 router.get("/public/surveys/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
+    const { userId } = req.body as { userId?: string };
     const [survey] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, id)).limit(1);
     if (!survey) return res.status(404).json({ error: "Survey not found" });
     if (!survey.isPublished) return res.status(403).json({ error: "Survey is not active" });
+
+    // ── Visibility enforcement ──
+    const vis = survey.visibility ?? "direct-link";
+    if (vis === "private") {
+      return res.status(403).json({ error: "This survey is private" });
+    }
+    if (vis === "authenticated" && !userId) {
+      return res.status(401).json({ error: "Login required to access this survey" });
+    }
 
     // Check expiry
     if (survey.expiryDate && new Date() > new Date(survey.expiryDate)) {

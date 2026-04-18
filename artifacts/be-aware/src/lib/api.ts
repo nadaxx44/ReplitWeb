@@ -205,6 +205,8 @@ export interface MaturityScoreConfig {
   recommendations: Record<string, MaturityDomainRecommendation>;
 }
 
+export type SurveyVisibility = "public" | "hidden" | "private" | "direct-link" | "authenticated";
+
 export interface AdminSurvey {
   id: number;
   title: string;
@@ -214,6 +216,8 @@ export interface AdminSurvey {
   descriptionAr?: string;
   questions: SurveyQuestion[];
   isPublished: boolean;
+  // Visibility controls how this survey is exposed to the public
+  visibility: SurveyVisibility;
   scoreConfig: MaturityScoreConfig | null;
   // Sharing & access settings
   requireLogin: boolean;
@@ -233,6 +237,7 @@ export interface PublicSurvey {
   description: string | null;
   descriptionAr: string | null;
   questions: SurveyQuestion[];
+  visibility: SurveyVisibility;
   requireLogin: boolean;
   allowAnonymous: boolean;
   oneResponsePerUser: boolean;
