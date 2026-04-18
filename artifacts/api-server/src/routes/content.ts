@@ -791,8 +791,14 @@ router.get("/content/surveys", async (_req, res) => {
 // ── Admin: GET /content/admin/surveys ────────────────────────────────────────
 router.get("/content/admin/surveys", requireAdmin, async (_req, res) => {
   try {
-    const rows = await db.select().from(contentSurveysTable).orderBy(asc(contentSurveysTable.id));
-    res.json(rows);
+    const rows = await db.select().from(contentSurveysTable).orderBy(desc(contentSurveysTable.updatedAt));
+    // Attach response counts
+    const counts = await db
+      .select({ surveyId: surveySubmissionsTable.surveyId, count: count() })
+      .from(surveySubmissionsTable)
+      .groupBy(surveySubmissionsTable.surveyId);
+    const countMap = Object.fromEntries(counts.map(c => [c.surveyId, c.count]));
+    res.json(rows.map(r => ({ ...r, responseCount: countMap[r.id] ?? 0 })));
   } catch (err) {
     console.error("GET /content/admin/surveys error", err);
     res.status(500).json({ error: "Failed to fetch surveys" });
@@ -836,6 +842,80 @@ router.delete("/content/admin/surveys/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("DELETE /content/admin/surveys/:id error", err);
     res.status(500).json({ error: "Failed to delete survey" });
+  }
+});
+
+// ── Admin: POST /content/admin/surveys/:id/duplicate ─────────────────────────
+router.post("/content/admin/surveys/:id/duplicate", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [orig] = await db.select().from(contentSurveysTable).where(eq(contentSurveysTable.id, id)).limit(1);
+    if (!orig) return res.status(404).json({ error: "Survey not found" });
+    const { id: _id, createdAt: _ca, updatedAt: _ua, ...rest } = orig;
+    const [created] = await db.insert(contentSurveysTable).values({
+      ...rest,
+      title: `${orig.title} (Copy)`,
+      titleAr: orig.titleAr ? `${orig.titleAr} (نسخة)` : orig.titleAr,
+      isPublished: false,
+      surveyStatus: "draft",
+    }).returning();
+    res.json({ ...created, responseCount: 0 });
+  } catch (err) {
+    console.error("POST /content/admin/surveys/:id/duplicate error", err);
+    res.status(500).json({ error: "Failed to duplicate survey" });
+  }
+});
+
+// ── Admin: POST /content/admin/surveys/:id/publish ───────────────────────────
+router.post("/content/admin/surveys/:id/publish", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [updated] = await db.update(contentSurveysTable)
+      .set({ isPublished: true, surveyStatus: "published", updatedAt: new Date() })
+      .where(eq(contentSurveysTable.id, id)).returning();
+    if (!updated) return res.status(404).json({ error: "Survey not found" });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to publish survey" });
+  }
+});
+
+// ── Admin: POST /content/admin/surveys/:id/unpublish ─────────────────────────
+router.post("/content/admin/surveys/:id/unpublish", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [updated] = await db.update(contentSurveysTable)
+      .set({ isPublished: false, surveyStatus: "draft", updatedAt: new Date() })
+      .where(eq(contentSurveysTable.id, id)).returning();
+    if (!updated) return res.status(404).json({ error: "Survey not found" });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to unpublish survey" });
+  }
+});
+
+// ── Admin: POST /content/admin/surveys/:id/archive ───────────────────────────
+router.post("/content/admin/surveys/:id/archive", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [updated] = await db.update(contentSurveysTable)
+      .set({ isPublished: false, surveyStatus: "archived", updatedAt: new Date() })
+      .where(eq(contentSurveysTable.id, id)).returning();
+    if (!updated) return res.status(404).json({ error: "Survey not found" });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to archive survey" });
+  }
+});
+
+// ── Admin: GET /content/admin/surveys/:id/response-count ─────────────────────
+router.get("/content/admin/surveys/:id/response-count", requireAdmin, async (req, res) => {
+  try {
+    const surveyId = Number(req.params.id);
+    const [cnt] = await db.select({ count: count() }).from(surveySubmissionsTable).where(eq(surveySubmissionsTable.surveyId, surveyId));
+    res.json({ count: cnt?.count ?? 0 });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to count responses" });
   }
 });
 

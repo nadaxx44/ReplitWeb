@@ -2,6 +2,8 @@ import { pgTable, serial, text, boolean, integer, jsonb, timestamp } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
+export type SurveyStatus = "draft" | "published" | "archived";
+
 export interface SurveyQuestion {
   id: string;
   type: "multiple_choice" | "text" | "rating";
@@ -13,6 +15,7 @@ export interface SurveyQuestion {
   shortDomainAr?: string;
   options?: string[];
   optionsAr?: string[];
+  correctAnswer?: string;
   required?: boolean;
   scoreWeight?: number;
 }
@@ -39,7 +42,9 @@ export const contentSurveysTable = pgTable("content_surveys", {
   description:      text("description").default(""),
   descriptionAr:    text("description_ar").default(""),
   questions:        jsonb("questions").$type<SurveyQuestion[]>().notNull().default([]),
-  isPublished:      boolean("is_published").notNull().default(true),
+  isPublished:      boolean("is_published").notNull().default(false),
+  // Survey lifecycle status: "draft" | "published" | "archived"
+  surveyStatus:     text("survey_status").notNull().default("draft"),
   // Visibility: "public" | "hidden" | "private" | "direct-link" | "authenticated"
   // public       → listed publicly + accessible
   // hidden       → NOT listed publicly, accessible via direct link

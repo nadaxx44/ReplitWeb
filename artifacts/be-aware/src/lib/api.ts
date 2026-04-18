@@ -212,6 +212,7 @@ export interface MaturityScoreConfig {
 }
 
 export type SurveyVisibility = "public" | "hidden" | "private" | "direct-link" | "authenticated";
+export type SurveyStatus = "draft" | "published" | "archived";
 
 export interface AdminSurvey {
   id: number;
@@ -222,6 +223,7 @@ export interface AdminSurvey {
   descriptionAr?: string;
   questions: SurveyQuestion[];
   isPublished: boolean;
+  surveyStatus: SurveyStatus;
   // Visibility controls how this survey is exposed to the public
   visibility: SurveyVisibility;
   scoreConfig: MaturityScoreConfig | null;
@@ -234,6 +236,8 @@ export interface AdminSurvey {
   maxResponses: number | null;
   createdAt: string;
   updatedAt: string;
+  // Computed from join
+  responseCount?: number;
 }
 
 export interface PublicSurvey {
@@ -747,6 +751,26 @@ export const api = {
   deleteSurvey: (id: number) =>
     fetch(`${API_ROOT}/content/admin/surveys/${id}`, { method: "DELETE", credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
+  duplicateSurvey: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/duplicate`, { method: "POST", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminSurvey>; }),
+
+  publishSurvey: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/publish`, { method: "POST", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminSurvey>; }),
+
+  unpublishSurvey: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/unpublish`, { method: "POST", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminSurvey>; }),
+
+  archiveSurvey: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/archive`, { method: "POST", credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<AdminSurvey>; }),
+
+  getSurveyResponseCount: (id: number) =>
+    fetch(`${API_ROOT}/content/admin/surveys/${id}/response-count`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<{ count: number }>; }),
 
   // ── Hub: Homepage Videos ──────────────────────────────────────────────────
   getHomepageVideos: () =>

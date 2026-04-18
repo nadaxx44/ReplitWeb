@@ -1,0 +1,113 @@
+I want you to significantly improve the Survey Management experience in the admin panel.
+
+Right now, the frontend survey experience has improved a lot, but the admin side still feels basic. I do not want it to remain just a simple CRUD form. I want it to evolve into a more complete and scalable Survey Management System.
+
+What I want improved
+1. Survey list / admin overview
+
+Improve the survey list page so it gives a much better management view.
+
+For each survey, show clear structured information such as:
+
+survey title
+type/category if applicable
+visibility
+publish status
+number of responses
+created date
+updated date
+
+Add better visual hierarchy and action controls.
+
+2. Survey lifecycle / publishing workflow
+
+I want survey state management to be clearer.
+
+Please support a proper lifecycle such as:
+
+Draft
+Published
+Archived
+
+Visibility alone is not enough.
+A survey can be published but direct-link only, or draft and not accessible at all.
+
+Make the publishing status easy to understand and manage in the admin panel.
+
+3. Preview capability
+
+Add a clear Preview Survey action inside admin.
+
+Before publishing or sharing, I want to preview the survey experience exactly as the user will see it, without needing to manually copy links and test routes.
+
+4. Duplicate / clone survey
+
+Add a Duplicate Survey feature.
+
+This is important because I will often create:
+
+pre-assessments
+post-assessments
+role-specific versions
+slight variations of the same survey
+
+I want to be able to duplicate an existing survey and edit the copy instead of rebuilding from scratch.
+
+5. Better form structure in admin
+
+Improve the survey create/edit form so it feels more organized and production-ready.
+
+Suggested grouping:
+
+Basic Information
+Questions
+Sharing & Access
+Publishing
+Results / Submission Settings
+Advanced / Future-ready settings
+
+Make the information architecture cleaner and easier to manage.
+
+6. Results visibility in admin
+
+I want the admin to see survey performance and response information more clearly.
+
+At minimum, add:
+
+total responses
+completion status overview
+score availability if scoring exists
+quick access to view results
+
+This does not need to be a full analytics suite yet, but it should start moving in that direction.
+
+7. Better actions in survey list
+
+Each survey row/card should have clearer actions such as:
+
+Edit
+Preview
+Duplicate
+Copy Link
+Publish / Unpublish
+Archive
+8. Scalability
+
+Build this in a scalable way because this survey module will grow later into:
+
+awareness surveys
+maturity assessments
+role-based questionnaires
+future analytics and reporting
+Goal
+
+I want the admin panel Survey section to feel like a proper management system, not just a simple form.
+
+Please:
+
+review the current admin implementation
+identify the biggest UX and management gaps
+apply practical improvements directly
+keep the architecture clean and scalable
+
+The target is a professional, production-ready Survey Management experience in the admin panel.
