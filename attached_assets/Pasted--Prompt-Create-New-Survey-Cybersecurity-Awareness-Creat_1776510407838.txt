@@ -1,0 +1,179 @@
+🧠 Prompt – Create New Survey (Cybersecurity Awareness)
+
+Create a new Survey in Survey Management with the following details:
+
+🔹 Basic Information
+Survey Title (EN): Cybersecurity Awareness Pre-Assessment
+Survey Title (AR): اختبار قبلي لقياس مستوى الوعي بالأمن السيبراني
+Description (EN):
+A pre-assessment survey designed to evaluate users’ cybersecurity awareness across key domains such as passwords, phishing, email security, and data protection.
+Description (AR):
+استبيان قبلي يهدف إلى قياس مستوى الوعي بالأمن السيبراني لدى المستخدمين عبر عدة محاور أساسية مثل كلمات المرور، التصيد، أمن البريد الإلكتروني، وحماية البيانات.
+Status: Published = True
+Framework: None
+🔹 Questions (10 Questions – Multiple Choice)
+
+Create the following questions. Each option must be bilingual (Arabic first line, English second line).
+
+Q1 – Password Security / أمن كلمات المرور
+
+Which of the following is the most secure password practice?
+ما هي أفضل ممارسة لكلمات المرور؟
+
+A. استخدام نفس كلمة المرور لكل الحسابات
+Using the same password for all accounts
+
+B. كتابة كلمات المرور على ورق
+Writing passwords on paper
+
+C. استخدام كلمة مرور مختلفة لكل حساب ✅
+Using a unique password for each account
+
+D. مشاركة كلمة المرور مع فريق التقنية
+Sharing passwords with IT
+
+Correct Answer: C
+
+Q2 – Phishing Awareness / التوعية بالتصيد الإلكتروني
+
+A. وجود شعار رسمي
+Official company logo
+
+B. طلب عاجل مع رابط مشبوه ✅
+Urgent request with suspicious link
+
+C. لغة سليمة
+Proper grammar
+
+D. مرسل معروف
+Known sender
+
+Correct Answer: B
+
+Q3 – Email Security / أمن البريد الإلكتروني
+
+A. فتحه مباشرة
+Open immediately
+
+B. إعادة توجيهه
+Forward it
+
+C. التحقق من المرسل ومحتوى الرسالة ✅
+Verify sender and content
+
+D. تجاهل جميع الرسائل
+Ignore all emails
+
+Correct Answer: C
+
+Q4 – Internet Usage / استخدام الإنترنت الآمن
+
+A. زيارة مواقع HTTPS
+Visiting HTTPS websites
+
+B. الضغط على روابط غير معروفة ✅
+Clicking unknown links
+
+C. استخدام المفضلة
+Using bookmarks
+
+D. تحديث المتصفح
+Updating browser
+
+Correct Answer: B
+
+Q5 – Mobile Security / أمن الأجهزة المحمولة
+
+A. تجاهله
+Ignore it
+
+B. شراء جهاز جديد
+Buy a new phone
+
+C. الإبلاغ فورًا وتفعيل المسح عن بُعد ✅
+Report immediately and remote wipe
+
+D. الانتظار 24 ساعة
+Wait 24 hours
+
+Correct Answer: C
+
+Q6 – Data Protection / حماية البيانات
+
+A. متاحة للجميع
+Shared with anyone
+
+B. مخزنة بدون حماية
+Stored without protection
+
+C. مشفرة ومقيدة الوصول ✅
+Encrypted and access-controlled
+
+D. عامة
+Public
+
+Correct Answer: C
+
+Q7 – Remote Work Security / أمن العمل عن بُعد
+
+A. شبكة Wi-Fi عامة
+Public Wi-Fi
+
+B. الاتصال عبر VPN ✅
+VPN connection
+
+C. أجهزة مشتركة
+Shared computers
+
+D. نقطة اتصال شخصية بدون حماية
+Personal hotspot without protection
+
+Correct Answer: B
+
+Q8 – Social Engineering / الهندسة الاجتماعية
+
+A. الأنظمة فقط
+Systems only
+
+B. سلوك الإنسان ✅
+Human behavior
+
+C. الأجهزة
+Hardware
+
+D. سرعة الشبكة
+Network speed
+
+Correct Answer: B
+
+Q9 – Incident Reporting / الإبلاغ عن الحوادث الأمنية
+
+A. بعد التأكد
+After confirming it
+
+B. فور الاشتباه مباشرة ✅
+Immediately when suspected
+
+C. نهاية اليوم
+At end of the day
+
+D. عند الطلب فقط
+Only if asked
+
+Correct Answer: B
+
+Q10 – General Awareness / الوعي العام بالأمن السيبراني
+
+A. فقط لفريق التقنية
+Only for IT team
+
+B. تقلل المخاطر الناتجة عن العنصر البشري ✅
+Reduces human-related risks
+
+C. تبطئ العمل
+Slows down work
+
+D. غير ضرورية
+Not necessary
+
+Correct Answer: B
