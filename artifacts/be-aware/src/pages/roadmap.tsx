@@ -971,7 +971,7 @@ export default function RoadmapPage() {
             </motion.div>
 
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
-              className="grid md:grid-cols-3 gap-6">
+              className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Hands-on Platforms */}
               <motion.div variants={fadeUp}>
                 <Card className="border border-slate-100 h-full shadow-sm hover:shadow-md transition-shadow">
@@ -1080,6 +1080,51 @@ export default function RoadmapPage() {
                         ? "لا تبدأ بـ Bug Bounty كنقطة انطلاق — ادخل إليه فقط بعد بناء أساس قوي في أمن الويب والتقارير ومبادئ الإفصاح المسؤول."
                         : "Do not start with Bug Bounty from day one. Enter only after building a strong foundation in web security, reporting, and responsible disclosure principles."}
                     </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Tool Discovery & Libraries */}
+              <motion.div variants={fadeUp}>
+                <Card className="border border-slate-100 h-full shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-violet-100 border border-violet-200 flex items-center justify-center">
+                        <Database className="w-5 h-5 text-violet-600" />
+                      </div>
+                      <h3 className="font-bold text-foreground">{isAr ? "اكتشاف الأدوات والمكتبات" : "Tool Discovery & Libraries"}</h3>
+                    </div>
+                    <ul className="space-y-3 mb-4">
+                      <li className="flex items-start gap-2.5">
+                        <CheckCircle className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-sm font-semibold text-foreground flex items-center gap-1.5 flex-wrap">
+                            <a href="https://inventory.raw.pm/" target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-primary transition-colors">
+                              Rawsec CyberSecurity Inventory
+                            </a>
+                            <span className="text-[10px] font-medium text-slate-400 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-full">
+                              {isAr ? "مورد خارجي" : "External Resource"}
+                            </span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {isAr
+                              ? "دليل شامل لأدوات الأمن السيبراني — الهجومية والدفاعية والـ OSINT وذكاء التهديدات."
+                              : "Large cybersecurity tools directory for discovering offensive, defensive, DFIR, OSINT, and threat intelligence tools."}
+                          </p>
+                        </div>
+                      </li>
+                    </ul>
+                    <div className="p-3 rounded-xl bg-violet-50 border border-violet-200 text-xs text-violet-800 leading-relaxed mb-3">
+                      <span className="font-bold">{isAr ? "ملاحظة: " : "Note: "}</span>
+                      {isAr
+                        ? "الأفضل استخدامه كمرجع لاستكشاف مشهد أدوات الأمن السيبراني، وليس كمنصة تدريب أساسية."
+                        : "Best used as a reference for exploring the cybersecurity tools landscape, not as a primary training platform."}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground italic">
+                      {isAr
+                        ? "مفيد لاكتشاف الأدوات، والمقارنة، وتوسيع وعيك بالنظام البيئي الأمني."
+                        : "Use for tool discovery, benchmarking, and expanding your awareness of the security tools ecosystem."}
+                    </p>
                   </CardContent>
                 </Card>
               </motion.div>
