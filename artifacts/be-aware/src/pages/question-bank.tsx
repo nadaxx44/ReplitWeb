@@ -62,6 +62,24 @@ const DIFFICULTIES: { key: Difficulty; label: string; labelAr: string; color: st
 
 const DIFFICULTY_ORDER: Difficulty[] = ["Easy", "Medium", "Hard", "Expert"];
 
+const PRESET_EXAMS = [
+  {
+    key: "cf-exam",
+    title: "Cybersecurity Fundamentals Exam",
+    titleAr: "اختبار أساسيات الأمن السيبراني",
+    desc: "A comprehensive 40-question exam covering core cybersecurity concepts, CIA Triad, threats, and best practices.",
+    descAr: "اختبار شامل من 40 سؤالاً يغطي مفاهيم الأمن السيبراني الأساسية، مثلث CIA، التهديدات، والممارسات الفضلى.",
+    questionCount: 40,
+    difficulty: "Hard" as Difficulty,
+    counts: { "Cybersecurity Fundamentals": 40 },
+    icon: Shield,
+    bg: "bg-blue-50",
+    border: "border-blue-200",
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-600",
+  },
+];
+
 function getAvailable(category: string, difficulty: Difficulty) {
   const included = DIFFICULTY_ORDER.slice(0, DIFFICULTY_ORDER.indexOf(difficulty) + 1);
   return allQuestions.filter(q => q.category === category && included.includes(q.difficulty as Difficulty));
@@ -133,6 +151,11 @@ export default function QuestionBankPage() {
     setDifficulty(d);
     setCounts({});
   };
+
+  const handlePreset = useCallback((presetDifficulty: Difficulty, presetCounts: Record<string, number>) => {
+    setDifficulty(presetDifficulty);
+    setCounts(presetCounts);
+  }, []);
 
   const buildTest = () => {
     if (totalSelected === 0 || userName.trim() === "") return;
@@ -210,6 +233,7 @@ export default function QuestionBankPage() {
               totalSelected={totalSelected}
               onBuild={buildTest}
               onBack={() => setLocation("/")}
+              onPreset={handlePreset}
             />
           )}
           {screen === "mode-select" && (
@@ -333,12 +357,13 @@ function ModeSelectScreen({ ar, isRtl, questionCount, onSelect, onBack }: {
 }
 
 /* ── BUILDER SCREEN ── */
-function BuilderScreen({ ar, isRtl, isSignedIn, isAutoFilled, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack }: {
+function BuilderScreen({ ar, isRtl, isSignedIn, isAutoFilled, difficulty, onDifficultyChange, counts, onCount, userName, onUserName, totalSelected, onBuild, onBack, onPreset }: {
   ar: boolean; isRtl: boolean; isSignedIn: boolean; isAutoFilled: boolean;
   difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void;
   counts: Record<string, number>; onCount: (cat: string, delta: number) => void;
   userName: string; onUserName: (v: string) => void;
   totalSelected: number; onBuild: () => void; onBack: () => void;
+  onPreset: (difficulty: Difficulty, counts: Record<string, number>) => void;
 }) {
   return (
     <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}
@@ -394,6 +419,63 @@ function BuilderScreen({ ar, isRtl, isSignedIn, isAutoFilled, difficulty, onDiff
         {userName.trim() === "" && (
           <p className="text-xs text-red-400 mt-1.5">{ar ? "الاسم مطلوب للمتابعة" : "Name is required to proceed"}</p>
         )}
+      </motion.div>
+
+      {/* ── Preset Exams ── */}
+      <motion.div variants={fadeUp} className="mb-10">
+        <div className="flex items-center gap-3 mb-5">
+          <h2 className="text-lg font-bold text-slate-800">
+            {ar ? "الاختبارات الجاهزة" : "Ready-Made Exams"}
+          </h2>
+          <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+            {ar ? "جديد" : "Quick Start"}
+          </span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PRESET_EXAMS.map((preset) => {
+            const IconComp = preset.icon;
+            const isActive = counts[Object.keys(preset.counts)[0]] === preset.questionCount && difficulty === preset.difficulty;
+            return (
+              <button
+                key={preset.key}
+                onClick={() => onPreset(preset.difficulty, preset.counts)}
+                className={`group text-start p-5 rounded-2xl border-2 transition-all duration-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300 ${
+                  isActive
+                    ? `${preset.border} ${preset.bg} shadow-md`
+                    : "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/50"
+                }`}
+              >
+                <div className={`w-10 h-10 rounded-xl ${preset.iconBg} flex items-center justify-center mb-3 group-hover:scale-105 transition-transform`}>
+                  <IconComp className={`w-5 h-5 ${preset.iconColor}`} />
+                </div>
+                <h3 className={`font-bold text-sm mb-1 ${isActive ? preset.iconColor : "text-slate-800"}`}>
+                  {ar ? preset.titleAr : preset.title}
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed mb-2">
+                  {ar ? preset.descAr : preset.desc}
+                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${preset.iconBg} ${preset.iconColor}`}>
+                    {preset.questionCount} {ar ? "سؤال" : "questions"}
+                  </span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600">
+                    {ar ? "صعب" : "Hard"}
+                  </span>
+                  {isActive && (
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600">
+                      {ar ? "محدد" : "Selected"}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs text-slate-400 mt-3">
+          {ar
+            ? "* يمكنك تخصيص الاختبار يدوياً بالضغط على الخيارات أدناه."
+            : "* You can still customize the test manually using the options below."}
+        </p>
       </motion.div>
 
       {/* Difficulty */}

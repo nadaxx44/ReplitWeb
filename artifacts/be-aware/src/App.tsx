@@ -9,7 +9,7 @@ import { ClerkProvider, useClerk, useUser } from "@clerk/react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { api } from "@/lib/api";
 import Home from "@/pages/home";
-import ExamPage from "@/pages/exam";
+
 import KnowledgeHubPage from "@/pages/knowledge-hub";
 import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
@@ -136,9 +136,7 @@ function Router() {
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/knowledge-hub" component={KnowledgeHubPage} />
-      <Route path="/exam">
-        <ProtectedRoute><ExamPage /></ProtectedRoute>
-      </Route>
+
       <Route path="/question-bank">
         <ProtectedRoute><QuestionBankPage /></ProtectedRoute>
       </Route>

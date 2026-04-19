@@ -481,7 +481,7 @@ export default function KnowledgeHubPage() {
               <h2 className="text-2xl md:text-3xl font-bold text-white font-display mb-4">{kh.ctaTitle}</h2>
               <p className="text-white/80 mb-8 text-lg">{kh.ctaDesc}</p>
               <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
-                <Button onClick={() => setLocation("/exam")} size="lg" className="rounded-full px-10 bg-white text-primary hover:bg-white/90 font-bold flex items-center gap-2">
+                <Button onClick={() => setLocation("/question-bank")} size="lg" className="rounded-full px-10 bg-white text-primary hover:bg-white/90 font-bold flex items-center gap-2">
                   {kh.ctaBtn}
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </Button>
