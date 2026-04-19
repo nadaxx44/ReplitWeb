@@ -423,6 +423,33 @@ function Footer() {
   );
 }
 
+function StickyBookCTA() {
+  const { language, isRtl } = useLanguage();
+  const [visible, setVisible] = useState(false);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const handleScroll = () => setVisible(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const ar = language === "ar";
+  const label = ar ? "احجز جلسة" : "Book a Session";
+  const hSide = isRtl ? "right-6" : "left-6";
+
+  return (
+    <button
+      onClick={() => setLocation("/book-a-session")}
+      aria-label={label}
+      className={`fixed bottom-6 z-40 flex items-center gap-2 px-5 py-3 rounded-full bg-sky-600 text-white text-sm font-semibold shadow-lg shadow-sky-500/30 hover:bg-sky-700 hover:shadow-xl hover:shadow-sky-500/40 active:scale-95 transition-all duration-200 ${hSide} ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}`}
+    >
+      <CalendarCheck className="w-4 h-4 shrink-0" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const { isSignedIn, isLoaded } = useAuth();
 
