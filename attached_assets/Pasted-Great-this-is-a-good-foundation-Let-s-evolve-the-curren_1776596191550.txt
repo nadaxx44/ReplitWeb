@@ -1,0 +1,88 @@
+Great, this is a good foundation.
+
+Let’s evolve the current implementation instead of replacing it.
+
+Current understanding:
+- We already have an event-based system (beneficiary_events)
+- Deduplication is handled via COALESCE(user_id, session_id)
+- Cached for performance
+- Based on tracked events, not raw page views
+
+This is good.
+
+Now I want to improve the quality of what we count as a "Beneficiary", but without replacing or modifying the existing global metrics logic yet.
+
+Important clarification:
+- Do NOT replace or modify the existing global metrics logic
+- Do NOT break existing dashboards, analytics, or other metrics
+- Implement the new logic ONLY for the Beneficiaries metric
+- If possible, implement it as a separate query, derived metric, or view so we can compare old vs new before full adoption
+
+Proposed enhancement (MVP - simple and scalable):
+
+1) Add an event_type classification to beneficiary_events
+
+Example event types:
+- track_view
+- resource_click
+- tool_click
+- assessment_started
+- assessment_completed
+- booking_started
+- booking_completed
+- page_view
+- idle_session
+
+2) Define "Beneficiary" as:
+A unique user who has at least ONE meaningful event.
+
+Meaningful events (MVP):
+- track_view
+- resource_click
+- tool_click
+- assessment_started
+- assessment_completed
+- booking_started
+- booking_completed
+
+Non-meaningful events:
+- page_view
+- idle_session
+
+3) Update the Beneficiaries counting logic only:
+
+Instead of:
+COUNT(DISTINCT COALESCE(user_id, session_id))
+
+Use something like:
+COUNT(DISTINCT COALESCE(user_id, session_id))
+WHERE event_type IN (meaningful events)
+
+4) Optional later, not now:
+Prepare for an event_weight column so we can calculate a weighted Beneficiary Score in the future.
+Example:
+- track_view = 0.5
+- assessment_completed = 1
+- booking_completed = 2
+
+Questions:
+
+1) Does the current schema already support event_type, or do we need to add it?
+
+2) What is the safest way to migrate existing events?
+
+3) Can we implement this without affecting current dashboards and analytics?
+
+4) Do you recommend:
+- adding a new derived metric such as recommended_beneficiaries
+- or extending the existing Beneficiaries logic safely?
+
+5) What is the simplest MVP we can ship first?
+
+Goal:
+Keep the system lightweight, scalable, and more accurate in representing real user value.
+
+If this approach is valid, please suggest:
+- the best implementation plan
+- minimal schema changes
+- whether a derived view/metric is better than updating the existing logic directly
