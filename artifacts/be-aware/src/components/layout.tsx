@@ -14,6 +14,98 @@ interface NavLink {
   isRoute?: boolean;
 }
 
+function Navbar() {
+  const { t, language, setLanguage, isRtl } = useLanguage();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const { isSignedIn, isLoaded, signOut } = useAuth();
+  const { user } = useUser();
+  const ar = language === "ar";
+
+  const { data: unreadData } = useQuery({
+    queryKey: ["notifications-unread"],
+    queryFn: () => api.getUnreadCount(),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+  const unreadCount = unreadData?.count ?? 0;
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const toggleLang = () => {
+    setLanguage(language === "en" ? "ar" : "en");
+  };
+
+  const navLinks: NavLink[] = [
+    { href: "#explore", label: t.nav.explore },
+    { href: "#services", label: t.nav.services },
+    { href: "#about", label: t.nav.about },
+    { href: "#contact", label: t.nav.contact },
+  ];
+
+  return (
+    <nav className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${isScrolled ? "bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm" : "bg-white/80 backdrop-blur border-b border-transparent"}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-16 flex items-center justify-between gap-6">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-600 to-indigo-500 flex items-center justify-center text-white">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div className="leading-tight">
+              <div className="font-bold text-slate-900">BeAware</div>
+              <div className="text-[10px] tracking-[0.2em] text-slate-500 uppercase">Cybersecurity</div>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-6">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="text-sm text-slate-700 hover:text-slate-900 transition-colors">
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="hidden md:flex items-center gap-3">
+            <button onClick={toggleLang} className="text-sm text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1">
+              <Globe className="w-4 h-4" />
+              {ar ? "EN" : "عربي"}
+            </button>
+            {isLoaded && isSignedIn ? (
+              <>
+                <button onClick={() => setLocation("/profile")} className="text-sm text-slate-700 hover:text-slate-900 flex items-center gap-1">
+                  <User className="w-4 h-4" />
+                  {user?.firstName || t.nav.profile}
+                </button>
+                <button onClick={() => signOut()} className="text-sm text-slate-700 hover:text-slate-900 flex items-center gap-1">
+                  <LogOut className="w-4 h-4" />
+                  {t.nav.logout}
+                </button>
+              </>
+            ) : (
+              <button onClick={() => setLocation("/sign-in")} className="text-sm text-slate-700 hover:text-slate-900 flex items-center gap-1">
+                <LogIn className="w-4 h-4" />
+                {t.nav.signIn}
+              </button>
+            )}
+          </div>
+
+          <button className="md:hidden" onClick={() => setMobileMenuOpen((v) => !v)} aria-label="Menu">
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
 interface ChatMsg {
   id: string;
   role: "user" | "assistant";
