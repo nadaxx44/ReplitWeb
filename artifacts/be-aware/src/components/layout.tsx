@@ -357,7 +357,8 @@ function StickyAskNabehCTA() {
 
 function AskNabehMiniChat() {
   const { language, isRtl } = useLanguage();
-  const { getToken } = useAuth();
+  const { isSignedIn, isLoaded, getToken } = useAuth();
+  const [, setLocation] = useLocation();
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -397,9 +398,13 @@ function AskNabehMiniChat() {
     abortRef.current = controller;
 
     try {
+      const token = await getToken();
       const response = await fetch("/api/ask-nabeh/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ messages: [...messages, userMsg].map((m) => ({ role: m.role, content: m.content })) }),
         signal: controller.signal,
       });
@@ -442,11 +447,13 @@ function AskNabehMiniChat() {
     }
   }, [ar, getToken, input, isStreaming, messages]);
 
+  if (!isLoaded) return null;
+
   return (
     <>
       <button
         onClick={() => setIsOpen((v) => !v)}
-        className={`fixed bottom-20 z-40 ${side} rounded-full bg-purple-600 text-white px-5 py-3 text-sm font-semibold shadow-lg ${isOpen ? "" : "opacity-100"}`}
+        className={`fixed bottom-20 z-40 ${side} rounded-full bg-purple-600 text-white px-5 py-3 text-sm font-semibold shadow-lg shadow-purple-500/30 hover:bg-purple-700 active:scale-95 transition-all duration-200`}
         aria-label={ar ? "أسئل نبيه" : "Ask Nabeh"}
       >
         {ar ? "أسئل نبيه" : "Ask Nabeh"}
@@ -454,38 +461,60 @@ function AskNabehMiniChat() {
       {isOpen ? (
         <div
           dir={ar ? "rtl" : "ltr"}
-          className={`fixed bottom-[84px] z-40 ${side} w-[320px] max-w-[calc(100vw-3rem)] rounded-2xl border border-purple-100 bg-white shadow-2xl overflow-hidden`}
+          className={`fixed bottom-[84px] z-50 ${side} w-[320px] max-w-[calc(100vw-3rem)] rounded-2xl border border-purple-100 bg-white shadow-2xl overflow-hidden`}
         >
-          <div className="bg-purple-600 px-4 py-3 text-white font-semibold">
-            {ar ? "أسئل نبيه" : "Ask Nabeh"}
+          <div className="bg-purple-600 px-4 py-3 flex items-center justify-between">
+            <span className="text-white font-semibold text-sm">{ar ? "أسئل نبيه" : "Ask Nabeh"}</span>
+            <button onClick={() => setIsOpen(false)} className="text-purple-200 hover:text-white transition-colors">
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <div className="max-h-80 overflow-y-auto p-3 space-y-3">
-            {messages.length === 0 ? (
-              <p className="text-sm text-slate-500">{ar ? "ابدأ بسؤالك هنا" : "Start with a question"}</p>
-            ) : (
-              messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`text-sm rounded-2xl px-3 py-2 ${msg.role === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-800"}`}
-                >
-                  {msg.content || (isStreaming && msg.role === "assistant" ? "..." : "")}
-                </div>
-              ))
-            )}
-            <div ref={messagesEndRef} />
-          </div>
-          <form
-            className="flex gap-2 border-t border-slate-100 p-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessage();
-            }}
-          >
-            <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} className="flex-1" placeholder={ar ? "اكتب سؤالك..." : "Type your question..."} />
-            <Button type="submit" disabled={isStreaming || !input.trim()}>
-              {ar ? "إرسال" : "Send"}
-            </Button>
-          </form>
+          {!isSignedIn ? (
+            <div className="p-4 text-center space-y-3">
+              <p className="text-sm text-slate-600">
+                {ar ? "يرجى تسجيل الدخول لاستخدام المساعد" : "Please sign in to use the assistant"}
+              </p>
+              <button
+                onClick={() => { setIsOpen(false); setLocation("/sign-in"); }}
+                className="w-full py-2 px-4 rounded-full bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition-colors"
+              >
+                {ar ? "تسجيل الدخول" : "Sign In"}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="max-h-80 overflow-y-auto p-3 space-y-3">
+                {messages.length === 0 ? (
+                  <p className="text-sm text-slate-400 text-center py-2">{ar ? "ابدأ بسؤالك هنا" : "Start with a question"}</p>
+                ) : (
+                  messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`text-sm rounded-2xl px-3 py-2 leading-relaxed ${msg.role === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-800"}`}
+                    >
+                      {msg.content || (isStreaming && msg.role === "assistant" ? (
+                        <span className="flex gap-1 items-center py-0.5">
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                        </span>
+                      ) : "")}
+                    </div>
+                  ))
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+              <form
+                className="flex gap-2 border-t border-slate-100 p-3"
+                onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
+              >
+                <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} className="flex-1 text-sm" placeholder={ar ? "اكتب سؤالك..." : "Type your question..."} disabled={isStreaming} />
+                <Button type="submit" size="sm" disabled={isStreaming || !input.trim()} className="shrink-0">
+                  {isStreaming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : (ar ? "إرسال" : "Send")}
+                </Button>
+              </form>
+            </>
+          )}
         </div>
       ) : null}
     </>

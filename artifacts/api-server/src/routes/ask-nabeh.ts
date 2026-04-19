@@ -123,7 +123,7 @@ async function generateNonStreamReply(chatMessages: ChatMessage[]) {
   return reply;
 }
 
-router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
+router.post("/chat", requireAuth, async (req, res) => {
   try {
     const { messages } = req.body as { messages: ChatMessage[] };
 
@@ -169,7 +169,7 @@ router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/ask-nabeh/debug/non-stream", requireAuth, async (req, res) => {
+router.post("/debug/non-stream", requireAuth, async (req, res) => {
   try {
     const { messages } = req.body as { messages: ChatMessage[] };
     const safeMessages = normalizeMessages(Array.isArray(messages) ? messages : []);
