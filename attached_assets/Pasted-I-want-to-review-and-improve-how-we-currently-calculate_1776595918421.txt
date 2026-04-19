@@ -1,0 +1,78 @@
+I want to review and improve how we currently calculate and display "Beneficiaries" on the website.
+
+First, please explain the current implementation:
+- How is "Beneficiaries" currently calculated?
+- What data source is used? (users, sessions, page views, etc.)
+- Is it based on unique users or total interactions?
+- How do we prevent duplicate counting?
+- Where is this value stored and how often is it updated?
+
+---
+
+Now here is a proposed improved model:
+
+Instead of counting all visitors, we define Beneficiaries as:
+"Users who actually gained value through meaningful interaction"
+
+Proposed logic:
+
+1) Count unique users only (based on authenticated user ID or stable identifier)
+
+2) Only count users if they perform at least one meaningful action:
+- Open a cybersecurity track
+- Interact with learning resources
+- Start or complete an assessment
+- Click on tools or engage with roadmap content
+
+3) Optional (advanced):
+Introduce a weighted scoring system:
+
+- Page visit = 0
+- Basic interaction = 0.3
+- Track interaction = 0.5
+- Assessment started = 0.7
+- Assessment completed = 1
+- Booking / service request = 2
+
+Then:
+Beneficiaries Score = sum of meaningful user interactions (deduplicated per user if needed)
+
+---
+
+Display suggestion:
+
+Instead of showing:
+"X Users"
+
+We show:
+- X+ Beneficiaries
+- Y Assessments Completed
+- Z Organizations Served
+
+---
+
+Questions for you:
+
+1) Is our current implementation aligned with this model or is it more basic (e.g., counting visits or sessions)?
+
+2) From a technical perspective, is it feasible to implement:
+   - Unique user tracking
+   - Engagement-based filtering
+   - Optional weighted scoring
+
+3) What would be the simplest version we can implement quickly (MVP)?
+
+4) Do you recommend any improvements or adjustments to this model?
+
+---
+
+Decision:
+
+If the proposed model is better than the current implementation, do you recommend replacing the current logic with this new approach?
+
+If yes:
+- Suggest the best architecture
+- Suggest database structure (tables/fields)
+- Suggest how to calculate and cache this metric efficiently
+
+Keep the solution scalable and aligned with our current stack.
