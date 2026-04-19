@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2, GraduationCap } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2, GraduationCap, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
@@ -447,6 +447,55 @@ function StickyBookCTA() {
   );
 }
 
+// ── Ask Nabeh Floating CTA ────────────────────────────────────────────────────
+function StickyAskNabehCTA() {
+  const { language, isRtl } = useLanguage();
+  const [, setLocation] = useLocation();
+  const [location] = useLocation();
+  const [visible, setVisible] = useState(false);
+  const { isSignedIn, isLoaded } = useAuth();
+
+  const { data: settings = [] } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => api.getSettings(),
+    staleTime: 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+
+  useEffect(() => {
+    const handleScroll = () => setVisible(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  if (!isLoaded || !isSignedIn) return null;
+
+  const settingMap = Object.fromEntries(settings.map((s: { key: string; value: string }) => [s.key, s.value]));
+  if (settingMap["showAskNabehButton"] === "hidden") return null;
+  if (location === "/ask-nabeh") return null;
+
+  const labelEn = settingMap["askNabehLabelEn"] || "Ask Nabeh";
+  const labelAr = settingMap["askNabehLabelAr"] || "أسئل نبيه";
+  const label = language === "ar" ? labelAr : labelEn;
+
+  return (
+    <button
+      onClick={() => setLocation("/ask-nabeh")}
+      aria-label={label}
+      className={`fixed bottom-20 z-40 flex items-center gap-2 px-5 py-3 rounded-full
+        bg-purple-600 text-white text-sm font-semibold shadow-lg shadow-purple-500/30
+        hover:bg-purple-700 hover:shadow-xl hover:shadow-purple-500/40
+        active:scale-95 transition-all duration-200
+        ${isRtl ? "left-6" : "right-6"}
+        ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}
+      `}
+    >
+      <MessageCircle className="w-4 h-4 shrink-0" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 // ── Grace Period / Deletion Banner ───────────────────────────────────────────
 function DeletionBanner() {
   const { language } = useLanguage();
@@ -519,6 +568,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <main className="flex-1 pt-[72px]">{children}</main>
         <Footer />
         <StickyBookCTA />
+        <StickyAskNabehCTA />
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { api, SiteSetting } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Check, Globe, Mail, Sparkles, Info, Eye, EyeOff, LayoutGrid } from "lucide-react";
+import { Check, Globe, Mail, Sparkles, Info, Eye, EyeOff, LayoutGrid, MessageCircle } from "lucide-react";
 
 const SETTING_GROUPS = [
   {
@@ -33,6 +33,15 @@ const SETTING_GROUPS = [
     bg: "bg-teal-50",
     border: "border-teal-200",
     keys: ["contact_email"],
+  },
+  {
+    groupEn: "Ask Nabeh Assistant",
+    groupAr: "مساعد أسئل نبيه",
+    icon: MessageCircle,
+    color: "text-purple-700",
+    bg: "bg-purple-50",
+    border: "border-purple-200",
+    keys: ["askNabehLabelEn", "askNabehLabelAr"],
   },
 ];
 
@@ -176,7 +185,8 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
 
   const orgSetting         = settingMap["section_org_visibility"];
   const socialProofSetting = settingMap["section_social_proof_visibility"];
-  const visibilitySettings = [orgSetting, socialProofSetting].filter(Boolean) as SiteSetting[];
+  const askNabehSetting    = settingMap["showAskNabehButton"];
+  const visibilitySettings = [orgSetting, socialProofSetting, askNabehSetting].filter(Boolean) as SiteSetting[];
 
   return (
     <div className="space-y-8">

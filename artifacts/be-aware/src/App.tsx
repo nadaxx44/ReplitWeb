@@ -26,6 +26,7 @@ import LmsCoursePage from "@/pages/lms-course";
 import PaymentSuccessPage from "@/pages/payment-success";
 import MyLearningPage from "@/pages/my-learning";
 import FrameworkLearnPage from "@/pages/framework-learn";
+import AskNabehPage from "@/pages/ask-nabeh";
 
 const queryClient = new QueryClient();
 
@@ -172,6 +173,9 @@ function Router() {
       </Route>
       <Route path="/learn/:id">
         <ProtectedRoute><FrameworkLearnPage /></ProtectedRoute>
+      </Route>
+      <Route path="/ask-nabeh">
+        <ProtectedRoute><AskNabehPage /></ProtectedRoute>
       </Route>
       <Route path="/payment/cancel">
         <PaymentSuccessPage cancelled={true} />

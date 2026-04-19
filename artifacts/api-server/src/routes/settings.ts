@@ -18,6 +18,9 @@ const DEFAULT_SETTINGS = [
   { key: "contact_email",         value: "mohmmadqahtani@hotmail.com", labelEn: "Business Contact Email", labelAr: "البريد الإلكتروني للأعمال" },
   { key: "section_org_visibility",          value: "hidden",    labelEn: "For Organizations Section",              labelAr: "قسم 'للمؤسسات'"              },
   { key: "section_social_proof_visibility", value: "published", labelEn: "Social Proof Section (Client Achievements)", labelAr: "قسم ما حققه عملاؤنا"          },
+  { key: "showAskNabehButton",              value: "published", labelEn: "Ask Nabeh Button",                          labelAr: "زر أسئل نبيه"                 },
+  { key: "askNabehLabelEn",                 value: "Ask Nabeh", labelEn: "Ask Nabeh Button Label (English)",          labelAr: "تسمية زر أسئل نبيه (إنجليزي)" },
+  { key: "askNabehLabelAr",                 value: "أسئل نبيه", labelEn: "Ask Nabeh Button Label (Arabic)",           labelAr: "تسمية زر أسئل نبيه (عربي)"    },
 ];
 
 async function seedSettings() {
