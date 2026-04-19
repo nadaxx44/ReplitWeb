@@ -262,3 +262,29 @@ function StickyAskNabehCTA() {
     </>
   );
 }
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const { isSignedIn, isLoaded } = useAuth();
+
+  const { data: status } = useQuery({
+    queryKey: ["deletion-status"],
+    queryFn: () => api.getDeletionStatus(),
+    staleTime: 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+
+  const hasBanner = isLoaded && isSignedIn && status?.status === "grace_period";
+
+  return (
+    <div className="min-h-screen flex flex-col font-sans overflow-x-hidden">
+      <DeletionBanner />
+      <div className={hasBanner ? "pt-10" : ""}>
+        <Navbar />
+        <main className="flex-1 pt-[72px]">{children}</main>
+        <Footer />
+        <StickyBookCTA />
+        <StickyAskNabehCTA />
+      </div>
+    </div>
+  );
+}
