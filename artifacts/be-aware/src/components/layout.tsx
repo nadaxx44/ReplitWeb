@@ -355,6 +355,143 @@ function StickyAskNabehCTA() {
   );
 }
 
+function AskNabehMiniChat() {
+  const { language, isRtl } = useLanguage();
+  const { getToken } = useAuth();
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const ar = language === "ar";
+  const side = isRtl ? "left-6" : "right-6";
+
+  useEffect(() => {
+    if (isOpen) inputRef.current?.focus();
+  }, [isOpen]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const sendMessage = useCallback(async () => {
+    const trimmed = input.trim();
+    if (!trimmed || isStreaming) return;
+
+    const userMsg: ChatMsg = { id: `${Date.now()}-user`, role: "user", content: trimmed };
+    const assistantId = `${Date.now()}-assistant`;
+    const assistantMsg: ChatMsg = { id: assistantId, role: "assistant", content: "" };
+
+    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setInput("");
+    setIsStreaming(true);
+
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+
+    try {
+      const response = await fetch("/api/ask-nabeh/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [...messages, userMsg].map((m) => ({ role: m.role, content: m.content })) }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("Missing response body");
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let reply = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split("\n");
+        buffer = parts.pop() ?? "";
+        for (const part of parts) {
+          if (!part.startsWith("data: ")) continue;
+          const payload = JSON.parse(part.slice(6));
+          if (payload.content) {
+            reply += payload.content;
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: reply } : m)));
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Mini chat request failed:", err);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, content: ar ? "أواجه مشكلة مؤقتة. حاول مرة أخرى." : "I’m having trouble right now. Please try again." }
+            : m
+        )
+      );
+    } finally {
+      setIsStreaming(false);
+      abortRef.current = null;
+    }
+  }, [ar, getToken, input, isStreaming, messages]);
+
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen((v) => !v)}
+        className={`fixed bottom-20 z-40 ${side} rounded-full bg-purple-600 text-white px-5 py-3 text-sm font-semibold shadow-lg ${isOpen ? "" : "opacity-100"}`}
+        aria-label={ar ? "أسئل نبيه" : "Ask Nabeh"}
+      >
+        {ar ? "أسئل نبيه" : "Ask Nabeh"}
+      </button>
+      {isOpen ? (
+        <div
+          dir={ar ? "rtl" : "ltr"}
+          className={`fixed bottom-[84px] z-40 ${side} w-[320px] max-w-[calc(100vw-3rem)] rounded-2xl border border-purple-100 bg-white shadow-2xl overflow-hidden`}
+        >
+          <div className="bg-purple-600 px-4 py-3 text-white font-semibold">
+            {ar ? "أسئل نبيه" : "Ask Nabeh"}
+          </div>
+          <div className="max-h-80 overflow-y-auto p-3 space-y-3">
+            {messages.length === 0 ? (
+              <p className="text-sm text-slate-500">{ar ? "ابدأ بسؤالك هنا" : "Start with a question"}</p>
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`text-sm rounded-2xl px-3 py-2 ${msg.role === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-800"}`}
+                >
+                  {msg.content || (isStreaming && msg.role === "assistant" ? "..." : "")}
+                </div>
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+          <form
+            className="flex gap-2 border-t border-slate-100 p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage();
+            }}
+          >
+            <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} className="flex-1" placeholder={ar ? "اكتب سؤالك..." : "Type your question..."} />
+            <Button type="submit" disabled={isStreaming || !input.trim()}>
+              {ar ? "إرسال" : "Send"}
+            </Button>
+          </form>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function DeletionBanner() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -470,7 +607,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <main className="flex-1 pt-[72px]">{children}</main>
         <Footer />
         <StickyBookCTA />
-        <StickyAskNabehCTA />
+        <AskNabehMiniChat />
       </div>
     </div>
   );
