@@ -188,7 +188,7 @@ export default function FrameworkAwarenessPage() {
           <div className="absolute inset-0 opacity-10 pointer-events-none"
             style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <Button variant="ghost" onClick={() => setLocation("/")}
+            <Button variant="ghost" onClick={() => navigate("/")}
               className="text-white/70 hover:text-white hover:bg-white/10 rounded-full mb-8 gap-2">
               <BackIcon className="w-4 h-4" />
               {lbl.backHome}
