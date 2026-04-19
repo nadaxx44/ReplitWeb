@@ -263,6 +263,57 @@ function StickyAskNabehCTA() {
   );
 }
 
+function DeletionBanner() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const { isSignedIn, isLoaded } = useAuth();
+  const qc = useQueryClient();
+  const [, setLocation] = useLocation();
+
+  const { data: status } = useQuery({
+    queryKey: ["deletion-status"],
+    queryFn: () => api.getDeletionStatus(),
+    staleTime: 60_000,
+    refetchInterval: 5 * 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+
+  const cancelMut = useMutation({
+    mutationFn: () => api.cancelAccountDeletion(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["deletion-status"] });
+      setLocation("/profile");
+    },
+  });
+
+  if (!isLoaded || !isSignedIn || status?.status !== "grace_period") return null;
+
+  const endDate = status.gracePeriodEndsAt
+    ? new Date(status.gracePeriodEndsAt).toLocaleDateString(ar ? "ar-SA" : "en-GB", { day: "2-digit", month: "long", year: "numeric" })
+    : "";
+
+  return (
+    <div className="fixed top-0 inset-x-0 z-50 bg-red-600 text-white" dir={ar ? "rtl" : "ltr"}>
+      <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3 flex-wrap justify-between">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          {ar
+            ? `حسابك مجدول للحذف النهائي في ${endDate}. سجّل الدخول للاستعادة.`
+            : `Your account is scheduled for permanent deletion on ${endDate}.`}
+        </div>
+        <button
+          onClick={() => cancelMut.mutate()}
+          disabled={cancelMut.isPending}
+          className="flex items-center gap-1.5 bg-white text-red-600 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors shrink-0"
+        >
+          {cancelMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+          {ar ? "استعادة الحساب" : "Restore Account"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const { isSignedIn, isLoaded } = useAuth();
 
