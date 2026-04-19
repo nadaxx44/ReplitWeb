@@ -24,35 +24,28 @@ interface ChatMessage {
   content: string;
 }
 
-router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
+const SAFE_FALLBACK_EN = "I’m having trouble generating a live response right now. Please try again in a moment.";
+const SAFE_FALLBACK_AR = "أواجه حالياً مشكلة في إنشاء الرد المباشر. يرجى المحاولة مرة أخرى بعد قليل.";
+
+function normalizeMessages(messages: ChatMessage[]) {
+  const validRoles = new Set(["user", "assistant"]);
+  return messages
+    .filter((m) => validRoles.has(m.role) && typeof m.content === "string" && m.content.trim().length > 0)
+    .slice(-20);
+}
+
+async function generateFallbackReply(messages: ChatMessage[]) {
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const isArabic = /[\u0600-\u06FF]/.test(lastUser);
+  return isArabic ? SAFE_FALLBACK_AR : SAFE_FALLBACK_EN;
+}
+
+async function streamOrFallback(res: any, chatMessages: ChatMessage[]) {
+  const fallback = await generateFallbackReply(chatMessages);
+  let streamed = false;
+  let fullText = "";
+
   try {
-    const { messages } = req.body as { messages: ChatMessage[] };
-
-    if (!Array.isArray(messages) || messages.length === 0) {
-      res.status(400).json({ error: "messages array is required" });
-      return;
-    }
-
-    const validRoles = new Set(["user", "assistant"]);
-    const safeMessages = messages
-      .filter((m) => validRoles.has(m.role) && typeof m.content === "string" && m.content.trim().length > 0)
-      .slice(-20);
-
-    if (safeMessages.length === 0) {
-      res.status(400).json({ error: "No valid messages" });
-      return;
-    }
-
-    const chatMessages: ChatMessage[] = [
-      { role: "system", content: SYSTEM_PROMPT },
-      ...safeMessages,
-    ];
-
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.setHeader("X-Accel-Buffering", "no");
-
     const stream = await openai.chat.completions.create({
       model: "gpt-5.2",
       max_completion_tokens: 8192,
@@ -63,19 +56,70 @@ router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
       if (content) {
+        streamed = true;
+        fullText += content;
         res.write(`data: ${JSON.stringify({ content })}\n\n`);
       }
     }
 
-    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-    res.end();
-  } catch (err) {
-    console.error("Ask Nabeh chat error:", err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: "Failed to process chat request" });
+    if (!streamed || !fullText.trim()) {
+      res.write(`data: ${JSON.stringify({ content: fallback, done: true, fallback: true })}\n\n`);
     } else {
-      res.write(`data: ${JSON.stringify({ error: "Stream error" })}\n\n`);
-      res.end();
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    }
+    res.end();
+  } catch (streamErr) {
+    console.error("Ask Nabeh streaming failed, using fallback:", streamErr);
+    if (!res.headersSent) {
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+    }
+    res.write(`data: ${JSON.stringify({ content: fallback, done: true, fallback: true })}\n\n`);
+    res.end();
+  }
+}
+
+router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
+  try {
+    const { messages } = req.body as { messages: ChatMessage[] };
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      console.error("Ask Nabeh invalid payload: empty messages");
+      res.status(400).json({ error: "messages array is required" });
+      return;
+    }
+
+    const safeMessages = normalizeMessages(messages);
+    if (safeMessages.length === 0) {
+      console.error("Ask Nabeh invalid payload: no valid messages", { count: messages.length });
+      res.status(400).json({ error: "No valid messages" });
+      return;
+    }
+
+    const chatMessages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }, ...safeMessages];
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    await streamOrFallback(res, chatMessages);
+  } catch (err) {
+    console.error("Ask Nabeh chat fatal error:", err);
+    try {
+      if (!res.headersSent) {
+        res.status(200).json({ reply: SAFE_FALLBACK_EN, fallback: true });
+      } else {
+        res.write(`data: ${JSON.stringify({ content: SAFE_FALLBACK_EN, done: true, fallback: true })}\n\n`);
+        res.end();
+      }
+    } catch (safeErr) {
+      console.error("Ask Nabeh fallback response failed:", safeErr);
+      if (!res.headersSent) {
+        res.status(200).json({ reply: SAFE_FALLBACK_EN, fallback: true });
+      }
     }
   }
 });

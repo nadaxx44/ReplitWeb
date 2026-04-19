@@ -28,7 +28,7 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Content approval workflow for managing hub, course, and roadmap content changes.
 - Coupon system: `POST /coupons/validate` + admin CRUD at `/admin/coupons`. Discount applied to Stripe session amount; usage tracked in `coupon_uses` + `usedCount` on `coupons`.
 - Enrollment system: admin can list and assign users to framework-awareness courses (`/content/admin/courses/:id/enrollments`) and LMS courses (`/lms/admin/courses/:id/enrollments`). Sources: assigned, paid, booked. Manual assignments can be removed.
-- **Ask Nabeh AI assistant**: `POST /api/ask-nabeh/chat` — auth-gated SSE endpoint. Accepts `{ messages: [{role, content}] }`, prepends a GRC/cybersecurity system prompt, streams OpenAI gpt-5.2 response back as `data: {content}` events. Uses Replit AI Integrations for OpenAI (no user-supplied key). Integration package: `@workspace/integrations-openai-ai-server`.
+- Ask Nabeh AI assistant: `POST /api/ask-nabeh/chat` — auth-gated SSE endpoint with fallback support. Accepts `{ messages: [{role, content}] }`, prepends a GRC/cybersecurity system prompt, streams OpenAI gpt-5.2 response back as `data: {content}` events, and falls back to a safe reply if streaming fails.
 
 **Frontend (`artifacts/be-aware`):**
 - Developed using React + Vite, Framer Motion for animations, Radix UI, Tailwind CSS, and shadcn/ui for UI components.
@@ -38,7 +38,7 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - `service-detail.tsx`: Generic DB-driven service detail page at `/service/:slug`. Routes `/consulting`, `/vciso`, `/vapt` are backward-compat aliases that render the generic page with their respective slugs.
 - Homepage Services() component fully fetches from `api.getServices()`, groups by `category` field (enterprise/individual/both), and routes all cards to `/service/:slug`.
 - Custom authentication context and protected routes.
-- **Ask Nabeh floating chat widget** (`StickyAskNabehCTA` in `layout.tsx`): purple pill button (bottom-right, stacked above Book a Session at `bottom-20`). Clicking toggles a compact floating chat panel anchored above the button. Widget has a header with subtitle, 3 bilingual suggested prompts, a scrollable message list with streaming SSE updates, a composer with Enter-to-send, and a footer disclaimer. Auth-gated and controlled by `showAskNabehButton` site setting. Conversation persists in component state for the page session.
+- Ask Nabeh floating chat widget (`StickyAskNabehCTA` in `layout.tsx`): purple pill button (bottom-right, stacked above Book a Session at `bottom-20`). Clicking toggles a compact floating chat panel anchored above the button. Widget has a header with subtitle, 3 bilingual suggested prompts, a scrollable message list with streaming SSE updates, a composer with Enter-to-send, and a footer disclaimer. Auth-gated and controlled by `showAskNabehButton` site setting. Conversation persists in component state for the page session.
 - Design theme: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Fonts: Roboto Condensed, Cairo/Tajawal.
 
 **Database (`lib/db`):**
