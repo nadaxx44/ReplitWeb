@@ -7,6 +7,44 @@ import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+function ChatMarkdown({ content }: { content: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+        h1: ({ children }) => <p className="font-bold text-base mb-1 mt-2 first:mt-0">{children}</p>,
+        h2: ({ children }) => <p className="font-bold text-sm mb-1 mt-2 first:mt-0">{children}</p>,
+        h3: ({ children }) => <p className="font-semibold text-sm mb-1 mt-2 first:mt-0">{children}</p>,
+        ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-0.5">{children}</ul>,
+        ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-0.5">{children}</ol>,
+        li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+        strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+        em: ({ children }) => <em className="italic">{children}</em>,
+        code: ({ children }) => (
+          <code className="bg-black/10 rounded px-1 py-0.5 text-xs font-mono">{children}</code>
+        ),
+        pre: ({ children }) => (
+          <pre className="bg-black/10 rounded p-2 text-xs font-mono overflow-x-auto mb-2 whitespace-pre-wrap">{children}</pre>
+        ),
+        blockquote: ({ children }) => (
+          <blockquote className="border-l-2 border-current opacity-70 pl-2 mb-2">{children}</blockquote>
+        ),
+        hr: () => <hr className="border-current opacity-20 my-2" />,
+        a: ({ href, children }) => (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="underline opacity-80 hover:opacity-100">
+            {children}
+          </a>
+        ),
+      }}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
 
 interface NavLink {
   href: string;
@@ -490,15 +528,20 @@ function AskNabehMiniChat() {
                   messages.map((msg) => (
                     <div
                       key={msg.id}
-                      className={`text-sm rounded-2xl px-3 py-2 leading-relaxed ${msg.role === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-800"}`}
+                      dir="auto"
+                      className={`text-sm rounded-2xl px-3 py-2 ${msg.role === "user" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-800"}`}
                     >
-                      {msg.content || (isStreaming && msg.role === "assistant" ? (
+                      {msg.role === "user" ? (
+                        <p className="leading-relaxed">{msg.content}</p>
+                      ) : msg.content ? (
+                        <ChatMarkdown content={msg.content} />
+                      ) : isStreaming ? (
                         <span className="flex gap-1 items-center py-0.5">
                           <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
                           <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
                           <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
                         </span>
-                      ) : "")}
+                      ) : null}
                     </div>
                   ))
                 )}
