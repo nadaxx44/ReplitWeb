@@ -618,14 +618,35 @@ function DeletionBanner() {
 function Footer() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const [location, setLocation] = useLocation();
+
+  const goToSection = (sectionId: string) => {
+    const scroll = () =>
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      }, 80);
+
+    if (location === "/") {
+      scroll();
+    } else {
+      setLocation("/");
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      }, 300);
+    }
+  };
 
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-sm text-slate-600 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>{ar ? "كن نبيه — منصة توعوية للأمن السيبراني" : "BeAware — Cybersecurity awareness platform"}</div>
         <div className="flex items-center gap-3">
-          <a href="#contact" className="hover:text-slate-900 transition-colors">{ar ? "تواصل" : "Contact"}</a>
-          <a href="#about" className="hover:text-slate-900 transition-colors">{ar ? "من نحن" : "About"}</a>
+          <button onClick={() => goToSection("contact")} className="hover:text-slate-900 transition-colors cursor-pointer">
+            {ar ? "تواصل" : "Contact"}
+          </button>
+          <button onClick={() => goToSection("about")} className="hover:text-slate-900 transition-colors cursor-pointer">
+            {ar ? "من نحن" : "About"}
+          </button>
         </div>
       </div>
     </footer>
