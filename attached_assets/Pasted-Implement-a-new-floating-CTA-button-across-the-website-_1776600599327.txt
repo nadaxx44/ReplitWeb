@@ -1,0 +1,109 @@
+Implement a new floating CTA button across the website, modeled after the existing “Book a Session” floating button.
+
+Feature name:
+- Arabic label: أسئل نبيه
+- English label: Ask Nabeh
+
+Main requirements:
+1. Create a new floating button that visually matches the existing “Book a Session” button:
+   - same size pattern
+   - same rounded pill style
+   - same shadow and spacing behavior
+   - same floating/sticky animation behavior
+   - same responsive behavior on desktop and mobile
+2. Do NOT remove or break the existing “Book a Session” button.
+3. Place the new button near the existing floating CTA area so both buttons can coexist cleanly.
+4. The new button should open the AI consultant experience when clicked.
+   - For now, clicking it can:
+     - either open a slide-in panel / modal placeholder
+     - or route to a new page like /ask-nabeh
+   - Use the simplest clean implementation already compatible with the current app structure.
+
+Access control:
+5. Show the “أسئل نبيه” floating button ONLY for authenticated/logged-in users.
+6. If the user is not logged in:
+   - do not show the button at all
+   - no placeholder needed for guests
+
+Site Settings control:
+7. Add a new setting in Admin Panel > Site Settings to control the visibility of this button.
+8. The setting should include:
+   - Toggle label in English: Show Ask Nabeh Button
+   - Toggle label in Arabic: إظهار زر أسئل نبيه
+9. If the toggle is OFF, the button must not appear for anyone, including logged-in users.
+10. If the toggle is ON, the button appears only for logged-in users.
+
+Button label behavior:
+11. Support bilingual label rendering using the site language system:
+   - Arabic: أسئل نبيه
+   - English: Ask Nabeh
+12. Keep the text short and centered like the current floating CTA style.
+
+Design constraints:
+13. Reuse the same design language and component structure as the existing “Book a Session” floating button.
+14. Do not redesign the page.
+15. Do not change the homepage layout.
+16. Do not introduce a different visual style.
+17. Keep it fully consistent with current brand colors and motion.
+18. If needed, use a purple accent for “أسئل نبيه” so it feels distinct but still within the same design system.
+
+Admin / data model:
+19. Extend the existing site settings model/store/schema instead of creating a disconnected custom config.
+20. Persist the new setting properly so it remains saved after refresh/restart.
+21. If the project already has a generic site settings service/API, reuse it.
+
+Suggested setting keys:
+- showAskNabehButton: boolean
+- askNabehLabelAr: string
+- askNabehLabelEn: string
+
+Default values:
+- showAskNabehButton = true
+- askNabehLabelAr = "أسئل نبيه"
+- askNabehLabelEn = "Ask Nabeh"
+
+Frontend behavior:
+22. Reuse the same visibility logic pattern used by the Book a Session floating button if one exists.
+23. Render the Ask Nabeh floating button only when:
+   - site setting showAskNabehButton = true
+   - user is authenticated
+24. Keep z-index, spacing, and bottom positioning clean so it does not overlap badly with Book a Session.
+25. If both buttons are shown:
+   - stack them cleanly
+   - or place them side by side depending on existing responsive CTA behavior
+   - use whichever pattern best matches the current codebase and UI without breaking mobile layout
+
+Action on click:
+26. On click, open a new AI consultation entry point:
+   Preferred order:
+   - If there is already a modal/drawer pattern in the app, use it
+   - otherwise create a route /ask-nabeh
+27. The destination should have a placeholder title:
+   - Arabic: أسئل نبيه
+   - English: Ask Nabeh
+28. Placeholder subtitle:
+   - Arabic: مساعد ذكي للإجابة على أسئلتك في الأمن السيبراني والامتثال وإدارة المخاطر
+   - English: An intelligent assistant for cybersecurity, compliance, and risk management questions
+
+Optional UX improvement:
+29. Add a small icon inside the button, similar in weight and size to the Book a Session button icon.
+30. Keep hover/focus/active states accessible and consistent.
+
+Implementation quality:
+31. Keep the code modular and production-safe.
+32. Do not hardcode the visibility outside the settings system.
+33. Do not break Arabic/RTL support.
+34. Do not break existing authenticated navbar behavior.
+35. Keep the implementation clean and easy to extend later into a real AI assistant.
+
+Deliverables:
+36. Update Admin Site Settings UI
+37. Update site settings persistence
+38. Add the floating Ask Nabeh button
+39. Restrict visibility to logged-in users only
+40. Wire the click action to a clean placeholder entry point
+41. Keep all existing design and functionality intact
+
+Important:
+Before making changes, inspect the existing Book a Session floating button implementation and reuse its structure, positioning logic, styling approach, and visibility pattern as much as possible.
+Do not create a separate inconsistent floating button system.
