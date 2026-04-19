@@ -33,3 +33,7 @@ const FRAMEWORKS: { key: FrameworkKey; nameEn: string; nameAr: string; descEn: s
   { key: "iso",   nameEn: "ISO",   nameAr: "ISO",              descEn: "International Standards",              descAr: "المعايير الدولية",                   colorClass: "bg-indigo-600", badgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200" },
   { key: "sama",  nameEn: "SAMA",  nameAr: "ساما",             descEn: "Saudi Central Bank",                   descAr: "مؤسسة النقد العربي السعودي",         colorClass: "bg-emerald-600",badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200" },
 ];
+
+export default function FrameworkAwarenessPage() {
+  return null;
+}
