@@ -1,0 +1,294 @@
+Implement a real in-site AI chat widget called "Ask Nabeh / أسئل نبيه" using an API-backed chat flow.
+
+Important:
+- Do NOT create or open a standalone page.
+- Do NOT navigate to /ask-nabeh.
+- This must behave like a compact floating chat widget that opens above the floating button, similar to a support/chat assistant.
+- Reuse the same design language and floating behavior as the existing "Book a Session" button.
+
+==================================================
+1) FEATURE GOAL
+==================================================
+
+Create a new floating AI assistant button:
+- Arabic label: أسئل نبيه
+- English label: Ask Nabeh
+
+When clicked:
+- open a compact chat widget anchored at the bottom-right
+- the widget appears above the floating button
+- the user can type a message
+- the message is sent to the backend
+- the backend sends it to OpenAI
+- the assistant reply returns and appears inside the widget
+
+This is a real working chat, not a placeholder.
+
+==================================================
+2) ACCESS CONTROL
+==================================================
+
+Show the Ask Nabeh floating button ONLY if:
+- the user is authenticated/logged in
+- AND the Site Settings toggle for Ask Nabeh is enabled
+
+If the user is not logged in:
+- do not show the button
+- do not show the widget
+
+==================================================
+3) SITE SETTINGS CONTROL
+==================================================
+
+Add a new setting in Admin Panel > Site Settings.
+
+Required setting:
+- key: showAskNabehButton
+- type: boolean
+- default: true
+
+Admin labels:
+- English: Show Ask Nabeh Button
+- Arabic: إظهار زر أسئل نبيه
+
+Behavior:
+- if false: hide Ask Nabeh button for الجميع
+- if true: show Ask Nabeh button only for authenticated users
+
+Optional additional settings:
+- askNabehLabelAr = "أسئل نبيه"
+- askNabehLabelEn = "Ask Nabeh"
+
+Persist settings in the existing site settings storage/model/schema.
+Reuse the existing Site Settings API/service if available.
+
+==================================================
+4) FLOATING BUTTON REQUIREMENTS
+==================================================
+
+Create a second floating CTA button next to the existing "Book a Session" button.
+
+Requirements:
+- same floating/sticky behavior pattern as Book a Session
+- same rounded pill style
+- same spacing/shadow/motion system
+- consistent with current site design
+- keep existing Book a Session button unchanged
+- do not redesign the homepage
+
+Visual recommendation:
+- use a purple accent for Ask Nabeh so it is visually distinct but still on-brand
+
+Button behavior:
+- clicking the button toggles the mini chat widget open/close
+- if the widget is open, clicking again can close it
+- the widget should feel like a chat assistant, not like a modal page
+
+Responsive behavior:
+- desktop: bottom-right floating layout
+- mobile: compact and fully usable without covering the whole screen unless needed
+- prevent overlap issues with Book a Session
+- stack or offset both floating buttons cleanly
+
+==================================================
+5) CHAT WIDGET UI
+==================================================
+
+Build a compact floating chat widget that opens above the Ask Nabeh button.
+
+Position:
+- bottom-right
+- anchored above the floating button
+- like a support assistant/chat popup
+
+Structure:
+A) Header
+- title: Ask Nabeh / أسئل نبيه
+- short subtitle:
+  - Arabic: مساعد ذكي للإجابة على أسئلتك في الأمن السيبراني والامتثال وإدارة المخاطر
+  - English: An intelligent assistant for cybersecurity, compliance, and risk management questions
+- close button (X)
+
+B) Suggested prompts
+Show 3 quick prompts at the start:
+- Arabic:
+  1. ما الأدلة المناسبة لهذا الكنترول؟
+  2. ما الفرق بين Gap Assessment و Maturity Assessment؟
+  3. اقترح خطة عمل لمعالجة فجوة امتثال
+- English:
+  1. What evidence fits this control?
+  2. What is the difference between Gap Assessment and Maturity Assessment?
+  3. Suggest an action plan for a compliance gap
+
+Clicking a prompt should insert/send it as a user message.
+
+C) Chat messages area
+- scrollable
+- supports user messages and assistant messages
+- show timestamps if easy to reuse existing message patterns
+- show loading/typing state while waiting for backend response
+
+D) Composer
+- input field
+- send button
+- enter to send
+- disabled while request is pending
+
+E) Footer note
+- Arabic: المخرجات إرشادية وتتطلب التحقق النهائي عند الحاجة
+- English: Guidance is AI-generated and may require final validation when needed
+
+==================================================
+6) CHAT BEHAVIOR
+==================================================
+
+Required behavior:
+- user opens widget
+- sees header + subtitle + suggested prompts
+- user sends a message
+- frontend calls backend API endpoint
+- backend calls OpenAI
+- assistant response is returned and shown in the widget
+- preserve conversation in widget state during the current session/page lifecycle
+
+Minimum behavior:
+- maintain chat history while widget is open
+- if the widget closes and reopens in the same session, keep current messages if practical
+- show loading state while waiting
+
+Do not create a fake chat.
+This must send real requests and return real answers.
+
+==================================================
+7) BACKEND API
+==================================================
+
+Add a backend endpoint for Ask Nabeh, for example:
+- POST /api/ask-nabeh/chat
+
+Responsibilities:
+- verify authenticated user if that pattern already exists in backend
+- accept message history or current user message
+- build a proper system prompt
+- call OpenAI API
+- return assistant response JSON to frontend
+
+Use server-side API calls only.
+Do not expose the API key to the client.
+
+Use environment secret:
+- OPENAI_API_KEY
+
+==================================================
+8) OPENAI INTEGRATION
+==================================================
+
+Implement the assistant using OpenAI API from the backend.
+
+Requirements:
+- use a clean chat/request structure
+- keep implementation modular for future expansion
+- make it easy later to connect to:
+  - Cyber Knowledge Hub
+  - ISO 27001 content
+  - NCA ECC content
+  - SAMA CSF content
+  - internal policies or uploaded files
+
+Do not over-engineer the first version.
+Build a stable MVP that works now.
+
+==================================================
+9) SYSTEM PROMPT FOR THE ASSISTANT
+==================================================
+
+Use a system prompt that makes the assistant behave like a cybersecurity / GRC consultant.
+
+Suggested system behavior:
+- answer clearly and professionally
+- focus on cybersecurity, governance, risk, compliance, awareness, and frameworks
+- provide practical guidance, not generic fluff
+- if the user asks outside cybersecurity/GRC, still respond helpfully but keep the assistant identity clear
+- prioritize concise, useful, implementation-oriented answers
+- support Arabic and English naturally
+- if user writes Arabic, answer in Arabic first and include English if the app already supports bilingual output
+- if user writes English, answer in English first and include Arabic if appropriate for the product experience
+- avoid pretending to know company-internal facts unless such knowledge is later connected
+- do not claim legal/regulatory certainty when not appropriate
+- for high-stakes compliance/regulatory matters, phrase carefully and recommend validation when needed
+
+Create the system prompt in code as a reusable constant/module.
+
+==================================================
+10) AUTH + VISIBILITY RULES
+==================================================
+
+Frontend visibility rule:
+Render Ask Nabeh button only when:
+- authenticated user exists
+- showAskNabehButton === true
+
+Backend rule:
+If your backend already has auth middleware/patterns, reuse them.
+Do not add a conflicting auth mechanism.
+
+==================================================
+11) NO STANDALONE PAGE
+==================================================
+
+Important:
+- remove or stop using any standalone Ask Nabeh page that was previously created
+- clicking Ask Nabeh must open the chat widget only
+- do not navigate away from the current page
+
+==================================================
+12) DESIGN CONSTRAINTS
+==================================================
+
+- do not change the homepage layout
+- do not redesign the navbar
+- do not change Book a Session behavior
+- do not introduce a different UI system
+- reuse existing button/card/floating/motion styles where possible
+- maintain RTL support
+- maintain mobile usability
+- keep code production-friendly and modular
+
+==================================================
+13) DELIVERABLES
+==================================================
+
+Deliver all of the following:
+1. Ask Nabeh site setting added and persisted
+2. Ask Nabeh floating button added
+3. Button visible only for logged-in users
+4. Floating mini chat widget implemented
+5. Widget opens above the floating button, bottom-right
+6. Real backend API route created
+7. OpenAI integration working via server-side secret
+8. Suggested prompts added
+9. Typing/loading state added
+10. No standalone Ask Nabeh page flow
+11. Existing design preserved
+
+==================================================
+14) IMPLEMENTATION NOTES
+==================================================
+
+Before coding:
+- inspect the current Book a Session floating button implementation
+- inspect current Site Settings storage and admin UI
+- inspect current auth pattern
+- reuse those patterns instead of creating separate systems
+
+If there is already a reusable drawer/popover/floating panel component:
+- reuse it
+
+If there is already a reusable API client helper:
+- reuse it
+
+Keep this implementation easy to extend later into:
+- saved conversations
+- file-grounded answers
+- framework-specific modes
+- escalation to a human consultant

@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/i18n";
-import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2, GraduationCap, MessageCircle } from "lucide-react";
+import { Shield, Menu, X, Globe, ArrowRight, ArrowLeft, LogIn, LogOut, User, CalendarCheck, Bell, AlertTriangle, RotateCcw, Loader2, GraduationCap, MessageCircle, Send, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, useUser } from "@clerk/react";
@@ -447,13 +447,35 @@ function StickyBookCTA() {
   );
 }
 
-// ── Ask Nabeh Floating CTA ────────────────────────────────────────────────────
+// ── Ask Nabeh Floating Chat Widget ───────────────────────────────────────────
+interface ChatMsg {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
+const SUGGESTED_EN = [
+  "What evidence fits this control?",
+  "What is the difference between Gap Assessment and Maturity Assessment?",
+  "Suggest an action plan for a compliance gap",
+];
+const SUGGESTED_AR = [
+  "ما الأدلة المناسبة لهذا الكنترول؟",
+  "ما الفرق بين Gap Assessment و Maturity Assessment؟",
+  "اقترح خطة عمل لمعالجة فجوة امتثال",
+];
+
 function StickyAskNabehCTA() {
   const { language, isRtl } = useLanguage();
-  const [, setLocation] = useLocation();
-  const [location] = useLocation();
   const [visible, setVisible] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
   const { isSignedIn, isLoaded } = useAuth();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const { data: settings = [] } = useQuery({
     queryKey: ["site-settings"],
@@ -468,31 +490,248 @@ function StickyAskNabehCTA() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const sendMessage = useCallback(async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isStreaming) return;
+
+    const userMsg: ChatMsg = { id: Date.now().toString(), role: "user", content: trimmed };
+    const assistantId = (Date.now() + 1).toString();
+    const assistantMsg: ChatMsg = { id: assistantId, role: "assistant", content: "" };
+
+    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setInput("");
+    setIsStreaming(true);
+
+    const history = [...messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
+
+    try {
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      const response = await fetch("/api/ask-nabeh/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok || !response.body) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: language === "ar" ? "عذراً، حدث خطأ. حاول مجدداً." : "Sorry, something went wrong. Please try again." }
+              : m
+          )
+        );
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const json = JSON.parse(line.slice(6));
+            if (json.content) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId ? { ...m, content: m.content + json.content } : m
+                )
+              );
+            }
+            if (json.done || json.error) break;
+          } catch {
+            // skip malformed
+          }
+        }
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: language === "ar" ? "عذراً، حدث خطأ. حاول مجدداً." : "Sorry, something went wrong. Please try again." }
+              : m
+          )
+        );
+      }
+    } finally {
+      setIsStreaming(false);
+      abortRef.current = null;
+    }
+  }, [messages, isStreaming, language]);
+
   if (!isLoaded || !isSignedIn) return null;
 
   const settingMap = Object.fromEntries(settings.map((s: { key: string; value: string }) => [s.key, s.value]));
   if (settings.length > 0 && settingMap["showAskNabehButton"] !== "published") return null;
-  if (location === "/ask-nabeh") return null;
 
+  const ar = language === "ar";
   const labelEn = settingMap["askNabehLabelEn"] || "Ask Nabeh";
   const labelAr = settingMap["askNabehLabelAr"] || "أسئل نبيه";
-  const label = language === "ar" ? labelAr : labelEn;
+  const label = ar ? labelAr : labelEn;
+  const suggested = ar ? SUGGESTED_AR : SUGGESTED_EN;
+  const hSide = isRtl ? "left-6" : "right-6";
 
   return (
-    <button
-      onClick={() => setLocation("/ask-nabeh")}
-      aria-label={label}
-      className={`fixed bottom-20 z-40 flex items-center gap-2 px-5 py-3 rounded-full
-        bg-purple-600 text-white text-sm font-semibold shadow-lg shadow-purple-500/30
-        hover:bg-purple-700 hover:shadow-xl hover:shadow-purple-500/40
-        active:scale-95 transition-all duration-200
-        ${isRtl ? "left-6" : "right-6"}
-        ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}
-      `}
-    >
-      <MessageCircle className="w-4 h-4 shrink-0" />
-      <span>{label}</span>
-    </button>
+    <>
+      {/* ── Chat Widget Panel ── */}
+      <div
+        dir={ar ? "rtl" : "ltr"}
+        className={`fixed z-50 w-[calc(100vw-48px)] max-w-sm bottom-[88px] ${hSide}
+          bg-white rounded-2xl shadow-2xl border border-purple-100
+          flex flex-col overflow-hidden
+          transition-all duration-300 origin-bottom-right
+          ${isOpen ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"}
+        `}
+        style={{ maxHeight: "min(520px, calc(100vh - 120px))" }}
+      >
+        {/* Header */}
+        <div className="bg-purple-600 px-4 py-3 flex items-start justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <Bot className="w-4 h-4 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-white font-bold text-sm leading-tight">{ar ? "أسئل نبيه" : "Ask Nabeh"}</p>
+              <p className="text-purple-200 text-[11px] leading-snug line-clamp-2">
+                {ar
+                  ? "مساعد ذكي للإجابة على أسئلتك في الأمن السيبراني والامتثال وإدارة المخاطر"
+                  : "AI assistant for cybersecurity, compliance & risk management"}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsOpen(false)}
+            className="text-purple-200 hover:text-white transition-colors shrink-0 mt-0.5"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Messages area */}
+        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3 min-h-0">
+          {messages.length === 0 ? (
+            <div className="space-y-2">
+              <p className="text-xs text-gray-400 text-center py-1">
+                {ar ? "ابدأ بسؤال أو اختر اقتراحاً" : "Start with a question or pick a suggestion"}
+              </p>
+              {suggested.map((s, i) => (
+                <button
+                  key={i}
+                  onClick={() => sendMessage(s)}
+                  disabled={isStreaming}
+                  className="w-full text-start text-xs px-3 py-2 rounded-xl border border-purple-200 text-purple-700
+                    hover:bg-purple-50 hover:border-purple-400 transition-colors leading-snug"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          ) : (
+            messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${msg.role === "user" ? (ar ? "justify-start" : "justify-end") : (ar ? "justify-end" : "justify-start")}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words
+                    ${msg.role === "user"
+                      ? "bg-purple-600 text-white rounded-br-sm"
+                      : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                    }
+                  `}
+                >
+                  {msg.content || (
+                    <span className="flex gap-1 items-center py-0.5">
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Composer */}
+        <div className="border-t border-gray-100 px-3 py-2 shrink-0">
+          <form
+            onSubmit={(e) => { e.preventDefault(); sendMessage(input); }}
+            className="flex items-center gap-2"
+          >
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={isStreaming}
+              placeholder={ar ? "اكتب سؤالك هنا..." : "Type your question..."}
+              className="flex-1 text-sm bg-gray-50 border border-gray-200 rounded-full px-4 py-2
+                focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent
+                disabled:opacity-50 placeholder:text-gray-400"
+            />
+            <button
+              type="submit"
+              disabled={isStreaming || !input.trim()}
+              className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center
+                hover:bg-purple-700 active:scale-95 transition-all
+                disabled:opacity-40 disabled:pointer-events-none shrink-0"
+              aria-label={ar ? "إرسال" : "Send"}
+            >
+              {isStreaming
+                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                : <Send className={`w-3.5 h-3.5 ${ar ? "rotate-180" : ""}`} />
+              }
+            </button>
+          </form>
+          <p className="text-[10px] text-gray-400 text-center mt-1.5 leading-tight">
+            {ar
+              ? "المخرجات إرشادية وتتطلب التحقق النهائي عند الحاجة"
+              : "Guidance is AI-generated and may require final validation"}
+          </p>
+        </div>
+      </div>
+
+      {/* ── Floating Button ── */}
+      <button
+        onClick={() => setIsOpen((o) => !o)}
+        aria-label={label}
+        className={`fixed bottom-20 z-40 flex items-center gap-2 px-5 py-3 rounded-full
+          bg-purple-600 text-white text-sm font-semibold shadow-lg shadow-purple-500/30
+          hover:bg-purple-700 hover:shadow-xl hover:shadow-purple-500/40
+          active:scale-95 transition-all duration-200
+          ${hSide}
+          ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}
+        `}
+      >
+        {isOpen
+          ? <X className="w-4 h-4 shrink-0" />
+          : <MessageCircle className="w-4 h-4 shrink-0" />
+        }
+        <span>{label}</span>
+      </button>
+    </>
   );
 }
 
