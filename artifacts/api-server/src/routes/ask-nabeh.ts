@@ -3,6 +3,7 @@ import { requireAuth } from "../middlewares/requireAuth";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
+const DEBUG_RAW = process.env.ASK_NABEH_DEBUG === "1";
 
 const SYSTEM_PROMPT = `You are "Nabeh" (نبيه), an expert AI assistant specializing in cybersecurity, governance, risk, and compliance (GRC).
 
@@ -46,30 +47,51 @@ async function streamOrFallback(res: any, chatMessages: ChatMessage[]) {
   let fullText = "";
 
   try {
+    console.log("[ask-nabeh] request start", {
+      mode: "stream",
+      model: "gpt-5.2",
+      messageCount: chatMessages.length,
+      debug: DEBUG_RAW,
+    });
     const stream = await openai.chat.completions.create({
       model: "gpt-5.2",
       max_completion_tokens: 8192,
       messages: chatMessages,
       stream: true,
     });
+    console.log("[ask-nabeh] provider response received", { mode: "stream", model: "gpt-5.2" });
 
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
       if (content) {
+        if (!streamed) {
+          console.log("[ask-nabeh] first chunk received", { model: "gpt-5.2", firstChunkPreview: content.slice(0, 80) });
+        }
         streamed = true;
         fullText += content;
         res.write(`data: ${JSON.stringify({ content })}\n\n`);
       }
     }
 
+    console.log("[ask-nabeh] stream completed", {
+      model: "gpt-5.2",
+      streamed,
+      textLength: fullText.length,
+    });
+
     if (!streamed || !fullText.trim()) {
+      console.warn("[ask-nabeh] stream ended without content; using fallback", { model: "gpt-5.2" });
       res.write(`data: ${JSON.stringify({ content: fallback, done: true, fallback: true })}\n\n`);
     } else {
       res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
     }
     res.end();
   } catch (streamErr) {
-    console.error("Ask Nabeh streaming failed, using fallback:", streamErr);
+    console.error("[ask-nabeh] streaming failed", {
+      model: "gpt-5.2",
+      message: streamErr instanceof Error ? streamErr.message : String(streamErr),
+      error: streamErr,
+    });
     if (!res.headersSent) {
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache");
@@ -79,6 +101,26 @@ async function streamOrFallback(res: any, chatMessages: ChatMessage[]) {
     res.write(`data: ${JSON.stringify({ content: fallback, done: true, fallback: true })}\n\n`);
     res.end();
   }
+}
+
+async function generateNonStreamReply(chatMessages: ChatMessage[]) {
+  console.log("[ask-nabeh] request start", {
+    mode: "non-stream",
+    model: "gpt-5.2",
+    messageCount: chatMessages.length,
+    debug: DEBUG_RAW,
+  });
+  const response = await openai.chat.completions.create({
+    model: "gpt-5.2",
+    max_completion_tokens: 8192,
+    messages: chatMessages,
+  });
+  const reply = response.choices[0]?.message?.content ?? "";
+  console.log("[ask-nabeh] non-stream completed", {
+    model: "gpt-5.2",
+    textLength: reply.length,
+  });
+  return reply;
 }
 
 router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
@@ -107,7 +149,10 @@ router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
 
     await streamOrFallback(res, chatMessages);
   } catch (err) {
-    console.error("Ask Nabeh chat fatal error:", err);
+    console.error("[ask-nabeh] chat fatal error", {
+      message: err instanceof Error ? err.message : String(err),
+      error: err,
+    });
     try {
       if (!res.headersSent) {
         res.status(200).json({ reply: SAFE_FALLBACK_EN, fallback: true });
@@ -121,6 +166,29 @@ router.post("/ask-nabeh/chat", requireAuth, async (req, res) => {
         res.status(200).json({ reply: SAFE_FALLBACK_EN, fallback: true });
       }
     }
+  }
+});
+
+router.post("/ask-nabeh/debug/non-stream", requireAuth, async (req, res) => {
+  try {
+    const { messages } = req.body as { messages: ChatMessage[] };
+    const safeMessages = normalizeMessages(Array.isArray(messages) ? messages : []);
+    if (safeMessages.length === 0) {
+      res.status(400).json({ error: "No valid messages" });
+      return;
+    }
+
+    const chatMessages: ChatMessage[] = [{ role: "system", content: "You are a helpful cybersecurity assistant." }, ...safeMessages];
+    const reply = await generateNonStreamReply(chatMessages);
+    res.json({ reply });
+  } catch (err) {
+    console.error("[ask-nabeh] debug non-stream failed", {
+      message: err instanceof Error ? err.message : String(err),
+      error: err,
+    });
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Non-stream debug failed",
+    });
   }
 });
 
