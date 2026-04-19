@@ -471,7 +471,7 @@ function StickyAskNabehCTA() {
   if (!isLoaded || !isSignedIn) return null;
 
   const settingMap = Object.fromEntries(settings.map((s: { key: string; value: string }) => [s.key, s.value]));
-  if (settingMap["showAskNabehButton"] === "hidden") return null;
+  if (settings.length > 0 && settingMap["showAskNabehButton"] !== "published") return null;
   if (location === "/ask-nabeh") return null;
 
   const labelEn = settingMap["askNabehLabelEn"] || "Ask Nabeh";
