@@ -1610,6 +1610,25 @@ export const api = {
   getAdminLmsRevocations: () =>
     fetch(`${API_ROOT}/lms/admin/revocations`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsAccessRevocation[]; }),
+
+  // ── Uploads ──────────────────────────────────────────────────────────────────
+  uploadImage: async (file: File): Promise<string> => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const r = await fetch(`${API_ROOT}/upload/image`, { method: "POST", credentials: "include", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Image upload failed");
+    return j.url as string;
+  },
+
+  uploadFile: async (file: File): Promise<{ url: string; filename: string }> => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const r = await fetch(`${API_ROOT}/upload/file`, { method: "POST", credentials: "include", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "File upload failed");
+    return { url: j.url as string, filename: j.filename as string };
+  },
 };
 
 // ── Profile types ──────────────────────────────────────────────────────────────

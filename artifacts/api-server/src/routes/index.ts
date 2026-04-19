@@ -24,6 +24,7 @@ import couponsRouter from "./coupons";
 import bookableServicesRouter from "./bookable-services";
 import availabilityRouter from "./availability";
 import adminBookingsRouter from "./admin-bookings";
+import uploadRouter from "./upload";
 
 const router: IRouter = Router();
 
@@ -52,5 +53,6 @@ router.use(couponsRouter);
 router.use(bookableServicesRouter);
 router.use(availabilityRouter);
 router.use(adminBookingsRouter);
+router.use(uploadRouter);
 
 export default router;

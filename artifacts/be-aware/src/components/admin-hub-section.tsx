@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { api, HomepageVideo, HubContent } from "@/lib/api";
@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Plus, Pencil, Trash2, X, Eye, EyeOff, Video,
   FileText, BookOpen, Link2, Star, StarOff, ChevronUp, ChevronDown,
-  Search, Film, Layers, Filter, Award,
+  Search, Film, Layers, Filter, Award, Upload, FileUp, Loader2,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -73,6 +73,184 @@ function TagInput({ value, onChange, placeholder }: { value: string[]; onChange:
       placeholder={placeholder}
       onChange={e => { setRaw(e.target.value); onChange(e.target.value.split(",").map(s => s.trim()).filter(Boolean)); }}
     />
+  );
+}
+
+// ── Image upload field ────────────────────────────────────────────────────────
+function ImageUploadField({
+  value, onChange, isAr, placeholder,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  isAr: boolean;
+  placeholder?: string;
+}) {
+  const { toast } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const previewSrc = value
+    ? value.startsWith("http") || value.startsWith("/")
+      ? value
+      : `/images/${value}`
+    : null;
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await api.uploadImage(file);
+      onChange(url);
+    } catch (err) {
+      toast({ title: isAr ? "فشل رفع الصورة" : "Image upload failed", description: (err as Error).message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <Input
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder || (isAr ? "اسم الصورة أو رابط" : "image.png or URL")}
+          className="flex-1"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1.5"
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+        >
+          {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+          {isAr ? "رفع صورة" : "Upload Image"}
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp"
+          className="hidden"
+          onChange={handleFile}
+        />
+      </div>
+      {previewSrc && (
+        <div className="flex items-start gap-3 p-2 bg-muted/40 rounded-lg border border-border">
+          <img
+            src={previewSrc}
+            alt="preview"
+            className="w-20 h-14 object-cover rounded-md border border-border shrink-0 bg-muted"
+            onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-muted-foreground truncate">{value}</p>
+            <div className="flex gap-2 mt-1">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="text-xs text-primary hover:underline"
+                disabled={uploading}
+              >
+                {isAr ? "استبدال" : "Replace"}
+              </button>
+              <span className="text-muted-foreground text-xs">·</span>
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="text-xs text-red-500 hover:underline"
+              >
+                {isAr ? "إزالة" : "Remove"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── File upload field ─────────────────────────────────────────────────────────
+function FileUploadField({
+  value, onChange, isAr,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  isAr: boolean;
+}) {
+  const { toast } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { url, filename } = await api.uploadFile(file);
+      onChange(url);
+      setUploadedName(filename);
+    } catch (err) {
+      toast({ title: isAr ? "فشل رفع الملف" : "File upload failed", description: (err as Error).message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  function handleRemove() {
+    onChange("");
+    setUploadedName(null);
+  }
+
+  const displayName = value ? (uploadedName || (value.startsWith("/uploads/") ? value.replace("/uploads/", "") : null)) : null;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <Input
+          value={value}
+          onChange={e => { onChange(e.target.value); setUploadedName(null); }}
+          placeholder={isAr ? "رابط الملف أو YouTube ID" : "https://... or YouTube embed ID"}
+          className="flex-1"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1.5"
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+        >
+          {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileUp className="w-3.5 h-3.5" />}
+          {isAr ? "رفع ملف" : "Upload File"}
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.ppt,.pptx,.xls,.xlsx"
+          className="hidden"
+          onChange={handleFile}
+        />
+      </div>
+      {displayName && (
+        <div className="flex items-center gap-3 p-2 bg-muted/40 rounded-lg border border-border">
+          <FileText className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-xs text-muted-foreground truncate flex-1">{displayName}</span>
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="text-xs text-red-500 hover:underline shrink-0"
+          >
+            {isAr ? "إزالة" : "Remove"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -201,7 +379,12 @@ function HomepageVideosManager({ isAr }: { isAr: boolean }) {
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الصورة المصغرة" : "Thumbnail Image"}</label>
-                    <Input value={form.img} onChange={e => setForm(f => ({ ...f, img: e.target.value }))} placeholder="video-thumb-1.png or URL" />
+                    <ImageUploadField
+                      value={form.img}
+                      onChange={v => setForm(f => ({ ...f, img: v }))}
+                      isAr={isAr}
+                      placeholder={isAr ? "video-thumb-1.png أو رابط" : "video-thumb-1.png or URL"}
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "المدة" : "Duration"}</label>
@@ -439,11 +622,20 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الرابط / YouTube / ملف" : "URL / YouTube ID / File"}</label>
-                    <Input value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))} placeholder="https://... or YouTube embed ID" />
+                    <FileUploadField
+                      value={form.url}
+                      onChange={v => setForm(f => ({ ...f, url: v }))}
+                      isAr={isAr}
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الصورة" : "Thumbnail Image"}</label>
-                    <Input value={form.img} onChange={e => setForm(f => ({ ...f, img: e.target.value }))} placeholder="article-1.png or full URL" />
+                    <ImageUploadField
+                      value={form.img}
+                      onChange={v => setForm(f => ({ ...f, img: v }))}
+                      isAr={isAr}
+                      placeholder={isAr ? "article-1.png أو رابط" : "article-1.png or full URL"}
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الفئة" : "Category"}</label>
