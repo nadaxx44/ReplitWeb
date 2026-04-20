@@ -158,6 +158,7 @@ function Router() {
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/lms" component={LmsPortalPage} />
       <Route path="/lms/accept-invite" component={LmsAcceptInvitePage} />
+      <Route path="/org/invite/accept" component={LmsAcceptInvitePage} />
       <Route path="/lms/dashboard">
         <ProtectedRoute><LmsDashboardPage /></ProtectedRoute>
       </Route>

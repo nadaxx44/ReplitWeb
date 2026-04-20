@@ -17,7 +17,7 @@ const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 const INVITE_TTL_HOURS = 48;
 
 async function sendInviteEmail(to: string, token: string, orgName: string, role: string) {
-  const acceptUrl = `${process.env.PUBLIC_URL ?? ""}/org/invite/accept?token=${token}`;
+  const acceptUrl = `${process.env.PUBLIC_URL ?? ""}/lms/accept-invite?token=${token}`;
   try {
     await resend.emails.send({
       from: FROM_EMAIL,
@@ -39,7 +39,7 @@ async function sendInviteEmail(to: string, token: string, orgName: string, role:
 async function sendCourseAssignmentEmail(
   to: string, token: string, orgName: string, courseName: string, deadline: Date | null
 ) {
-  const acceptUrl = `${process.env.PUBLIC_URL ?? ""}/org/invite/accept?token=${token}`;
+  const acceptUrl = `${process.env.PUBLIC_URL ?? ""}/lms/accept-invite?token=${token}`;
   const deadlineStr = deadline
     ? ` Please complete it by <strong>${deadline.toLocaleDateString("en-GB")}</strong>.`
     : "";
