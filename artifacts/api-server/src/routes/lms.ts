@@ -7,7 +7,7 @@ import {
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, asc, and, desc, count, or, sql, avg, isNotNull } from "drizzle-orm";
+import { eq, asc, and, desc, count, or, sql, avg, isNotNull, inArray } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { saveVersion } from "./approvals";
 import { Resend } from "resend";
@@ -411,7 +411,7 @@ router.get("/lms/my-assignments", requireAuth, async (req, res) => {
             estimatedMinutes: lmsCoursesTable.estimatedMinutes,
             category: lmsCoursesTable.category,
           }).from(lmsCoursesTable)
-            .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`)
+            .where(inArray(lmsCoursesTable.id, courseIds))
         : Promise.resolve([]),
       db.select()
         .from(lmsUserProgressTable)
@@ -1423,7 +1423,10 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
           passed:      lmsQuizAttemptsTable.passed,
           attemptedAt: lmsQuizAttemptsTable.attemptedAt,
         }).from(lmsQuizAttemptsTable)
-          .where(sql`${lmsQuizAttemptsTable.userId} = ANY(${sql.raw(`ARRAY[${memberIds.map(id => `'${id}'`).join(",")}]::text[]`)})`)
+          .where(and(
+            inArray(lmsQuizAttemptsTable.userId, memberIds),
+            eq(lmsQuizAttemptsTable.orgId, orgId),
+          ))
           .orderBy(desc(lmsQuizAttemptsTable.attemptedAt))
       : [];
 
@@ -1434,7 +1437,7 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
           titleEn: lmsCoursesTable.titleEn,
           titleAr: lmsCoursesTable.titleAr,
         }).from(lmsCoursesTable)
-          .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${allCourseIds.join(",")}]::int[]`)})`)
+          .where(inArray(lmsCoursesTable.id, allCourseIds))
       : [];
     const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
@@ -1507,7 +1510,7 @@ router.get("/lms/manager/learner/:userId", requireAuth, async (req, res) => {
           estimatedMinutes: lmsCoursesTable.estimatedMinutes,
           thumbnailUrl: lmsCoursesTable.thumbnailUrl,
         }).from(lmsCoursesTable)
-          .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`)
+          .where(inArray(lmsCoursesTable.id, courseIds))
       : [];
     const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
@@ -1569,12 +1572,14 @@ router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
     if (!attempts.length) return res.json([]);
 
     const courseIds = [...new Set(attempts.map(a => a.courseId))];
-    const courses = await db.select({
-      id: lmsCoursesTable.id,
-      titleEn: lmsCoursesTable.titleEn,
-      titleAr: lmsCoursesTable.titleAr,
-    }).from(lmsCoursesTable)
-      .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`);
+    const courses = courseIds.length > 0
+      ? await db.select({
+          id: lmsCoursesTable.id,
+          titleEn: lmsCoursesTable.titleEn,
+          titleAr: lmsCoursesTable.titleAr,
+        }).from(lmsCoursesTable)
+          .where(inArray(lmsCoursesTable.id, courseIds))
+      : [];
     const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
     const history = attempts.map(a => ({

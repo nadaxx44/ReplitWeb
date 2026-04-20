@@ -209,7 +209,7 @@ export default function MyLearningPage() {
   const isAr = language === "ar";
   const [tab, setTab] = useState<"training" | "library" | "certs" | "quiz">("training");
 
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading, isError: coursesError } = useQuery({
     queryKey: ["my-learning"],
     queryFn: () => api.getMyLearning(),
     enabled: !!isSignedIn,
@@ -217,7 +217,7 @@ export default function MyLearningPage() {
     refetchOnMount: "always",
   });
 
-  const { data: assignments = [], isLoading: assignmentsLoading } = useQuery({
+  const { data: assignments = [], isLoading: assignmentsLoading, isError: assignmentsError } = useQuery({
     queryKey: ["my-assignments"],
     queryFn: () => api.getMyAssignments(),
     enabled: !!isSignedIn,
@@ -225,7 +225,7 @@ export default function MyLearningPage() {
     refetchOnMount: "always",
   });
 
-  const { data: quizHistory = [], isLoading: quizLoading } = useQuery({
+  const { data: quizHistory = [], isLoading: quizLoading, isError: quizError } = useQuery({
     queryKey: ["my-quiz-history"],
     queryFn: () => api.getMyQuizHistory(),
     enabled: !!isSignedIn,
@@ -271,6 +271,7 @@ export default function MyLearningPage() {
   }
 
   const isLoading = coursesLoading || assignmentsLoading || quizLoading;
+  const hasError = coursesError || assignmentsError;
 
   const getCoursePath = (c: MyLearningCourse) =>
     c.courseType === "lms" ? `/lms/${c.id}` : `/learn/${c.id}`;
@@ -345,6 +346,18 @@ export default function MyLearningPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+            </div>
+          ) : hasError ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center">
+                <AlertTriangle className="w-7 h-7 text-red-400" />
+              </div>
+              <p className="text-slate-700 font-semibold text-base">
+                {isAr ? "تعذّر تحميل البيانات" : "Failed to load your learning data"}
+              </p>
+              <p className="text-slate-400 text-sm">
+                {isAr ? "يرجى تحديث الصفحة والمحاولة مجدداً." : "Please refresh the page and try again."}
+              </p>
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -514,7 +527,19 @@ export default function MyLearningPage() {
               {/* ── Quiz History Tab ── */}
               {tab === "quiz" && (
                 <motion.div key="quiz" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  {quizHistory.length === 0 ? (
+                  {quizError ? (
+                    <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center">
+                        <AlertTriangle className="w-7 h-7 text-red-400" />
+                      </div>
+                      <p className="text-slate-700 font-semibold text-base">
+                        {isAr ? "تعذّر تحميل سجل الاختبارات" : "Failed to load quiz history"}
+                      </p>
+                      <p className="text-slate-400 text-sm">
+                        {isAr ? "يرجى تحديث الصفحة والمحاولة مجدداً." : "Please refresh the page and try again."}
+                      </p>
+                    </div>
+                  ) : quizHistory.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
                       <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
                         <ClipboardList className="w-7 h-7 text-slate-300" />
