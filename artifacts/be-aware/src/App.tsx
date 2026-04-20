@@ -27,6 +27,8 @@ import LmsPortalPage from "@/pages/lms-portal";
 import PaymentSuccessPage from "@/pages/payment-success";
 import MyLearningPage from "@/pages/my-learning";
 import FrameworkLearnPage from "@/pages/framework-learn";
+import LmsDashboardPage from "@/pages/lms-dashboard";
+import LmsAcceptInvitePage from "@/pages/lms-accept-invite";
 
 const queryClient = new QueryClient();
 
@@ -155,6 +157,10 @@ function Router() {
       <Route path="/vapt"><ServiceRedirect slug="vapt" /></Route>
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/lms" component={LmsPortalPage} />
+      <Route path="/lms/accept-invite" component={LmsAcceptInvitePage} />
+      <Route path="/lms/dashboard">
+        <ProtectedRoute><LmsDashboardPage /></ProtectedRoute>
+      </Route>
       <Route path="/lms/:id" component={LmsCoursePage} />
       <Route path="/admin">
         <ProtectedRoute><AdminPage /></ProtectedRoute>

@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
   lmsCourseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable,
-  surveySubmissionsTable, orgMembersTable,
+  surveySubmissionsTable, orgMembersTable, lmsOrgsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
@@ -1276,6 +1276,298 @@ router.get("/lms/admin/enrollment-stats", requireAdmin, async (_req, res) => {
 // ── Spec-path: POST /api/lms/org/assign ────────────────────────────────────────
 // Manager-facing endpoint: derives orgId from the authenticated user's manager
 // membership. Body: { email: string | string[], courseId: number, deadline?: string }.
+// ── Manager: dashboard aggregate ──────────────────────────────────────────────
+// Derives the manager's org from their membership, then returns org + stats +
+// enriched learners + quiz results + assignable courses in one call.
+router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
+  try {
+    const managerId = (req as any).userId as string;
+
+    const [managerMembership] = await db
+      .select({ orgId: orgMembersTable.orgId })
+      .from(orgMembersTable)
+      .where(and(
+        eq(orgMembersTable.userId, managerId),
+        eq(orgMembersTable.role, "manager"),
+        eq(orgMembersTable.status, "active"),
+      ))
+      .limit(1);
+
+    if (!managerMembership)
+      return res.status(403).json({ error: "You are not a manager of any organization" });
+
+    const orgId = managerMembership.orgId;
+
+    const [org] = await db.select().from(lmsOrgsTable).where(eq(lmsOrgsTable.id, orgId)).limit(1);
+
+    const assignments = await db.select({
+      userId: lmsAssignmentsTable.userId,
+      courseId: lmsAssignmentsTable.courseId,
+      deadline: lmsAssignmentsTable.deadline,
+    }).from(lmsAssignmentsTable).where(eq(lmsAssignmentsTable.orgId, orgId));
+
+    const realAssignments = assignments.filter(a => !a.userId.startsWith("pending:"));
+    const pendingAssignments = assignments.filter(a => a.userId.startsWith("pending:"));
+
+    const [learnerRow] = await db.select({ cnt: count() })
+      .from(orgMembersTable)
+      .where(and(eq(orgMembersTable.orgId, orgId), eq(orgMembersTable.role, "learner")));
+
+    const now = new Date();
+    let completedCount = 0;
+    let overdueCount = 0;
+    let progressRows: { userId: string; courseId: number; passed: boolean; lastScore: number | null; quizAttempts: number; completedAt: Date | null; videoProgress: number }[] = [];
+
+    if (realAssignments.length > 0) {
+      progressRows = await db.select({
+        userId: lmsUserProgressTable.userId,
+        courseId: lmsUserProgressTable.courseId,
+        passed: lmsUserProgressTable.passed,
+        lastScore: lmsUserProgressTable.lastScore,
+        quizAttempts: lmsUserProgressTable.quizAttempts,
+        completedAt: lmsUserProgressTable.completedAt,
+        videoProgress: lmsUserProgressTable.videoProgress,
+      }).from(lmsUserProgressTable)
+        .where(eq(lmsUserProgressTable.orgId, orgId));
+
+      const passedSet = new Set(progressRows.filter(p => p.passed).map(p => `${p.userId}:${p.courseId}`));
+      for (const a of realAssignments) {
+        const passed = passedSet.has(`${a.userId}:${a.courseId}`);
+        if (passed) completedCount++;
+        else if (a.deadline && a.deadline < now) overdueCount++;
+      }
+    }
+    for (const a of pendingAssignments) {
+      if (a.deadline && a.deadline < now) overdueCount++;
+    }
+
+    const stats = {
+      orgId,
+      learnerCount: Number(learnerRow?.cnt ?? 0),
+      totalAssigned: assignments.length,
+      totalProgress: realAssignments.length,
+      completedCount,
+      completionRate: realAssignments.length > 0
+        ? Math.round((completedCount / realAssignments.length) * 100) : 0,
+      overdueCount,
+    };
+
+    // Learners with per-learner counters
+    const members = await db.select().from(orgMembersTable)
+      .where(and(eq(orgMembersTable.orgId, orgId), eq(orgMembersTable.role, "learner")))
+      .orderBy(desc(orgMembersTable.createdAt));
+
+    const assignmentMap = new Map<string, typeof assignments>();
+    for (const a of assignments) {
+      if (!assignmentMap.has(a.userId)) assignmentMap.set(a.userId, []);
+      assignmentMap.get(a.userId)!.push(a);
+    }
+    const progressByUser = new Map<string, typeof progressRows[0][]>();
+    for (const p of progressRows) {
+      if (!progressByUser.has(p.userId)) progressByUser.set(p.userId, []);
+      progressByUser.get(p.userId)!.push(p);
+    }
+
+    const learners = await Promise.all(members.map(async (m) => {
+      let name: string | null = m.name;
+      if (m.userId && !name) {
+        try {
+          const u = await clerkClient.users.getUser(m.userId);
+          name = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || null;
+        } catch { /* ignore */ }
+      }
+      const userAssignments = m.userId ? (assignmentMap.get(m.userId) ?? []) : [];
+      const userProgress = m.userId ? (progressByUser.get(m.userId) ?? []) : [];
+      const passedCourses = new Set(userProgress.filter(p => p.passed).map(p => p.courseId));
+      const completedCount = userAssignments.filter(a => passedCourses.has(a.courseId)).length;
+      const overdueCount = userAssignments.filter(
+        a => a.deadline && a.deadline < now && !passedCourses.has(a.courseId)
+      ).length;
+      return {
+        ...m,
+        name,
+        assignedCount: userAssignments.length,
+        completedCount,
+        overdueCount,
+        completionRate: userAssignments.length > 0
+          ? Math.round((completedCount / userAssignments.length) * 100) : 0,
+      };
+    }));
+
+    // Quiz results — progress rows with a score from org members
+    const memberIds = members.filter(m => m.userId).map(m => m.userId as string);
+    const memberEmailMap = Object.fromEntries(members.map(m => [m.userId ?? "", m.email]));
+    const memberNameMap = Object.fromEntries(learners.map(l => [l.userId ?? "", l.name]));
+
+    const allCourseIds = [...new Set(progressRows.map(p => p.courseId))];
+    const courses = allCourseIds.length > 0
+      ? await db.select({
+          id: lmsCoursesTable.id,
+          titleEn: lmsCoursesTable.titleEn,
+          titleAr: lmsCoursesTable.titleAr,
+        }).from(lmsCoursesTable)
+          .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${allCourseIds.join(",")}]::int[]`)})`)
+      : [];
+    const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
+
+    const quizResults = progressRows
+      .filter(p => memberIds.includes(p.userId) && p.quizAttempts > 0)
+      .map(p => ({
+        userId: p.userId,
+        userName: memberNameMap[p.userId] ?? null,
+        userEmail: memberEmailMap[p.userId] ?? "",
+        courseId: p.courseId,
+        courseTitleEn: courseMap[p.courseId]?.titleEn ?? "",
+        courseTitleAr: courseMap[p.courseId]?.titleAr ?? "",
+        score: p.lastScore ?? 0,
+        passed: p.passed,
+        attempts: p.quizAttempts,
+        completedAt: p.completedAt?.toISOString() ?? null,
+      }));
+
+    // Assignable courses
+    const assignableCourses = await db.select({
+      id: lmsCoursesTable.id,
+      titleEn: lmsCoursesTable.titleEn,
+      titleAr: lmsCoursesTable.titleAr,
+      estimatedMinutes: lmsCoursesTable.estimatedMinutes,
+      category: lmsCoursesTable.category,
+    }).from(lmsCoursesTable)
+      .where(and(eq(lmsCoursesTable.isPublished, true), eq(lmsCoursesTable.isAssignable, true)))
+      .orderBy(asc(lmsCoursesTable.sortOrder));
+
+    res.json({ org, stats, learners, quizResults, assignableCourses });
+  } catch (err) {
+    console.error("GET /lms/manager/dashboard", err);
+    res.status(500).json({ error: "Failed to load dashboard" });
+  }
+});
+
+// ── Manager: per-learner course detail ────────────────────────────────────────
+router.get("/lms/manager/learner/:userId", requireAuth, async (req, res) => {
+  try {
+    const managerId = (req as any).userId as string;
+    const targetUserId = req.params.userId;
+
+    const [managerMembership] = await db
+      .select({ orgId: orgMembersTable.orgId })
+      .from(orgMembersTable)
+      .where(and(
+        eq(orgMembersTable.userId, managerId),
+        eq(orgMembersTable.role, "manager"),
+        eq(orgMembersTable.status, "active"),
+      ))
+      .limit(1);
+
+    if (!managerMembership)
+      return res.status(403).json({ error: "Not a manager" });
+
+    const orgId = managerMembership.orgId;
+
+    const learnerAssignments = await db.select({
+      id: lmsAssignmentsTable.id,
+      courseId: lmsAssignmentsTable.courseId,
+      deadline: lmsAssignmentsTable.deadline,
+      assignedAt: lmsAssignmentsTable.assignedAt,
+    }).from(lmsAssignmentsTable)
+      .where(and(eq(lmsAssignmentsTable.userId, targetUserId), eq(lmsAssignmentsTable.orgId, orgId)));
+
+    const courseIds = learnerAssignments.map(a => a.courseId);
+    const courses = courseIds.length > 0
+      ? await db.select({
+          id: lmsCoursesTable.id,
+          titleEn: lmsCoursesTable.titleEn,
+          titleAr: lmsCoursesTable.titleAr,
+          estimatedMinutes: lmsCoursesTable.estimatedMinutes,
+          thumbnailUrl: lmsCoursesTable.thumbnailUrl,
+        }).from(lmsCoursesTable)
+          .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`)
+      : [];
+    const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
+
+    const progressRows = await db.select()
+      .from(lmsUserProgressTable)
+      .where(and(
+        eq(lmsUserProgressTable.userId, targetUserId),
+        eq(lmsUserProgressTable.orgId, orgId),
+      ));
+    const progressMap = Object.fromEntries(progressRows.map(p => [p.courseId, p]));
+
+    const now = new Date();
+    const detail = learnerAssignments.map(a => {
+      const progress = progressMap[a.courseId] ?? null;
+      const passed = progress?.passed ?? false;
+      const videoProgress = progress?.videoProgress ?? 0;
+      const isOverdue = !!(a.deadline && a.deadline < now && !passed);
+      const status: "completed" | "overdue" | "in_progress" | "not_started" =
+        passed ? "completed"
+        : isOverdue ? "overdue"
+        : videoProgress > 0 ? "in_progress"
+        : "not_started";
+
+      return {
+        courseId: a.courseId,
+        course: courseMap[a.courseId] ?? null,
+        deadline: a.deadline?.toISOString() ?? null,
+        assignedAt: a.assignedAt?.toISOString() ?? null,
+        status,
+        videoProgress,
+        score: progress?.lastScore ?? null,
+        attempts: progress?.quizAttempts ?? 0,
+        completedAt: progress?.completedAt?.toISOString() ?? null,
+        certificateToken: progress?.certificateToken ?? null,
+      };
+    });
+
+    res.json(detail);
+  } catch (err) {
+    console.error("GET /lms/manager/learner/:userId", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ── Auth: my quiz history ──────────────────────────────────────────────────────
+router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).userId as string;
+    const progressRows = await db.select({
+      courseId: lmsUserProgressTable.courseId,
+      lastScore: lmsUserProgressTable.lastScore,
+      passed: lmsUserProgressTable.passed,
+      quizAttempts: lmsUserProgressTable.quizAttempts,
+      completedAt: lmsUserProgressTable.completedAt,
+      videoProgress: lmsUserProgressTable.videoProgress,
+    }).from(lmsUserProgressTable)
+      .where(and(eq(lmsUserProgressTable.userId, userId), sql`${lmsUserProgressTable.quizAttempts} > 0`));
+
+    if (!progressRows.length) return res.json([]);
+
+    const courseIds = progressRows.map(p => p.courseId);
+    const courses = await db.select({
+      id: lmsCoursesTable.id,
+      titleEn: lmsCoursesTable.titleEn,
+      titleAr: lmsCoursesTable.titleAr,
+    }).from(lmsCoursesTable)
+      .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`);
+    const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
+
+    const history = progressRows.map(p => ({
+      courseId: p.courseId,
+      courseTitleEn: courseMap[p.courseId]?.titleEn ?? "",
+      courseTitleAr: courseMap[p.courseId]?.titleAr ?? "",
+      score: p.lastScore ?? 0,
+      passed: p.passed,
+      attempts: p.quizAttempts,
+      completedAt: p.completedAt?.toISOString() ?? null,
+    }));
+
+    res.json(history);
+  } catch (err) {
+    console.error("GET /lms/my-quiz-history", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 router.post("/lms/org/assign", requireAuth, async (req, res) => {
   try {
     const assignedBy = (req as { userId: string } & typeof req).userId;

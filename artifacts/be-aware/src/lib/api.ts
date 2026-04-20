@@ -1679,6 +1679,44 @@ export const api = {
     fetch(`${API_ROOT}/org/${orgId}/members/${memberId}`, { method: "DELETE", credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
 
+  // ── Manager Dashboard ─────────────────────────────────────────────────────────
+  getManagerDashboard: () =>
+    fetch(`${API_ROOT}/lms/manager/dashboard`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as ManagerDashboard; }),
+
+  getManagerLearnerDetail: (userId: string) =>
+    fetch(`${API_ROOT}/lms/manager/learner/${encodeURIComponent(userId)}`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LearnerCourseDetail[]; }),
+
+  assignTraining: (data: { email: string | string[]; courseId: number; deadline?: string }) =>
+    fetch(`${API_ROOT}/lms/org/assign`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { created: { email: string; userId: string | null; name: string | null }[]; errors: { email: string; error: string }[] }; }),
+
+  // ── Learner: my assignments (enriched with progress + isOverdue) ──────────────
+  getMyAssignments: () =>
+    fetch(`${API_ROOT}/lms/my-assignments`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as MyAssignmentEnriched[]; }),
+
+  // ── Learner: quiz history ─────────────────────────────────────────────────────
+  getMyQuizHistory: () =>
+    fetch(`${API_ROOT}/lms/my-quiz-history`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as MyQuizHistoryEntry[]; }),
+
+  // ── Invite acceptance flow ────────────────────────────────────────────────────
+  validateInviteToken: (token: string) =>
+    fetch(`${API_ROOT}/org/invite/validate?token=${encodeURIComponent(token)}`)
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { valid: boolean; email: string; orgName: string; role: string }; }),
+
+  acceptInvite: (token: string) =>
+    fetch(`${API_ROOT}/org/invite/accept`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { ok: boolean; orgId: number; role: string }; }),
+
   // ── Uploads ──────────────────────────────────────────────────────────────────
   uploadImage: async (file: File): Promise<string> => {
     const fd = new FormData();
@@ -2219,6 +2257,93 @@ export interface AvailabilityConfig {
   blockedDates: string[];
   blockedTimeSlots: { date: string; time: string }[];
   updatedAt: string;
+}
+
+// ── Manager Dashboard Types ────────────────────────────────────────────────────
+export interface ManagerQuizResult {
+  userId: string;
+  userName: string | null;
+  userEmail: string;
+  courseId: number;
+  courseTitleEn: string;
+  courseTitleAr: string;
+  score: number;
+  passed: boolean;
+  attempts: number;
+  completedAt: string | null;
+}
+
+export interface ManagerDashboard {
+  org: {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    contactEmail: string | null;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  stats: OrgStats;
+  learners: OrgLearner[];
+  quizResults: ManagerQuizResult[];
+  assignableCourses: { id: number; titleEn: string; titleAr: string; estimatedMinutes: number; category: string }[];
+}
+
+export interface LearnerCourseDetail {
+  courseId: number;
+  course: { id: number; titleEn: string; titleAr: string; estimatedMinutes: number; thumbnailUrl: string } | null;
+  deadline: string | null;
+  assignedAt: string | null;
+  status: "not_started" | "in_progress" | "completed" | "overdue";
+  videoProgress: number;
+  score: number | null;
+  attempts: number;
+  completedAt: string | null;
+  certificateToken: string | null;
+}
+
+export interface MyAssignmentEnriched {
+  id: number;
+  userId: string;
+  courseId: number;
+  assignedBy: string;
+  orgId: number | null;
+  deadline: string | null;
+  assignedAt: string;
+  course: {
+    id: number;
+    titleEn: string;
+    titleAr: string;
+    thumbnailUrl: string;
+    estimatedMinutes: number;
+    category: string;
+  } | null;
+  progress: {
+    id: number;
+    userId: string;
+    courseId: number;
+    videoProgress: number;
+    quizAttempts: number;
+    lastScore: number | null;
+    passed: boolean;
+    startedAt: string;
+    completedAt: string | null;
+    certificateToken: string | null;
+  } | null;
+  passed: boolean;
+  isOverdue: boolean;
+  daysUntilDeadline: number | null;
+}
+
+export interface MyQuizHistoryEntry {
+  courseId: number;
+  courseTitleEn: string;
+  courseTitleAr: string;
+  score: number;
+  passed: boolean;
+  attempts: number;
+  completedAt: string | null;
 }
 
 // ── Organization Types ─────────────────────────────────────────────────────────

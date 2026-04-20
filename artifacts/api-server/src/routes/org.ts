@@ -815,6 +815,37 @@ router.delete("/org/:orgId/members/:memberId", requireAuth, async (req, res) => 
 });
 
 // ── Admin/Manager: list pending invites for an org ────────────────────────────
+// ── Public: validate invite token (no auth, no consume) ──────────────────────
+router.get("/org/invite/validate", async (req, res) => {
+  try {
+    const { token } = req.query as { token?: string };
+    if (!token) return res.status(400).json({ error: "token is required" });
+
+    const [invite] = await db.select({
+      id: inviteTokensTable.id,
+      email: inviteTokensTable.email,
+      orgId: inviteTokensTable.orgId,
+      role: inviteTokensTable.role,
+      expiresAt: inviteTokensTable.expiresAt,
+      used: inviteTokensTable.used,
+    }).from(inviteTokensTable)
+      .where(eq(inviteTokensTable.token, token as string))
+      .limit(1);
+
+    if (!invite) return res.status(404).json({ error: "Invalid invite token" });
+    if (invite.used) return res.status(410).json({ error: "Invite already used" });
+    if (new Date() > invite.expiresAt) return res.status(410).json({ error: "Invite has expired" });
+
+    const [org] = await db.select({ id: lmsOrgsTable.id, name: lmsOrgsTable.name })
+      .from(lmsOrgsTable).where(eq(lmsOrgsTable.id, invite.orgId)).limit(1);
+
+    res.json({ valid: true, email: invite.email, orgName: org?.name ?? "", role: invite.role });
+  } catch (err) {
+    console.error("GET /org/invite/validate", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 router.get("/org/:id/invites", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
