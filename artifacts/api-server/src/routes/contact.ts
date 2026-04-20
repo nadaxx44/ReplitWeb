@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { Resend } from "resend";
 import { db } from "@workspace/db";
 import { contactSubmissions } from "@workspace/db/schema";
@@ -6,8 +7,18 @@ import { contactSubmissions } from "@workspace/db/schema";
 const router = Router();
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "mohmmadqahtani@hotmail.com";
+const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@beaware-cybersecurity.com";
 const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
+
+const contactLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please wait a few minutes before submitting again." },
+  keyGenerator: (req) =>
+    ((req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ?? req.socket?.remoteAddress ?? "unknown"),
+});
 
 const serviceLabels: Record<string, string> = {
   consult: "Cybersecurity Consulting",
@@ -18,7 +29,7 @@ const serviceLabels: Record<string, string> = {
   other: "Other / General Inquiry",
 };
 
-router.post("/contact", async (req, res) => {
+router.post("/contact", contactLimiter, async (req, res) => {
   try {
     const { firstName, lastName, email, phone, type, message } = req.body;
 

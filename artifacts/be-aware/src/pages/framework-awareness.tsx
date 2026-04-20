@@ -674,7 +674,6 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose,
 
   const purchaseMut = useMutation({
     mutationFn: () => {
-      console.log("[purchaseMut] creating framework_course session:", { courseId: course.id, amount: course.price });
       return api.createPaymentSession({
         type: "framework_course",
         referenceId: course.id,
@@ -1168,7 +1167,6 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
       const valid = isSignedIn && !showEditForm ? true : validateForm();
       if (!valid) return;
       setPaymentError(null);
-      console.log("[handleNext] form step — isPaid:", course.isPaid, "price:", course.price, "selectedSession:", selectedSession?.id);
       if (course.isPaid && course.price > 0) {
         setPaymentRedirecting(true);
         paymentMutation.mutate();

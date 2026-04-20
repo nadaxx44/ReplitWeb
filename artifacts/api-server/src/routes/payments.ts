@@ -15,9 +15,11 @@ import { createNotification } from "./notifications";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
-const BASE_URL = process.env.REPLIT_DEV_DOMAIN
-  ? `https://${process.env.REPLIT_DEV_DOMAIN}/be-aware`
-  : "http://localhost:3000";
+const BASE_URL =
+  process.env.SITE_URL ||
+  (process.env.REPLIT_DEV_DOMAIN
+    ? `https://${process.env.REPLIT_DEV_DOMAIN}/be-aware`
+    : "https://beaware-cybersecurity.com");
 
 const router = Router();
 

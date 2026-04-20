@@ -12,28 +12,18 @@ function getRedirectPath(): string {
   const ref      = getQueryParam("ref");
   const courseId = getQueryParam("courseId");
 
-  console.log("[payment-success] redirect params:", { type, ref, courseId });
-
-  // LMS course: referenceId is the lms course id
   if (type === "lms_course" && ref) {
-    console.log("[payment-success] → /lms/" + ref);
     return `/lms/${ref}`;
   }
 
-  // Framework course direct purchase: referenceId IS the course id
   if (type === "framework_course" && ref) {
-    console.log("[payment-success] → /learn/" + ref);
     return `/learn/${ref}`;
   }
 
-  // Session booking: parentCourseId is embedded as courseId
   if (courseId) {
-    console.log("[payment-success] → /learn/" + courseId);
     return `/learn/${courseId}`;
   }
 
-  // Safe fallback — never a 404
-  console.warn("[payment-success] no course id resolved — falling back to /my-learning");
   return "/my-learning";
 }
 
@@ -53,7 +43,6 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
     if (cancelled) return;
     const pid = parseInt(paymentId ?? "", 10);
     if (isNaN(pid)) {
-      // No payment ID in URL — just redirect after a short wait
       setConfirmState("ready");
       return;
     }
@@ -63,14 +52,10 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
         if (result.success || result.alreadyCompleted) {
           setConfirmState("ready");
         } else {
-          // Stripe says not paid yet (edge case) — still let them through; webhook will fix
-          console.warn("[payment-success] Stripe status:", result.stripeStatus);
           setConfirmState("ready");
         }
       })
-      .catch((err) => {
-        console.error("[payment-success] confirm error:", err);
-        // Non-fatal — let user navigate manually
+      .catch(() => {
         setErrorMsg("We could not auto-verify your payment. Please use the button below to open your course.");
         setConfirmState("error");
       });
@@ -161,10 +146,7 @@ export default function PaymentSuccess({ cancelled = false }: { cancelled?: bool
 
         <div className="flex flex-col gap-3">
           <button
-            onClick={() => {
-              console.log("[payment-success] manual navigate →", redirectPath);
-              navigate(redirectPath);
-            }}
+            onClick={() => navigate(redirectPath)}
             disabled={confirmState === "confirming"}
             className="w-full flex items-center justify-center gap-2 bg-[#0F4C81] text-white py-3 rounded-xl font-semibold hover:bg-[#0d3f6e] transition-colors disabled:opacity-60 disabled:cursor-wait"
           >
