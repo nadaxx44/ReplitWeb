@@ -544,7 +544,7 @@ export default function MyLearningPage() {
                                   </p>
                                 </td>
                                 <td className="px-4 py-3 text-center">
-                                  <span className={`font-bold text-sm ${q.score >= 75 ? "text-green-600" : "text-red-600"}`}>
+                                  <span className={`font-bold text-sm ${q.passed ? "text-green-600" : "text-red-600"}`}>
                                     {q.score}%
                                   </span>
                                 </td>

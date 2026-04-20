@@ -296,7 +296,7 @@ function QuizResultsTable({ results, isAr }: { results: ManagerQuizResult[]; isA
                     </p>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`font-bold ${r.score >= 75 ? "text-green-600" : "text-red-600"}`}>
+                    <span className={`font-bold ${r.passed ? "text-green-600" : "text-red-600"}`}>
                       {r.score}%
                     </span>
                   </td>

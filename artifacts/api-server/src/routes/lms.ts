@@ -1332,11 +1332,13 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
         .where(eq(lmsUserProgressTable.orgId, orgId));
 
       const passedSet = new Set(progressRows.filter(p => p.passed).map(p => `${p.userId}:${p.courseId}`));
+      const overdueUserIds = new Set<string>();
       for (const a of realAssignments) {
         const passed = passedSet.has(`${a.userId}:${a.courseId}`);
         if (passed) completedCount++;
-        else if (a.deadline && a.deadline < now) overdueCount++;
+        else if (a.deadline && a.deadline < now) overdueUserIds.add(a.userId);
       }
+      overdueCount = overdueUserIds.size;
     }
     for (const a of pendingAssignments) {
       if (a.deadline && a.deadline < now) overdueCount++;
