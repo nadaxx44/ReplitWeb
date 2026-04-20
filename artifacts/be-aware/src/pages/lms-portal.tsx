@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { api, LmsCourse } from "@/lib/api";
 import {
   GraduationCap, Clock, Target, Play, CheckCircle2,
-  Loader2, BookOpen, Award, Tag, ArrowRight, ArrowLeft,
+  BookOpen, Award, Tag, ArrowRight, ArrowLeft,
 } from "lucide-react";
 
 const fadeUp = {
@@ -154,7 +154,7 @@ function CourseCard({ course, isAr, isRtl, onOpen }: {
             onClick={(e) => { e.stopPropagation(); onOpen(course.id); }}
           >
             <Play className="w-3.5 h-3.5" />
-            {isAr ? "ابدأ الدورة" : "Start Course"}
+            {isAr ? "ابدأ التعلم" : "Start Learning"}
             <ArrowIcon className="w-3.5 h-3.5 ms-auto" />
           </Button>
         </div>
@@ -330,13 +330,6 @@ export default function LmsPortalPage() {
             )}
           </div>
         </section>
-
-        {/* Loader overlay for initial state */}
-        {isLoading && (
-          <div className="fixed inset-0 flex items-center justify-center pointer-events-none">
-            <Loader2 className="w-8 h-8 animate-spin text-[#0F4C81] opacity-0" />
-          </div>
-        )}
 
       </div>
     </Layout>
