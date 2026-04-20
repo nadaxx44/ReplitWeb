@@ -1,0 +1,89 @@
+I want you to perform a full pre-deployment and pre-production audit for this website before I publish it.
+
+Your job is to inspect the entire project carefully and make it deployment-ready, production-safe, and user-ready.
+
+Please review and improve the following areas:
+
+1) Build & deployment readiness
+- Verify the project can build and run without errors
+- Identify the correct production start command
+- Check whether this project should be deployed as static or autoscale/full-stack
+- Confirm all required environment variables are properly referenced
+- Detect anything that may break in Replit deployment
+- Make sure the app binds correctly for deployment and uses the proper host/port settings
+
+2) Routing & navigation
+- Test all internal routes and pages
+- Detect broken links, dead buttons, missing redirects, and incorrect route paths
+- Confirm navigation works correctly in both desktop and mobile
+- Verify “Back” buttons, CTA buttons, service links, dashboard links, admin links, and footer links all work correctly
+
+3) UI/UX review
+- Check responsiveness across desktop, tablet, and mobile
+- Detect overflow, layout breaks, misalignment, spacing issues, duplicate sections, broken cards, and hidden content
+- Verify Arabic and English layout behavior, including RTL/LTR support
+- Ensure text wrapping, button sizes, card spacing, and section hierarchy are clean and consistent
+- Improve weak UX areas while preserving the current brand style
+
+4) Bilingual content quality
+- Review Arabic and English text across the website
+- Detect missing translations
+- Detect poor Arabic wording, weak English wording, or inconsistent terminology
+- Ensure language switching is correct everywhere
+- Make sure all labels, buttons, headings, validation messages, empty states, and notifications are bilingual where required
+
+5) Admin panel review
+- Test admin access logic and protect sensitive routes
+- Verify admin-only components are hidden from normal users
+- Check whether admin settings actually reflect on the public site
+- Review forms, toggles, metrics, configuration sections, and content management behavior
+- Detect any missing save logic, stale cache issues, or UI state mismatch
+
+6) Forms & data handling
+- Test all forms such as contact, booking, login-related flows, surveys, quizzes, assessments, and custom tests
+- Validate required fields, error messages, success messages, and submission flow
+- Detect duplicate submission risks
+- Confirm whether notifications, confirmation messages, and backend actions work correctly
+
+7) Security review
+- Check for exposed secrets, unsafe client-side logic, weak admin protection, missing validation, or insecure API usage
+- Review authentication and authorization logic
+- Detect public endpoints that should be protected
+- Review rate limiting, form abuse risks, and general hardening opportunities
+- Highlight security issues clearly and fix safe issues directly where possible
+
+8) Performance & quality
+- Detect unnecessary re-renders, duplicated queries, heavy components, large assets, slow routes, and weak caching logic
+- Review loading states, empty states, and error handling
+- Suggest safe performance improvements without breaking the current structure
+
+9) SEO and metadata
+- Review page titles, descriptions, Open Graph data, favicon, social sharing behavior, and page discoverability
+- Detect missing metadata or duplicate metadata
+- Suggest improvements for search visibility and sharing quality
+
+10) Production polish
+- Remove placeholder content, test content, dead sections, duplicate text, console noise, and unfinished blocks
+- Detect any page or component that still looks incomplete
+- Make sure the site feels polished, trustworthy, and ready for real users
+
+Output requirements:
+- First, give me a clear audit report grouped by:
+  1. Critical issues
+  2. High priority issues
+  3. Medium improvements
+  4. Nice-to-have improvements
+- Then implement the safe fixes directly in the code
+- Do not rewrite the whole project unnecessarily
+- Preserve the current design direction and business intent
+- After changes, provide:
+  - what was fixed
+  - what still needs manual review
+  - exact deployment recommendation for Replit
+  - exact steps to publish safely
+
+Important:
+- Think like a senior full-stack engineer, security reviewer, QA tester, and product designer together
+- Be practical, precise, and production-focused
+- Do not stop at surface-level comments
+- Inspect the real code paths and behavior carefully
