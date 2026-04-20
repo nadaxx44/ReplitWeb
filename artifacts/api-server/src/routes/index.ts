@@ -58,5 +58,8 @@ router.use(adminBookingsRouter);
 router.use(uploadRouter);
 router.use("/ask-nabeh", askNabehRouter);
 router.use(orgRouter);
+// Spec-path aliases: mounts orgRouter at /lms prefix so
+// POST /api/lms/org/assign, POST /api/lms/org/invite/accept, etc. work as documented.
+router.use("/lms", orgRouter);
 
 export default router;

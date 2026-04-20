@@ -37,7 +37,7 @@ function OrgDetail({ org, isAr, onClose }: { org: LmsOrgEnriched; isAr: boolean;
   const [assignEmail, setAssignEmail] = useState("");
   const [assignCourseId, setAssignCourseId] = useState("");
   const [assignDeadline, setAssignDeadline] = useState("");
-  const [managerEmail, setManagerEmail] = useState(org.contactEmail ?? "");
+  const [managerEmail, setManagerEmail] = useState("");
   const [editingManager, setEditingManager] = useState(false);
 
   const { data: stats } = useQuery<OrgStats>({
@@ -146,7 +146,7 @@ function OrgDetail({ org, isAr, onClose }: { org: LmsOrgEnriched; isAr: boolean;
               </button>
             </div>
             {org.managerName ? (
-              <p className="text-sm text-slate-700">{org.managerName} — <span className="text-muted-foreground">{org.contactEmail}</span></p>
+              <p className="text-sm text-slate-700">{org.managerName}</p>
             ) : (
               <p className="text-sm text-muted-foreground italic">{isAr ? "لم يُعيَّن مدير بعد" : "No manager assigned yet"}</p>
             )}

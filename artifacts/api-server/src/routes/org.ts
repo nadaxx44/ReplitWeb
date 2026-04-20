@@ -612,11 +612,14 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
             courseId, userId: learnerId, assignedBy, source: "assigned", orgId,
           }).onConflictDoNothing();
 
-          // Ensure a progress record exists for the learner — onConflictDoNothing preserves
-          // any existing progress (a learner's progress is global, not org-specific).
+          // Ensure a progress record exists and tag it with orgId for tenant-scoped reporting.
+          // onConflictDoUpdate sets orgId on existing records so org stats queries find them.
           await db.insert(lmsUserProgressTable).values({
-            userId: learnerId, courseId,
-          }).onConflictDoNothing();
+            userId: learnerId, courseId, orgId,
+          }).onConflictDoUpdate({
+            target: [lmsUserProgressTable.userId, lmsUserProgressTable.courseId],
+            set: { orgId },
+          });
         }
 
         const assignInsert: typeof lmsAssignmentsTable.$inferInsert = {
@@ -762,8 +765,11 @@ router.post("/org/invite/accept", requireAuth, async (req, res) => {
       }).onConflictDoNothing();
 
       await db.insert(lmsUserProgressTable).values({
-        userId, courseId: a.courseId,
-      }).onConflictDoNothing();
+        userId, courseId: a.courseId, orgId: invite.orgId,
+      }).onConflictDoUpdate({
+        target: [lmsUserProgressTable.userId, lmsUserProgressTable.courseId],
+        set: { orgId: invite.orgId },
+      });
     }
 
     res.json({ ok: true, orgId: invite.orgId, role: invite.role });
