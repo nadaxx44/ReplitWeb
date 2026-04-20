@@ -6,7 +6,7 @@ import {
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, and, desc, count } from "drizzle-orm";
+import { eq, and, desc, count, inArray } from "drizzle-orm";
 import { randomBytes } from "crypto";
 import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
@@ -37,7 +37,7 @@ async function sendInviteEmail(to: string, token: string, orgName: string, role:
 }
 
 async function sendCourseAssignmentEmail(
-  to: string, token: string, orgName: string, courseName: string, deadline?: Date | null
+  to: string, token: string, orgName: string, courseName: string, deadline: Date | null
 ) {
   const acceptUrl = `${process.env.PUBLIC_URL ?? ""}/org/invite/accept?token=${token}`;
   const deadlineStr = deadline
@@ -94,17 +94,30 @@ router.get("/org", requireAdmin, async (_req, res) => {
       const [memberRow] = await db.select({ cnt: count() })
         .from(orgMembersTable)
         .where(and(eq(orgMembersTable.orgId, org.id), eq(orgMembersTable.status, "active")));
-      const [completedRow] = await db.select({ cnt: count() })
-        .from(lmsUserProgressTable)
-        .where(and(eq(lmsUserProgressTable.orgId, org.id), eq(lmsUserProgressTable.passed, true)));
-      const [totalProgressRow] = await db.select({ cnt: count() })
-        .from(lmsUserProgressTable)
-        .where(eq(lmsUserProgressTable.orgId, org.id));
 
-      const total = Number(totalProgressRow?.cnt ?? 0);
-      const completed = Number(completedRow?.cnt ?? 0);
+      // Use assignments as source of truth for org-scoped completion stats
+      const assignments = await db.select({
+        userId: lmsAssignmentsTable.userId,
+        courseId: lmsAssignmentsTable.courseId,
+      }).from(lmsAssignmentsTable).where(eq(lmsAssignmentsTable.orgId, org.id));
 
-      // Resolve manager name
+      const realAssignments = assignments.filter(a => !a.userId.startsWith("pending:"));
+      let completionRate = 0;
+
+      if (realAssignments.length > 0) {
+        const learnerIds = [...new Set(realAssignments.map(a => a.userId))];
+        const progressRows = await db.select({
+          userId: lmsUserProgressTable.userId,
+          courseId: lmsUserProgressTable.courseId,
+          passed: lmsUserProgressTable.passed,
+        }).from(lmsUserProgressTable).where(inArray(lmsUserProgressTable.userId, learnerIds));
+
+        const passedSet = new Set(progressRows.filter(p => p.passed).map(p => `${p.userId}:${p.courseId}`));
+        const completed = realAssignments.filter(a => passedSet.has(`${a.userId}:${a.courseId}`)).length;
+        completionRate = Math.round((completed / realAssignments.length) * 100);
+      }
+
+      // Resolve manager display name
       let managerName: string | null = null;
       if (org.managerId) {
         try {
@@ -116,7 +129,7 @@ router.get("/org", requireAdmin, async (_req, res) => {
       return {
         ...org,
         memberCount: Number(memberRow?.cnt ?? 0),
-        completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+        completionRate,
         managerName,
       };
     }));
@@ -131,7 +144,7 @@ router.get("/org", requireAdmin, async (_req, res) => {
 // ── Auth: get orgs I belong to ─────────────────────────────────────────────────
 router.get("/org/mine", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).userId as string;
+    const userId = (req as { userId: string } & typeof req).userId;
     const memberships = await db
       .select({ orgId: orgMembersTable.orgId, role: orgMembersTable.role, status: orgMembersTable.status })
       .from(orgMembersTable)
@@ -155,7 +168,7 @@ router.get("/org/mine", requireAuth, async (req, res) => {
 // ── Admin: create org ──────────────────────────────────────────────────────────
 router.post("/org", requireAdmin, async (req, res) => {
   try {
-    const createdBy = (req as any).userId as string;
+    const createdBy = (req as { userId: string } & typeof req).userId;
     const { name, slug, description, contactEmail } = req.body as {
       name: string; slug: string; description?: string; contactEmail?: string;
     };
@@ -180,8 +193,8 @@ router.post("/org", requireAdmin, async (req, res) => {
 router.get("/org/:id", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const userId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const userId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     const [org] = await db.select().from(lmsOrgsTable).where(eq(lmsOrgsTable.id, orgId)).limit(1);
     if (!org) return res.status(404).json({ error: "Org not found" });
@@ -200,15 +213,20 @@ router.get("/org/:id", requireAuth, async (req, res) => {
 router.put("/org/:id", requireAdmin, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const { name, description, contactEmail, isActive } = req.body;
-    const updateSet: Record<string, unknown> = { updatedAt: new Date() };
-    if (name !== undefined) updateSet.name = name;
-    if (description !== undefined) updateSet.description = description;
-    if (contactEmail !== undefined) updateSet.contactEmail = contactEmail;
-    if (isActive !== undefined) updateSet.isActive = Boolean(isActive);
+    const { name, description, contactEmail, isActive } = req.body as {
+      name?: string; description?: string; contactEmail?: string; isActive?: boolean;
+    };
+
+    // Build typed update values
+    type OrgUpdateValues = typeof lmsOrgsTable.$inferInsert;
+    const updateValues: Partial<OrgUpdateValues> & { updatedAt: Date } = { updatedAt: new Date() };
+    if (name !== undefined) updateValues.name = name;
+    if (description !== undefined) updateValues.description = description;
+    if (contactEmail !== undefined) updateValues.contactEmail = contactEmail;
+    if (isActive !== undefined) updateValues.isActive = Boolean(isActive);
 
     const [updated] = await db.update(lmsOrgsTable)
-      .set(updateSet as any)
+      .set(updateValues)
       .where(eq(lmsOrgsTable.id, orgId))
       .returning();
     if (!updated) return res.status(404).json({ error: "Org not found" });
@@ -247,20 +265,26 @@ router.put("/org/:id/manager", requireAdmin, async (req, res) => {
       .where(eq(lmsOrgsTable.id, orgId));
 
     // Upsert org_members as manager
-    await db.insert(orgMembersTable).values({
+    const memberValues: typeof orgMembersTable.$inferInsert = {
       orgId, email: normalizedEmail, role: "manager",
-      userId: userId ?? undefined,
       status: userId ? "active" : "invited",
-    }).onConflictDoUpdate({
+      ...(userId ? { userId } : {}),
+    };
+    await db.insert(orgMembersTable).values(memberValues).onConflictDoUpdate({
       target: [orgMembersTable.orgId, orgMembersTable.email],
-      set: { role: "manager", userId: userId ?? undefined, status: userId ? "active" : "invited", updatedAt: new Date() },
+      set: {
+        role: "manager",
+        status: userId ? "active" : "invited",
+        ...(userId ? { userId } : {}),
+        updatedAt: new Date(),
+      },
     });
 
     // If not in Clerk yet, send invite
     if (!userId) {
       const token = randomBytes(48).toString("hex");
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000);
-      const createdBy = (req as any).userId as string;
+      const createdBy = (req as { userId: string } & typeof req).userId;
       await db.insert(inviteTokensTable).values({
         token, email: normalizedEmail, orgId, role: "manager", expiresAt, createdBy,
       });
@@ -274,7 +298,7 @@ router.put("/org/:id/manager", requireAdmin, async (req, res) => {
   }
 });
 
-// ── Admin: deactivate / reactivate org ────────────────────────────────────────
+// ── Admin: toggle org active / inactive ───────────────────────────────────────
 router.patch("/org/:id/status", requireAdmin, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
@@ -307,8 +331,8 @@ router.delete("/org/:id", requireAdmin, async (req, res) => {
 router.get("/org/:id/members", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const userId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const userId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, userId, isAdmin))
       return res.status(403).json({ error: "Access denied" });
@@ -336,60 +360,69 @@ router.get("/org/:id/members", requireAuth, async (req, res) => {
   }
 });
 
-// ── Admin/Manager: org stats (completion rate, overdue, learner count) ────────
+// ── Admin/Manager: org stats (via assignments as source of truth) ─────────────
 router.get("/org/:id/stats", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const userId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const userId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, userId, isAdmin))
       return res.status(403).json({ error: "Access denied" });
+
+    // Source of truth: org-scoped assignments
+    const assignments = await db.select({
+      userId: lmsAssignmentsTable.userId,
+      courseId: lmsAssignmentsTable.courseId,
+      deadline: lmsAssignmentsTable.deadline,
+    }).from(lmsAssignmentsTable).where(eq(lmsAssignmentsTable.orgId, orgId));
+
+    // Exclude placeholder pending records (not yet accepted invites)
+    const realAssignments = assignments.filter(a => !a.userId.startsWith("pending:"));
+    const pendingAssignments = assignments.filter(a => a.userId.startsWith("pending:"));
 
     const [learnerRow] = await db.select({ cnt: count() })
       .from(orgMembersTable)
       .where(and(eq(orgMembersTable.orgId, orgId), eq(orgMembersTable.role, "learner")));
 
-    const [totalProgress] = await db.select({ cnt: count() })
-      .from(lmsUserProgressTable)
-      .where(eq(lmsUserProgressTable.orgId, orgId));
-
-    const [completedProgress] = await db.select({ cnt: count() })
-      .from(lmsUserProgressTable)
-      .where(and(eq(lmsUserProgressTable.orgId, orgId), eq(lmsUserProgressTable.passed, true)));
-
-    const [totalAssigned] = await db.select({ cnt: count() })
-      .from(lmsAssignmentsTable)
-      .where(eq(lmsAssignmentsTable.orgId, orgId));
-
-    // Overdue: past deadline, not passed
     const now = new Date();
-    const allAssignments = await db
-      .select({ userId: lmsAssignmentsTable.userId, courseId: lmsAssignmentsTable.courseId, deadline: lmsAssignmentsTable.deadline })
-      .from(lmsAssignmentsTable)
-      .where(eq(lmsAssignmentsTable.orgId, orgId));
+    let completedCount = 0;
+    let overdueCount = 0;
 
-    const passedKeys = new Set(
-      (await db.select({ userId: lmsUserProgressTable.userId, courseId: lmsUserProgressTable.courseId })
-        .from(lmsUserProgressTable)
-        .where(and(eq(lmsUserProgressTable.orgId, orgId), eq(lmsUserProgressTable.passed, true)))
-      ).map(r => `${r.userId}:${r.courseId}`)
-    );
+    if (realAssignments.length > 0) {
+      const learnerIds = [...new Set(realAssignments.map(a => a.userId))];
+      // Fetch progress for all assigned learners (global progress, not org-scoped)
+      const progressRows = await db.select({
+        userId: lmsUserProgressTable.userId,
+        courseId: lmsUserProgressTable.courseId,
+        passed: lmsUserProgressTable.passed,
+      }).from(lmsUserProgressTable)
+        .where(inArray(lmsUserProgressTable.userId, learnerIds));
 
-    const overdueCount = allAssignments.filter(
-      a => a.deadline && a.deadline < now && !passedKeys.has(`${a.userId}:${a.courseId}`)
-    ).length;
+      // Build a passed-lookup set: "userId:courseId"
+      const passedSet = new Set(progressRows.filter(p => p.passed).map(p => `${p.userId}:${p.courseId}`));
 
-    const total = Number(totalProgress?.cnt ?? 0);
-    const completed = Number(completedProgress?.cnt ?? 0);
+      for (const a of realAssignments) {
+        const passed = passedSet.has(`${a.userId}:${a.courseId}`);
+        if (passed) completedCount++;
+        else if (a.deadline && a.deadline < now) overdueCount++;
+      }
+    }
+
+    // Pending assignments count toward overdue if deadline has passed
+    for (const a of pendingAssignments) {
+      if (a.deadline && a.deadline < now) overdueCount++;
+    }
 
     res.json({
       orgId,
       learnerCount: Number(learnerRow?.cnt ?? 0),
-      totalAssigned: Number(totalAssigned?.cnt ?? 0),
-      totalProgress: total,
-      completedCount: completed,
-      completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+      totalAssigned: assignments.length,
+      totalProgress: realAssignments.length,
+      completedCount,
+      completionRate: realAssignments.length > 0
+        ? Math.round((completedCount / realAssignments.length) * 100)
+        : 0,
       overdueCount,
     });
   } catch (err) {
@@ -398,12 +431,12 @@ router.get("/org/:id/stats", requireAuth, async (req, res) => {
   }
 });
 
-// ── Admin/Manager: list org learners with per-learner progress ────────────────
+// ── Admin/Manager: list org learners with per-learner assignment progress ─────
 router.get("/org/:id/learners", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const userId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const userId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, userId, isAdmin))
       return res.status(403).json({ error: "Access denied" });
@@ -413,24 +446,38 @@ router.get("/org/:id/learners", requireAuth, async (req, res) => {
       .where(and(eq(orgMembersTable.orgId, orgId), eq(orgMembersTable.role, "learner")))
       .orderBy(desc(orgMembersTable.createdAt));
 
-    // Fetch progress for all active members
     const activeMemberIds = members.filter(m => m.userId).map(m => m.userId as string);
-    const progressRows = activeMemberIds.length
-      ? await db.select().from(lmsUserProgressTable).where(eq(lmsUserProgressTable.orgId, orgId))
-      : [];
-    const progressMap: Record<string, typeof progressRows[0][]> = {};
-    for (const p of progressRows) {
-      if (!progressMap[p.userId]) progressMap[p.userId] = [];
-      progressMap[p.userId].push(p);
+
+    // All org-scoped assignments
+    const allAssignments = await db.select({
+      userId: lmsAssignmentsTable.userId,
+      courseId: lmsAssignmentsTable.courseId,
+      deadline: lmsAssignmentsTable.deadline,
+    }).from(lmsAssignmentsTable).where(eq(lmsAssignmentsTable.orgId, orgId));
+
+    // Per-member assignment map
+    const assignmentMap = new Map<string, typeof allAssignments>();
+    for (const a of allAssignments) {
+      if (!assignmentMap.has(a.userId)) assignmentMap.set(a.userId, []);
+      assignmentMap.get(a.userId)!.push(a);
     }
 
-    const assignmentRows = activeMemberIds.length
-      ? await db.select().from(lmsAssignmentsTable).where(eq(lmsAssignmentsTable.orgId, orgId))
+    // Fetch progress for active members only (global, not org-scoped)
+    const progressRows = activeMemberIds.length > 0
+      ? await db.select({
+          userId: lmsUserProgressTable.userId,
+          courseId: lmsUserProgressTable.courseId,
+          passed: lmsUserProgressTable.passed,
+        }).from(lmsUserProgressTable)
+          .where(inArray(lmsUserProgressTable.userId, activeMemberIds))
       : [];
-    const assignmentMap: Record<string, typeof assignmentRows[0][]> = {};
-    for (const a of assignmentRows) {
-      if (!assignmentMap[a.userId]) assignmentMap[a.userId] = [];
-      assignmentMap[a.userId].push(a);
+
+    // Build progress lookup: userId → Set of courseId (passed)
+    const passedMap = new Map<string, Set<number>>();
+    for (const p of progressRows) {
+      if (!p.passed) continue;
+      if (!passedMap.has(p.userId)) passedMap.set(p.userId, new Set());
+      passedMap.get(p.userId)!.add(p.courseId);
     }
 
     const now = new Date();
@@ -444,21 +491,22 @@ router.get("/org/:id/learners", requireAuth, async (req, res) => {
         } catch { /* ignore */ }
       }
 
-      const userProgress = m.userId ? (progressMap[m.userId] ?? []) : [];
-      const userAssignments = m.userId ? (assignmentMap[m.userId] ?? []) : [];
-      const completedCourses = userProgress.filter(p => p.passed).length;
-      const overdueAssignments = userAssignments.filter(
-        a => a.deadline && a.deadline < now && !userProgress.find(p => p.courseId === a.courseId && p.passed)
+      const userAssignments = m.userId ? (assignmentMap.get(m.userId) ?? []) : [];
+      const passedCourses = m.userId ? (passedMap.get(m.userId) ?? new Set<number>()) : new Set<number>();
+
+      const completedCount = userAssignments.filter(a => passedCourses.has(a.courseId)).length;
+      const overdueCount = userAssignments.filter(
+        a => a.deadline && a.deadline < now && !passedCourses.has(a.courseId)
       ).length;
 
       return {
         ...m,
         name,
         assignedCount: userAssignments.length,
-        completedCount: completedCourses,
-        overdueCount: overdueAssignments,
+        completedCount,
+        overdueCount,
         completionRate: userAssignments.length > 0
-          ? Math.round((completedCourses / userAssignments.length) * 100)
+          ? Math.round((completedCount / userAssignments.length) * 100)
           : 0,
       };
     }));
@@ -470,15 +518,20 @@ router.get("/org/:id/learners", requireAuth, async (req, res) => {
   }
 });
 
-// ── Admin/Manager: assign course by email (pending if not yet registered) ─────
-// Creates org_member + assignment + invite token + sends email.
-// If the learner already has a Clerk account, links userId immediately.
-// If not, creates a pending record (userId null) to be linked on invite accept.
+// ── Admin/Manager: assign course by email(s) ──────────────────────────────────
+// For each email:
+//   1. Resolve Clerk user by email (userId = null if not registered yet)
+//   2. Upsert org_members (active if found in Clerk, invited otherwise)
+//   3. Create lms_assignments record scoped to this org
+//      - If userId resolved: also upsert enrollment + progress (onConflictDoNothing —
+//        enrollment/progress are global; the assignment record carries the org context)
+//      - If not resolved: userId set to "pending:<email>" — updated on invite accept
+//   4. Create invite token + send course assignment email
 router.post("/org/:id/assign", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const assignedBy = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const assignedBy = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, assignedBy, isAdmin))
       return res.status(403).json({ error: "Access denied" });
@@ -503,12 +556,16 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
     if (!course) return res.status(404).json({ error: "Course not found" });
 
     const deadlineDate = deadline ? new Date(deadline) : null;
-    const created: any[] = [];
-    const errors: { email: string; error: string }[] = [];
+
+    type AssignResult = { email: string; userId: string | null; name: string | null };
+    type AssignError = { email: string; error: string };
+    const created: AssignResult[] = [];
+    const errors: AssignError[] = [];
+    const now = new Date();
 
     for (const learnerEmail of emailList) {
       try {
-        // Look up Clerk user
+        // Resolve Clerk user by email
         const clerkResult = await clerkClient.users.getUserList({ emailAddress: [learnerEmail] });
         const clerkUser = clerkResult.data[0] ?? null;
         const learnerId: string | null = clerkUser?.id ?? null;
@@ -516,12 +573,13 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
           ? [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || clerkUser.username || "Learner"
           : null;
 
-        // Upsert org_members (pending if no Clerk account yet)
-        await db.insert(orgMembersTable).values({
+        // Upsert org_members
+        const memberInsert: typeof orgMembersTable.$inferInsert = {
           orgId, email: learnerEmail, role: "learner",
-          userId: learnerId ?? undefined,
           status: learnerId ? "active" : "invited",
-        }).onConflictDoUpdate({
+          ...(learnerId ? { userId: learnerId } : {}),
+        };
+        await db.insert(orgMembersTable).values(memberInsert).onConflictDoUpdate({
           target: [orgMembersTable.orgId, orgMembersTable.email],
           set: {
             role: "learner",
@@ -530,9 +588,39 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
           },
         });
 
-        // Create assignment (orgId scoped)
-        const now = new Date();
-        const assignmentValues: any = {
+        // The assignment record carries all org context; build it with proper types
+        const pendingUserId = `pending:${learnerEmail}`;
+        const assignUserId = learnerId ?? pendingUserId;
+
+        // Guard against duplicate org-scoped assignment for resolved users
+        if (learnerId) {
+          const [existing] = await db.select({ id: lmsAssignmentsTable.id })
+            .from(lmsAssignmentsTable)
+            .where(and(
+              eq(lmsAssignmentsTable.userId, learnerId),
+              eq(lmsAssignmentsTable.courseId, courseId),
+              eq(lmsAssignmentsTable.orgId, orgId),
+            )).limit(1);
+          if (existing) {
+            errors.push({ email: learnerEmail, error: "Already assigned to this course in this org" });
+            continue;
+          }
+
+          // Ensure the learner has an enrollment record (access control) — onConflictDoNothing
+          // preserves any existing individual enrollment; org context is tracked via assignments.
+          await db.insert(lmsCourseEnrollmentsTable).values({
+            courseId, userId: learnerId, assignedBy, source: "assigned", orgId,
+          }).onConflictDoNothing();
+
+          // Ensure a progress record exists for the learner — onConflictDoNothing preserves
+          // any existing progress (a learner's progress is global, not org-specific).
+          await db.insert(lmsUserProgressTable).values({
+            userId: learnerId, courseId,
+          }).onConflictDoNothing();
+        }
+
+        const assignInsert: typeof lmsAssignmentsTable.$inferInsert = {
+          userId: assignUserId,
           courseId,
           assignedBy,
           assignmentType: "course",
@@ -540,37 +628,9 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
           deadline: deadlineDate,
           assignedAt: now,
         };
+        await db.insert(lmsAssignmentsTable).values(assignInsert);
 
-        if (learnerId) {
-          assignmentValues.userId = learnerId;
-          // Check if already assigned
-          const [existingAssignment] = await db.select({ id: lmsAssignmentsTable.id })
-            .from(lmsAssignmentsTable)
-            .where(and(
-              eq(lmsAssignmentsTable.userId, learnerId),
-              eq(lmsAssignmentsTable.courseId, courseId),
-              eq(lmsAssignmentsTable.orgId, orgId),
-            )).limit(1);
-          if (existingAssignment) {
-            errors.push({ email: learnerEmail, error: "Already assigned to this course in this org" });
-            continue;
-          }
-          // Also create lms_course_enrollments row
-          await db.insert(lmsCourseEnrollmentsTable).values({
-            courseId, userId: learnerId, assignedBy, source: "assigned", orgId,
-          }).onConflictDoNothing();
-          // Create progress record
-          await db.insert(lmsUserProgressTable).values({
-            userId: learnerId, courseId, orgId,
-          }).onConflictDoNothing();
-        } else {
-          // Pending record — use email as userId placeholder (will be updated on accept)
-          assignmentValues.userId = `pending:${learnerEmail}`;
-        }
-
-        await db.insert(lmsAssignmentsTable).values(assignmentValues);
-
-        // Generate invite token + send email
+        // Create one-time invite token + send email
         const token = randomBytes(48).toString("hex");
         const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000);
         await db.insert(inviteTokensTable).values({
@@ -580,8 +640,9 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
         await sendCourseAssignmentEmail(learnerEmail, token, org.name, course.titleEn, deadlineDate);
 
         created.push({ email: learnerEmail, userId: learnerId, name: learnerName });
-      } catch (e: any) {
-        errors.push({ email: learnerEmail, error: e.message ?? "Unknown error" });
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : "Unknown error";
+        errors.push({ email: learnerEmail, error: msg });
       }
     }
 
@@ -596,8 +657,8 @@ router.post("/org/:id/assign", requireAuth, async (req, res) => {
 router.post("/org/:id/invite", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const createdBy = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const createdBy = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
     const { email, role = "learner" } = req.body as { email: string; role?: string };
 
     if (!email) return res.status(400).json({ error: "email is required" });
@@ -619,9 +680,10 @@ router.post("/org/:id/invite", requireAuth, async (req, res) => {
       .limit(1);
     if (existing?.status === "active") return res.status(409).json({ error: "Already an active member" });
 
-    await db.insert(orgMembersTable).values({
+    const inviteInsert: typeof orgMembersTable.$inferInsert = {
       orgId, email: normalizedEmail, role, status: "invited",
-    }).onConflictDoUpdate({
+    };
+    await db.insert(orgMembersTable).values(inviteInsert).onConflictDoUpdate({
       target: [orgMembersTable.orgId, orgMembersTable.email],
       set: { role, status: "invited", updatedAt: new Date() },
     });
@@ -643,10 +705,10 @@ router.post("/org/:id/invite", requireAuth, async (req, res) => {
 });
 
 // ── Auth: accept invite (validates token → marks used → activates member) ────
-// Routes: POST /api/org/invite/accept (must be registered BEFORE /org/:id routes)
+// Route must be declared BEFORE /org/:id to avoid param capture
 router.post("/org/invite/accept", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).userId as string;
+    const userId = (req as { userId: string } & typeof req).userId;
     const { token } = req.body as { token: string };
     if (!token) return res.status(400).json({ error: "token is required" });
 
@@ -681,19 +743,26 @@ router.post("/org/invite/accept", requireAuth, async (req, res) => {
     const pendingUserId = `pending:${invite.email}`;
     const pendingAssignments = await db.select()
       .from(lmsAssignmentsTable)
-      .where(and(eq(lmsAssignmentsTable.userId, pendingUserId), eq(lmsAssignmentsTable.orgId, invite.orgId)));
+      .where(and(
+        eq(lmsAssignmentsTable.userId, pendingUserId),
+        eq(lmsAssignmentsTable.orgId, invite.orgId),
+      ));
 
     for (const a of pendingAssignments) {
       await db.update(lmsAssignmentsTable)
         .set({ userId })
         .where(eq(lmsAssignmentsTable.id, a.id));
 
-      // Create enrollment + progress records now that we have a real userId
+      // Create enrollment + progress records now that we have a real userId.
+      // onConflictDoNothing: enrollment/progress may already exist if learner was
+      // previously enrolled individually — that is fine; progress is global.
       await db.insert(lmsCourseEnrollmentsTable).values({
-        courseId: a.courseId, userId, assignedBy: a.assignedBy, source: "assigned", orgId: invite.orgId,
+        courseId: a.courseId, userId, assignedBy: a.assignedBy, source: "assigned",
+        orgId: invite.orgId,
       }).onConflictDoNothing();
+
       await db.insert(lmsUserProgressTable).values({
-        userId, courseId: a.courseId, orgId: invite.orgId,
+        userId, courseId: a.courseId,
       }).onConflictDoNothing();
     }
 
@@ -709,8 +778,8 @@ router.delete("/org/:orgId/members/:memberId", requireAuth, async (req, res) => 
   try {
     const orgId = parseInt(req.params.orgId, 10);
     const memberId = parseInt(req.params.memberId, 10);
-    const callerId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const callerId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, callerId, isAdmin))
       return res.status(403).json({ error: "Access denied" });
@@ -728,8 +797,8 @@ router.delete("/org/:orgId/members/:memberId", requireAuth, async (req, res) => 
 router.get("/org/:id/invites", requireAuth, async (req, res) => {
   try {
     const orgId = parseInt(req.params.id, 10);
-    const callerId = (req as any).userId as string;
-    const isAdmin = (req as any).isAdmin;
+    const callerId = (req as { userId: string } & typeof req).userId;
+    const isAdmin = (req as { isAdmin?: boolean } & typeof req).isAdmin ?? false;
 
     if (!await requireOrgAccess(orgId, callerId, isAdmin))
       return res.status(403).json({ error: "Access denied" });
