@@ -23,6 +23,7 @@ import AdminPage from "@/pages/admin";
 import FrameworkAwarenessPage from "@/pages/framework-awareness";
 import ProfilePage from "@/pages/profile";
 import LmsCoursePage from "@/pages/lms-course";
+import LmsPortalPage from "@/pages/lms-portal";
 import PaymentSuccessPage from "@/pages/payment-success";
 import MyLearningPage from "@/pages/my-learning";
 import FrameworkLearnPage from "@/pages/framework-learn";
@@ -153,6 +154,7 @@ function Router() {
       <Route path="/vciso"><ServiceRedirect slug="vciso" /></Route>
       <Route path="/vapt"><ServiceRedirect slug="vapt" /></Route>
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
+      <Route path="/lms" component={LmsPortalPage} />
       <Route path="/lms/:id">
         <ProtectedRoute><LmsCoursePage /></ProtectedRoute>
       </Route>

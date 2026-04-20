@@ -2,7 +2,6 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { useUser } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -16,9 +15,8 @@ import {
   Lock, Eye, Server, Key, Users,
   Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText,
   Film, Search, Filter, Star, X, Download, ExternalLink, CheckSquare,
-  GraduationCap, CheckCircle2, Clock, Target,
 } from "lucide-react";
-import { api, HubContent, LmsCourse, LmsUserProgress } from "@/lib/api";
+import { api, HubContent } from "@/lib/api";
 
 const fadeUpVariant = {
   hidden: { opacity: 0, y: 30 },
@@ -37,12 +35,10 @@ const CONTENT_TYPE_META: Record<string, { icon: typeof Film; color: string; bg: 
   checklist:        { icon: CheckSquare,   color: "text-green-700",  bg: "bg-green-50",   border: "border-green-200",  label: "Checklist",      labelAr: "قائمة تدقيق"  },
   "awareness post": { icon: BookOpen,      color: "text-purple-700", bg: "bg-purple-50",  border: "border-purple-200", label: "Awareness Post", labelAr: "منشور توعوي"  },
   link:             { icon: ExternalLink,  color: "text-amber-700",  bg: "bg-amber-50",   border: "border-amber-200",  label: "Link",           labelAr: "رابط"         },
-  course:           { icon: GraduationCap, color: "text-violet-700", bg: "bg-violet-50",  border: "border-violet-200", label: "Course",         labelAr: "دورة تدريبية" },
 };
 
 const CONTENT_TYPE_FILTERS = [
   { value: "",               labelEn: "All Types",       labelAr: "جميع الأنواع"    },
-  { value: "course",         labelEn: "Courses",         labelAr: "الدورات"          },
   { value: "article",        labelEn: "Articles",        labelAr: "المقالات"         },
   { value: "video",          labelEn: "Videos",          labelAr: "فيديوهات"         },
   { value: "pdf",            labelEn: "PDFs",            labelAr: "ملفات PDF"        },
@@ -86,7 +82,6 @@ const AUDIENCE_FILTERS = [
 export default function KnowledgeHubPage() {
   const { t, language, isRtl } = useLanguage();
   const [, setLocation] = useLocation();
-  const { isSignedIn } = useUser();
   const kh = t.knowledgeHub;
 
   // Filter state
@@ -97,8 +92,8 @@ export default function KnowledgeHubPage() {
   const [filterAudience, setFilterAudience] = useState("");
   const [openItem, setOpenItem] = useState<HubContent | null>(null);
 
-  // API-driven hub content (skip when filterType==="course")
-  const { data: hubItems = [], isLoading: hubLoading } = useQuery({
+  // API-driven hub content
+  const { data: hubItems = [], isLoading } = useQuery({
     queryKey: ["hub-content", filterType, filterCat, filterFramework, filterAudience, search],
     queryFn: () => api.getHubContent({
       type: filterType || undefined,
@@ -107,38 +102,8 @@ export default function KnowledgeHubPage() {
       audience: filterAudience || undefined,
       search: search || undefined,
     }),
-    enabled: filterType !== "course",
     staleTime: 30_000,
   });
-
-  // LMS courses (shown when type="" or type="course")
-  const { data: lmsCourses = [], isLoading: coursesLoading } = useQuery({
-    queryKey: ["lms-courses"],
-    queryFn: () => api.getLmsCourses(),
-    enabled: !filterType || filterType === "course",
-    staleTime: 60_000,
-  });
-
-  // My progress (for progress badges on course cards)
-  const { data: myProgressList = [] } = useQuery<LmsUserProgress[]>({
-    queryKey: ["lms-my-progress"],
-    queryFn: () => api.getLmsMyProgress(),
-    enabled: !!isSignedIn,
-    staleTime: 30_000,
-  });
-
-  const myProgressMap = new Map(myProgressList.map(p => [p.courseId, p]));
-
-  // Filtered courses by search + category (client-side)
-  const filteredCourses = lmsCourses.filter(c => {
-    const title = (c.titleEn + " " + c.titleAr).toLowerCase();
-    const matchSearch = !search || title.includes(search.toLowerCase());
-    const matchCat = !filterCat || c.category === filterCat;
-    const matchAudience = !filterAudience || c.audience === filterAudience;
-    return matchSearch && matchCat && matchAudience;
-  });
-
-  const isLoading = filterType === "course" ? coursesLoading : hubLoading || ((!filterType) && coursesLoading);
 
   // Static sections from i18n (preserved as-is)
   const videos = [
@@ -248,7 +213,7 @@ export default function KnowledgeHubPage() {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[1,2,3,4,5,6].map(i => <div key={i} className="rounded-2xl bg-muted/50 h-56 animate-pulse" />)}
               </div>
-            ) : (filterType === "course" ? filteredCourses.length === 0 : hubItems.length === 0 && filteredCourses.length === 0) ? (
+            ) : hubItems.length === 0 ? (
               <div className="text-center py-20 text-muted-foreground space-y-3">
                 <Search className="w-10 h-10 mx-auto text-muted-foreground/40" />
                 <p>{isAr ? "لا يوجد محتوى يطابق معايير البحث" : "No content matches your filters"}</p>
@@ -260,76 +225,7 @@ export default function KnowledgeHubPage() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
                 className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
               >
-                {/* Course cards — shown when type="course" or no type filter */}
-                {(filterType === "" || filterType === "course") && filteredCourses.map(course => {
-                  const meta = CONTENT_TYPE_META.course;
-                  const Icon = meta.icon;
-                  const title = isAr && course.titleAr ? course.titleAr : course.titleEn;
-                  const desc = isAr && course.descAr ? course.descAr : course.descEn;
-                  const tags = isAr && course.tagsAr.length > 0 ? course.tagsAr : course.tags;
-                  const progress = myProgressMap.get(course.id);
-                  const statusLabel = progress?.passed
-                    ? (isAr ? "مكتمل" : "Completed")
-                    : progress?.quizAttempts
-                    ? (isAr ? "قيد التقدم" : "In progress")
-                    : null;
-                  return (
-                    <motion.div key={`course-${course.id}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-                      <Card
-                        className="overflow-hidden border-violet-100 hover:shadow-xl hover:border-violet-200 transition-all duration-300 group h-full cursor-pointer"
-                        onClick={() => setLocation(`/lms/${course.id}`)}
-                      >
-                        {course.thumbnailUrl && (
-                          <div className="h-40 overflow-hidden relative">
-                            <img src={course.thumbnailUrl} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                            {progress?.passed && (
-                              <div className="absolute top-3 end-3 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3" />{isAr ? "مكتمل" : "Completed"}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        <CardContent className="p-5 flex flex-col gap-3">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border}`}>
-                              <Icon className="w-3 h-3" />
-                              {isAr ? meta.labelAr : meta.label}
-                            </span>
-                            {course.category && <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full capitalize">{course.category}</span>}
-                            <span className="text-xs font-mono bg-black/5 px-2 py-0.5 rounded flex items-center gap-1">
-                              <Clock className="w-3 h-3" />{course.estimatedMinutes}m
-                            </span>
-                            {statusLabel && !progress?.passed && (
-                              <span className="text-xs bg-amber-50 text-amber-600 border border-amber-100 px-2 py-0.5 rounded-full">{statusLabel}</span>
-                            )}
-                          </div>
-                          <div>
-                            <h3 className="font-bold font-display text-base mb-1 group-hover:text-primary transition-colors line-clamp-2">{title}</h3>
-                            <p className="text-muted-foreground text-sm line-clamp-2">{desc}</p>
-                          </div>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                            <span className="flex items-center gap-1"><Target className="w-3 h-3" />{isAr ? `النجاح: ${course.passingScore}%` : `Pass: ${course.passingScore}%`}</span>
-                            {(course.questionCount ?? 0) > 0 && <span>{course.questionCount} {isAr ? "سؤال" : "Q"}</span>}
-                          </div>
-                          {tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {tags.slice(0,3).map((tag, ti) => <span key={ti} className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">{tag}</span>)}
-                            </div>
-                          )}
-                          <span className={`text-xs font-bold ${meta.color} mt-auto flex items-center gap-1`}>
-                            {progress?.passed ? (isAr ? "عرض الشهادة ←" : "View certificate →") :
-                             progress ? (isAr ? "متابعة الدورة ←" : "Continue course →") :
-                             (isAr ? "ابدأ الدورة ←" : "Start course →")}
-                          </span>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
-
-                {/* Hub content cards — hidden when filterType==="course" */}
-                {filterType !== "course" && hubItems.map(item => {
+                {hubItems.map(item => {
                   const meta = CONTENT_TYPE_META[item.contentType] || CONTENT_TYPE_META.article;
                   const Icon = meta.icon;
                   const title = isAr && item.titleAr ? item.titleAr : item.titleEn;
