@@ -50,13 +50,15 @@ router.get("/admin/booking/services", requireAdmin, async (_req, res) => {
 
 router.post("/admin/booking/services", requireAdmin, async (req, res) => {
   try {
-    const { name, description, duration, price, category, serviceId } = req.body;
+    const { name, nameAr, description, descriptionAr, duration, price, category, serviceId } = req.body;
     if (!name) return res.status(400).json({ error: "name is required" });
     const [row] = await db
       .insert(bookableServicesTable)
       .values({
         name,
+        nameAr: nameAr ?? null,
         description,
+        descriptionAr: descriptionAr ?? null,
         duration: duration ?? 60,
         price: price ?? "0",
         category: category ?? "general",
@@ -75,12 +77,14 @@ router.put("/admin/booking/services/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-    const { name, description, duration, price, category, serviceId } = req.body;
+    const { name, nameAr, description, descriptionAr, duration, price, category, serviceId } = req.body;
     const [row] = await db
       .update(bookableServicesTable)
       .set({
         name,
+        nameAr: nameAr !== undefined ? nameAr : undefined,
         description,
+        descriptionAr: descriptionAr !== undefined ? descriptionAr : undefined,
         duration,
         price,
         category,

@@ -8,7 +8,9 @@ import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, X, Check, Clock, DollarS
 
 interface ServiceFormData {
   name: string;
+  nameAr: string;
   description: string;
+  descriptionAr: string;
   duration: number;
   price: string;
   category: string;
@@ -16,7 +18,9 @@ interface ServiceFormData {
 
 const emptyForm: ServiceFormData = {
   name: "",
+  nameAr: "",
   description: "",
+  descriptionAr: "",
   duration: 60,
   price: "0",
   category: "general",
@@ -44,7 +48,9 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
   const createMutation = useMutation({
     mutationFn: () => api.createBookingService({
       name: form.name,
+      nameAr: form.nameAr || null,
       description: form.description || null,
+      descriptionAr: form.descriptionAr || null,
       duration: Number(form.duration),
       price: form.price || "0",
       category: form.category || "general",
@@ -62,7 +68,9 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
   const updateMutation = useMutation({
     mutationFn: ({ id }: { id: number }) => api.updateBookingService(id, {
       name: form.name,
+      nameAr: form.nameAr || null,
       description: form.description || null,
+      descriptionAr: form.descriptionAr || null,
       duration: Number(form.duration),
       price: form.price || "0",
       category: form.category || "general",
@@ -95,7 +103,9 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
     setEditingId(svc.id);
     setForm({
       name: svc.name,
+      nameAr: svc.nameAr ?? "",
       description: svc.description ?? "",
+      descriptionAr: svc.descriptionAr ?? "",
       duration: svc.duration,
       price: svc.price ?? "0",
       category: svc.category ?? "general",
@@ -105,12 +115,12 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
   const ServiceForm = ({ onSave, onCancel, saving }: { onSave: () => void; onCancel: () => void; saving: boolean }) => (
     <div className="grid sm:grid-cols-2 gap-3">
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الاسم *" : "Name *"}</label>
-        <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder={isAr ? "اسم الخدمة" : "Service name"} className="h-9 text-sm" />
+        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الاسم (EN) *" : "Name (EN) *"}</label>
+        <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Service name" className="h-9 text-sm" />
       </div>
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الفئة" : "Category"}</label>
-        <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="general" className="h-9 text-sm" />
+        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الاسم (AR)" : "Name (AR)"}</label>
+        <Input dir="rtl" value={form.nameAr} onChange={e => setForm(f => ({ ...f, nameAr: e.target.value }))} placeholder="اسم الخدمة بالعربية" className="h-9 text-sm" />
       </div>
       <div>
         <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "المدة (دقيقة)" : "Duration (min)"}</label>
@@ -120,9 +130,17 @@ export function AdminBookableServicesSection({ isAr }: { isAr: boolean }) {
         <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "السعر (SAR)" : "Price (SAR)"}</label>
         <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} className="h-9 text-sm" />
       </div>
-      <div className="sm:col-span-2">
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الوصف" : "Description"}</label>
-        <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder={isAr ? "وصف مختصر" : "Brief description"} className="h-9 text-sm" />
+      <div>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الوصف (EN)" : "Description (EN)"}</label>
+        <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Brief description" className="h-9 text-sm" />
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الوصف (AR)" : "Description (AR)"}</label>
+        <Input dir="rtl" value={form.descriptionAr} onChange={e => setForm(f => ({ ...f, descriptionAr: e.target.value }))} placeholder="وصف مختصر بالعربية" className="h-9 text-sm" />
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">{isAr ? "الفئة" : "Category"}</label>
+        <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="general" className="h-9 text-sm" />
       </div>
       <div className="sm:col-span-2 flex gap-2 justify-end">
         <Button size="sm" variant="outline" onClick={onCancel} className="gap-1.5"><X className="w-3.5 h-3.5" />{isAr ? "إلغاء" : "Cancel"}</Button>

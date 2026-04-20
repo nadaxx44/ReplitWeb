@@ -4,7 +4,9 @@ import { servicesTable } from "./services";
 export const bookableServicesTable = pgTable("bookable_services", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  nameAr: text("name_ar"),
   description: text("description"),
+  descriptionAr: text("description_ar"),
   duration: integer("duration").notNull().default(60),
   price: numeric("price", { precision: 10, scale: 2 }).default("0"),
   category: text("category").default("general"),

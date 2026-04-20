@@ -337,11 +337,21 @@ function StepService({ ar, services, selected, onSelect, onNext, canNext, loadin
   return (
     <motion.div initial="hidden" animate="visible" exit={{ opacity: 0 }} variants={stagger}>
       <motion.p variants={fadeUp} className="text-sm font-semibold text-slate-600 mb-5">
-        {ar ? "أي خدمة تودّ الاستفسار عنها؟" : "Which service are you interested in?"}
+        {ar ? "ما الخدمة التي تهتم بها؟" : "Which service are you interested in?"}
       </motion.p>
       <motion.div variants={stagger} className="grid sm:grid-cols-2 gap-4 mb-8">
         {services.map((s, i) => {
           const isSelected = selected === i;
+          const displayName = ar && s.nameAr ? s.nameAr : s.name;
+          const displayDesc = ar && s.descriptionAr ? s.descriptionAr : s.description;
+          const durationStr = ar
+            ? `${s.duration.toLocaleString("ar-SA")} دقيقة`
+            : `${s.duration} min`;
+          const priceStr = s.price && Number(s.price) > 0
+            ? ar
+              ? ` · ${Number(s.price).toLocaleString("ar-SA")} ريال`
+              : ` · ${s.price} SAR`
+            : "";
           return (
             <motion.button key={i} variants={fadeUp} onClick={() => onSelect(i)}
               className={`w-full text-start p-5 rounded-3xl border-2 transition-all duration-200 group flex items-start gap-4 ${
@@ -351,12 +361,11 @@ function StepService({ ar, services, selected, onSelect, onNext, canNext, loadin
                 <Shield className={`w-5 h-5 transition-colors ${isSelected ? s.iconColor : "text-slate-500"}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`font-bold text-sm leading-tight mb-1 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{s.name}</p>
-                {s.description && <p className="text-xs text-slate-500 leading-relaxed">{s.description}</p>}
+                <p className={`font-bold text-sm leading-tight mb-1 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{displayName}</p>
+                {displayDesc && <p className="text-xs text-slate-500 leading-relaxed">{displayDesc}</p>}
                 {s.duration && (
                   <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
-                    <Clock className="w-3 h-3" />{s.duration} {ar ? "دقيقة" : "min"}
-                    {s.price && Number(s.price) > 0 && ` · ${s.price} SAR`}
+                    <Clock className="w-3 h-3" />{durationStr}{priceStr}
                   </p>
                 )}
               </div>

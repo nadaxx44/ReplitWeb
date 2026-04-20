@@ -2102,7 +2102,9 @@ export interface LmsAccessRevocation {
 export interface BookableService {
   id: number;
   name: string;
+  nameAr?: string | null;
   description: string | null;
+  descriptionAr?: string | null;
   duration: number;
   price: string | null;
   category: string | null;
@@ -2117,7 +2119,9 @@ export interface BookableService {
 
 export interface CreateBookableServiceInput {
   name: string;
+  nameAr?: string | null;
   description?: string | null;
+  descriptionAr?: string | null;
   duration: number;
   price?: string;
   category?: string;
@@ -2127,7 +2131,9 @@ export interface CreateBookableServiceInput {
 
 export interface UpdateBookableServiceInput {
   name?: string;
+  nameAr?: string | null;
   description?: string | null;
+  descriptionAr?: string | null;
   duration?: number;
   price?: string;
   category?: string;
