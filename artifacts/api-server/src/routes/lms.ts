@@ -1316,7 +1316,7 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
     const now = new Date();
     let completedCount = 0;
     let overdueCount = 0;
-    let progressRows: { userId: string; courseId: number; passed: boolean; lastScore: number | null; quizAttempts: number; completedAt: Date | null; videoProgress: number }[] = [];
+    let progressRows: { userId: string; courseId: number; passed: boolean; lastScore: number | null; quizAttempts: number; completedAt: Date | null; startedAt: Date; videoProgress: number }[] = [];
 
     if (realAssignments.length > 0) {
       progressRows = await db.select({
@@ -1326,6 +1326,7 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
         lastScore: lmsUserProgressTable.lastScore,
         quizAttempts: lmsUserProgressTable.quizAttempts,
         completedAt: lmsUserProgressTable.completedAt,
+        startedAt: lmsUserProgressTable.startedAt,
         videoProgress: lmsUserProgressTable.videoProgress,
       }).from(lmsUserProgressTable)
         .where(eq(lmsUserProgressTable.orgId, orgId));
@@ -1383,6 +1384,10 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
       const overdueCount = userAssignments.filter(
         a => a.deadline && a.deadline < now && !passedCourses.has(a.courseId)
       ).length;
+      const activityDates = userProgress.map(p => p.completedAt ?? p.startedAt);
+      const lastActivity = activityDates.length > 0
+        ? activityDates.reduce((a, b) => a > b ? a : b).toISOString()
+        : null;
       return {
         ...m,
         name,
@@ -1391,6 +1396,7 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
         overdueCount,
         completionRate: userAssignments.length > 0
           ? Math.round((completedCount / userAssignments.length) * 100) : 0,
+        lastActivity,
       };
     }));
 
@@ -1535,10 +1541,12 @@ router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
       lastScore: lmsUserProgressTable.lastScore,
       passed: lmsUserProgressTable.passed,
       quizAttempts: lmsUserProgressTable.quizAttempts,
+      startedAt: lmsUserProgressTable.startedAt,
       completedAt: lmsUserProgressTable.completedAt,
       videoProgress: lmsUserProgressTable.videoProgress,
     }).from(lmsUserProgressTable)
-      .where(and(eq(lmsUserProgressTable.userId, userId), sql`${lmsUserProgressTable.quizAttempts} > 0`));
+      .where(and(eq(lmsUserProgressTable.userId, userId), sql`${lmsUserProgressTable.quizAttempts} > 0`))
+      .orderBy(desc(lmsUserProgressTable.startedAt));
 
     if (!progressRows.length) return res.json([]);
 
@@ -1558,6 +1566,7 @@ router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
       score: p.lastScore ?? 0,
       passed: p.passed,
       attempts: p.quizAttempts,
+      startedAt: p.startedAt.toISOString(),
       completedAt: p.completedAt?.toISOString() ?? null,
     }));
 

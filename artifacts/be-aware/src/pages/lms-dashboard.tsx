@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
+import type { LucideProps } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@clerk/react";
 import { useLocation } from "wouter";
@@ -13,14 +14,14 @@ import { useLanguage } from "@/lib/i18n";
 import {
   Users, BookOpen, CheckCircle2, AlertTriangle, TrendingUp,
   Loader2, Lock, ChevronDown, ChevronUp, Send, Calendar,
-  Award, ClipboardList, XCircle, RefreshCw,
+  ClipboardList, XCircle, RefreshCw, Clock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const fadeIn = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
 
-function StatCard({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color: string }) {
+function StatCard({ icon: Icon, label, value, color }: { icon: ComponentType<LucideProps>; label: string; value: string | number; color: string }) {
   return (
     <motion.div variants={fadeIn}
       className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex items-center gap-4">
@@ -62,10 +63,14 @@ function LearnerRow({ learner, isAr }: { learner: OrgLearner; isAr: boolean }) {
   const name = learner.name || learner.email.split("@")[0];
   const statusColor = learner.overdueCount > 0 ? "text-red-600" : learner.completedCount === learner.assignedCount && learner.assignedCount > 0 ? "text-green-600" : "text-slate-600";
 
+  const lastActivityLabel = learner.lastActivity
+    ? new Date(learner.lastActivity).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { month: "short", day: "numeric" })
+    : "—";
+
   return (
     <div className="border-b border-slate-100 last:border-0">
       <button
-        className="w-full text-start py-3 px-4 hover:bg-slate-50 transition-colors grid grid-cols-5 gap-2 items-center"
+        className="w-full text-start py-3 px-4 hover:bg-slate-50 transition-colors grid grid-cols-6 gap-2 items-center"
         onClick={() => learner.userId && setExpanded(p => !p)}
       >
         <div className="col-span-2 flex items-center gap-2 min-w-0">
@@ -79,6 +84,12 @@ function LearnerRow({ learner, isAr }: { learner: OrgLearner; isAr: boolean }) {
         </div>
         <div className="text-center text-sm font-semibold text-slate-700">{learner.assignedCount}</div>
         <div className={`text-center text-sm font-semibold ${statusColor}`}>{learner.completedCount}</div>
+        <div className="text-center">
+          <span className="text-[11px] text-slate-500 flex items-center justify-center gap-1">
+            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+            {lastActivityLabel}
+          </span>
+        </div>
         <div className="flex items-center justify-end gap-1.5">
           {learner.overdueCount > 0 && (
             <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full">
@@ -108,9 +119,15 @@ function LearnerRow({ learner, isAr }: { learner: OrgLearner; isAr: boolean }) {
                       <p className="text-sm font-medium text-slate-800 truncate">
                         {isAr ? d.course?.titleAr : d.course?.titleEn}
                       </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <StatusBadge status={d.status} isAr={isAr} />
-                        {d.deadline && (
+                        {d.status === "completed" && d.completedAt && (
+                          <span className="text-[10px] text-green-600 font-medium">
+                            {isAr ? "أُكمل: " : "Done: "}
+                            {new Date(d.completedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
+                          </span>
+                        )}
+                        {d.status !== "completed" && d.deadline && (
                           <span className="text-[10px] text-slate-400">
                             {isAr ? "الموعد: " : "Due: "}
                             {new Date(d.deadline).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { month: "short", day: "numeric" })}
@@ -450,7 +467,7 @@ export default function LmsDashboardPage() {
             {activeTab === "learners" && (
               <motion.div key="learners" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 grid grid-cols-5 gap-2">
+                <div className="px-4 py-3 border-b border-slate-100 grid grid-cols-6 gap-2">
                   <div className="col-span-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
                     {isAr ? "المتعلم" : "Learner"}
                   </div>
@@ -459,6 +476,9 @@ export default function LmsDashboardPage() {
                   </div>
                   <div className="text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
                     {isAr ? "مكتمل" : "Completed"}
+                  </div>
+                  <div className="text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
+                    {isAr ? "آخر نشاط" : "Last Active"}
                   </div>
                   <div className="text-end text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
                     {isAr ? "التفاصيل" : "Details"}

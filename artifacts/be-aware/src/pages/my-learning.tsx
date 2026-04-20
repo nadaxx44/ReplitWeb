@@ -531,7 +531,7 @@ export default function MyLearningPage() {
                               <th className="text-center px-4 py-3">{isAr ? "النتيجة" : "Score"}</th>
                               <th className="text-center px-4 py-3">{isAr ? "الحالة" : "Status"}</th>
                               <th className="text-center px-4 py-3">{isAr ? "المحاولات" : "Attempts"}</th>
-                              <th className="text-start px-4 py-3">{isAr ? "التاريخ" : "Date"}</th>
+                              <th className="text-start px-4 py-3">{isAr ? "تاريخ النشاط" : "Activity Date"}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -554,10 +554,17 @@ export default function MyLearningPage() {
                                     : <span className="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">{lbl.fail}</span>}
                                 </td>
                                 <td className="px-4 py-3 text-center text-slate-500 text-xs">{q.attempts}</td>
-                                <td className="px-4 py-3 text-slate-400 text-xs">
-                                  {q.completedAt
-                                    ? new Date(q.completedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })
-                                    : "—"}
+                                <td className="px-4 py-3 text-xs">
+                                  {q.completedAt ? (
+                                    <span className="text-green-600 font-medium">
+                                      {new Date(q.completedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-400">
+                                      {isAr ? "بدأ: " : "Started: "}
+                                      {new Date(q.startedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
+                                    </span>
+                                  )}
                                 </td>
                               </tr>
                             ))}

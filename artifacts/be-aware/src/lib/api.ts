@@ -2343,6 +2343,7 @@ export interface MyQuizHistoryEntry {
   score: number;
   passed: boolean;
   attempts: number;
+  startedAt: string;
   completedAt: string | null;
 }
 
@@ -2390,6 +2391,7 @@ export interface OrgLearner extends OrgMember {
   completedCount: number;
   overdueCount: number;
   completionRate: number;
+  lastActivity: string | null;
 }
 
 // ── Admin Booking V2 ───────────────────────────────────────────────────────────
