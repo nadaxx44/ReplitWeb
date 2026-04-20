@@ -145,6 +145,7 @@ export async function requireAdmin(
 
     (req as any).userId    = userId;
     (req as any).adminEmail = email;
+    (req as any).isAdmin   = true;
     next();
   } catch (err) {
     securityLog("ADMIN_AUTH_ERROR", { userId, ip, origin, method, path, error: String(err) });
