@@ -26,7 +26,9 @@ router.get("/admin/booking/services", requireAdmin, async (_req, res) => {
       .select({
         id: bookableServicesTable.id,
         name: bookableServicesTable.name,
+        nameAr: bookableServicesTable.nameAr,
         description: bookableServicesTable.description,
+        descriptionAr: bookableServicesTable.descriptionAr,
         duration: bookableServicesTable.duration,
         price: bookableServicesTable.price,
         category: bookableServicesTable.category,
