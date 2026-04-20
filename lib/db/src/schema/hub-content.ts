@@ -11,6 +11,7 @@ export const hubContentTable = pgTable("hub_content", {
   contentType: text("content_type").notNull().default("article"),
   sourceType: text("source_type").notNull().default("internal"),
   url: text("url").notNull().default(""),
+  fileName: text("file_name").notNull().default(""),
   img: text("img").notNull().default(""),
   bodyEn: text("body_en").notNull().default(""),
   bodyAr: text("body_ar").notNull().default(""),

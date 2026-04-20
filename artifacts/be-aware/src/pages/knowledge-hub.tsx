@@ -534,6 +534,12 @@ export default function KnowledgeHubPage() {
               if (url.match(/\.xlsx?$/i)) return isArLang ? "تنزيل الجدول" : "Download Spreadsheet";
               return isArLang ? "تنزيل الملف" : "Download File";
             }
+            // Resolve download filename: prefer stored original name, fall back to URL segment
+            const downloadName = openItem.fileName || (() => {
+              const seg = openItem.url.split("/").pop() || "";
+              const m = seg.match(/^(?:file|img)-(.+)-\d+(\.[^.]+)$/);
+              return m ? m[1].replace(/_/g, " ") + m[2] : seg;
+            })();
 
             return (
               <>
@@ -662,7 +668,7 @@ export default function KnowledgeHubPage() {
                           href={openItem.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          download
+                          download={downloadName}
                           className="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-bold hover:bg-red-100 transition-colors"
                         >
                           <Download className="w-4 h-4" />
@@ -676,7 +682,7 @@ export default function KnowledgeHubPage() {
                           href={openItem.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          download
+                          download={downloadName}
                           className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border transition-colors ${meta.bg} ${meta.color} ${meta.border} hover:opacity-80`}
                         >
                           <Download className="w-4 h-4" />

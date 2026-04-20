@@ -29,6 +29,7 @@ export interface HubContent {
   contentType: string;
   sourceType: string;
   url: string;
+  fileName: string;
   img: string;
   bodyEn: string;
   bodyAr: string;

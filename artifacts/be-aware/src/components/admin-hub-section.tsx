@@ -54,7 +54,7 @@ function blankVideo(): Omit<HomepageVideo, "id" | "createdAt" | "updatedAt"> {
 function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
   return {
     titleEn: "", titleAr: "", descEn: "", descAr: "",
-    contentType: "article", sourceType: "internal", url: "", img: "",
+    contentType: "article", sourceType: "internal", url: "", fileName: "", img: "",
     bodyEn: "", bodyAr: "", category: "awareness",
     tags: [], tagsAr: [], audience: "general", framework: "", language: "both",
     isFeatured: false, isPublished: true, sortOrder: 0, readTime: "", duration: "",
@@ -175,10 +175,11 @@ function ImageUploadField({
 
 // ── File upload field ─────────────────────────────────────────────────────────
 function FileUploadField({
-  value, onChange, isAr,
+  value, onChange, onFileNameChange, isAr,
 }: {
   value: string;
   onChange: (url: string) => void;
+  onFileNameChange: (name: string) => void;
   isAr: boolean;
 }) {
   const { toast } = useToast();
@@ -193,6 +194,7 @@ function FileUploadField({
     try {
       const { url, filename } = await api.uploadFile(file);
       onChange(url);
+      onFileNameChange(filename);
       setUploadedName(filename);
     } catch (err) {
       toast({ title: isAr ? "فشل رفع الملف" : "File upload failed", description: (err as Error).message, variant: "destructive" });
@@ -204,10 +206,11 @@ function FileUploadField({
 
   function handleRemove() {
     onChange("");
+    onFileNameChange("");
     setUploadedName(null);
   }
 
-  const displayName = value ? (uploadedName || (value.startsWith("/uploads/") ? value.replace("/uploads/", "") : null)) : null;
+  const displayName = value ? (uploadedName || (value.startsWith("/api/uploads/") ? value.replace("/api/uploads/", "") : value.startsWith("/uploads/") ? value.replace("/uploads/", "") : null)) : null;
 
   return (
     <div className="space-y-2">
@@ -630,6 +633,7 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
                     <FileUploadField
                       value={form.url}
                       onChange={v => setForm(f => ({ ...f, url: v }))}
+                      onFileNameChange={v => setForm(f => ({ ...f, fileName: v }))}
                       isAr={isAr}
                     />
                   </div>
