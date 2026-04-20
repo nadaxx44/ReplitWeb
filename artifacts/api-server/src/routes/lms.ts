@@ -13,6 +13,7 @@ import { saveVersion } from "./approvals";
 import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
+import { performOrgAssign } from "./org";
 
 // Returns the orgId for an authenticated user (first active membership), or null.
 async function getOrgIdForUser(userId: string): Promise<number | null> {
@@ -1269,6 +1270,50 @@ router.get("/lms/admin/enrollment-stats", requireAdmin, async (_req, res) => {
   } catch (err) {
     console.error("GET /lms/admin/enrollment-stats", err);
     res.status(500).json({ error: "Failed" });
+  }
+});
+
+// ── Spec-path: POST /api/lms/org/assign ────────────────────────────────────────
+// Manager-facing endpoint: derives orgId from the authenticated user's manager
+// membership. Body: { email: string | string[], courseId: number, deadline?: string }.
+router.post("/lms/org/assign", requireAuth, async (req, res) => {
+  try {
+    const assignedBy = (req as { userId: string } & typeof req).userId;
+
+    const [managerMembership] = await db
+      .select({ orgId: orgMembersTable.orgId })
+      .from(orgMembersTable)
+      .where(and(
+        eq(orgMembersTable.userId, assignedBy),
+        eq(orgMembersTable.role, "manager"),
+        eq(orgMembersTable.status, "active"),
+      ))
+      .limit(1);
+
+    if (!managerMembership)
+      return res.status(403).json({ error: "You are not a manager of any organization" });
+
+    const orgId = managerMembership.orgId;
+
+    const { email, courseId, deadline } = req.body as {
+      email: string | string[];
+      courseId: number;
+      deadline?: string;
+    };
+    if (!courseId) return res.status(400).json({ error: "courseId is required" });
+
+    const emailList = (Array.isArray(email) ? email : [email])
+      .map((e: string) => e?.trim().toLowerCase()).filter(Boolean);
+    if (!emailList.length) return res.status(400).json({ error: "email is required" });
+
+    const result = await performOrgAssign({
+      orgId, assignedBy, emailList, courseId,
+      deadlineDate: deadline ? new Date(deadline) : null,
+    });
+    res.json(result);
+  } catch (err) {
+    console.error("POST /lms/org/assign", err);
+    res.status(500).json({ error: "Failed to assign course" });
   }
 });
 
