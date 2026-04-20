@@ -430,12 +430,12 @@ export default function LmsDashboardPage() {
           {/* Stats Cards */}
           <motion.div variants={stagger} initial="hidden" animate="visible"
             className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <StatCard icon={Users} label={isAr ? "إجمالي المتعلمين" : "Total Learners"}
-              value={stats.learnerCount} color="bg-blue-50 text-[#0F4C81]" />
             <StatCard icon={BookOpen} label={isAr ? "إجمالي المُعيّنات" : "Total Assigned"}
-              value={stats.totalAssigned} color="bg-indigo-50 text-indigo-600" />
-            <StatCard icon={CheckCircle2} label={isAr ? "معدل الإكمال" : "Completion Rate"}
-              value={`${stats.completionRate}%`} color="bg-green-50 text-green-600" />
+              value={stats.totalAssigned} color="bg-blue-50 text-[#0F4C81]" />
+            <StatCard icon={CheckCircle2} label={isAr ? "إجمالي المُكتملات" : "Total Completed"}
+              value={stats.completedCount} color="bg-green-50 text-green-600" />
+            <StatCard icon={TrendingUp} label={isAr ? "معدل الإكمال" : "Completion Rate"}
+              value={`${stats.completionRate}%`} color="bg-indigo-50 text-indigo-600" />
             <StatCard icon={AlertTriangle} label={isAr ? "متأخرون" : "Overdue"}
               value={stats.overdueCount} color="bg-red-50 text-red-500" />
           </motion.div>

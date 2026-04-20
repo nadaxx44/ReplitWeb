@@ -1281,7 +1281,7 @@ router.get("/lms/admin/enrollment-stats", requireAdmin, async (_req, res) => {
 // enriched learners + quiz results + assignable courses in one call.
 router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
   try {
-    const managerId = (req as any).userId as string;
+    const managerId = (req as { userId: string } & typeof req).userId;
 
     const [managerMembership] = await db
       .select({ orgId: orgMembersTable.orgId })
@@ -1452,7 +1452,7 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
 // ── Manager: per-learner course detail ────────────────────────────────────────
 router.get("/lms/manager/learner/:userId", requireAuth, async (req, res) => {
   try {
-    const managerId = (req as any).userId as string;
+    const managerId = (req as { userId: string } & typeof req).userId;
     const targetUserId = req.params.userId;
 
     const [managerMembership] = await db
@@ -1535,7 +1535,7 @@ router.get("/lms/manager/learner/:userId", requireAuth, async (req, res) => {
 // ── Auth: my quiz history ──────────────────────────────────────────────────────
 router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).userId as string;
+    const userId = (req as { userId: string } & typeof req).userId;
     const progressRows = await db.select({
       courseId: lmsUserProgressTable.courseId,
       lastScore: lmsUserProgressTable.lastScore,
