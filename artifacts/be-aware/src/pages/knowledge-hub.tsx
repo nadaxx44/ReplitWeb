@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ShieldCheck, Shield, BookOpen, Play,
   Lock, Eye, Server, Key, Users,
@@ -502,18 +501,43 @@ export default function KnowledgeHubPage() {
 
       {/* ── Content Detail Dialog ─────────────────────────────────────────── */}
       <Dialog open={openItem !== null} onOpenChange={open => !open && setOpenItem(null)}>
-        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden max-h-[90vh] flex flex-col">
+        <DialogContent className="max-w-2xl w-full p-0 overflow-hidden flex flex-col" style={{ maxHeight: "90vh" }}>
           {openItem && (() => {
             const isArLang = language === "ar";
             const meta = CONTENT_TYPE_META[openItem.contentType] || CONTENT_TYPE_META.article;
             const Icon = meta.icon;
-            const title = isArLang && openItem.titleAr ? openItem.titleAr : openItem.titleEn;
-            const desc  = isArLang && openItem.descAr  ? openItem.descAr  : openItem.descEn;
-            const body  = isArLang && openItem.bodyAr  ? openItem.bodyAr  : openItem.bodyEn;
-            const tags  = isArLang && openItem.tagsAr.length > 0 ? openItem.tagsAr : openItem.tags;
-            const imgSrc = openItem.img ? (openItem.img.startsWith("http") ? openItem.img : `${import.meta.env.BASE_URL}images/${openItem.img}`) : null;
+            const title  = isArLang && openItem.titleAr ? openItem.titleAr : openItem.titleEn;
+            const desc   = isArLang && openItem.descAr  ? openItem.descAr  : openItem.descEn;
+            const body   = isArLang && openItem.bodyAr  ? openItem.bodyAr  : openItem.bodyEn;
+            const tags   = isArLang && openItem.tagsAr.length > 0 ? openItem.tagsAr : openItem.tags;
+            const imgSrc = openItem.img
+              ? (openItem.img.startsWith("http") ? openItem.img : `${import.meta.env.BASE_URL}images/${openItem.img}`)
+              : null;
+
+            // Determine if url is a downloadable file vs youtube/external link
+            const isYouTubeUrl = openItem.url && (
+              openItem.url.includes("youtube.com") ||
+              openItem.url.includes("youtu.be") ||
+              (!openItem.url.startsWith("http") && openItem.contentType === "video")
+            );
+            const isExternalLink = openItem.contentType === "link";
+            const hasDownloadableFile = openItem.url &&
+              !isYouTubeUrl &&
+              !isExternalLink &&
+              openItem.contentType !== "video";
+
+            // Guess file label from url
+            function fileLabel(url: string) {
+              if (url.match(/\.pdf$/i)) return isArLang ? "تنزيل PDF" : "Download PDF";
+              if (url.match(/\.docx?$/i)) return isArLang ? "تنزيل الملف" : "Download Document";
+              if (url.match(/\.pptx?$/i)) return isArLang ? "تنزيل العرض" : "Download Presentation";
+              if (url.match(/\.xlsx?$/i)) return isArLang ? "تنزيل الجدول" : "Download Spreadsheet";
+              return isArLang ? "تنزيل الملف" : "Download File";
+            }
+
             return (
               <>
+                {/* Fixed cover image — does not scroll */}
                 {imgSrc && (
                   <div className="h-52 relative shrink-0">
                     <img src={imgSrc} alt={title} className="w-full h-full object-cover" />
@@ -525,8 +549,10 @@ export default function KnowledgeHubPage() {
                     </div>
                   </div>
                 )}
-                <ScrollArea className="flex-1">
-                  <div className="p-8 space-y-5">
+
+                {/* Scrollable body */}
+                <div className="flex-1 overflow-y-auto overscroll-contain" dir={isArLang ? "rtl" : "ltr"}>
+                  <div className="p-6 md:p-8 space-y-5">
                     <DialogHeader>
                       <div className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border} mb-2`}>
                         <Icon className="w-3 h-3" />
@@ -535,61 +561,148 @@ export default function KnowledgeHubPage() {
                       <DialogTitle className="text-xl md:text-2xl font-bold font-display leading-tight text-start">{title}</DialogTitle>
                     </DialogHeader>
 
+                    {/* Meta row */}
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground border-b border-border pb-4">
+                      {openItem.category && (
+                        <span className="capitalize bg-slate-100 text-slate-600 px-2 py-1 rounded-full">{openItem.category}</span>
+                      )}
+                      {openItem.readTime && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {openItem.readTime} {isArLang ? "دقيقة قراءة" : "min read"}
+                        </span>
+                      )}
+                      {openItem.audience && (
+                        <span className="flex items-center gap-1">
+                          <Target className="w-3 h-3" />
+                          {openItem.audience}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Video embed */}
                     {openItem.contentType === "video" && openItem.url && (
                       <div className="rounded-xl overflow-hidden aspect-video bg-black">
-                        <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${openItem.url}`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                        <iframe
+                          className="w-full h-full"
+                          src={`https://www.youtube.com/embed/${openItem.url}`}
+                          title={title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
                       </div>
                     )}
 
-                    {desc && <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">{desc}</p>}
+                    {/* Description */}
+                    {desc && (
+                      <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">{desc}</p>
+                    )}
 
-            {body && (
-              <div className="space-y-4">
-                {body.split("\n\n").map((block, pi) => {
-                  const lines = block.split("\n").filter(Boolean);
-                  const hasBullets = lines.some((line) => line.trim().startsWith("•"));
-                  const hasNumbered = lines.some((line) => /^\d+\./.test(line.trim()));
-                  if (hasBullets || hasNumbered) {
-                    return (
-                      <div key={pi} className="space-y-2">
-                        {lines.map((line, li) => (
-                          <div key={li} className="text-foreground/80 leading-relaxed whitespace-pre-line">
-                            {line}
-                          </div>
-                        ))}
+                    {/* Article body */}
+                    {body && (
+                      <div className="space-y-4 text-sm md:text-base">
+                        {body.split("\n\n").map((block, pi) => {
+                          const lines = block.split("\n").filter(Boolean);
+                          const hasBullets = lines.some(l => l.trim().startsWith("•"));
+                          const hasNumbered = lines.some(l => /^\d+\./.test(l.trim()));
+
+                          if (hasBullets) {
+                            return (
+                              <ul key={pi} className="space-y-1.5 ps-1">
+                                {lines.map((line, li) =>
+                                  line.trim().startsWith("•") ? (
+                                    <li key={li} className="flex items-start gap-2 text-foreground/80 leading-relaxed">
+                                      <span className="text-primary mt-1 shrink-0">•</span>
+                                      <span>{line.trim().slice(1).trim()}</span>
+                                    </li>
+                                  ) : (
+                                    <p key={li} className="font-semibold text-foreground mt-2">{line}</p>
+                                  )
+                                )}
+                              </ul>
+                            );
+                          }
+                          if (hasNumbered) {
+                            return (
+                              <div key={pi} className="space-y-2">
+                                {lines.map((line, li) => {
+                                  const numbered = /^(\d+)\.\s*(.*)/.exec(line.trim());
+                                  return numbered ? (
+                                    <div key={li} className="flex items-start gap-3 text-foreground/80 leading-relaxed">
+                                      <span className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white ${meta.color.replace("text-", "bg-").replace("-700", "-600")}`}>{numbered[1]}</span>
+                                      <span>{numbered[2]}</span>
+                                    </div>
+                                  ) : (
+                                    <p key={li} className="font-semibold text-foreground">{line}</p>
+                                  );
+                                })}
+                              </div>
+                            );
+                          }
+
+                          // Headings: short lines (≤60 chars) without terminal punctuation
+                          if (lines.length === 1 && lines[0].length <= 60 && !/[.?!,]$/.test(lines[0])) {
+                            return (
+                              <h3 key={pi} className="font-bold text-base md:text-lg text-foreground mt-4">{lines[0]}</h3>
+                            );
+                          }
+
+                          return (
+                            <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">{block}</p>
+                          );
+                        })}
                       </div>
-                    );
-                  }
-                  return (
-                    <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">
-                      {block}
-                    </p>
-                  );
-                })}
-              </div>
-            )}
-
-                    {openItem.contentType === "pdf" && openItem.url && (
-                      <a href={openItem.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-bold hover:bg-red-100 transition-colors">
-                        <Download className="w-4 h-4" />
-                        {isArLang ? "تنزيل PDF" : "Download PDF"}
-                      </a>
                     )}
 
-                    {openItem.contentType === "link" && openItem.url && (
-                      <a href={openItem.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-full text-sm font-bold hover:bg-primary/20 transition-colors">
-                        <ExternalLink className="w-4 h-4" />
-                        {isArLang ? "فتح الرابط" : "Open Link"}
-                      </a>
-                    )}
+                    {/* Action buttons row */}
+                    <div className="flex flex-wrap gap-3 pt-2 border-t border-border">
+                      {/* PDF-specific download */}
+                      {openItem.contentType === "pdf" && openItem.url && (
+                        <a
+                          href={openItem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                          className="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-bold hover:bg-red-100 transition-colors"
+                        >
+                          <Download className="w-4 h-4" />
+                          {isArLang ? "تنزيل PDF" : "Download PDF"}
+                        </a>
+                      )}
 
-                    <div className="pt-2">
-                      <Button variant="outline" onClick={() => setOpenItem(null)} className="rounded-full">
+                      {/* Generic file download for articles/guides/checklists/etc with an attached file */}
+                      {hasDownloadableFile && openItem.contentType !== "pdf" && (
+                        <a
+                          href={openItem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border transition-colors ${meta.bg} ${meta.color} ${meta.border} hover:opacity-80`}
+                        >
+                          <Download className="w-4 h-4" />
+                          {fileLabel(openItem.url)}
+                        </a>
+                      )}
+
+                      {/* External link */}
+                      {isExternalLink && openItem.url && (
+                        <a
+                          href={openItem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-full text-sm font-bold hover:bg-primary/20 transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          {isArLang ? "فتح الرابط" : "Open Link"}
+                        </a>
+                      )}
+
+                      <Button variant="outline" onClick={() => setOpenItem(null)} className="rounded-full ms-auto">
                         {t.library.close}
                       </Button>
                     </div>
                   </div>
-                </ScrollArea>
+                </div>
               </>
             );
           })()}
