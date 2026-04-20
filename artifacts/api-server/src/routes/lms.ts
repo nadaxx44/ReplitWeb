@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
   lmsCourseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable,
-  surveySubmissionsTable, orgMembersTable, lmsOrgsTable,
+  surveySubmissionsTable, orgMembersTable, lmsOrgsTable, lmsQuizAttemptsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
@@ -296,6 +296,12 @@ router.post("/lms/courses/:id/quiz", requireAuth, async (req, res) => {
         })
         .returning();
     }
+
+    // Log this attempt for per-attempt history tracking
+    const orgId = await getOrgIdForUser(userId);
+    await db.insert(lmsQuizAttemptsTable).values({
+      userId, courseId, orgId, score: scorePercent, passed,
+    });
 
     if (passed) {
       const userInfo = await getUserEmail(userId);
@@ -1407,7 +1413,21 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
     const memberEmailMap = Object.fromEntries(members.map(m => [m.userId ?? "", m.email]));
     const memberNameMap = Object.fromEntries(learners.map(l => [l.userId ?? "", l.name]));
 
-    const allCourseIds = [...new Set(progressRows.map(p => p.courseId))];
+    // Per-attempt quiz results from the dedicated attempts table
+    const orgAttempts = memberIds.length > 0
+      ? await db.select({
+          id:          lmsQuizAttemptsTable.id,
+          userId:      lmsQuizAttemptsTable.userId,
+          courseId:    lmsQuizAttemptsTable.courseId,
+          score:       lmsQuizAttemptsTable.score,
+          passed:      lmsQuizAttemptsTable.passed,
+          attemptedAt: lmsQuizAttemptsTable.attemptedAt,
+        }).from(lmsQuizAttemptsTable)
+          .where(sql`${lmsQuizAttemptsTable.userId} = ANY(${sql.raw(`ARRAY[${memberIds.map(id => `'${id}'`).join(",")}]::text[]`)})`)
+          .orderBy(desc(lmsQuizAttemptsTable.attemptedAt))
+      : [];
+
+    const allCourseIds = [...new Set(orgAttempts.map(a => a.courseId))];
     const courses = allCourseIds.length > 0
       ? await db.select({
           id: lmsCoursesTable.id,
@@ -1418,20 +1438,18 @@ router.get("/lms/manager/dashboard", requireAuth, async (req, res) => {
       : [];
     const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
-    const quizResults = progressRows
-      .filter(p => memberIds.includes(p.userId) && p.quizAttempts > 0)
-      .map(p => ({
-        userId: p.userId,
-        userName: memberNameMap[p.userId] ?? null,
-        userEmail: memberEmailMap[p.userId] ?? "",
-        courseId: p.courseId,
-        courseTitleEn: courseMap[p.courseId]?.titleEn ?? "",
-        courseTitleAr: courseMap[p.courseId]?.titleAr ?? "",
-        score: p.lastScore ?? 0,
-        passed: p.passed,
-        attempts: p.quizAttempts,
-        completedAt: p.completedAt?.toISOString() ?? null,
-      }));
+    const quizResults = orgAttempts.map(a => ({
+      id: a.id,
+      userId: a.userId,
+      userName: memberNameMap[a.userId] ?? null,
+      userEmail: memberEmailMap[a.userId] ?? "",
+      courseId: a.courseId,
+      courseTitleEn: courseMap[a.courseId]?.titleEn ?? "",
+      courseTitleAr: courseMap[a.courseId]?.titleAr ?? "",
+      score: a.score,
+      passed: a.passed,
+      attemptedAt: a.attemptedAt.toISOString(),
+    }));
 
     // Assignable courses
     const assignableCourses = await db.select({
@@ -1538,21 +1556,19 @@ router.get("/lms/manager/learner/:userId", requireAuth, async (req, res) => {
 router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
   try {
     const userId = (req as { userId: string } & typeof req).userId;
-    const progressRows = await db.select({
-      courseId: lmsUserProgressTable.courseId,
-      lastScore: lmsUserProgressTable.lastScore,
-      passed: lmsUserProgressTable.passed,
-      quizAttempts: lmsUserProgressTable.quizAttempts,
-      startedAt: lmsUserProgressTable.startedAt,
-      completedAt: lmsUserProgressTable.completedAt,
-      videoProgress: lmsUserProgressTable.videoProgress,
-    }).from(lmsUserProgressTable)
-      .where(and(eq(lmsUserProgressTable.userId, userId), sql`${lmsUserProgressTable.quizAttempts} > 0`))
-      .orderBy(desc(lmsUserProgressTable.startedAt));
+    const attempts = await db.select({
+      id:          lmsQuizAttemptsTable.id,
+      courseId:    lmsQuizAttemptsTable.courseId,
+      score:       lmsQuizAttemptsTable.score,
+      passed:      lmsQuizAttemptsTable.passed,
+      attemptedAt: lmsQuizAttemptsTable.attemptedAt,
+    }).from(lmsQuizAttemptsTable)
+      .where(eq(lmsQuizAttemptsTable.userId, userId))
+      .orderBy(desc(lmsQuizAttemptsTable.attemptedAt));
 
-    if (!progressRows.length) return res.json([]);
+    if (!attempts.length) return res.json([]);
 
-    const courseIds = progressRows.map(p => p.courseId);
+    const courseIds = [...new Set(attempts.map(a => a.courseId))];
     const courses = await db.select({
       id: lmsCoursesTable.id,
       titleEn: lmsCoursesTable.titleEn,
@@ -1561,15 +1577,14 @@ router.get("/lms/my-quiz-history", requireAuth, async (req, res) => {
       .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`);
     const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
-    const history = progressRows.map(p => ({
-      courseId: p.courseId,
-      courseTitleEn: courseMap[p.courseId]?.titleEn ?? "",
-      courseTitleAr: courseMap[p.courseId]?.titleAr ?? "",
-      score: p.lastScore ?? 0,
-      passed: p.passed,
-      attempts: p.quizAttempts,
-      startedAt: p.startedAt.toISOString(),
-      completedAt: p.completedAt?.toISOString() ?? null,
+    const history = attempts.map(a => ({
+      id: a.id,
+      courseId: a.courseId,
+      courseTitleEn: courseMap[a.courseId]?.titleEn ?? "",
+      courseTitleAr: courseMap[a.courseId]?.titleAr ?? "",
+      score: a.score,
+      passed: a.passed,
+      attemptedAt: a.attemptedAt.toISOString(),
     }));
 
     res.json(history);

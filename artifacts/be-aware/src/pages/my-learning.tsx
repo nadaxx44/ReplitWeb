@@ -530,13 +530,12 @@ export default function MyLearningPage() {
                               <th className="text-start px-4 py-3">{isAr ? "الدورة" : "Course"}</th>
                               <th className="text-center px-4 py-3">{isAr ? "النتيجة" : "Score"}</th>
                               <th className="text-center px-4 py-3">{isAr ? "الحالة" : "Status"}</th>
-                              <th className="text-center px-4 py-3">{isAr ? "المحاولات" : "Attempts"}</th>
-                              <th className="text-start px-4 py-3">{isAr ? "تاريخ النشاط" : "Activity Date"}</th>
+                              <th className="text-start px-4 py-3">{isAr ? "تاريخ المحاولة" : "Attempt Date"}</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {quizHistory.map((q: MyQuizHistoryEntry, i: number) => (
-                              <tr key={`qh-${q.courseId}-${i}`}
+                            {quizHistory.map((q: MyQuizHistoryEntry) => (
+                              <tr key={q.id}
                                 className="border-t border-slate-50 hover:bg-slate-50 transition-colors">
                                 <td className="px-4 py-3">
                                   <p className="font-medium text-slate-800 truncate max-w-[220px]">
@@ -553,18 +552,8 @@ export default function MyLearningPage() {
                                     ? <span className="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">{lbl.pass}</span>
                                     : <span className="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">{lbl.fail}</span>}
                                 </td>
-                                <td className="px-4 py-3 text-center text-slate-500 text-xs">{q.attempts}</td>
-                                <td className="px-4 py-3 text-xs">
-                                  {q.completedAt ? (
-                                    <span className="text-green-600 font-medium">
-                                      {new Date(q.completedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
-                                    </span>
-                                  ) : (
-                                    <span className="text-slate-400">
-                                      {isAr ? "بدأ: " : "Started: "}
-                                      {new Date(q.startedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
-                                    </span>
-                                  )}
+                                <td className="px-4 py-3 text-slate-500 text-xs text-center">
+                                  {new Date(q.attemptedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
                                 </td>
                               </tr>
                             ))}

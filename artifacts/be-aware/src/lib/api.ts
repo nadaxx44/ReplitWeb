@@ -2261,6 +2261,7 @@ export interface AvailabilityConfig {
 
 // ── Manager Dashboard Types ────────────────────────────────────────────────────
 export interface ManagerQuizResult {
+  id: number;
   userId: string;
   userName: string | null;
   userEmail: string;
@@ -2269,8 +2270,7 @@ export interface ManagerQuizResult {
   courseTitleAr: string;
   score: number;
   passed: boolean;
-  attempts: number;
-  completedAt: string | null;
+  attemptedAt: string;
 }
 
 export interface ManagerDashboard {
@@ -2337,14 +2337,13 @@ export interface MyAssignmentEnriched {
 }
 
 export interface MyQuizHistoryEntry {
+  id: number;
   courseId: number;
   courseTitleEn: string;
   courseTitleAr: string;
   score: number;
   passed: boolean;
-  attempts: number;
-  startedAt: string;
-  completedAt: string | null;
+  attemptedAt: string;
 }
 
 // ── Organization Types ─────────────────────────────────────────────────────────

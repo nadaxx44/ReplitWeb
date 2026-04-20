@@ -307,7 +307,7 @@ function QuizResultsTable({ results, isAr }: { results: ManagerQuizResult[]; isA
                     }
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-[11px]">
-                    {r.completedAt ? new Date(r.completedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" }) : "—"}
+                    {new Date(r.attemptedAt).toLocaleDateString(isAr ? "ar-SA" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
                   </td>
                 </tr>
               ))}
