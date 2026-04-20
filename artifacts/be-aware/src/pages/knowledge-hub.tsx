@@ -543,13 +543,31 @@ export default function KnowledgeHubPage() {
 
                     {desc && <p className="text-muted-foreground leading-relaxed border-s-4 border-primary/40 ps-4 italic">{desc}</p>}
 
-                    {body && (
-                      <div className="space-y-3">
-                        {body.split("\n\n").map((para, pi) => (
-                          <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">{para}</p>
+            {body && (
+              <div className="space-y-4">
+                {body.split("\n\n").map((block, pi) => {
+                  const lines = block.split("\n").filter(Boolean);
+                  const hasBullets = lines.some((line) => line.trim().startsWith("•"));
+                  const hasNumbered = lines.some((line) => /^\d+\./.test(line.trim()));
+                  if (hasBullets || hasNumbered) {
+                    return (
+                      <div key={pi} className="space-y-2">
+                        {lines.map((line, li) => (
+                          <div key={li} className="text-foreground/80 leading-relaxed whitespace-pre-line">
+                            {line}
+                          </div>
                         ))}
                       </div>
-                    )}
+                    );
+                  }
+                  return (
+                    <p key={pi} className="text-foreground/80 leading-relaxed whitespace-pre-line">
+                      {block}
+                    </p>
+                  );
+                })}
+              </div>
+            )}
 
                     {openItem.contentType === "pdf" && openItem.url && (
                       <a href={openItem.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-bold hover:bg-red-100 transition-colors">
