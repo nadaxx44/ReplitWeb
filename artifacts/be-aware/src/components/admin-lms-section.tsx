@@ -125,6 +125,7 @@ function CourseModal({
     onSuccess: () => {
       toast({ title: isAr ? (isEdit ? "تم التحديث" : "تمت الإضافة") : (isEdit ? "Updated" : "Created") });
       qc.invalidateQueries({ queryKey: ["lms-admin-courses"] });
+      qc.invalidateQueries({ queryKey: ["lms-courses"] });
       onSaved();
       onClose();
     },
@@ -367,6 +368,7 @@ function CourseCard({ course, isAr, onEdit, enrollCount }: { course: LmsCourse; 
     onSuccess: () => {
       toast({ title: isAr ? "تم التحديث" : "Updated" });
       qc.invalidateQueries({ queryKey: ["lms-admin-courses"] });
+      qc.invalidateQueries({ queryKey: ["lms-courses"] });
     },
   });
 
@@ -375,6 +377,7 @@ function CourseCard({ course, isAr, onEdit, enrollCount }: { course: LmsCourse; 
     onSuccess: () => {
       toast({ title: isAr ? "تم الحذف" : "Deleted" });
       qc.invalidateQueries({ queryKey: ["lms-admin-courses"] });
+      qc.invalidateQueries({ queryKey: ["lms-courses"] });
     },
     onError: () => toast({ title: isAr ? "خطأ" : "Error", variant: "destructive" }),
   });
@@ -1583,7 +1586,7 @@ export function LmsSection({ isAr }: Props) {
           isAr={isAr}
           initial={modalData}
           onClose={() => setModalData(null)}
-          onSaved={() => { qc.invalidateQueries({ queryKey: ["lms-admin-courses"] }); }}
+          onSaved={() => { qc.invalidateQueries({ queryKey: ["lms-admin-courses"] }); qc.invalidateQueries({ queryKey: ["lms-courses"] }); }}
         />
       )}
     </div>

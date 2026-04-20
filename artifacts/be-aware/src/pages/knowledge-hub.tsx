@@ -108,7 +108,7 @@ export default function KnowledgeHubPage() {
       search: search || undefined,
     }),
     enabled: filterType !== "course",
-    staleTime: 2 * 60 * 1000,
+    staleTime: 30_000,
   });
 
   // LMS courses (shown when type="" or type="course")
@@ -116,7 +116,7 @@ export default function KnowledgeHubPage() {
     queryKey: ["lms-courses"],
     queryFn: () => api.getLmsCourses(),
     enabled: !filterType || filterType === "course",
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60_000,
   });
 
   // My progress (for progress badges on course cards)
@@ -124,7 +124,7 @@ export default function KnowledgeHubPage() {
     queryKey: ["lms-my-progress"],
     queryFn: () => api.getLmsMyProgress(),
     enabled: !!isSignedIn,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 30_000,
   });
 
   const myProgressMap = new Map(myProgressList.map(p => [p.courseId, p]));
