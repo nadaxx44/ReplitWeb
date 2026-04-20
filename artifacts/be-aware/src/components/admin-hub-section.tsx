@@ -501,33 +501,38 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
     queryFn: api.getAdminHubContent,
   });
 
+  function invalidateHub() {
+    qc.invalidateQueries({ queryKey: ["admin-hub-content"] });
+    qc.invalidateQueries({ queryKey: ["hub-content"] });
+  }
+
   const createMut = useMutation({
     mutationFn: api.createHubContent,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-hub-content"] }); closeForm(); toast({ title: isAr ? "تم إنشاء المحتوى" : "Content created" }); },
+    onSuccess: () => { invalidateHub(); closeForm(); toast({ title: isAr ? "تم إنشاء المحتوى" : "Content created" }); },
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
   const updateMut = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<HubContent> }) => api.updateHubContent(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-hub-content"] }); closeForm(); toast({ title: isAr ? "تم التحديث" : "Content updated" }); },
+    onSuccess: () => { invalidateHub(); closeForm(); toast({ title: isAr ? "تم التحديث" : "Content updated" }); },
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
   const deleteMut = useMutation({
     mutationFn: api.deleteHubContent,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-hub-content"] }); toast({ title: isAr ? "تم الحذف" : "Content deleted" }); },
+    onSuccess: () => { invalidateHub(); toast({ title: isAr ? "تم الحذف" : "Content deleted" }); },
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
   const publishMut = useMutation({
     mutationFn: ({ id, isPublished }: { id: number; isPublished: boolean }) => api.publishHubContent(id, isPublished),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-hub-content"] }),
+    onSuccess: () => invalidateHub(),
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
   const featureMut = useMutation({
     mutationFn: ({ id, isFeatured }: { id: number; isFeatured: boolean }) => api.featureHubContent(id, isFeatured),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-hub-content"] }),
+    onSuccess: () => invalidateHub(),
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
