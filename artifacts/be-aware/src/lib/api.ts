@@ -1612,6 +1612,73 @@ export const api = {
     fetch(`${API_ROOT}/lms/admin/revocations`, { credentials: "include" })
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsAccessRevocation[]; }),
 
+  // ── Organizations ─────────────────────────────────────────────────────────
+  listOrgs: () =>
+    fetch(`${API_ROOT}/org`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsOrgEnriched[]; }),
+
+  createOrg: (data: { name: string; slug: string; description?: string; contactEmail?: string }) =>
+    fetch(`${API_ROOT}/org`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsOrgEnriched; }),
+
+  updateOrg: (id: number, data: { name?: string; description?: string; contactEmail?: string; isActive?: boolean }) =>
+    fetch(`${API_ROOT}/org/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsOrgEnriched; }),
+
+  setOrgManager: (id: number, email: string) =>
+    fetch(`${API_ROOT}/org/${id}/manager`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
+
+  toggleOrgActive: (id: number, isActive: boolean) =>
+    fetch(`${API_ROOT}/org/${id}/status`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as LmsOrgEnriched; }),
+
+  deleteOrg: (id: number) =>
+    fetch(`${API_ROOT}/org/${id}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
+
+  getOrgMembers: (id: number) =>
+    fetch(`${API_ROOT}/org/${id}/members`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as OrgMember[]; }),
+
+  getOrgStats: (id: number) =>
+    fetch(`${API_ROOT}/org/${id}/stats`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as OrgStats; }),
+
+  getOrgLearners: (id: number) =>
+    fetch(`${API_ROOT}/org/${id}/learners`, { credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as OrgLearner[]; }),
+
+  assignOrgCourse: (orgId: number, data: { email: string | string[]; courseId: number; deadline?: string }) =>
+    fetch(`${API_ROOT}/org/${orgId}/assign`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j as { created: { email: string; userId: string | null; name: string | null }[]; errors: { email: string; error: string }[] }; }),
+
+  inviteOrgMember: (orgId: number, email: string, role: "manager" | "learner" = "learner") =>
+    fetch(`${API_ROOT}/org/${orgId}/invite`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, role }),
+    }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
+
+  removeOrgMember: (orgId: number, memberId: number) =>
+    fetch(`${API_ROOT}/org/${orgId}/members/${memberId}`, { method: "DELETE", credentials: "include" })
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Failed"); return j; }),
+
   // ── Uploads ──────────────────────────────────────────────────────────────────
   uploadImage: async (file: File): Promise<string> => {
     const fd = new FormData();
@@ -2152,6 +2219,52 @@ export interface AvailabilityConfig {
   blockedDates: string[];
   blockedTimeSlots: { date: string; time: string }[];
   updatedAt: string;
+}
+
+// ── Organization Types ─────────────────────────────────────────────────────────
+export interface LmsOrgEnriched {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  contactEmail: string | null;
+  managerId: string | null;
+  managerName: string | null;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  memberCount?: number;
+  completionRate?: number;
+}
+
+export interface OrgMember {
+  id: number;
+  orgId: number;
+  userId: string | null;
+  email: string;
+  role: "manager" | "learner";
+  status: "invited" | "active";
+  name: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrgStats {
+  orgId: number;
+  learnerCount: number;
+  totalAssigned: number;
+  totalProgress: number;
+  completedCount: number;
+  completionRate: number;
+  overdueCount: number;
+}
+
+export interface OrgLearner extends OrgMember {
+  assignedCount: number;
+  completedCount: number;
+  overdueCount: number;
+  completionRate: number;
 }
 
 // ── Admin Booking V2 ───────────────────────────────────────────────────────────

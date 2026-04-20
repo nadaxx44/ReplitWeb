@@ -28,13 +28,14 @@ import { AdminBookingManagementSection } from "@/components/admin-booking-manage
 import { AdminPaymentsSection } from "@/components/admin-payments-section";
 import { AdminAssessmentsSection } from "@/components/admin-assessments-section";
 import { AdminNotificationsSection } from "@/components/admin-notifications-section";
+import { AdminOrganizationsSection } from "@/components/admin-organizations-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
   Pencil, X, Check, AlertCircle, Lock, RotateCcw, Info,
   BarChart3, TrendingUp, Activity, Eye, Zap, Target,
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
-  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag,
+  Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag, Building2,
   CalendarCheck, Calendar, Layers,
   CreditCard, Bell, Menu,
 } from "lucide-react";
@@ -116,9 +117,10 @@ const NAV_GROUPS = [
     labelEn: "Users & Access", labelAr: "المستخدمون والوصول",
     color: "text-amber-700", headerBg: "bg-amber-50",
     items: [
-      { id: "users",       icon: UserCog,      en: "Users",       ar: "المستخدمون"        },
-      { id: "approvals",   icon: ClipboardCheck, en: "Approvals", ar: "الاعتمادات"        },
-      { id: "submissions", icon: Inbox,          en: "Submissions", ar: "الطلبات والرسائل" },
+      { id: "users",         icon: UserCog,        en: "Users",          ar: "المستخدمون"        },
+      { id: "organizations", icon: Building2,       en: "Organizations",  ar: "المنظمات"          },
+      { id: "approvals",     icon: ClipboardCheck,  en: "Approvals",      ar: "الاعتمادات"        },
+      { id: "submissions",   icon: Inbox,           en: "Submissions",    ar: "الطلبات والرسائل"  },
     ],
   },
   {
@@ -1158,7 +1160,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "organizations" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
@@ -1551,6 +1553,18 @@ export default function AdminPage() {
               >
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminUsersSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "organizations" && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminOrganizationsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
