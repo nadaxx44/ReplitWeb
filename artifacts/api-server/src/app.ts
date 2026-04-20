@@ -18,6 +18,7 @@ app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use(cors({ credentials: true, origin: true }));
 
 app.use("/uploads", express.static(UPLOADS_DIR));
+app.use("/api/uploads", express.static(UPLOADS_DIR));
 
 // Stripe webhook needs raw body for signature verification — must be before express.json()
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));

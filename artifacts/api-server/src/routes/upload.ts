@@ -55,7 +55,7 @@ router.post("/upload/image", requireAdmin, (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: "No file received" });
     }
-    res.json({ url: `/uploads/${req.file.filename}` });
+    res.json({ url: `/api/uploads/${req.file.filename}` });
   });
 });
 
@@ -67,7 +67,7 @@ router.post("/upload/file", requireAdmin, (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: "No file received" });
     }
-    res.json({ url: `/uploads/${req.file.filename}`, filename: req.file.originalname });
+    res.json({ url: `/api/uploads/${req.file.filename}`, filename: req.file.originalname });
   });
 });
 

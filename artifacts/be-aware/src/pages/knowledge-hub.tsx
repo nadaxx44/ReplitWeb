@@ -335,7 +335,7 @@ export default function KnowledgeHubPage() {
                   const title = isAr && item.titleAr ? item.titleAr : item.titleEn;
                   const desc = isAr && item.descAr ? item.descAr : item.descEn;
                   const tags = isAr && item.tagsAr.length > 0 ? item.tagsAr : item.tags;
-                  const imgSrc = item.img ? (item.img.startsWith("http") ? item.img : `${import.meta.env.BASE_URL}images/${item.img}`) : null;
+                  const imgSrc = item.img ? (item.img.startsWith("http") || item.img.startsWith("/") ? item.img : `${import.meta.env.BASE_URL}images/${item.img}`) : null;
                   return (
                     <motion.div key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                       <Card
@@ -511,7 +511,7 @@ export default function KnowledgeHubPage() {
             const body   = isArLang && openItem.bodyAr  ? openItem.bodyAr  : openItem.bodyEn;
             const tags   = isArLang && openItem.tagsAr.length > 0 ? openItem.tagsAr : openItem.tags;
             const imgSrc = openItem.img
-              ? (openItem.img.startsWith("http") ? openItem.img : `${import.meta.env.BASE_URL}images/${openItem.img}`)
+              ? (openItem.img.startsWith("http") || openItem.img.startsWith("/") ? openItem.img : `${import.meta.env.BASE_URL}images/${openItem.img}`)
               : null;
 
             // Determine if url is a downloadable file vs youtube/external link

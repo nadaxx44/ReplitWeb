@@ -232,7 +232,7 @@ function FileUploadField({
         <input
           ref={fileRef}
           type="file"
-          accept=".pdf,.ppt,.pptx,.xls,.xlsx"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
           className="hidden"
           onChange={handleFile}
         />
