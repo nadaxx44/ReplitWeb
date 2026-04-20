@@ -3,16 +3,26 @@ import { db } from "@workspace/db";
 import {
   lmsCoursesTable, lmsQuizQuestionsTable, lmsUserProgressTable, lmsAssignmentsTable,
   lmsCourseEnrollmentsTable, paymentsTable, lmsCourseAccessRevocationsTable,
-  surveySubmissionsTable,
+  surveySubmissionsTable, orgMembersTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, asc, and, desc, count, or, sql } from "drizzle-orm";
+import { eq, asc, and, desc, count, or, sql, avg, isNotNull } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { saveVersion } from "./approvals";
 import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
+
+// Returns the orgId for an authenticated user (first active membership), or null.
+async function getOrgIdForUser(userId: string): Promise<number | null> {
+  const [membership] = await db
+    .select({ orgId: orgMembersTable.orgId })
+    .from(orgMembersTable)
+    .where(and(eq(orgMembersTable.userId, userId), eq(orgMembersTable.status, "active")))
+    .limit(1);
+  return membership?.orgId ?? null;
+}
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
@@ -367,6 +377,68 @@ router.get("/lms/my-progress", requireAuth, async (req, res) => {
   }
 });
 
+// ── Auth: my assignments (with overdue detection) ─────────────────────────────
+// Returns all assignments for the current user enriched with progress data and
+// an `isOverdue` flag (deadline passed AND not yet passed).
+router.get("/lms/my-assignments", requireAuth, async (req, res) => {
+  try {
+    const userId = (req as any).userId as string;
+    const now = new Date();
+
+    const assignments = await db
+      .select()
+      .from(lmsAssignmentsTable)
+      .where(eq(lmsAssignmentsTable.userId, userId))
+      .orderBy(desc(lmsAssignmentsTable.assignedAt));
+
+    const courseIds = [...new Set(assignments.map(a => a.courseId))];
+
+    // Fetch courses and progress in parallel
+    const [courses, progressRows] = await Promise.all([
+      courseIds.length
+        ? db.select({
+            id: lmsCoursesTable.id,
+            titleEn: lmsCoursesTable.titleEn,
+            titleAr: lmsCoursesTable.titleAr,
+            thumbnailUrl: lmsCoursesTable.thumbnailUrl,
+            estimatedMinutes: lmsCoursesTable.estimatedMinutes,
+            category: lmsCoursesTable.category,
+          }).from(lmsCoursesTable)
+            .where(sql`${lmsCoursesTable.id} = ANY(${sql.raw(`ARRAY[${courseIds.join(",")}]::int[]`)})`)
+        : Promise.resolve([]),
+      db.select()
+        .from(lmsUserProgressTable)
+        .where(eq(lmsUserProgressTable.userId, userId)),
+    ]);
+
+    const courseMap = Object.fromEntries(courses.map(c => [c.id, c]));
+    const progressMap = Object.fromEntries(progressRows.map(p => [p.courseId, p]));
+
+    const enriched = assignments.map(a => {
+      const progress = progressMap[a.courseId] ?? null;
+      const passed = progress?.passed ?? false;
+      const isOverdue = !!(a.deadline && a.deadline < now && !passed);
+      const daysUntilDeadline = a.deadline
+        ? Math.ceil((a.deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+        : null;
+
+      return {
+        ...a,
+        course: courseMap[a.courseId] ?? null,
+        progress,
+        passed,
+        isOverdue,
+        daysUntilDeadline,
+      };
+    });
+
+    res.json(enriched);
+  } catch (err) {
+    console.error("GET /lms/my-assignments", err);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 // ── Admin: list all courses ─────────────────────────────────────────────────────
 router.get("/lms/admin/courses", requireAdmin, async (_req, res) => {
   try {
@@ -596,6 +668,84 @@ router.get("/lms/admin/courses/:id/completions", requireAdmin, async (req, res) 
   }
 });
 
+// ── Admin: per-course metrics (completion rate, avg score, overdue count) ─────
+router.get("/lms/admin/courses/:id/metrics", requireAdmin, async (req, res) => {
+  try {
+    const courseId = parseInt(req.params.id, 10);
+
+    // Total unique learners who have a progress record
+    const [totalRow] = await db
+      .select({ cnt: count() })
+      .from(lmsUserProgressTable)
+      .where(eq(lmsUserProgressTable.courseId, courseId));
+    const totalLearners = Number(totalRow?.cnt ?? 0);
+
+    // Completed learners (passed)
+    const [completedRow] = await db
+      .select({ cnt: count() })
+      .from(lmsUserProgressTable)
+      .where(and(eq(lmsUserProgressTable.courseId, courseId), eq(lmsUserProgressTable.passed, true)));
+    const completedLearners = Number(completedRow?.cnt ?? 0);
+
+    // Average quiz score (among learners who attempted the quiz at least once)
+    const [avgRow] = await db
+      .select({ avgScore: avg(lmsUserProgressTable.lastScore) })
+      .from(lmsUserProgressTable)
+      .where(and(eq(lmsUserProgressTable.courseId, courseId), isNotNull(lmsUserProgressTable.lastScore)));
+    const avgScore = avgRow?.avgScore != null ? Math.round(Number(avgRow.avgScore)) : null;
+
+    // Average video progress
+    const [avgVideoRow] = await db
+      .select({ avgVideo: avg(lmsUserProgressTable.videoProgress) })
+      .from(lmsUserProgressTable)
+      .where(eq(lmsUserProgressTable.courseId, courseId));
+    const avgVideoProgress = avgVideoRow?.avgVideo != null ? Math.round(Number(avgVideoRow.avgVideo)) : 0;
+
+    // Overdue assignments: deadline is in the past AND the learner has not passed
+    const now = new Date();
+    const assignments = await db
+      .select({
+        userId: lmsAssignmentsTable.userId,
+        deadline: lmsAssignmentsTable.deadline,
+        assignedAt: lmsAssignmentsTable.assignedAt,
+      })
+      .from(lmsAssignmentsTable)
+      .where(and(
+        eq(lmsAssignmentsTable.courseId, courseId),
+        isNotNull(lmsAssignmentsTable.deadline),
+      ));
+
+    const completedUserIds = new Set(
+      (await db
+        .select({ userId: lmsUserProgressTable.userId })
+        .from(lmsUserProgressTable)
+        .where(and(eq(lmsUserProgressTable.courseId, courseId), eq(lmsUserProgressTable.passed, true)))
+      ).map(r => r.userId)
+    );
+
+    const overdueCount = assignments.filter(
+      a => a.deadline && a.deadline < now && !completedUserIds.has(a.userId)
+    ).length;
+
+    const completionRate = totalLearners > 0
+      ? Math.round((completedLearners / totalLearners) * 100)
+      : 0;
+
+    res.json({
+      courseId,
+      totalLearners,
+      completedLearners,
+      completionRate,
+      avgScore,
+      avgVideoProgress,
+      overdueCount,
+    });
+  } catch (err) {
+    console.error("GET /lms/admin/courses/:id/metrics", err);
+    res.status(500).json({ error: "Failed to compute metrics" });
+  }
+});
+
 // ── Admin: list Clerk users for assignment UI ─────────────────────────────────
 router.get("/lms/admin/users", requireAdmin, async (_req, res) => {
   try {
@@ -631,7 +781,7 @@ router.post("/lms/admin/assignments", requireAdmin, async (req, res) => {
   try {
     const auth = (req as any).auth;
     const assignedBy = auth?.userId ?? "admin";
-    const { emails, courseId, deadline } = req.body;
+    const { emails, courseId, deadline, assignmentType = "course" } = req.body;
     const emailList: string[] = (Array.isArray(emails) ? emails : [emails])
       .map((e: string) => e?.trim().toLowerCase())
       .filter(Boolean);
@@ -642,6 +792,9 @@ router.post("/lms/admin/assignments", requireAdmin, async (req, res) => {
     const cid = parseInt(courseId, 10);
     const [course] = await db.select().from(lmsCoursesTable).where(eq(lmsCoursesTable.id, cid));
     if (!course) return res.status(404).json({ error: "Course not found" });
+
+    // Resolve org context for the assigning admin
+    const orgId = await getOrgIdForUser(assignedBy);
 
     const created: any[] = [];
     const errors: { email: string; error: string }[] = [];
@@ -666,9 +819,18 @@ router.post("/lms/admin/assignments", requireAdmin, async (req, res) => {
           continue;
         }
 
+        const now = new Date();
         const [row] = await db
           .insert(lmsAssignmentsTable)
-          .values({ userId, courseId: cid, assignedBy, deadline: deadline ? new Date(deadline) : null })
+          .values({
+            userId,
+            courseId: cid,
+            assignedBy,
+            assignmentType: assignmentType === "path" ? "path" : "course",
+            orgId: orgId ?? null,
+            deadline: deadline ? new Date(deadline) : null,
+            assignedAt: now,
+          })
           .returning();
         created.push({ ...row, userEmail: email, userName: name });
 

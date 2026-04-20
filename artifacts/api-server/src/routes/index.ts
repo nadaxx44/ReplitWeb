@@ -26,6 +26,7 @@ import availabilityRouter from "./availability";
 import adminBookingsRouter from "./admin-bookings";
 import uploadRouter from "./upload";
 import askNabehRouter from "./ask-nabeh";
+import orgRouter from "./org";
 
 const router: IRouter = Router();
 
@@ -56,5 +57,6 @@ router.use(availabilityRouter);
 router.use(adminBookingsRouter);
 router.use(uploadRouter);
 router.use("/ask-nabeh", askNabehRouter);
+router.use(orgRouter);
 
 export default router;

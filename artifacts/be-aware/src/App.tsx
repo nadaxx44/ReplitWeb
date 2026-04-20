@@ -155,9 +155,7 @@ function Router() {
       <Route path="/vapt"><ServiceRedirect slug="vapt" /></Route>
       <Route path="/frameworks" component={FrameworkAwarenessPage} />
       <Route path="/lms" component={LmsPortalPage} />
-      <Route path="/lms/:id">
-        <ProtectedRoute><LmsCoursePage /></ProtectedRoute>
-      </Route>
+      <Route path="/lms/:id" component={LmsCoursePage} />
       <Route path="/admin">
         <ProtectedRoute><AdminPage /></ProtectedRoute>
       </Route>
