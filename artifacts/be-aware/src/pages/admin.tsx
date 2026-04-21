@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { api, SiteMetric, MetricAuditLog, AnalyticsSummary } from "@/lib/api";
 import { ContentSection, CoursesSection, SurveysSection } from "@/components/admin-content-section";
-import { HubSection, VideosSection, KnowledgeHubSection } from "@/components/admin-hub-section";
+import { HubSection, VideosSection, KnowledgeHubSection, LmsHubSection } from "@/components/admin-hub-section";
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
 import { StatsSection } from "@/components/admin-stats-section";
@@ -110,7 +110,8 @@ const NAV_GROUPS = [
       { id: "courses", icon: GraduationCap, en: "Courses", ar: "الدورات"       },
       { id: "lms",     icon: Award,         en: "LMS",     ar: "نظام التعلم"   },
       { id: "videos",  icon: Film,          en: "Videos",  ar: "الفيديوهات"    },
-      { id: "hub",     icon: BookOpen,      en: "Hub",     ar: "مركز المعرفة"  },
+      { id: "hub",     icon: BookOpen,      en: "Knowledge Hub", ar: "مركز المعرفة"  },
+      { id: "lms-hub", icon: GraduationCap, en: "LMS Hub",       ar: "مركز دورات LMS" },
     ],
   },
   {
@@ -1160,7 +1161,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "organizations" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "lms-hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "organizations" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
@@ -1407,12 +1408,33 @@ export default function AdminPage() {
                       {isAr ? "مركز المعرفة السيبراني" : "Cyber Knowledge Hub"}
                     </h2>
                     <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة مقالات وأدلة مركز المعرفة السيبراني" : "Manage Cyber Knowledge Hub articles, guides, and resources"}
+                      {isAr ? "إدارة مقالات وأدلة مركز المعرفة — المحتوى غير المرتبط بدورات LMS" : "Manage Knowledge Hub articles, guides, and resources — non-LMS content only"}
                     </p>
                   </div>
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <KnowledgeHubSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "lms-hub" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">
+                      {isAr ? "مركز دورات LMS" : "LMS Hub"}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      {isAr ? "إدارة محتوى مركز المعرفة المُفعَّل كدورات LMS" : "Manage Knowledge Hub items enabled as LMS courses"}
+                    </p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <LmsHubSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

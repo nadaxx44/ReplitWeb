@@ -488,13 +488,21 @@ function HomepageVideosManager({ isAr }: { isAr: boolean }) {
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Knowledge Hub Content Manager
+// lmsFilter: "hub" = show only non-LMS items, "lms" = show only LMS items, undefined = show all
 // ══════════════════════════════════════════════════════════════════════════════
-function HubContentManager({ isAr }: { isAr: boolean }) {
+function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hub" | "lms" }) {
   const qc = useQueryClient();
   const { toast } = useToast();
+
+  function defaultForm() {
+    const base = blankHub();
+    if (lmsFilter === "lms") return { ...base, lmsEnabled: true };
+    return base;
+  }
+
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<HubContent | null>(null);
-  const [form, setForm] = useState<Omit<HubContent, "id" | "createdAt" | "updatedAt">>(blankHub());
+  const [form, setForm] = useState<Omit<HubContent, "id" | "createdAt" | "updatedAt">>(defaultForm());
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCat, setFilterCat] = useState("");
@@ -539,7 +547,7 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
     onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
   });
 
-  function closeForm() { setFormOpen(false); setEditing(null); setForm(blankHub()); }
+  function closeForm() { setFormOpen(false); setEditing(null); setForm(defaultForm()); }
   function openEdit(item: HubContent) {
     setEditing(item);
     const { id: _id, createdAt: _ca, updatedAt: _ua, ...rest } = item;
@@ -551,7 +559,13 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
     else createMut.mutate(form);
   }
 
-  const filtered = items
+  const baseItems = lmsFilter === "hub"
+    ? items.filter(i => !i.lmsEnabled)
+    : lmsFilter === "lms"
+      ? items.filter(i => i.lmsEnabled)
+      : items;
+
+  const filtered = baseItems
     .filter(item => {
       if (filterType && item.contentType !== filterType) return false;
       if (filterCat && item.category !== filterCat) return false;
@@ -580,19 +594,23 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
         </select>
         <Button onClick={() => { closeForm(); setFormOpen(true); }} className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
-          {isAr ? "إضافة محتوى" : "Add Content"}
+          {lmsFilter === "lms"
+            ? (isAr ? "إضافة دورة LMS" : "Add LMS Course")
+            : (isAr ? "إضافة محتوى" : "Add Content")}
         </Button>
       </div>
 
       {/* Stats bar */}
       <div className="flex gap-4 text-sm text-muted-foreground flex-wrap">
-        <span><strong>{items.length}</strong> {isAr ? "إجمالي" : "total"}</span>
-        <span><strong>{items.filter(i => i.isPublished).length}</strong> {isAr ? "منشور" : "published"}</span>
-        <span><strong>{items.filter(i => i.isFeatured).length}</strong> {isAr ? "مميز" : "featured"}</span>
-        <span className="flex items-center gap-1">
-          <Award className="w-3.5 h-3.5 text-amber-500" />
-          <strong>{items.filter(i => i.lmsEnabled).length}</strong> {isAr ? "دورة LMS" : "LMS"}
-        </span>
+        <span><strong>{baseItems.length}</strong> {isAr ? "إجمالي" : "total"}</span>
+        <span><strong>{baseItems.filter(i => i.isPublished).length}</strong> {isAr ? "منشور" : "published"}</span>
+        <span><strong>{baseItems.filter(i => i.isFeatured).length}</strong> {isAr ? "مميز" : "featured"}</span>
+        {!lmsFilter && (
+          <span className="flex items-center gap-1">
+            <Award className="w-3.5 h-3.5 text-amber-500" />
+            <strong>{baseItems.filter(i => i.lmsEnabled).length}</strong> {isAr ? "دورة LMS" : "LMS"}
+          </span>
+        )}
         <span><strong>{filtered.length}</strong> {isAr ? "نتيجة" : "shown"}</span>
       </div>
 
@@ -603,7 +621,13 @@ function HubContentManager({ isAr }: { isAr: boolean }) {
             <Card className="border-primary/30 shadow-md">
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-lg">{editing ? (isAr ? "تعديل المحتوى" : "Edit Content") : (isAr ? "إضافة محتوى جديد" : "Add New Content")}</h3>
+                  <h3 className="font-bold text-lg">
+                    {editing
+                      ? (isAr ? "تعديل المحتوى" : "Edit Content")
+                      : lmsFilter === "lms"
+                        ? (isAr ? "إضافة دورة LMS جديدة" : "Add New LMS Course")
+                        : (isAr ? "إضافة محتوى جديد" : "Add New Content")}
+                  </h3>
                   <button onClick={closeForm} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
                 </div>
 
@@ -908,7 +932,11 @@ export function VideosSection({ isAr }: { isAr: boolean }) {
 }
 
 export function KnowledgeHubSection({ isAr }: { isAr: boolean }) {
-  return <HubContentManager isAr={isAr} />;
+  return <HubContentManager isAr={isAr} lmsFilter="hub" />;
+}
+
+export function LmsHubSection({ isAr }: { isAr: boolean }) {
+  return <HubContentManager isAr={isAr} lmsFilter="lms" />;
 }
 
 // Main combined export (legacy — kept for backward compat)
