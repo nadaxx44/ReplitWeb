@@ -87,3 +87,22 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - **Form Management:** React Hook Form
 - **Routing:** Wouter
 - **State Management:** React Query (for API calls)
+
+# Security
+
+**Dependency audit status:** Clean — 0 known vulnerabilities (last audited 2026-04-21).
+
+**Resolved vulnerabilities (18 fixed):**
+- `@clerk/shared` (critical) — upgraded `@clerk/express` to `^2.1.5` and `@clerk/react` to `^6.4.2`; both now ship `@clerk/shared >=4.8.1`
+- `xlsx` (high, 2 CVEs, no npm patch) — removed entirely; the library was never imported in code (only file-extension strings were used)
+- `vite` (high + moderate, 3 CVEs) — bumped catalog to `^7.3.2`
+- `drizzle-orm` (moderate) — bumped catalog to `^0.45.2`
+- `path-to-regexp` (high + moderate) — pnpm workspace override `>=8.4.0`
+- `lodash` (high + moderate) — pnpm workspace override `4.18.1` (first patched release)
+- `picomatch 4.x` (high + moderate) — pnpm workspace override `4.0.4` (global)
+- `picomatch 2.x` via micromatch (high) — pnpm workspace override `micromatch>picomatch: 2.3.2`
+- `follow-redirects` (moderate) — pnpm workspace override `>=1.16.0`
+- `brace-expansion` (moderate) — pnpm workspace override `>=2.0.3`
+- `yaml` (moderate via vite) — pnpm workspace override `>=2.8.3`
+
+**Override location:** `pnpm-workspace.yaml` overrides block (security section labelled).

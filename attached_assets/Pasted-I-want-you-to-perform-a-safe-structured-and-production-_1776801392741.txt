@@ -1,0 +1,72 @@
+I want you to perform a safe, structured, and production-conscious fix for all dependency vulnerabilities currently reported in Replit for this project, while preserving application stability and avoiding build/runtime regressions.
+
+The currently reported vulnerable packages include:
+- @clerk/shared
+- xlsx
+- picomatch
+- drizzle-orm
+- path-to-regexp
+- vite
+- lodash
+- yaml
+- brace-expansion
+- follow-redirects
+
+Please do the following in order:
+
+1) Analyze the project first and identify:
+- Which packages are direct dependencies
+- Which packages are transitive dependencies
+- Which packages are actually used in the codebase
+- Which packages are unused and can be safely removed
+- Whether any required upgrades are major-version upgrades that may introduce breaking changes
+
+2) Use a safe remediation strategy:
+- Do NOT use `npm audit fix --force` blindly
+- Start with safe and compatible upgrades first
+- Upgrade direct dependencies to the latest stable compatible versions
+- If a vulnerability comes from a transitive dependency, use `overrides` in package.json only when necessary
+- If a package is known to be repeatedly problematic, such as `xlsx`, evaluate whether replacing it with a safer alternative like `exceljs` is appropriate, but do not replace it unless necessary and safe
+
+3) Implement the fixes in the project:
+- Update package.json where needed
+- Update or regenerate package-lock.json correctly
+- Add `overrides` only when genuinely required
+- Remove unused packages if confirmed unused
+- Do not change application logic unless required for compatibility with upgraded versions
+
+4) After updating, run full verification:
+- npm install
+- npm audit
+- npm run build
+- npm run dev
+- npm run lint
+- Validate authentication and Clerk-related flows
+- Validate admin pages
+- Validate any Excel-related features
+- Validate any routes potentially affected by path-to-regexp, vite, or drizzle-orm
+
+5) If compatibility issues appear after upgrades:
+- Fix them
+- Update deprecated imports/usages as needed
+- Keep code changes minimal
+- Avoid unnecessary refactoring
+
+6) I want the final output in this format:
+- Summary of vulnerable packages found
+- What was upgraded
+- What was removed
+- What was replaced
+- Whether any vulnerabilities remain
+- Whether the result is production-safe or still needs review
+- Show a clear diff of the changes made
+
+7) Very important:
+- Do not break the project
+- Do not remove any working feature
+- Do not use aggressive forced upgrades unless you clearly explain why
+- If a vulnerability cannot be fixed without a breaking change, state that explicitly and propose the best practical option
+
+Before making changes, create a safety checkpoint/backup so changes can be rolled back if needed.
+
+Start by analyzing the project, then apply the fixes incrementally with the smallest necessary change set.
