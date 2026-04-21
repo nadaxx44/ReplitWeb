@@ -479,7 +479,7 @@ function CourseCard({ course, isAr, onEdit, enrollCount }: { course: LmsCourse; 
                   {course.hubContentId != null && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-xs bg-amber-50 text-amber-700 border border-amber-200">
                       <Lock className="w-2.5 h-2.5" />
-                      {isAr ? "من LMS Content" : "Hub-based"}
+                      {isAr ? "دورة من المحتوى" : "Hub-based Course"}
                     </span>
                   )}
                   {!course.isAssignable && (
