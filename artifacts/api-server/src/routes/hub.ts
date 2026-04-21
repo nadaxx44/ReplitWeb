@@ -175,6 +175,307 @@ const SEED_HUB_CONTENT: SeedItem[] = [
     duration: "",
   },
   {
+    titleEn: "Sample Incident Response Procedure",
+    titleAr: "نموذج إجراءات الاستجابة للحوادث",
+    descEn: "A ready-to-reference, practical Incident Response Procedure covering all six standard IR phases — aligned with NIST SP 800-61 and ISO 27001 Annex A.16.",
+    descAr: "إجراء عملي جاهز للاستخدام يغطي المراحل الست القياسية للاستجابة للحوادث، متوافق مع NIST SP 800-61 ومعيار ISO 27001.",
+    contentType: "guide",
+    sourceType: "internal",
+    url: "",
+    img: "Thumbnail_Incident_Response_Framework_1776708434916.png",
+    bodyEn: `SAMPLE INCIDENT RESPONSE PROCEDURE
+Aligned with NIST SP 800-61 | ISO 27001 Annex A.16 | NCA ECC Domain 3
+
+──────────────────────────────────────────
+1. PURPOSE & SCOPE
+──────────────────────────────────────────
+This procedure defines the structured steps your organization follows when a cybersecurity incident is detected, suspected, or reported. It applies to all staff, contractors, and third parties who handle organizational information or operate systems on its behalf.
+
+──────────────────────────────────────────
+PHASE 1 — PREPARATION
+──────────────────────────────────────────
+Preparation is the most critical phase. It determines how fast and effectively you can respond when an incident occurs.
+
+Key Actions:
+• Establish an Incident Response Team (IRT) with clearly assigned roles:
+  – IR Lead / Manager: overall coordination and escalation decisions
+  – Security Analyst: technical investigation and containment actions
+  – IT Operations: system isolation, backup restoration, patch deployment
+  – Legal / Compliance: regulatory notification obligations
+  – Communications: internal messaging and external PR if required
+• Maintain an up-to-date asset inventory including all critical systems, data owners, and network diagrams
+• Deploy monitoring tools: SIEM, IDS/IPS, EDR, log aggregation platforms
+• Define and publish an Incident Classification Matrix (see Phase 2)
+• Establish and rehearse communication trees and escalation paths
+• Pre-configure and test out-of-band communication channels (e.g., a separate messaging platform independent of potentially compromised corporate systems)
+• Conduct tabletop exercises at least annually for each incident scenario type
+• Maintain pre-approved emergency change procedures to speed up containment actions
+
+Sample Preparation Checklist:
+☐ IR policy and procedure documented and approved
+☐ IRT members identified and trained
+☐ Monitoring and alerting tools operational
+☐ Contact list for law enforcement, legal counsel, and regulators available
+☐ Forensic investigation tools and preserved evidence chain-of-custody process defined
+
+──────────────────────────────────────────
+PHASE 2 — IDENTIFICATION
+──────────────────────────────────────────
+Identification is the process of detecting and confirming that a security incident has occurred, and understanding its initial scope.
+
+Detection Sources:
+• Automated alerts from SIEM, IDS/IPS, or endpoint protection tools
+• User reports via IT helpdesk or a dedicated security hotline
+• Threat intelligence feeds flagging indicators of compromise (IoCs)
+• Anomalous access patterns surfaced by data loss prevention (DLP) tools
+• Third-party notifications (ISPs, law enforcement, or affected partners)
+
+Incident Classification Matrix:
+Classify every incident by severity to determine the appropriate response speed and escalation level.
+
+• Critical (P1): Active ransomware encryption; confirmed data exfiltration; compromise of privileged accounts; attack on operational technology / industrial control systems. Response time: Immediate — within 1 hour.
+• High (P2): Malware infection on a corporate endpoint; unauthorized access to sensitive systems; successful phishing attack with credential harvest. Response time: Within 4 hours.
+• Medium (P3): Suspicious login attempts with no confirmed compromise; policy violation with possible data exposure; malware blocked before execution. Response time: Within 24 hours.
+• Low (P4): Isolated spam or phishing email with no user interaction; routine vulnerability scan findings; minor policy violations. Response time: Within 72 hours.
+
+Documentation at Identification Stage:
+• Incident ID and timestamp of detection
+• Reporting party (user, system, third party)
+• Affected systems, accounts, or data
+• Initial assessment of impact (confidentiality, integrity, availability)
+• Preliminary classification (P1–P4)
+
+──────────────────────────────────────────
+PHASE 3 — CONTAINMENT
+──────────────────────────────────────────
+Containment limits the damage and prevents the incident from spreading to additional systems, while preserving evidence for investigation.
+
+Short-Term Containment Actions (immediate, within hours):
+• Isolate affected hosts from the network (disable network adapters or place in a quarantine VLAN — do not power off)
+• Disable or lock compromised user accounts
+• Block malicious IP addresses, domains, or file hashes at the firewall and proxy level
+• Preserve system state: take memory dumps and disk images before any remediation
+
+Long-Term Containment Actions (while eradication is prepared):
+• Deploy temporary firewall rules to restrict lateral movement
+• Increase monitoring on related systems and accounts for signs of spread
+• Rotate credentials for accounts that may have been exposed
+• Notify relevant internal stakeholders based on the escalation matrix
+• Assess whether regulatory notification obligations are triggered (e.g., Saudi PDPL: notify NCA within 72 hours for high-severity incidents affecting personal data)
+
+Evidence Preservation Guidelines:
+• Use write-blockers when acquiring disk images
+• Record chain-of-custody for all collected evidence
+• Maintain secure, tamper-evident storage
+• Document all investigation actions with timestamps
+
+──────────────────────────────────────────
+PHASE 4 — ERADICATION
+──────────────────────────────────────────
+Eradication removes the root cause and ensures the threat is fully eliminated from the environment before systems are restored.
+
+Key Actions:
+• Identify the root cause: Was it a phishing email? An unpatched vulnerability? A misconfigured service? Compromised credentials?
+• Remove all malicious artifacts: malware files, persistence mechanisms (registry keys, scheduled tasks, startup scripts), backdoors, and unauthorized accounts
+• Apply patches or configuration fixes to close the exploited vulnerability
+• Reset credentials for all affected and potentially exposed accounts
+• Scan all related systems — lateral movement often means multiple hosts are affected
+• Verify with security tooling (EDR, AV, threat hunting) that no traces of the threat remain
+
+Do Not Restore Until:
+☐ Root cause is definitively identified
+☐ All identified malware and persistence mechanisms are removed
+☐ Exploited vulnerabilities are patched or mitigated
+☐ All affected credentials are reset
+
+──────────────────────────────────────────
+PHASE 5 — RECOVERY
+──────────────────────────────────────────
+Recovery restores affected systems to normal, verified operation in a controlled and monitored manner.
+
+Recovery Steps:
+1. Restore systems from clean, verified backups (validate backup integrity before use)
+2. Rebuild compromised systems from a known-good baseline where full re-imaging is required
+3. Validate system integrity before reconnecting to the network (hash verification, AV scan, configuration audit)
+4. Reintroduce services gradually — in priority order based on business criticality
+5. Monitor restored systems intensively during a defined stabilization period (recommended: minimum 30 days post-incident)
+6. Confirm with system owners and business stakeholders that operations are functioning normally
+
+Post-Recovery Verification Checklist:
+☐ All restored systems scanned and verified clean
+☐ Credentials rotated for affected accounts
+☐ Logging and monitoring confirmed operational on restored systems
+☐ Stakeholders notified that services are restored
+☐ Stabilization monitoring period formally started
+
+──────────────────────────────────────────
+PHASE 6 — LESSONS LEARNED
+──────────────────────────────────────────
+The lessons learned phase captures what happened, evaluates the response, and produces concrete improvements to prevent recurrence.
+
+Conduct a Post-Incident Review (PIR) within 2 weeks of incident closure.
+
+PIR Agenda:
+1. Timeline Reconstruction — build a complete chronological sequence of events from first indicator to full recovery
+2. Root Cause Analysis — what vulnerability, misconfiguration, or human error allowed the incident to occur?
+3. Response Effectiveness — what worked well? What caused delays? Were escalation paths followed?
+4. Impact Assessment — what data, systems, or operations were affected? What was the estimated business impact?
+5. Control Gaps — which security controls failed or were absent?
+6. Improvement Actions — assign specific, time-bound remediation tasks to responsible owners
+
+PIR Output: A written Incident Report containing:
+• Executive summary (non-technical, 1 page)
+• Technical timeline
+• Root cause analysis
+• Impact assessment
+• Remediation actions with owners and due dates
+• Metrics: Mean Time to Detect (MTTD), Mean Time to Contain (MTTC), Mean Time to Recover (MTTR)
+
+Use PIR findings to update:
+• Incident response procedures and playbooks
+• Security awareness training materials
+• Risk register entries
+• Monitoring rules and alerting thresholds
+
+──────────────────────────────────────────
+REGULATORY ALIGNMENT NOTES
+──────────────────────────────────────────
+• NIST SP 800-61 Rev. 2: The six phases map directly to the NIST IR lifecycle (Prepare → Detect & Analyze → Contain/Eradicate/Recover → Post-Incident Activity)
+• ISO 27001:2022 Annex A.5.26 – Response to information security incidents
+• ISO 27001:2022 Annex A.5.27 – Learning from information security incidents
+• NCA ECC Domain 3 (Cybersecurity Resilience) — requires documented IR procedures, CIRT establishment, and regular exercises
+• Saudi PDPL — incidents involving personal data must be reported to the relevant authority within 72 hours of discovery`,
+    bodyAr: `نموذج إجراءات الاستجابة للحوادث
+متوافق مع NIST SP 800-61 | ISO 27001 المرفق أ.16 | ضوابط ECC للهيئة الوطنية للأمن السيبراني
+
+──────────────────────────────────────────
+1. الغرض والنطاق
+──────────────────────────────────────────
+تُحدد هذه الإجراءات الخطوات المنظمة التي تتبعها مؤسستك عند اكتشاف حادثة أمنية سيبرانية أو الاشتباه بها أو الإبلاغ عنها. تنطبق على جميع الموظفين والمقاولين والأطراف الثالثة الذين يتعاملون مع المعلومات التنظيمية أو يشغّلون الأنظمة نيابةً عنها.
+
+──────────────────────────────────────────
+المرحلة الأولى — الاستعداد
+──────────────────────────────────────────
+الاستعداد هو المرحلة الأكثر أهمية؛ إذ يحدد مدى سرعة وفاعلية الاستجابة عند وقوع حادثة.
+
+الإجراءات الرئيسية:
+• تشكيل فريق الاستجابة للحوادث (IRT) مع تحديد الأدوار بوضوح:
+  – قائد الاستجابة: التنسيق العام واتخاذ قرارات التصعيد
+  – محلل الأمن: التحقيق التقني وإجراءات الاحتواء
+  – عمليات تقنية المعلومات: عزل الأنظمة، واستعادة النسخ الاحتياطية، ونشر التحديثات
+  – الشؤون القانونية والامتثال: الالتزامات التنظيمية للإخطار
+  – الاتصالات: الرسائل الداخلية والعلاقات العامة الخارجية عند الحاجة
+• الاحتفاظ بجرد محدّث للأصول يشمل جميع الأنظمة الحيوية وأصحاب البيانات ومخططات الشبكة
+• نشر أدوات المراقبة: SIEM وأنظمة IDS/IPS وEDR ومنصات تجميع السجلات
+• تحديد وإعلان مصفوفة تصنيف الحوادث (راجع المرحلة الثانية)
+• إجراء تمارين محاكاة (Tabletop Exercises) سنويًا على الأقل لكل نوع من سيناريوهات الحوادث
+
+──────────────────────────────────────────
+المرحلة الثانية — الاكتشاف والتحليل
+──────────────────────────────────────────
+هي عملية رصد وتأكيد وقوع حادثة أمنية وفهم نطاقها الأولي.
+
+مصادر الاكتشاف:
+• تنبيهات تلقائية من SIEM أو IDS/IPS أو أدوات الحماية على الأجهزة
+• بلاغات المستخدمين عبر مكتب المساعدة أو خط ساخن مخصص للأمن
+• مصادر استخبارات التهديدات التي تُشير إلى مؤشرات الاختراق (IoCs)
+• إشعارات من أطراف ثالثة (مزودو الخدمة، أجهزة إنفاذ القانون، الشركاء)
+
+مصفوفة تصنيف الحوادث:
+• حرج (P1): تشفير برامج الفدية النشطة؛ تسريب بيانات مؤكد؛ اختراق حسابات ذات صلاحيات عالية. وقت الاستجابة: فوري — خلال ساعة.
+• عالٍ (P2): إصابة بالبرمجيات الخبيثة على جهاز مؤسسي؛ وصول غير مصرح به لأنظمة حساسة. وقت الاستجابة: خلال 4 ساعات.
+• متوسط (P3): محاولات تسجيل دخول مشبوهة دون اختراق مؤكد؛ انتهاك سياسة مع احتمال كشف بيانات. وقت الاستجابة: خلال 24 ساعة.
+• منخفض (P4): رسائل تصيّد مُحجوبة دون تفاعل من المستخدم؛ انتهاكات سياسية بسيطة. وقت الاستجابة: خلال 72 ساعة.
+
+──────────────────────────────────────────
+المرحلة الثالثة — الاحتواء
+──────────────────────────────────────────
+يهدف الاحتواء إلى الحدّ من الضرر ومنع الحادثة من الانتشار إلى أنظمة إضافية مع الحفاظ على الأدلة للتحقيق.
+
+إجراءات الاحتواء الفوري:
+• عزل الأجهزة المتأثرة عن الشبكة (تعطيل محولات الشبكة أو وضعها في شبكة VLAN معزولة — لا تُوقف تشغيل الجهاز)
+• تعطيل أو قفل الحسابات المخترقة
+• حجب عناوين IP الخبيثة والنطاقات وهاشات الملفات على جدار الحماية والبروكسي
+• الحفاظ على حالة النظام: أخذ صور ذاكرة وأقراص قبل أي إصلاح
+
+إجراءات الاحتواء طويل الأمد:
+• نشر قواعد جدار حماية مؤقتة لتقييد الحركة الجانبية
+• رفع مستوى المراقبة على الأنظمة والحسابات ذات الصلة
+• تغيير بيانات اعتماد الحسابات التي ربما تعرضت للكشف
+• تقييم ما إذا كانت التزامات الإخطار التنظيمي منطبقة (مثل نظام حماية البيانات الشخصية السعودي: الإخطار خلال 72 ساعة)
+
+──────────────────────────────────────────
+المرحلة الرابعة — الاستئصال
+──────────────────────────────────────────
+يُزيل الاستئصال السبب الجذري ويضمن القضاء التام على التهديد من البيئة قبل استعادة الأنظمة.
+
+الإجراءات الرئيسية:
+• تحديد السبب الجذري: هل كانت رسالة تصيّد؟ ثغرة غير مُرقّعة؟ إعداد خاطئ؟ بيانات اعتماد مخترقة؟
+• إزالة جميع المكونات الخبيثة: ملفات البرمجيات الخبيثة، آليات الاستمرارية، الحسابات غير المصرح بها
+• تطبيق التحديثات أو إصلاح الإعدادات لسد الثغرة المُستغلة
+• إعادة تعيين بيانات اعتماد جميع الحسابات المتأثرة
+• فحص جميع الأنظمة ذات الصلة للتأكد من خلوها من التهديد
+
+لا تستعيد العمليات إلا بعد:
+☐ التحقق من تحديد السبب الجذري بشكل قاطع
+☐ إزالة جميع البرمجيات الخبيثة وآليات الاستمرارية
+☐ تطبيق رقع الثغرات المُستغلة أو التخفيف منها
+☐ إعادة تعيين جميع بيانات الاعتماد المتأثرة
+
+──────────────────────────────────────────
+المرحلة الخامسة — التعافي
+──────────────────────────────────────────
+يستعيد التعافي الأنظمة المتأثرة إلى وضع التشغيل الطبيعي والموثَّق بصورة تدريجية وخاضعة للمراقبة.
+
+خطوات التعافي:
+1. استعادة الأنظمة من نسخ احتياطية نظيفة وموثَّقة (تحقق من سلامة النسخ الاحتياطية قبل الاستخدام)
+2. إعادة بناء الأنظمة المخترقة من خط أساس موثوق عند الحاجة
+3. التحقق من سلامة النظام قبل إعادة الاتصال بالشبكة
+4. إعادة إدخال الخدمات تدريجيًا بترتيب الأولوية بحسب الأهمية التشغيلية
+5. مراقبة الأنظمة المستعادة بشكل مكثف خلال فترة استقرار محددة (يُنصح بـ 30 يومًا على الأقل)
+6. التأكيد مع أصحاب الأنظمة وأصحاب المصلحة من الأعمال على العودة الطبيعية للعمليات
+
+──────────────────────────────────────────
+المرحلة السادسة — الدروس المستفادة
+──────────────────────────────────────────
+تُسجّل هذه المرحلة ما حدث وتُقيّم الاستجابة وتُنتج تحسينات ملموسة لمنع التكرار.
+
+أجرِ مراجعة ما بعد الحادثة (PIR) خلال أسبوعين من إغلاق الحادثة.
+
+محاور المراجعة:
+1. إعادة بناء الجدول الزمني — تسلسل زمني كامل من أول مؤشر حتى الاستعادة الكاملة
+2. تحليل السبب الجذري — ما الثغرة أو الإعداد الخاطئ أو الخطأ البشري الذي أتاح وقوع الحادثة؟
+3. فاعلية الاستجابة — ما الذي نجح؟ وما الذي تسبب في تأخيرات؟
+4. تقييم الأثر — ما البيانات أو الأنظمة أو العمليات المتأثرة؟ وما الأثر التجاري المُقدَّر؟
+5. ثغرات الضوابط — أي ضوابط أمنية فشلت أو كانت غائبة؟
+6. إجراءات التحسين — تعيين مهام تصحيحية محددة وزمنية لأصحاب المسؤولية
+
+مخرجات المراجعة:
+• ملخص تنفيذي (غير تقني، صفحة واحدة)
+• جدول زمني تقني
+• تحليل السبب الجذري
+• تقييم الأثر
+• مؤشرات الأداء: متوسط وقت الاكتشاف (MTTD)، الاحتواء (MTTC)، التعافي (MTTR)
+
+──────────────────────────────────────────
+التوافق التنظيمي
+──────────────────────────────────────────
+• NIST SP 800-61 Rev. 2: المراحل الست تتوافق مباشرةً مع دورة حياة IR من NIST
+• ISO 27001:2022 المرفق أ.5.26 — الاستجابة لحوادث أمن المعلومات
+• ISO 27001:2022 المرفق أ.5.27 — التعلم من حوادث أمن المعلومات
+• ضوابط ECC للهيئة الوطنية، المجال 3 (المرونة السيبرانية) — تشترط توثيق إجراءات IR وتشكيل CIRT وإجراء تدريبات دورية
+• نظام حماية البيانات الشخصية السعودي (PDPL) — الإخطار عن الحوادث المتضمنة بيانات شخصية خلال 72 ساعة من الاكتشاف`,
+    category: "compliance",
+    tags: ["Incident Response", "NIST", "ISO 27001", "Compliance", "Procedure", "CIRT", "Guide"],
+    tagsAr: ["الاستجابة للحوادث", "NIST", "ISO 27001", "الامتثال", "إجراءات", "فريق الاستجابة"],
+    audience: "grc",
+    framework: "iso27001",
+    language: "both",
+    isFeatured: true,
+    readTime: "12",
+    duration: "",
+  },
+  {
     titleEn: "Introduction to Cybersecurity Awareness",
     titleAr: "مقدمة في التوعية بالأمن السيبراني",
     descEn: "A beginner-friendly overview of why cybersecurity awareness matters for every employee.",
