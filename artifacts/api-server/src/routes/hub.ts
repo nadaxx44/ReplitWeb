@@ -6,8 +6,30 @@ import {
   lmsCoursesTable,
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
-import { eq, asc, ilike, and, or } from "drizzle-orm";
+import { eq, asc, ilike, and, or, sql } from "drizzle-orm";
 import { saveVersion } from "./approvals";
+
+// Normalize a hub_content row so that `frameworks` is always a populated array.
+// Backward-compat: existing rows with framework text but empty frameworks array are lifted.
+type HubRow = typeof hubContentTable.$inferSelect;
+function normalizeHubRow(row: HubRow): HubRow {
+  if (!row.frameworks || row.frameworks.length === 0) {
+    return { ...row, frameworks: row.framework ? [row.framework] : [] };
+  }
+  return row;
+}
+
+// Normalize the request body before writing to DB.
+// Ensures both `frameworks` (jsonb) and `framework` (text compat) are set.
+function normalizeHubBody(body: Record<string, unknown>): Record<string, unknown> {
+  const fwArray: string[] = Array.isArray(body.frameworks)
+    ? (body.frameworks as string[])
+    : typeof body.framework === "string" && body.framework
+      ? [body.framework as string]
+      : [];
+  const fwFirst = fwArray[0] ?? "";
+  return { ...body, frameworks: fwArray, framework: fwFirst };
+}
 
 async function syncHubLmsCourse(hub: typeof hubContentTable.$inferSelect) {
   const [existing] = await db
@@ -1076,7 +1098,19 @@ router.get("/hub/content", async (req, res) => {
     if (type) conditions.push(eq(hubContentTable.contentType, type));
     if (category) conditions.push(eq(hubContentTable.category, category));
     if (audience) conditions.push(eq(hubContentTable.audience, audience));
-    if (framework) conditions.push(eq(hubContentTable.framework, framework));
+    if (framework) {
+      // Support comma-separated multi-framework filter (e.g. "nca,sama")
+      const fwList = framework.split(",").map((f: string) => f.trim()).filter(Boolean);
+      if (fwList.length > 0) {
+        const fwConds = fwList.map((fw: string) =>
+          or(
+            sql`${hubContentTable.frameworks} @> ${JSON.stringify([fw])}::jsonb`,
+            eq(hubContentTable.framework, fw),
+          )!
+        );
+        conditions.push(or(...fwConds)!);
+      }
+    }
     if (featured === "true") conditions.push(eq(hubContentTable.isFeatured, true));
     if (search) {
       conditions.push(
@@ -1093,7 +1127,7 @@ router.get("/hub/content", async (req, res) => {
       .from(hubContentTable)
       .where(and(...conditions))
       .orderBy(asc(hubContentTable.sortOrder));
-    res.json(rows);
+    res.json(rows.map(normalizeHubRow));
   } catch (err) {
     console.error("GET /hub/content error", err);
     res.status(500).json({ error: "Failed to fetch hub content" });
@@ -1106,7 +1140,7 @@ router.get("/hub/admin/content", requireAdmin, async (_req, res) => {
   try {
     await seedHubContent();
     const rows = await db.select().from(hubContentTable).orderBy(asc(hubContentTable.sortOrder));
-    res.json(rows);
+    res.json(rows.map(normalizeHubRow));
   } catch (err) {
     console.error("GET /hub/admin/content error", err);
     res.status(500).json({ error: "Failed to fetch hub content" });
@@ -1116,10 +1150,11 @@ router.get("/hub/admin/content", requireAdmin, async (_req, res) => {
 router.post("/hub/admin/content", requireAdmin, async (req, res) => {
   try {
     const count = await db.$count(hubContentTable);
+    const body = normalizeHubBody(req.body);
     const [created] = await db.insert(hubContentTable).values({
-      ...req.body,
-      sortOrder: req.body.sortOrder ?? count,
-    }).returning();
+      ...body,
+      sortOrder: body.sortOrder ?? count,
+    } as InsertHubContent).returning();
     await syncHubLmsCourse(created).catch(e => console.error("LMS sync error:", e));
     res.json(created);
   } catch (err) {
@@ -1135,9 +1170,10 @@ router.put("/hub/admin/content/:id", requireAdmin, async (req, res) => {
     const [current] = await db.select().from(hubContentTable).where(eq(hubContentTable.id, id));
     if (!current) return res.status(404).json({ error: "Content not found" });
     await saveVersion("hub", id, { ...current } as Record<string, unknown>, adminId).catch(() => {});
+    const body = normalizeHubBody(req.body);
     const [updated] = await db
       .update(hubContentTable)
-      .set({ ...req.body, updatedAt: new Date() })
+      .set({ ...body, updatedAt: new Date() } as Partial<typeof hubContentTable.$inferInsert>)
       .where(eq(hubContentTable.id, id))
       .returning();
     if (!updated) return res.status(404).json({ error: "Content not found" });

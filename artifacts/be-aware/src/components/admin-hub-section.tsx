@@ -10,12 +10,13 @@ import {
   Plus, Pencil, Trash2, X, Eye, EyeOff, Video,
   FileText, BookOpen, Link2, Star, StarOff, ChevronUp, ChevronDown,
   Search, Film, Layers, Filter, Award, Upload, FileUp, Loader2,
+  FileSpreadsheet,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const CONTENT_TYPES = ["article", "video", "pdf", "guide", "checklist", "awareness post", "link"] as const;
+const CONTENT_TYPES = ["article", "video", "pdf", "guide", "checklist", "awareness post", "link", "excel"] as const;
 const SOURCE_TYPES = ["internal", "youtube", "upload", "external"] as const;
 const CATEGORIES = [
   "awareness", "phishing", "social engineering", "password security", "mfa",
@@ -24,22 +25,22 @@ const CATEGORIES = [
 ] as const;
 const AUDIENCES = ["general", "employees", "management", "grc", "technical"] as const;
 const FRAMEWORKS = [
-  { value: "", label: "None / General" },
-  { value: "nca", label: "NCA ECC" },
-  { value: "sama", label: "SAMA CSF" },
-  { value: "iso27001", label: "ISO 27001" },
-  { value: "pdpl", label: "PDPL" },
-] as const;
+  { value: "nca",     label: "NCA ECC",   labelAr: "الضوابط الأساسية NCA" },
+  { value: "sama",    label: "SAMA CSF",  labelAr: "إطار SAMA للأمن السيبراني" },
+  { value: "iso27001",label: "ISO 27001", labelAr: "ISO 27001" },
+  { value: "pdpl",    label: "PDPL",      labelAr: "نظام حماية البيانات الشخصية" },
+];
 const LANGUAGES = ["both", "en", "ar"] as const;
 
-const CONTENT_TYPE_META: Record<string, { icon: typeof Video; color: string; bg: string; label: string }> = {
-  article:        { icon: BookOpen,  color: "text-blue-700",   bg: "bg-blue-50 border-blue-200",    label: "Article"        },
-  video:          { icon: Film,      color: "text-teal-700",   bg: "bg-teal-50 border-teal-200",    label: "Video"          },
-  pdf:            { icon: FileText,  color: "text-red-700",    bg: "bg-red-50 border-red-200",      label: "PDF"            },
-  guide:          { icon: Layers,    color: "text-indigo-700", bg: "bg-indigo-50 border-indigo-200",label: "Guide"          },
-  checklist:      { icon: Filter,    color: "text-green-700",  bg: "bg-green-50 border-green-200",  label: "Checklist"      },
-  "awareness post": { icon: BookOpen, color: "text-purple-700", bg: "bg-purple-50 border-purple-200", label: "Awareness Post" },
-  link:           { icon: Link2,     color: "text-amber-700",  bg: "bg-amber-50 border-amber-200",  label: "Link"           },
+const CONTENT_TYPE_META: Record<string, { icon: typeof Video; color: string; bg: string; label: string; labelAr: string }> = {
+  article:          { icon: BookOpen,        color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",        label: "Article",       labelAr: "مقالة"       },
+  video:            { icon: Film,            color: "text-teal-700",    bg: "bg-teal-50 border-teal-200",        label: "Video",         labelAr: "فيديو"       },
+  pdf:              { icon: FileText,        color: "text-red-700",     bg: "bg-red-50 border-red-200",          label: "PDF",           labelAr: "PDF"         },
+  guide:            { icon: Layers,          color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200",    label: "Guide",         labelAr: "دليل"        },
+  checklist:        { icon: Filter,          color: "text-green-700",   bg: "bg-green-50 border-green-200",      label: "Checklist",     labelAr: "قائمة تدقيق" },
+  "awareness post": { icon: BookOpen,        color: "text-purple-700",  bg: "bg-purple-50 border-purple-200",    label: "Awareness Post",labelAr: "منشور توعوي" },
+  link:             { icon: Link2,           color: "text-amber-700",   bg: "bg-amber-50 border-amber-200",      label: "Link",          labelAr: "رابط"        },
+  excel:            { icon: FileSpreadsheet, color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200",  label: "Excel / CSV",   labelAr: "Excel / CSV" },
 };
 
 // ── Blank helpers ─────────────────────────────────────────────────────────────
@@ -56,7 +57,7 @@ function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
     titleEn: "", titleAr: "", descEn: "", descAr: "",
     contentType: "article", sourceType: "internal", url: "", fileName: "", img: "",
     bodyEn: "", bodyAr: "", category: "awareness",
-    tags: [], tagsAr: [], audience: "general", framework: "", language: "both",
+    tags: [], tagsAr: [], audience: "general", framework: "", frameworks: [], language: "both",
     isFeatured: false, isPublished: true, sortOrder: 0, readTime: "", duration: "",
     lmsEnabled: false, lmsContentType: "training_course", lmsVideoUrl: "",
     lmsCompletionMode: "video_quiz", lmsQuizEnabled: true, lmsCertEnabled: true,
@@ -235,7 +236,7 @@ function FileUploadField({
         <input
           ref={fileRef}
           type="file"
-          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv"
           className="hidden"
           onChange={handleFile}
         />
@@ -682,11 +683,30 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                       {AUDIENCES.map(a => <option key={a} value={a}>{a}</option>)}
                     </select>
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الإطار التنظيمي" : "Framework"}</label>
-                    <select value={form.framework} onChange={e => setForm(f => ({ ...f, framework: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
-                      {FRAMEWORKS.map(fw => <option key={fw.value} value={fw.value}>{fw.label}</option>)}
-                    </select>
+                  <div className="md:col-span-2">
+                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-2 block">{isAr ? "الأطر التنظيمية (متعددة الاختيار)" : "Frameworks (multi-select)"}</label>
+                    <div className="flex flex-wrap gap-2">
+                      {FRAMEWORKS.map(fw => {
+                        const selected = (form.frameworks ?? []).includes(fw.value);
+                        return (
+                          <button
+                            key={fw.value}
+                            type="button"
+                            onClick={() => setForm(f => {
+                              const cur = f.frameworks ?? [];
+                              const next = selected ? cur.filter(v => v !== fw.value) : [...cur, fw.value];
+                              return { ...f, frameworks: next, framework: next[0] ?? "" };
+                            })}
+                            className={`px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${selected ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-muted text-muted-foreground border-border hover:bg-muted/70"}`}
+                          >
+                            {isAr ? fw.labelAr : fw.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {(form.frameworks ?? []).length === 0 && (
+                      <p className="text-xs text-muted-foreground mt-1">{isAr ? "لا يوجد إطار محدد (عام)" : "No framework selected (General)"}</p>
+                    )}
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "الوصف المختصر (إنجليزي)" : "Short Description (English)"}</label>
@@ -887,13 +907,21 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <span className="font-semibold text-sm">{item.titleEn || item.titleAr}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${meta.bg} ${meta.color}`}>{meta.label}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${meta.bg} ${meta.color}`}>{isAr ? meta.labelAr : meta.label}</span>
                         {item.isFeatured && <span className="bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><Star className="w-3 h-3" />{isAr ? "مميز" : "Featured"}</span>}
                         {item.lmsEnabled && <span className="bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><Award className="w-3 h-3" />{isAr ? "دورة LMS" : "LMS Course"}</span>}
                         <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${item.isPublished ? "bg-green-50 text-green-700 border-green-200" : "bg-muted text-muted-foreground border-muted-foreground/30"}`}>
                           {item.isPublished ? (isAr ? "منشور" : "Published") : (isAr ? "مخفي" : "Hidden")}
                         </span>
                         <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{item.category}</span>
+                        {(item.frameworks ?? []).map(fw => {
+                          const fwMeta = FRAMEWORKS.find(f => f.value === fw);
+                          return fwMeta ? (
+                            <span key={fw} className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 font-medium">
+                              {isAr ? fwMeta.labelAr : fwMeta.label}
+                            </span>
+                          ) : null;
+                        })}
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-1">{item.descEn || item.descAr}</p>
                       {item.tags.length > 0 && (

@@ -15,7 +15,7 @@ import {
   Lock, Eye, Server, Key, Users,
   Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText,
   Film, Search, Filter, Star, X, Download, ExternalLink, CheckSquare,
-  Clock, Target,
+  Clock, Target, FileSpreadsheet,
 } from "lucide-react";
 import { api, HubContent } from "@/lib/api";
 
@@ -29,13 +29,14 @@ const staggerContainer = {
 };
 
 const CONTENT_TYPE_META: Record<string, { icon: typeof Film; color: string; bg: string; border: string; label: string; labelAr: string }> = {
-  article:          { icon: BookOpen,      color: "text-blue-700",   bg: "bg-blue-50",    border: "border-blue-200",   label: "Article",        labelAr: "مقالة"        },
-  video:            { icon: Film,          color: "text-teal-700",   bg: "bg-teal-50",    border: "border-teal-200",   label: "Video",          labelAr: "فيديو"        },
-  pdf:              { icon: FileText,      color: "text-red-700",    bg: "bg-red-50",     border: "border-red-200",    label: "PDF",            labelAr: "PDF"          },
-  guide:            { icon: Shield,        color: "text-indigo-700", bg: "bg-indigo-50",  border: "border-indigo-200", label: "Guide",          labelAr: "دليل"         },
-  checklist:        { icon: CheckSquare,   color: "text-green-700",  bg: "bg-green-50",   border: "border-green-200",  label: "Checklist",      labelAr: "قائمة تدقيق"  },
-  "awareness post": { icon: BookOpen,      color: "text-purple-700", bg: "bg-purple-50",  border: "border-purple-200", label: "Awareness Post", labelAr: "منشور توعوي"  },
-  link:             { icon: ExternalLink,  color: "text-amber-700",  bg: "bg-amber-50",   border: "border-amber-200",  label: "Link",           labelAr: "رابط"         },
+  article:          { icon: BookOpen,         color: "text-blue-700",    bg: "bg-blue-50",     border: "border-blue-200",    label: "Article",        labelAr: "مقالة"        },
+  video:            { icon: Film,             color: "text-teal-700",    bg: "bg-teal-50",     border: "border-teal-200",    label: "Video",          labelAr: "فيديو"        },
+  pdf:              { icon: FileText,         color: "text-red-700",     bg: "bg-red-50",      border: "border-red-200",     label: "PDF",            labelAr: "PDF"          },
+  guide:            { icon: Shield,           color: "text-indigo-700",  bg: "bg-indigo-50",   border: "border-indigo-200",  label: "Guide",          labelAr: "دليل"         },
+  checklist:        { icon: CheckSquare,      color: "text-green-700",   bg: "bg-green-50",    border: "border-green-200",   label: "Checklist",      labelAr: "قائمة تدقيق"  },
+  "awareness post": { icon: BookOpen,         color: "text-purple-700",  bg: "bg-purple-50",   border: "border-purple-200",  label: "Awareness Post", labelAr: "منشور توعوي"  },
+  link:             { icon: ExternalLink,     color: "text-amber-700",   bg: "bg-amber-50",    border: "border-amber-200",   label: "Link",           labelAr: "رابط"         },
+  excel:            { icon: FileSpreadsheet,  color: "text-emerald-700", bg: "bg-emerald-50",  border: "border-emerald-200", label: "Excel / CSV",    labelAr: "Excel / CSV"  },
 };
 
 const CONTENT_TYPE_FILTERS = [
@@ -47,6 +48,7 @@ const CONTENT_TYPE_FILTERS = [
   { value: "checklist",      labelEn: "Checklists",      labelAr: "قوائم التدقيق"   },
   { value: "awareness post", labelEn: "Awareness Posts", labelAr: "منشورات توعوية"  },
   { value: "link",           labelEn: "Links",           labelAr: "الروابط"          },
+  { value: "excel",          labelEn: "Excel / CSV",     labelAr: "Excel / CSV"      },
 ];
 
 const CATEGORY_FILTERS = [
@@ -89,17 +91,21 @@ export default function KnowledgeHubPage() {
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCat, setFilterCat] = useState("");
-  const [filterFramework, setFilterFramework] = useState("");
+  const [filterFrameworks, setFilterFrameworks] = useState<string[]>([]);
   const [filterAudience, setFilterAudience] = useState("");
   const [openItem, setOpenItem] = useState<HubContent | null>(null);
 
+  function toggleFramework(fw: string) {
+    setFilterFrameworks(prev => prev.includes(fw) ? prev.filter(v => v !== fw) : [...prev, fw]);
+  }
+
   // API-driven hub content
   const { data: hubItems = [], isLoading } = useQuery({
-    queryKey: ["hub-content", filterType, filterCat, filterFramework, filterAudience, search],
+    queryKey: ["hub-content", filterType, filterCat, filterFrameworks.join(","), filterAudience, search],
     queryFn: () => api.getHubContent({
       type: filterType || undefined,
       category: filterCat || undefined,
-      framework: filterFramework || undefined,
+      framework: filterFrameworks.length > 0 ? filterFrameworks.join(",") : undefined,
       audience: filterAudience || undefined,
       search: search || undefined,
     }),
@@ -130,9 +136,9 @@ export default function KnowledgeHubPage() {
   ];
 
   const isAr = language === "ar";
-  const hasFilters = filterType || filterCat || filterFramework || filterAudience || search;
+  const hasFilters = filterType || filterCat || filterFrameworks.length > 0 || filterAudience || search;
 
-  function clearFilters() { setFilterType(""); setFilterCat(""); setFilterFramework(""); setFilterAudience(""); setSearch(""); }
+  function clearFilters() { setFilterType(""); setFilterCat(""); setFilterFrameworks([]); setFilterAudience(""); setSearch(""); }
 
   return (
     <Layout>
@@ -164,8 +170,8 @@ export default function KnowledgeHubPage() {
               <p className="text-muted-foreground max-w-2xl mx-auto">{isAr ? "ابحث عن المقالات والفيديوهات والملفات والأدلة المتعلقة بالأمن السيبراني" : "Find articles, videos, PDFs, and guides on any cybersecurity topic"}</p>
             </motion.div>
 
-            {/* Filter bar — Search + Topic + Framework + Audience (type handled by chips below) */}
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="flex flex-col sm:flex-row gap-3 mb-6 flex-wrap">
+            {/* Filter bar — Search + Topic + Audience */}
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="flex flex-col sm:flex-row gap-3 mb-4 flex-wrap">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
@@ -178,9 +184,6 @@ export default function KnowledgeHubPage() {
               <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[150px]">
                 {CATEGORY_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
               </select>
-              <select value={filterFramework} onChange={e => setFilterFramework(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
-                {FRAMEWORK_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
-              </select>
               <select value={filterAudience} onChange={e => setFilterAudience(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-background min-w-[140px]">
                 {AUDIENCE_FILTERS.map(f => <option key={f.value} value={f.value}>{isAr ? f.labelAr : f.labelEn}</option>)}
               </select>
@@ -191,6 +194,20 @@ export default function KnowledgeHubPage() {
                 </Button>
               )}
             </motion.div>
+
+            {/* Framework chips (multi-select) */}
+            <div className="flex flex-wrap gap-2 mb-4">
+              {FRAMEWORK_FILTERS.filter(f => f.value).map(f => {
+                const active = filterFrameworks.includes(f.value);
+                return (
+                  <button key={f.value} onClick={() => toggleFramework(f.value)}
+                    className={`px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${active ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"}`}
+                  >
+                    {isAr ? f.labelAr : f.labelEn}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Type filter chips */}
             <div className="flex flex-wrap gap-2 mb-8">
@@ -266,6 +283,18 @@ export default function KnowledgeHubPage() {
                             <h3 className="font-bold font-display text-base mb-1 group-hover:text-primary transition-colors line-clamp-2">{title}</h3>
                             <p className="text-muted-foreground text-sm line-clamp-2">{desc}</p>
                           </div>
+                          {(item.frameworks ?? []).length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {(item.frameworks ?? []).map(fw => {
+                                const fwInfo = FRAMEWORK_FILTERS.find(f => f.value === fw);
+                                return fwInfo ? (
+                                  <span key={fw} className="text-xs bg-primary/8 text-primary px-2 py-0.5 rounded-full border border-primary/20 font-medium">
+                                    {isAr ? fwInfo.labelAr : fwInfo.labelEn}
+                                  </span>
+                                ) : null;
+                              })}
+                            </div>
+                          )}
                           {tags.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {tags.slice(0,3).map((tag, ti) => (
@@ -274,8 +303,10 @@ export default function KnowledgeHubPage() {
                             </div>
                           )}
                           <span className={`text-xs font-bold ${meta.color} mt-auto`}>
-                            {item.contentType === "pdf" ? (isAr ? "عرض / تنزيل ←" : "View / Download →") :
-                             item.contentType === "video" ? (isAr ? "مشاهدة ←" : "Watch →") :
+                            {item.contentType === "pdf"   ? (isAr ? "عرض / تنزيل ←" : "View / Download →") :
+                             item.contentType === "excel"  ? (isAr ? "تنزيل الجدول ←" : "Download Spreadsheet →") :
+                             item.contentType === "video"  ? (isAr ? "مشاهدة ←" : "Watch →") :
+                             item.contentType === "link"   ? (isAr ? "زيارة الرابط ←" : "Visit Link →") :
                              (isAr ? "اقرأ المزيد ←" : "Read more →")}
                           </span>
                         </CardContent>
@@ -481,6 +512,14 @@ export default function KnowledgeHubPage() {
                           {openItem.audience}
                         </span>
                       )}
+                      {(openItem.frameworks ?? []).map(fw => {
+                        const fwInfo = FRAMEWORK_FILTERS.find(f => f.value === fw);
+                        return fwInfo ? (
+                          <span key={fw} className="bg-primary/10 text-primary px-2 py-1 rounded-full border border-primary/20 font-semibold">
+                            {isArLang ? fwInfo.labelAr : fwInfo.labelEn}
+                          </span>
+                        ) : null;
+                      })}
                     </div>
 
                     {/* Video embed */}

@@ -47,6 +47,13 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Invite Acceptance (`/lms/accept-invite?token=...`): Validates token, shows org/inviter info, prompts sign-in if unauthenticated, auto-calls `POST /lms/org/accept-invite` on auth, redirects to `/my-learning` after 2 s.
 - Design theme: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Fonts: Roboto Condensed, Cairo/Tajawal.
 
+**Knowledge Hub Content (`artifacts/be-aware/src/pages/knowledge-hub.tsx`, `artifacts/be-aware/src/components/admin-hub-section.tsx`):**
+- 8 content types: article, video, pdf, guide, checklist, awareness post, link, **excel** (new — `.xlsx/.xls/.csv` upload with FileSpreadsheet icon, emerald color).
+- Framework field is now multi-select (`frameworks: string[]` in DB as `jsonb`). Old `framework: text` column is kept for backward compat; API normalizes single-framework records to an array on read. Writes update both columns.
+- Admin form shows clickable framework chips (NCA ECC, SAMA CSF, ISO 27001, PDPL) with Arabic labels; badges displayed on admin item list.
+- Public filter bar uses chip-based multi-framework filter (comma-joined query param). Framework badges shown on content cards and in the detail dialog meta row.
+- API route (`/hub/content`): framework filter uses JSONB `@>` containment + old `framework` text eq for backward compat; accepts comma-separated multi-values.
+
 **Database (`lib/db`):**
 - PostgreSQL database managed with Drizzle ORM.
 - Schema includes `users`, `assessment_results`, `quiz_results`, `bookings`, `survey_responses`, `account_deletion_requests`, `deletion_audit_log`, `notifications`, `payments`, `payment_audit_log`, `user_roles`, `role_audit_log`, `content_submissions`, `content_versions`, `lms_courses`, `courses`, `services`, `testimonials`, `coupons`, `coupon_uses`, `course_enrollments`, and `lms_course_enrollments`.

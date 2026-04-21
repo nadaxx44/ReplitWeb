@@ -38,6 +38,7 @@ export interface HubContent {
   tagsAr: string[];
   audience: string;
   framework: string;
+  frameworks: string[];
   language: string;
   isFeatured: boolean;
   isPublished: boolean;
