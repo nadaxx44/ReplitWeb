@@ -15,6 +15,7 @@ import {
   Lock, Eye, Server, Key, Users,
   Bug, Flame, Wifi, ArrowRight, ArrowLeft, Home, FileText,
   Film, Search, Filter, Star, X, Download, ExternalLink, CheckSquare,
+  Clock, Target,
 } from "lucide-react";
 import { api, HubContent } from "@/lib/api";
 
