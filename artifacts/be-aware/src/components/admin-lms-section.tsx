@@ -10,9 +10,10 @@ import {
   Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Eye, EyeOff, GraduationCap, Target, Users, CheckCircle2,
   X, Loader2, BookOpen, Clock, RefreshCw, Mail, Award, Send, UserCheck, UserPlus, Search, Check, ShieldOff,
+  Lock, ExternalLink, Filter,
 } from "lucide-react";
 
-interface Props { isAr: boolean }
+interface Props { isAr: boolean; onNavigate?: (tab: string) => void }
 
 const BLANK_COURSE: Partial<LmsCourse> = {
   titleEn: "", titleAr: "", descEn: "", descAr: "",
@@ -113,12 +114,13 @@ function AddQuestionForm({
 }
 
 function CourseModal({
-  isAr, initial, onClose, onSaved,
-}: { isAr: boolean; initial: Partial<LmsCourse>; onClose: () => void; onSaved: () => void }) {
+  isAr, initial, onClose, onSaved, onNavigate,
+}: { isAr: boolean; initial: Partial<LmsCourse>; onClose: () => void; onSaved: () => void; onNavigate?: (tab: string) => void }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [form, setForm] = useState<Partial<LmsCourse>>(initial);
   const isEdit = !!initial.id;
+  const isHubSynced = !!initial.hubContentId;
 
   const mut = useMutation({
     mutationFn: () => isEdit ? api.updateLmsCourse(initial.id!, form) : api.createLmsCourse(form),
@@ -149,22 +151,69 @@ function CourseModal({
           <button onClick={onClose} className="p-2 rounded-xl hover:bg-muted transition-colors"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+          {isHubSynced && (
+            <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <Lock className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-amber-800">
+                  {isAr ? "هذا المحتوى مُدار عبر LMS Content" : "This content is managed via LMS Content"}
+                </p>
+                <p className="text-xs text-amber-700 mt-0.5">
+                  {isAr ? "العنوان والوصف للقراءة فقط هنا. قم بتعديلهما من قسم LMS Content." : "Title and description are read-only here. Edit them in LMS Content."}
+                </p>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() => { onClose(); onNavigate("lms-hub"); }}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-900 underline underline-offset-2 transition-colors"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    {isAr ? "الذهاب إلى LMS Content" : "Go to LMS Content"}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Title (EN) *</label>
-              <Input value={form.titleEn ?? ""} onChange={e => set("titleEn", e.target.value)} placeholder="Course title" />
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                Title (EN) * {isHubSynced && <span className="inline-flex items-center gap-0.5 text-amber-600"><Lock className="w-2.5 h-2.5" /> read-only</span>}
+              </label>
+              {isHubSynced ? (
+                <div className="px-3 py-2 rounded-lg bg-amber-50/60 border border-amber-200 text-sm text-slate-700 min-h-[38px]">{form.titleEn || "—"}</div>
+              ) : (
+                <Input value={form.titleEn ?? ""} onChange={e => set("titleEn", e.target.value)} placeholder="Course title" />
+              )}
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">العنوان (AR)</label>
-              <Input value={form.titleAr ?? ""} onChange={e => set("titleAr", e.target.value)} placeholder="عنوان الدورة" dir="rtl" />
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                العنوان (AR) {isHubSynced && <span className="inline-flex items-center gap-0.5 text-amber-600"><Lock className="w-2.5 h-2.5" /> للقراءة فقط</span>}
+              </label>
+              {isHubSynced ? (
+                <div className="px-3 py-2 rounded-lg bg-amber-50/60 border border-amber-200 text-sm text-slate-700 min-h-[38px]" dir="rtl">{form.titleAr || "—"}</div>
+              ) : (
+                <Input value={form.titleAr ?? ""} onChange={e => set("titleAr", e.target.value)} placeholder="عنوان الدورة" dir="rtl" />
+              )}
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Description (EN)</label>
-              <Input value={form.descEn ?? ""} onChange={e => set("descEn", e.target.value)} placeholder="Short description" />
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                Description (EN) {isHubSynced && <span className="inline-flex items-center gap-0.5 text-amber-600"><Lock className="w-2.5 h-2.5" /> read-only</span>}
+              </label>
+              {isHubSynced ? (
+                <div className="px-3 py-2 rounded-lg bg-amber-50/60 border border-amber-200 text-sm text-slate-700 min-h-[38px]">{form.descEn || "—"}</div>
+              ) : (
+                <Input value={form.descEn ?? ""} onChange={e => set("descEn", e.target.value)} placeholder="Short description" />
+              )}
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">الوصف (AR)</label>
-              <Input value={form.descAr ?? ""} onChange={e => set("descAr", e.target.value)} placeholder="وصف مختصر" dir="rtl" />
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                الوصف (AR) {isHubSynced && <span className="inline-flex items-center gap-0.5 text-amber-600"><Lock className="w-2.5 h-2.5" /> للقراءة فقط</span>}
+              </label>
+              {isHubSynced ? (
+                <div className="px-3 py-2 rounded-lg bg-amber-50/60 border border-amber-200 text-sm text-slate-700 min-h-[38px]" dir="rtl">{form.descAr || "—"}</div>
+              ) : (
+                <Input value={form.descAr ?? ""} onChange={e => set("descAr", e.target.value)} placeholder="وصف مختصر" dir="rtl" />
+              )}
             </div>
           </div>
           <div>
@@ -427,6 +476,12 @@ function CourseCard({ course, isAr, onEdit, enrollCount }: { course: LmsCourse; 
                       ? (isAr ? "دورة تدريبية" : "Training Course")
                       : (isAr ? "محتوى عام" : "General")}
                   </span>
+                  {course.hubContentId != null && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-xs bg-amber-50 text-amber-700 border border-amber-200">
+                      <Lock className="w-2.5 h-2.5" />
+                      {isAr ? "من LMS Content" : "Hub-based"}
+                    </span>
+                  )}
                   {!course.isAssignable && (
                     <span className="px-2 py-0.5 rounded-full font-medium text-xs bg-red-50 text-red-600 border border-red-100">
                       {isAr ? "غير قابل للتعيين" : "Not Assignable"}
@@ -1409,10 +1464,11 @@ function LmsProgressSection({ isAr, courses }: { isAr: boolean; courses: LmsCour
 }
 
 // ── LMS Section (main) ────────────────────────────────────────────────────────
-export function LmsSection({ isAr }: Props) {
+export function LmsSection({ isAr, onNavigate }: Props) {
   const qc = useQueryClient();
   const [modalData, setModalData] = useState<Partial<LmsCourse> | null>(null);
   const [tab, setTab] = useState<"courses" | "learners" | "assignments" | "progress" | "revocations">("courses");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "hub" | "direct">("all");
 
   const { data: courses = [], isLoading } = useQuery({
     queryKey: ["lms-admin-courses"],
@@ -1429,6 +1485,12 @@ export function LmsSection({ isAr }: Props) {
   const totalLearners = Object.values(enrollmentStats).reduce((s, v) => s + (v.total ?? 0), 0);
   const totalCompletions = Object.values(enrollmentStats).reduce((s, v) => s + (v.completed ?? 0), 0);
   const published = courses.filter(c => c.isPublished).length;
+
+  const filteredCourses = courses.filter(c => {
+    if (sourceFilter === "hub") return c.hubContentId != null;
+    if (sourceFilter === "direct") return c.hubContentId == null;
+    return true;
+  });
 
   const { data: revocations = [] } = useQuery<LmsAccessRevocation[]>({
     queryKey: ["lms-admin-revocations"],
@@ -1453,8 +1515,8 @@ export function LmsSection({ isAr }: Props) {
           <Award className="w-5 h-5 text-amber-600" />
         </div>
         <div>
-          <h2 className="text-base font-bold text-foreground">{isAr ? "نظام إدارة التعلم" : "Learning Management System"}</h2>
-          <p className="text-xs text-muted-foreground">{isAr ? "إدارة الدورات · المتعلمون · التعيينات · التقدم" : "Courses · Learners · Assignments · Progress"}</p>
+          <h2 className="text-base font-bold text-foreground">{isAr ? "عمليات التعلم" : "LMS Operations"}</h2>
+          <p className="text-xs text-muted-foreground">{isAr ? "الدورات · المتعلمون · التعيينات · التقدم · الشهادات" : "Courses · Learners · Assignments · Progress · Certificates"}</p>
         </div>
         <div className="ms-auto flex gap-4 text-center">
           <div>
@@ -1511,23 +1573,53 @@ export function LmsSection({ isAr }: Props) {
 
       {/* Child content panels */}
       {tab === "courses" && (
-        isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        <>
+          {/* Source filter */}
+          <div className="flex items-center gap-2 mb-5">
+            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
+              {(["all", "hub", "direct"] as const).map(f => (
+                <button
+                  key={f}
+                  onClick={() => setSourceFilter(f)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    sourceFilter === f
+                      ? "bg-white text-primary shadow-sm border border-slate-200"
+                      : "text-slate-500 hover:text-primary"
+                  }`}
+                >
+                  {f === "all"    ? (isAr ? "الكل" : "All")
+                   : f === "hub"  ? (isAr ? "من LMS Content" : "Hub Courses")
+                   : (isAr ? "مباشر" : "Direct Courses")}
+                  <span className="ms-1.5 text-[10px] text-slate-400">
+                    ({courses.filter(c => f === "all" ? true : f === "hub" ? c.hubContentId != null : c.hubContentId == null).length})
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        ) : courses.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground space-y-2">
-            <GraduationCap className="w-12 h-12 mx-auto text-muted-foreground/20" />
-            <p className="font-medium">{isAr ? "لا توجد دورات بعد" : "No courses yet"}</p>
-            <p className="text-xs">{isAr ? "انقر على \"دورة جديدة\" لإنشاء أول دورة" : "Click \"New Course\" to create your first course"}</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {courses.map(c => (
-              <CourseCard key={c.id} course={c} isAr={isAr} onEdit={() => setModalData(c)} enrollCount={enrollmentStats[c.id]?.total} />
-            ))}
-          </div>
-        )
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : filteredCourses.length === 0 ? (
+            <div className="text-center py-16 text-muted-foreground space-y-2">
+              <GraduationCap className="w-12 h-12 mx-auto text-muted-foreground/20" />
+              <p className="font-medium">{isAr ? "لا توجد دورات" : "No courses found"}</p>
+              <p className="text-xs">
+                {sourceFilter !== "all"
+                  ? (isAr ? "جرّب تغيير المرشح" : "Try a different filter")
+                  : (isAr ? "انقر على \"دورة جديدة\" لإنشاء أول دورة" : "Click \"New Course\" to create your first course")}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredCourses.map(c => (
+                <CourseCard key={c.id} course={c} isAr={isAr} onEdit={() => setModalData(c)} enrollCount={enrollmentStats[c.id]?.total} />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {tab === "learners" && <LmsLearnersSection isAr={isAr} courses={courses} />}
@@ -1587,6 +1679,7 @@ export function LmsSection({ isAr }: Props) {
           initial={modalData}
           onClose={() => setModalData(null)}
           onSaved={() => { qc.invalidateQueries({ queryKey: ["lms-admin-courses"] }); qc.invalidateQueries({ queryKey: ["lms-courses"] }); }}
+          onNavigate={onNavigate}
         />
       )}
     </div>

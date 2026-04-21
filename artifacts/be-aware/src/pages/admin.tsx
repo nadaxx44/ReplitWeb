@@ -108,10 +108,10 @@ const NAV_GROUPS = [
     color: "text-emerald-700", headerBg: "bg-emerald-50",
     items: [
       { id: "courses", icon: GraduationCap, en: "Courses", ar: "الدورات"       },
-      { id: "lms",     icon: Award,         en: "LMS",     ar: "نظام التعلم"   },
+      { id: "lms",     icon: Award,         en: "LMS Operations", ar: "عمليات التعلم"   },
       { id: "videos",  icon: Film,          en: "Videos",  ar: "الفيديوهات"    },
       { id: "hub",     icon: BookOpen,      en: "Knowledge Hub", ar: "مركز المعرفة"  },
-      { id: "lms-hub", icon: GraduationCap, en: "LMS Hub",       ar: "مركز دورات LMS" },
+      { id: "lms-hub", icon: GraduationCap, en: "LMS Content",   ar: "محتوى التعلم" },
     ],
   },
   {
@@ -1426,10 +1426,10 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-foreground">
-                      {isAr ? "مركز دورات LMS" : "LMS Hub"}
+                      {isAr ? "محتوى التعلم" : "LMS Content"}
                     </h2>
                     <p className="text-sm text-slate-500">
-                      {isAr ? "إدارة محتوى مركز المعرفة المُفعَّل كدورات LMS" : "Manage Knowledge Hub items enabled as LMS courses"}
+                      {isAr ? "إدارة محتوى مركز المعرفة المُفعَّل كدورات — العنوان والوصف والوضوح" : "Content cards for LMS courses — title, description, thumbnail, visibility"}
                     </p>
                   </div>
                 </div>
@@ -1484,7 +1484,7 @@ export default function AdminPage() {
             {activeTab === "lms" && (
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-                  <LmsSection isAr={isAr} />
+                  <LmsSection isAr={isAr} onNavigate={(tab) => setActiveTab(tab as Parameters<typeof setActiveTab>[0])} />
                 </div>
               </motion.div>
             )}
