@@ -55,6 +55,7 @@ export interface HubContent {
   lmsAssignable: boolean;
   lmsPassingScore: number;
   lmsMaxAttempts: number;
+  hubType: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -816,7 +817,7 @@ export const api = {
     }).then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HomepageVideo>; }),
 
   // ── Hub: Knowledge Hub Content ────────────────────────────────────────────
-  getHubContent: (filters?: { type?: string; category?: string; search?: string; audience?: string; framework?: string; featured?: boolean }) => {
+  getHubContent: (filters?: { type?: string; category?: string; search?: string; audience?: string; framework?: string; featured?: boolean; hubType?: string }) => {
     const params = new URLSearchParams();
     if (filters?.type) params.set("type", filters.type);
     if (filters?.category) params.set("category", filters.category);
@@ -824,6 +825,7 @@ export const api = {
     if (filters?.audience) params.set("audience", filters.audience);
     if (filters?.framework) params.set("framework", filters.framework);
     if (filters?.featured) params.set("featured", "true");
+    if (filters?.hubType) params.set("hubType", filters.hubType);
     const qs = params.toString();
     return fetch(`${API_ROOT}/hub/content${qs ? `?${qs}` : ""}`, { credentials: "include" })
       .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<HubContent[]>; });

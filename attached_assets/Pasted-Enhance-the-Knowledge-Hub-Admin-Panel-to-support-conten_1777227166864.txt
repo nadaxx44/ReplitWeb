@@ -1,0 +1,103 @@
+Enhance the Knowledge Hub Admin Panel to support content routing between Cyber Knowledge Hub and Cyber Library Hub.
+
+Important:
+- Do NOT create a new admin panel
+- Do NOT duplicate systems
+- Use the existing Knowledge Hub content system
+
+==================================================
+1) Add New Field in Content Form
+==================================================
+
+Add a new field in the "Add Content" / "Edit Content" form:
+
+Field name:
+- hubType (or contentDestination)
+
+Options:
+- "knowledge" (default)
+- "library"
+
+UI Label:
+- EN: Content Destination
+- AR: جهة عرض المحتوى
+
+Dropdown values:
+- Knowledge Hub
+- Library Hub
+
+==================================================
+2) Default Behavior
+==================================================
+
+- Existing content → default to "knowledge"
+- New content → default selected: Knowledge Hub
+
+==================================================
+3) Frontend Routing Logic
+==================================================
+
+Update frontend logic:
+
+- If hubType = "knowledge"
+  → show in Cyber Knowledge Hub page
+
+- If hubType = "library"
+  → show in Cyber Library Hub page
+
+==================================================
+4) Filtering (IMPORTANT)
+==================================================
+
+In Cyber Library Hub page:
+
+Filter content types to:
+- PDF
+- Excel / CSV
+- Checklists
+- Links
+- Documents
+
+In Cyber Knowledge Hub page:
+
+Filter content types to:
+- Articles
+- Videos
+- Awareness Posts
+- Guides
+
+==================================================
+5) UI Behavior
+==================================================
+
+- Do NOT change current UI design
+- Do NOT change upload flow
+- Only add the dropdown field
+
+==================================================
+6) Data Structure Update
+==================================================
+
+Extend content model:
+
+{
+  ...
+  hubType: "knowledge" | "library"
+}
+
+==================================================
+7) Backward Compatibility
+==================================================
+
+- All existing content = knowledge
+- No breaking changes
+
+==================================================
+Goal
+==================================================
+
+Allow admin to choose where content appears:
+- Cyber Knowledge Hub (learning content)
+- Cyber Library Hub (resources & files)
+
+Using a simple dropdown without changing system complexity.

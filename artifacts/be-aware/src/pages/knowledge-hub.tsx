@@ -108,6 +108,7 @@ export default function KnowledgeHubPage() {
       framework: filterFrameworks.length > 0 ? filterFrameworks.join(",") : undefined,
       audience: filterAudience || undefined,
       search: search || undefined,
+      hubType: "knowledge",
     }),
     staleTime: 30_000,
   });

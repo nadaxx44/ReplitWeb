@@ -1092,9 +1092,10 @@ router.patch("/hub/admin/videos/:id/publish", requireAdmin, async (req, res) => 
 router.get("/hub/content", async (req, res) => {
   try {
     await seedHubContent();
-    const { type, category, search, audience, framework, featured } = req.query as Record<string, string>;
+    const { type, category, search, audience, framework, featured, hubType } = req.query as Record<string, string>;
 
     const conditions = [eq(hubContentTable.isPublished, true)];
+    if (hubType) conditions.push(eq(hubContentTable.hubType, hubType));
     if (type) conditions.push(eq(hubContentTable.contentType, type));
     if (category) conditions.push(eq(hubContentTable.category, category));
     if (audience) conditions.push(eq(hubContentTable.audience, audience));

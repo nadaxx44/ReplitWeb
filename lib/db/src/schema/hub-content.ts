@@ -37,6 +37,8 @@ export const hubContentTable = pgTable("hub_content", {
   lmsAssignable:     boolean("lms_assignable").notNull().default(true),
   lmsPassingScore:   integer("lms_passing_score").notNull().default(75),
   lmsMaxAttempts:    integer("lms_max_attempts").notNull().default(3),
+  // ── Hub routing ─────────────────────────────────────────────────────────────
+  hubType: text("hub_type").notNull().default("knowledge"),
   // ───────────────────────────────────────────────────────────────────────────
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

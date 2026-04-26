@@ -62,6 +62,7 @@ function blankHub(): Omit<HubContent, "id" | "createdAt" | "updatedAt"> {
     lmsEnabled: false, lmsContentType: "training_course", lmsVideoUrl: "",
     lmsCompletionMode: "video_quiz", lmsQuizEnabled: true, lmsCertEnabled: true,
     lmsAssignable: true, lmsPassingScore: 75, lmsMaxAttempts: 3,
+    hubType: "knowledge",
   };
 }
 
@@ -645,6 +646,13 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                     <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "نوع المحتوى" : "Content Type"}</label>
                     <select value={form.contentType} onChange={e => setForm(f => ({ ...f, contentType: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
                       {CONTENT_TYPES.map(t => <option key={t} value={t}>{CONTENT_TYPE_META[t]?.label || t}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "جهة عرض المحتوى" : "Content Destination"}</label>
+                    <select value={form.hubType ?? "knowledge"} onChange={e => setForm(f => ({ ...f, hubType: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
+                      <option value="knowledge">{isAr ? "مركز المعرفة السيبرانية" : "Cyber Knowledge Hub"}</option>
+                      <option value="library">{isAr ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}</option>
                     </select>
                   </div>
                   <div>
