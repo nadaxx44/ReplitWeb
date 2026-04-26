@@ -1,0 +1,99 @@
+Refactor the "For Everyone" section in the frontend only.
+
+Important:
+- Keep the section title exactly as: "For Everyone"
+- Do NOT change the Admin Panel structure at this stage
+- Do NOT introduce new backend or CMS logic
+- Focus only on improving the frontend structure and clarity
+
+Goal:
+Clearly separate educational content from downloadable resources.
+
+==================================================
+Frontend Changes
+==================================================
+
+1. Update the content inside "For Everyone" to include two distinct cards:
+
+A) Cyber Knowledge Hub
+Purpose:
+Educational and awareness content
+
+Description:
+Professional cybersecurity awareness content including videos, articles, and visual awareness materials.
+
+Content examples:
+- Videos
+- Articles
+- Awareness posters
+- Educational content
+
+B) Cyber Library Hub
+Purpose:
+Structured resources and downloadable materials
+
+Description:
+A centralized library of cybersecurity resources including frameworks, checklists, templates, and reference materials.
+
+Content examples:
+- PDFs
+- Excel templates
+- Checklists
+- External references
+- Framework documents
+
+==================================================
+UI/UX Requirements
+==================================================
+
+1. Both cards must:
+   - Use the existing card design system
+   - Match spacing, alignment, and styling
+   - Be visually consistent with the rest of the site
+
+2. Add subtle differentiation between the two:
+   - Knowledge Hub → learning-oriented feel
+   - Library Hub → resource/download-oriented feel
+
+3. Keep navigation simple:
+   - Each card links to its respective page
+   - Do not add complexity or new flows
+
+4. Ensure bilingual support:
+   English:
+   - Cyber Knowledge Hub
+   - Cyber Library Hub
+
+   Arabic:
+   - مركز المعرفة السيبرانية
+   - مكتبة الأمن السيبراني
+
+==================================================
+Admin Panel (Important Constraint)
+==================================================
+
+- Do NOT modify Admin Panel structure
+- Keep current behavior:
+  - Knowledge Hub → content upload and management
+- Library Hub can remain simple or static for now
+- Future improvements to Admin Panel will be handled later
+
+==================================================
+System Rules
+==================================================
+
+- Do NOT over-engineer
+- Do NOT introduce new configuration systems
+- Do NOT change layout or design system
+- You may improve UX and wording where appropriate
+- You have flexibility to refine descriptions and presentation as long as the core idea is preserved
+
+==================================================
+Goal
+==================================================
+
+Create a clean, intuitive separation between:
+- Cyber Knowledge Hub (awareness & learning)
+- Cyber Library Hub (resources & tools)
+
+Without introducing backend complexity at this stage.
