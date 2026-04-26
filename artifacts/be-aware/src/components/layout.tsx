@@ -56,7 +56,7 @@ function Navbar() {
   const { t, language, setLanguage, isRtl } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [, setLocation] = useLocation();
+  const [currentLocation, setLocation] = useLocation();
   const { isSignedIn, isLoaded, signOut } = useAuth();
   const { user } = useUser();
   const ar = language === "ar";
@@ -83,11 +83,26 @@ function Navbar() {
   };
 
   const navLinks: NavLink[] = [
-    { href: "#explore", label: t.nav.explore },
-    { href: "#services", label: t.nav.services },
-    { href: "#about", label: t.nav.about },
-    { href: "#contact", label: t.nav.contact },
+    { href: "/#explore", label: t.nav.explore },
+    { href: "/#services", label: t.nav.services },
+    { href: "/#about", label: t.nav.about },
+    { href: "/#contact", label: t.nav.contact },
   ];
+
+  function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    e.preventDefault();
+    const hash = href.replace("/#", "");
+    const scrollToSection = () => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    };
+    if (currentLocation === "/") {
+      scrollToSection();
+    } else {
+      setLocation("/");
+      setTimeout(scrollToSection, 250);
+    }
+  }
 
   return (
     <nav className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${isScrolled ? "bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm" : "bg-white/80 backdrop-blur border-b border-transparent"}`}>
@@ -105,7 +120,7 @@ function Navbar() {
 
           <div className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="text-sm text-slate-700 hover:text-slate-900 transition-colors">
+              <a key={link.href} href={link.href} onClick={(e) => handleNavClick(e, link.href)} className="text-sm text-slate-700 hover:text-slate-900 transition-colors">
                 {link.label}
               </a>
             ))}
