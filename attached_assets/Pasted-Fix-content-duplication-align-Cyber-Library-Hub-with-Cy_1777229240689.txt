@@ -1,0 +1,117 @@
+Fix content duplication, align Cyber Library Hub with Cyber Knowledge Hub theme, and add missing navigation button.
+
+==================================================
+1) Content Duplication Fix (IMPORTANT)
+==================================================
+
+Current issue:
+Content is duplicated between Cyber Knowledge Hub and Cyber Library Hub.
+
+Requirements:
+- Each content item must appear in ONE place only.
+
+Implementation:
+
+1. Add a field in content model:
+   displayLocation: "knowledge" | "library"
+
+2. In Admin Panel (Add/Edit Content), add:
+   EN: Display Location
+   AR: مكان عرض المحتوى
+
+Options:
+- Cyber Knowledge Hub
+- Cyber Library Hub
+
+3. Display logic:
+- If displayLocation = "knowledge":
+  show ONLY in Cyber Knowledge Hub
+- If displayLocation = "library":
+  show ONLY in Cyber Library Hub
+
+4. Do NOT allow duplication across both pages.
+
+==================================================
+2) Page Filtering
+==================================================
+
+- Cyber Knowledge Hub page:
+  show only displayLocation = "knowledge"
+
+- Cyber Library Hub page:
+  show only displayLocation = "library"
+
+==================================================
+3) UI / Theme Alignment
+==================================================
+
+Make Cyber Library Hub visually consistent with Cyber Knowledge Hub:
+
+- Same hero section style
+- Same background
+- Same card design
+- Same spacing and typography
+- Same filter/search style (if applicable)
+
+Do NOT create a completely different layout.
+Only adjust structure and content type.
+
+==================================================
+4) Content Focus
+==================================================
+
+Cyber Knowledge Hub:
+- Articles
+- Videos
+- Awareness posts
+- Guides
+
+Cyber Library Hub:
+- PDFs
+- Excel / CSV
+- Checklists
+- Templates
+- Framework documents
+- External links
+
+==================================================
+5) Add Missing "Back to Home" Button (NEW)
+==================================================
+
+Issue:
+The "Back to Home" button is missing in:
+- Cyber Knowledge Hub page
+- Cyber Library Hub page
+
+Requirement:
+
+1. Add a "Back to Home" button at the TOP of both pages
+2. Use the SAME style used in other pages (do NOT redesign it)
+3. Maintain consistency:
+   - Same icon (arrow)
+   - Same spacing
+   - Same position (top section / hero area)
+4. Support RTL:
+   - Arrow direction flips correctly in Arabic
+5. Button behavior:
+   - Navigates to homepage "/"
+6. Do NOT create a new component — reuse existing one if available
+
+==================================================
+6) System Constraints
+==================================================
+
+- Do NOT create a new admin panel
+- Do NOT duplicate content system
+- Do NOT break existing UI
+- Do NOT change styling system
+- Keep everything consistent with current design
+
+==================================================
+Goal
+==================================================
+
+- No duplicated content across pages
+- Clear separation between Knowledge and Library
+- Unified visual experience
+- Consistent navigation with Back button across all pages

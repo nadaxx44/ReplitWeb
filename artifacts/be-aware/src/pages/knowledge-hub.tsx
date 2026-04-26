@@ -149,6 +149,13 @@ export default function KnowledgeHubPage() {
         <section className="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <motion.div initial="hidden" animate="visible" variants={fadeUpVariant}>
+              <button
+                onClick={() => setLocation("/")}
+                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group mb-8"
+              >
+                {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
+                {isAr ? "العودة إلى الرئيسية" : "Back to Home"}
+              </button>
               <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
                 <BookOpen className="w-4 h-4" />
                 {t.hub.title}

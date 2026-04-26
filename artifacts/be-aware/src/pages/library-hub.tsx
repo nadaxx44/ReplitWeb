@@ -7,7 +7,7 @@ import { Layout } from "@/components/layout";
 import { Input } from "@/components/ui/input";
 import {
   FileText, FileSpreadsheet, ListChecks, ExternalLink,
-  BookMarked, ArrowLeft, Library, Search, Download,
+  BookMarked, ArrowLeft, ArrowRight, Library, Search, Download,
   ExternalLink as LinkIcon,
 } from "lucide-react";
 import { api, HubContent } from "@/lib/api";
@@ -135,23 +135,25 @@ export default function LibraryHubPage() {
     <Layout>
       <div className="min-h-screen bg-slate-50" dir={isRtl ? "rtl" : "ltr"}>
 
-        {/* Header */}
-        <section className="bg-white border-b border-border">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              className="text-center space-y-4"
-            >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 mb-2">
-                <Library className="w-7 h-7 text-emerald-600" />
+        {/* Hero */}
+        <section className="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <motion.div initial="hidden" animate="visible" variants={fadeUp}>
+              <button
+                onClick={() => setLocation("/")}
+                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group mb-8"
+              >
+                {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
+                {ar ? "العودة إلى الرئيسية" : "Back to Home"}
+              </button>
+              <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <Library className="w-4 h-4" />
+                {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold font-display text-foreground">
+              <h1 className="text-3xl md:text-5xl font-bold font-display mb-4">
                 {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
               </h1>
-              <div className="w-24 h-1 bg-emerald-500 mx-auto rounded-full" />
-              <p className="text-muted-foreground max-w-2xl mx-auto text-lg leading-relaxed">
+              <p className="text-slate-400 max-w-2xl mx-auto text-lg leading-relaxed">
                 {ar
                   ? "مكتبة مركزية لموارد الأمن السيبراني تشمل الأطر ومراجعات التحقق والقوالب والمواد المرجعية."
                   : "A centralized library of cybersecurity resources including frameworks, checklists, templates, and reference materials."}
@@ -232,22 +234,6 @@ export default function LibraryHubPage() {
               </motion.div>
             )}
 
-            {/* Back */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="mt-12 text-center"
-            >
-              <button
-                onClick={() => setLocation("/")}
-                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`} />
-                {ar ? "العودة إلى الصفحة الرئيسية" : "Back to Home"}
-              </button>
-            </motion.div>
           </div>
         </section>
       </div>
