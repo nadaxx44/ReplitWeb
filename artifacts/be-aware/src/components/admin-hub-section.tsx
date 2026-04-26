@@ -649,7 +649,7 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "جهة عرض المحتوى" : "Content Destination"}</label>
+                    <label className="text-xs font-semibold text-muted-foreground uppercase mb-1 block">{isAr ? "مكان عرض المحتوى" : "Display Location"}</label>
                     <select value={form.hubType ?? "knowledge"} onChange={e => setForm(f => ({ ...f, hubType: e.target.value }))} className="w-full border rounded-md px-3 py-2 text-sm bg-background">
                       <option value="knowledge">{isAr ? "مركز المعرفة السيبرانية" : "Cyber Knowledge Hub"}</option>
                       <option value="library">{isAr ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}</option>
