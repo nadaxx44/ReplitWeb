@@ -88,6 +88,10 @@ const translations = {
       indLabel: "For Cybersecurity Practitioners",
       bothLabel: "For Everyone",
       comingSoon: "Coming Soon",
+      knowledgeHubTitle: "Cyber Knowledge Hub",
+      knowledgeHubDesc: "Professional cybersecurity awareness content including videos, articles, and visual awareness materials.",
+      libraryHubTitle: "Cyber Library Hub",
+      libraryHubDesc: "A centralized library of cybersecurity resources including frameworks, checklists, templates, and reference materials.",
     },
     library: {
       title: "Awareness Library",
@@ -618,6 +622,10 @@ const translations = {
       indLabel: "لموظفي الأمن السيبراني",
       bothLabel: "للجميع",
       comingSoon: "قريباً",
+      knowledgeHubTitle: "مركز المعرفة السيبرانية",
+      knowledgeHubDesc: "محتوى توعوي احترافي يشمل مقاطع الفيديو والمقالات والمواد التوعوية المرئية.",
+      libraryHubTitle: "مكتبة الأمن السيبراني",
+      libraryHubDesc: "مكتبة مركزية تضم أطر العمل ومراجعات التحقق والقوالب والمواد المرجعية.",
     },
     library: {
       title: "المكتبة التوعوية",

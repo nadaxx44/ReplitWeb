@@ -26,7 +26,7 @@ import {
   Image as ImageIcon, Newspaper, Video, CheckCircle, CheckCircle2, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
   UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
-  Building2, User, Users, Map
+  Building2, User, Users, Map, Library
 } from "lucide-react";
 
 const FRAMEWORK_LINKS: Record<string, string> = {
@@ -468,18 +468,52 @@ export function Services() {
         )}
 
         {/* For Everyone */}
-        {both.length > 0 && (
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
-            <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
-              {both.map((svc, i) => (
-                <motion.div key={svc.slug} variants={fadeUpVariant}>
-                  <ServiceCard svc={svc} colorIdx={i + enterprise.length + individual.length} />
-                </motion.div>
-              ))}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant} className="mb-8">
+          <CategoryHeader label={(t.services as any).bothLabel} icon={Users} iconBg="bg-cyan-100" iconColor="text-cyan-700" />
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="grid md:grid-cols-2 gap-3">
+            {both.map((svc, i) => (
+              <motion.div key={svc.slug} variants={fadeUpVariant}>
+                <ServiceCard svc={svc} colorIdx={i + enterprise.length + individual.length} />
+              </motion.div>
+            ))}
+            {/* Cyber Knowledge Hub — hardcoded hub card */}
+            <motion.div variants={fadeUpVariant}>
+              <button
+                onClick={() => { track("service_click", { service: "Cyber Knowledge Hub", slug: "knowledge-hub" }); setLocation("/knowledge-hub"); }}
+                className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 border-teal-100 bg-white hover:border-teal-300 hover:shadow-md transition-all duration-200 cursor-pointer group text-inherit"
+              >
+                <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-teal-50 group-hover:bg-teal-100 transition-colors">
+                  <BookOpen className="w-6 h-6 text-teal-600 group-hover:text-teal-700 transition-colors" />
+                </div>
+                <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+                  <p className="font-bold text-sm text-slate-700 leading-tight mb-0.5">{(t.services as any).knowledgeHubTitle}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{(t.services as any).knowledgeHubDesc}</p>
+                </div>
+                <div className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-teal-50 text-teal-500 group-hover:bg-teal-100 transition-all">
+                  <ArrowIcon className="w-4 h-4" />
+                </div>
+              </button>
+            </motion.div>
+            {/* Cyber Library Hub — hardcoded hub card */}
+            <motion.div variants={fadeUpVariant}>
+              <button
+                onClick={() => { track("service_click", { service: "Cyber Library Hub", slug: "library-hub" }); setLocation("/library-hub"); }}
+                className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 border-emerald-100 bg-white hover:border-emerald-300 hover:shadow-md transition-all duration-200 cursor-pointer group text-inherit"
+              >
+                <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50 group-hover:bg-emerald-100 transition-colors">
+                  <Library className="w-6 h-6 text-emerald-600 group-hover:text-emerald-700 transition-colors" />
+                </div>
+                <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+                  <p className="font-bold text-sm text-slate-700 leading-tight mb-0.5">{(t.services as any).libraryHubTitle}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{(t.services as any).libraryHubDesc}</p>
+                </div>
+                <div className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-emerald-50 text-emerald-500 group-hover:bg-emerald-100 transition-all">
+                  <ArrowIcon className="w-4 h-4" />
+                </div>
+              </button>
             </motion.div>
           </motion.div>
-        )}
+        </motion.div>
 
         {/* Learning Portal CTA */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>

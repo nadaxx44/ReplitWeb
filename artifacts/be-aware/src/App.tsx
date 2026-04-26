@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import Home from "@/pages/home";
 
 import KnowledgeHubPage from "@/pages/knowledge-hub";
+import LibraryHubPage from "@/pages/library-hub";
 import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
 import SurveyPage from "@/pages/survey";
@@ -139,6 +140,7 @@ function Router() {
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/knowledge-hub" component={KnowledgeHubPage} />
+      <Route path="/library-hub" component={LibraryHubPage} />
 
       <Route path="/question-bank">
         <ProtectedRoute><QuestionBankPage /></ProtectedRoute>
