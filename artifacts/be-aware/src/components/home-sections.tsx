@@ -366,7 +366,7 @@ export function Services() {
 
   const enterprise = dbServices.filter(s => s.category === "enterprise" && s.isVisible);
   const individual = dbServices.filter(s => s.category === "individual" && s.isVisible);
-  const both       = dbServices.filter(s => s.category === "both"       && s.isVisible);
+  const both       = dbServices.filter(s => s.category === "both" && s.isVisible && s.slug !== "knowledge-hub" && s.slug !== "library-hub");
 
   function CategoryHeader({ label, icon: Icon, iconBg, iconColor }: { label: string; icon: React.ElementType; iconBg: string; iconColor: string }) {
     return (
