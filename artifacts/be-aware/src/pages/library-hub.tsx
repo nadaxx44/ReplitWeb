@@ -51,18 +51,50 @@ function getTypeMeta(type: string) {
   };
 }
 
+const DOWNLOAD_EXT: Record<string, string> = {
+  pdf: ".pdf",
+  excel: ".xlsx",
+  document: ".docx",
+  checklist: ".pdf",
+  guide: ".pdf",
+};
+
+function cleanDownloadName(item: HubContent): string {
+  const ext = DOWNLOAD_EXT[item.contentType] || "";
+  if (item.fileName && item.fileName.trim()) {
+    const name = item.fileName.trim();
+    if (ext && !name.toLowerCase().endsWith(ext)) return `${name}${ext}`;
+    return name;
+  }
+  const base = (item.titleEn || "download").replace(/[^\w\s-]/g, "").replace(/\s+/g, " ").trim();
+  return `${base}${ext}`;
+}
+
 function ResourceCard({ item, isAr }: { item: HubContent; isAr: boolean }) {
   const meta = getTypeMeta(item.contentType);
   const Icon = meta.icon;
   const title = isAr && item.titleAr ? item.titleAr : item.titleEn;
   const desc = isAr && item.descAr ? item.descAr : item.descEn;
 
+  const isDownloadable = ["pdf", "excel", "document", "checklist", "guide"].includes(item.contentType);
+
   function handleOpen() {
     if (!item.url) return;
-    window.open(item.url, "_blank", "noopener,noreferrer");
+    if (isDownloadable) {
+      const a = document.createElement("a");
+      a.href = item.url;
+      a.download = cleanDownloadName(item);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } else {
+      window.open(item.url, "_blank", "noopener,noreferrer");
+    }
   }
 
-  const isPdf = item.contentType === "pdf" || item.contentType === "excel" || item.contentType === "document";
+  const isPdf = isDownloadable;
 
   return (
     <motion.div
@@ -137,27 +169,31 @@ export default function LibraryHubPage() {
 
         {/* Hero */}
         <section className="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-              <button
-                onClick={() => setLocation("/")}
-                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group mb-8"
-              >
-                {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
-                {ar ? "العودة إلى الرئيسية" : "Back to Home"}
-              </button>
-              <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Library className="w-4 h-4" />
-                {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
+              <div className={`flex ${isRtl ? "justify-end" : "justify-start"} mb-8`}>
+                <button
+                  onClick={() => setLocation("/")}
+                  className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group"
+                >
+                  {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
+                  {ar ? "العودة إلى الرئيسية" : "Back to Home"}
+                </button>
               </div>
-              <h1 className="text-3xl md:text-5xl font-bold font-display mb-4">
-                {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
-              </h1>
-              <p className="text-slate-400 max-w-2xl mx-auto text-lg leading-relaxed">
-                {ar
-                  ? "مكتبة مركزية لموارد الأمن السيبراني تشمل الأطر ومراجعات التحقق والقوالب والمواد المرجعية."
-                  : "A centralized library of cybersecurity resources including frameworks, checklists, templates, and reference materials."}
-              </p>
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+                  <Library className="w-4 h-4" />
+                  {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
+                </div>
+                <h1 className="text-3xl md:text-5xl font-bold font-display mb-4">
+                  {ar ? "مكتبة الأمن السيبراني" : "Cyber Library Hub"}
+                </h1>
+                <p className="text-slate-400 max-w-2xl mx-auto text-lg leading-relaxed">
+                  {ar
+                    ? "مكتبة مركزية لموارد الأمن السيبراني تشمل الأطر ومراجعات التحقق والقوالب والمواد المرجعية."
+                    : "A centralized library of cybersecurity resources including frameworks, checklists, templates, and reference materials."}
+                </p>
+              </div>
             </motion.div>
           </div>
         </section>

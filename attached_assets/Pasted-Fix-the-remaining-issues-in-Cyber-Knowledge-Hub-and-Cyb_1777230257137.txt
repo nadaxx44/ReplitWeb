@@ -1,0 +1,54 @@
+Fix the remaining issues in Cyber Knowledge Hub and Cyber Library Hub.
+
+Issues:
+
+1. Downloaded file name issue
+When downloading files from Cyber Library Hub, the downloaded filename appears as an internal numeric ID like:
+1776788308081
+
+Fix requirements:
+- Downloads must use a clean, human-readable filename.
+- Prefer the original uploaded filename if available.
+- If original filename is not available, generate a clean filename from the content title.
+- Example:
+  "Business Continuity KPI Report.xlsx"
+  not:
+  "1776788308081.xlsx"
+- Preserve the correct file extension.
+- Do not expose internal IDs or timestamps as filenames.
+
+2. Cyber Knowledge Hub card image/background issue
+The Cyber Knowledge Hub cards still have visual issues:
+- Images/backgrounds are not displaying consistently.
+- Some cards look visually different from the intended theme.
+- Ensure all content cards use the correct thumbnail image behavior.
+- If a thumbnail exists, show it properly.
+- If no thumbnail exists, show a clean fallback background/icon.
+- Do not stretch, crop badly, or distort images.
+- Keep card backgrounds clean and consistent.
+
+3. Back to Home button alignment
+The Back to Home button in Cyber Knowledge Hub and Cyber Library Hub is not visually aligned well.
+
+Fix requirements:
+- Make the Back to Home button consistent with the same button used in other pages.
+- Position it cleanly at the top of the hero section.
+- Align it properly with the page badge/title area.
+- Ensure spacing is balanced.
+- Support RTL correctly:
+  - Arabic should have the arrow direction and alignment correct.
+  - English should remain normal.
+- Do not let it overlap with the page badge.
+
+Constraints:
+- Do not change the overall page design.
+- Do not change the content logic.
+- Do not break the Display Location filtering.
+- Keep Cyber Knowledge Hub and Cyber Library Hub visually consistent.
+- Focus only on:
+  1) clean download filenames
+  2) card image/background consistency
+  3) Back to Home button alignment
+
+Goal:
+Make both hub pages feel polished, consistent, and production-ready.

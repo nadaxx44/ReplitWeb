@@ -147,21 +147,25 @@ export default function KnowledgeHubPage() {
 
         {/* Hero */}
         <section className="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" animate="visible" variants={fadeUpVariant}>
-              <button
-                onClick={() => setLocation("/")}
-                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group mb-8"
-              >
-                {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
-                {isAr ? "العودة إلى الرئيسية" : "Back to Home"}
-              </button>
-              <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <BookOpen className="w-4 h-4" />
-                {t.hub.title}
+              <div className={`flex ${isRtl ? "justify-end" : "justify-start"} mb-8`}>
+                <button
+                  onClick={() => setLocation("/")}
+                  className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors group"
+                >
+                  {isRtl ? <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /> : <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />}
+                  {isAr ? "العودة إلى الرئيسية" : "Back to Home"}
+                </button>
               </div>
-              <h1 className="text-3xl md:text-5xl font-bold font-display mb-4">{t.hub.title}</h1>
-              <p className="text-slate-400 max-w-2xl mx-auto text-lg">{kh.pageSubtitle}</p>
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+                  <BookOpen className="w-4 h-4" />
+                  {t.hub.title}
+                </div>
+                <h1 className="text-3xl md:text-5xl font-bold font-display mb-4">{t.hub.title}</h1>
+                <p className="text-slate-400 max-w-2xl mx-auto text-lg">{kh.pageSubtitle}</p>
+              </div>
             </motion.div>
           </div>
         </section>
@@ -264,7 +268,7 @@ export default function KnowledgeHubPage() {
                         className="overflow-hidden border-border hover:shadow-xl transition-all duration-300 group h-full cursor-pointer"
                         onClick={() => setOpenItem(item)}
                       >
-                        {imgSrc && (
+                        {imgSrc ? (
                           <div className="h-40 overflow-hidden relative">
                             <img src={imgSrc} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -274,8 +278,18 @@ export default function KnowledgeHubPage() {
                               </div>
                             )}
                           </div>
+                        ) : (
+                          <div className={`h-40 relative flex items-center justify-center ${meta.bg}`}>
+                            <Icon className={`w-14 h-14 ${meta.color} opacity-20`} />
+                            <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/5" />
+                            {item.isFeatured && (
+                              <div className="absolute top-3 end-3 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <Star className="w-3 h-3" />{isAr ? "مميز" : "Featured"}
+                              </div>
+                            )}
+                          </div>
                         )}
-                        <CardContent className={`p-5 flex flex-col gap-3 ${!imgSrc ? "pt-5" : ""}`}>
+                        <CardContent className="p-5 flex flex-col gap-3">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full border ${meta.bg} ${meta.color} ${meta.border}`}>
                               <Icon className="w-3 h-3" />
