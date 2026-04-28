@@ -301,6 +301,7 @@ function RichTextEditor({ onChange }: { onChange: (html: string) => void }) {
         blockquote: false,
         strike: false,
         horizontalRule: false,
+        link: false,
       }),
       Link.configure({
         openOnClick: false,
