@@ -357,6 +357,7 @@ export function Services() {
   });
   const orgVisibility = (settings as { key: string; value: string }[]).find(s => s.key === "section_org_visibility")?.value ?? "hidden";
   const showOrg = orgVisibility === "published";
+  const showLearningPortal = ((settings as { key: string; value: string }[]).find(s => s.key === "showLearningPortalCard")?.value ?? "published") === "published";
 
   const { data: dbServices = [], isLoading } = useQuery({
     queryKey: ["services-public"],
@@ -516,27 +517,29 @@ export function Services() {
         </motion.div>
 
         {/* Learning Portal CTA */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
-          <button
-            onClick={() => { track("service_click", { service: "Learning Portal", slug: "lms" }); setLocation("/lms"); }}
-            className="w-full flex items-center gap-4 px-6 py-5 rounded-2xl bg-gradient-to-r from-[#0F4C81] to-[#1a6bb5] text-white hover:from-[#0a3a6b] hover:to-[#0F4C81] transition-all duration-300 shadow-md hover:shadow-lg cursor-pointer group"
-          >
-            <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-white/20 group-hover:bg-white/30 transition-colors">
-              <GraduationCap className="w-6 h-6 text-white" />
-            </div>
-            <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
-              <p className="font-bold text-sm text-white leading-tight mb-0.5">
-                {ar ? "بوابة التعلم الإلكتروني" : "Learning Portal"}
-              </p>
-              <p className="text-xs text-white/70">
-                {ar ? "دورات تدريبية تفاعلية معتمدة في الأمن السيبراني" : "Accredited interactive cybersecurity training courses"}
-              </p>
-            </div>
-            <div className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-white/20 text-white group-hover:bg-white/30 transition-all">
-              <ArrowIcon className="w-4 h-4" />
-            </div>
-          </button>
-        </motion.div>
+        {showLearningPortal && (
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUpVariant}>
+            <button
+              onClick={() => { track("service_click", { service: "Learning Portal", slug: "lms" }); setLocation("/lms"); }}
+              className="w-full flex items-center gap-4 px-6 py-5 rounded-2xl bg-gradient-to-r from-[#0F4C81] to-[#1a6bb5] text-white hover:from-[#0a3a6b] hover:to-[#0F4C81] transition-all duration-300 shadow-md hover:shadow-lg cursor-pointer group"
+            >
+              <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center bg-white/20 group-hover:bg-white/30 transition-colors">
+                <GraduationCap className="w-6 h-6 text-white" />
+              </div>
+              <div className={`flex-1 min-w-0 ${isRtl ? "text-right" : "text-left"}`}>
+                <p className="font-bold text-sm text-white leading-tight mb-0.5">
+                  {ar ? "بوابة التعلم الإلكتروني" : "Learning Portal"}
+                </p>
+                <p className="text-xs text-white/70">
+                  {ar ? "دورات تدريبية تفاعلية معتمدة في الأمن السيبراني" : "Accredited interactive cybersecurity training courses"}
+                </p>
+              </div>
+              <div className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-white/20 text-white group-hover:bg-white/30 transition-all">
+                <ArrowIcon className="w-4 h-4" />
+              </div>
+            </button>
+          </motion.div>
+        )}
 
       </div>
     </section>

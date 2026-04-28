@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS = [
   { key: "section_org_visibility",          value: "hidden",    labelEn: "For Organizations Section",              labelAr: "قسم 'للمؤسسات'"              },
   { key: "section_social_proof_visibility", value: "published", labelEn: "Social Proof Section (Client Achievements)", labelAr: "قسم ما حققه عملاؤنا"          },
   { key: "showAskNabehButton",              value: "published", labelEn: "Ask Nabeh Button",                          labelAr: "زر أسئل نبيه"                 },
+  { key: "showLearningPortalCard",          value: "published", labelEn: "Learning Portal Card (For Everyone section)", labelAr: "بطاقة بوابة التعلم (قسم للجميع)" },
   { key: "askNabehLabelEn",                 value: "Ask Nabeh", labelEn: "Ask Nabeh Button Label (English)",          labelAr: "تسمية زر أسئل نبيه (إنجليزي)" },
   { key: "askNabehLabelAr",                 value: "أسئل نبيه", labelEn: "Ask Nabeh Button Label (Arabic)",           labelAr: "تسمية زر أسئل نبيه (عربي)"    },
 ];

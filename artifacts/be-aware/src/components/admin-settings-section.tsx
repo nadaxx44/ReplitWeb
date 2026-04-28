@@ -183,10 +183,11 @@ export function SettingsSection({ isAr }: { isAr: boolean }) {
     );
   }
 
-  const orgSetting         = settingMap["section_org_visibility"];
-  const socialProofSetting = settingMap["section_social_proof_visibility"];
-  const askNabehSetting    = settingMap["showAskNabehButton"];
-  const visibilitySettings = [orgSetting, socialProofSetting, askNabehSetting].filter(Boolean) as SiteSetting[];
+  const orgSetting            = settingMap["section_org_visibility"];
+  const socialProofSetting    = settingMap["section_social_proof_visibility"];
+  const askNabehSetting       = settingMap["showAskNabehButton"];
+  const learningPortalSetting = settingMap["showLearningPortalCard"];
+  const visibilitySettings = [orgSetting, socialProofSetting, learningPortalSetting, askNabehSetting].filter(Boolean) as SiteSetting[];
 
   return (
     <div className="space-y-8">
