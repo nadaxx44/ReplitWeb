@@ -1,0 +1,32 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "OwIEVx4jDnHV_ykFChe0d"
+uri = "file://beaware-brand-assets.tar.gz"
+type = "unspecified"
+title = "BeAware Brand Assets (SVG + PNG + JPG)"
+
+[[outputs]]
+id = "DJh_VgZ97WqTtqXHx_I0N"
+uri = "file://artifacts/be-aware/public/brand-assets/svg/logo-full-dark.svg"
+type = "image"
+title = "Full Logo — Dark (SVG)"
+
+[[outputs]]
+id = "Ms1vflTZnUpd2g0cUn8c2"
+uri = "file://artifacts/be-aware/public/brand-assets/svg/logo-icon-square-dark.svg"
+type = "image"
+title = "Icon Square — Dark (SVG)"
+
+[[outputs]]
+id = "wmN6JpXg3eARMnczQbGH-"
+uri = "file://artifacts/be-aware/public/brand-assets/png/logo-full-dark-2048x512.png"
+type = "image"
+title = "Full Logo — Dark 2048×512 (PNG)"
+
+[[outputs]]
+id = "Whl4uoe3W57SBbqUGzd68"
+uri = "file://artifacts/be-aware/public/brand-assets/png/icon-square-dark-1024.png"
+type = "image"
+title = "Icon Square — Dark 1024×1024 (PNG)"

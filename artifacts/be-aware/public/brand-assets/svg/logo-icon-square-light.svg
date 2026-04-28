@@ -1,0 +1,10 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Rounded square (white, for dark backgrounds) -->
+  <rect width="100" height="100" rx="22" fill="white" fill-opacity="0.15"/>
+  <rect width="100" height="100" rx="22" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+  <!-- Shield icon (white) -->
+  <g transform="translate(50,50)">
+    <path d="M0 -22 L20 -13.5 L20 2 C20 14.5 11 23 0 27.5 C-11 23 -20 14.5 -20 2 L-20 -13.5 Z"
+      fill="white" fill-opacity="0.2" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>
