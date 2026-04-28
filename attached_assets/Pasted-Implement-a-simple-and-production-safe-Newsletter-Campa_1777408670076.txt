@@ -1,0 +1,126 @@
+Implement a simple and production-safe Newsletter Campaign Sending UI using Resend.
+
+==================================================
+Goal
+==================================================
+
+Allow sending emails to subscribers from Admin Panel without building a complex email marketing system.
+
+==================================================
+1) Admin Panel Structure
+==================================================
+
+Add a new section:
+
+Admin Panel → Growth & Engagement → Newsletter → Campaigns
+
+Features:
+- Create Campaign
+- List campaigns
+- View status
+
+==================================================
+2) Campaign Data Model
+==================================================
+
+Create a table:
+
+newsletter_campaigns:
+- id
+- subject
+- content_html
+- status (draft / sent)
+- created_at
+- sent_at
+- sent_count
+
+==================================================
+3) Campaign UI (Simple MVP)
+==================================================
+
+Create form:
+
+Fields:
+- Subject (text)
+- Content (rich text editor OR HTML input)
+- Preview button
+- Send button
+
+Optional:
+- Test email (send to yourself)
+
+==================================================
+4) Sending Logic (IMPORTANT)
+==================================================
+
+When clicking "Send":
+
+1. Fetch subscribers:
+   - Only status = active
+
+2. Send emails using Resend API
+
+3. Use batching:
+   - Send in small batches (e.g. 50 per batch)
+   - Avoid sending all at once
+
+4. Add delay between batches if needed
+
+5. Track:
+   - number of emails sent
+   - failures (log only, no UI needed now)
+
+==================================================
+5) Email Requirements
+==================================================
+
+Every email must include:
+
+- Proper sender:
+  BeAware <noreply@beaware.sa>
+
+- Unsubscribe link:
+  https://yourdomain.com/unsubscribe?token=XYZ
+
+- Footer note:
+  "You are receiving this email because you subscribed to BeAware."
+
+==================================================
+6) Safety Controls
+==================================================
+
+Add:
+
+- Confirmation popup before sending:
+  "Are you sure you want to send this campaign to all subscribers?"
+
+- Prevent double sending:
+  - If status = sent → disable send button
+
+==================================================
+7) Do NOT Overbuild
+==================================================
+
+Do NOT implement:
+- segmentation
+- scheduling
+- drag-and-drop builder
+- analytics dashboard
+
+Keep it simple.
+
+==================================================
+8) Constraints
+==================================================
+
+- Reuse existing Newsletter subscribers table
+- Use existing unsubscribe_token
+- Do not expose API keys
+- Do not break current UI
+- Keep UI clean and simple
+
+==================================================
+Goal
+==================================================
+
+Create a lightweight Campaign Sending UI that allows sending professional emails to subscribers safely using Resend, without adding unnecessary complexity.
