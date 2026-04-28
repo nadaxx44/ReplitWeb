@@ -331,6 +331,17 @@ export interface SiteSetting {
   updatedAt: string;
 }
 
+export interface FooterLink {
+  id: number;
+  section: string;
+  titleEn: string;
+  titleAr: string;
+  url: string;
+  openNewTab: boolean;
+  isVisible: boolean;
+  orderIndex: number;
+}
+
 export interface AdminBooking {
   id: number;
   userId: string;
@@ -878,6 +889,30 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ value }),
     }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<SiteSetting>; }),
+
+  // ── Footer Links ────────────────────────────────────────────────────────────
+  getFooterLinks: () =>
+    fetch(`${API_ROOT}/footer-links`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json() as Promise<FooterLink[]>; }),
+
+  createFooterLink: (data: Omit<FooterLink, "id">) =>
+    fetch(`${API_ROOT}/footer-links`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<FooterLink>; }),
+
+  updateFooterLink: (id: number, data: Partial<Omit<FooterLink, "id">>) =>
+    fetch(`${API_ROOT}/footer-links/${id}`, {
+      method: "PUT", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json() as Promise<FooterLink>; }),
+
+  deleteFooterLink: (id: number) =>
+    fetch(`${API_ROOT}/footer-links/${id}`, {
+      method: "DELETE", credentials: "include",
+    }).then(async r => { if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).error || "Failed"); } return r.json(); }),
 
   // ── Submissions ────────────────────────────────────────────────────────────
   getAdminBookings: () =>

@@ -17,11 +17,27 @@ const DEFAULT_SETTINGS = [
   { key: "hero_cta_secondary_ar", value: "", labelEn: "Secondary CTA Button (Arabic)",   labelAr: "زر الدعوة الثانوي (عربي)"        },
   { key: "contact_email",         value: "mohmmadqahtani@hotmail.com", labelEn: "Business Contact Email", labelAr: "البريد الإلكتروني للأعمال" },
   { key: "section_org_visibility",          value: "hidden",    labelEn: "For Organizations Section",              labelAr: "قسم 'للمؤسسات'"              },
-  { key: "section_social_proof_visibility", value: "published", labelEn: "Social Proof Section (Client Achievements)", labelAr: "قسم ما حققه عملاؤنا"          },
+  { key: "section_social_proof_visibility", value: "published", labelEn: "Testimonials Section (What Our Clients Achieved)", labelAr: "قسم آراء العملاء"             },
   { key: "showAskNabehButton",              value: "published", labelEn: "Ask Nabeh Button",                          labelAr: "زر أسئل نبيه"                 },
   { key: "showLearningPortalCard",          value: "published", labelEn: "Learning Portal Card (For Everyone section)", labelAr: "بطاقة بوابة التعلم (قسم للجميع)" },
+  { key: "showAwarenessVideosSection",      value: "hidden",    labelEn: "Awareness Videos Section",                  labelAr: "قسم فيديوهات التوعية"         },
   { key: "askNabehLabelEn",                 value: "Ask Nabeh", labelEn: "Ask Nabeh Button Label (English)",          labelAr: "تسمية زر أسئل نبيه (إنجليزي)" },
   { key: "askNabehLabelAr",                 value: "أسئل نبيه", labelEn: "Ask Nabeh Button Label (Arabic)",           labelAr: "تسمية زر أسئل نبيه (عربي)"    },
+  // Footer
+  { key: "footer_visible",          value: "published", labelEn: "Footer Visibility",             labelAr: "إظهار التذييل"                 },
+  { key: "footer_newsletter_enabled", value: "hidden",  labelEn: "Newsletter Subscription Box",   labelAr: "صندوق الاشتراك بالنشرة البريدية" },
+  { key: "footer_brand_en",         value: "BeAware",   labelEn: "Brand Name (English)",          labelAr: "اسم العلامة (إنجليزي)"         },
+  { key: "footer_brand_ar",         value: "كن نبيه",   labelEn: "Brand Name (Arabic)",           labelAr: "اسم العلامة (عربي)"            },
+  { key: "footer_desc_en",          value: "Professional cybersecurity awareness for Saudi organisations.", labelEn: "Footer Description (English)", labelAr: "وصف التذييل (إنجليزي)" },
+  { key: "footer_desc_ar",          value: "توعية سيبرانية احترافية للمؤسسات السعودية.", labelEn: "Footer Description (Arabic)", labelAr: "وصف التذييل (عربي)" },
+  { key: "footer_email",            value: "mohmmadqahtani@hotmail.com", labelEn: "Contact Email",  labelAr: "البريد الإلكتروني"             },
+  { key: "footer_phone",            value: "",          labelEn: "Phone / WhatsApp Number",       labelAr: "رقم الهاتف / واتساب"           },
+  { key: "footer_whatsapp",         value: "",          labelEn: "WhatsApp Link (full URL)",      labelAr: "رابط واتساب"                   },
+  { key: "footer_social_x",         value: "",          labelEn: "X (Twitter) Profile URL",       labelAr: "رابط حساب X"                   },
+  { key: "footer_social_linkedin",  value: "",          labelEn: "LinkedIn Profile URL",          labelAr: "رابط LinkedIn"                 },
+  { key: "footer_social_youtube",   value: "",          labelEn: "YouTube Channel URL",           labelAr: "رابط يوتيوب"                   },
+  { key: "footer_copyright_en",     value: "",          labelEn: "Copyright Text (English)",      labelAr: "نص حقوق النشر (إنجليزي)"       },
+  { key: "footer_copyright_ar",     value: "",          labelEn: "Copyright Text (Arabic)",       labelAr: "نص حقوق النشر (عربي)"          },
 ];
 
 async function seedSettings() {

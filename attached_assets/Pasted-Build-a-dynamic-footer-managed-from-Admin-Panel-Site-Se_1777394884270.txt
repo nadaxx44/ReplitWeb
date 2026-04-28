@@ -1,0 +1,101 @@
+Build a dynamic footer managed from Admin Panel → Site Settings → Footer Settings.
+
+Current issue:
+The footer is too simple and not aligned with the site’s professional structure.
+
+Goal:
+Create a professional dynamic footer consistent with the BeAware brand and controllable from Site Settings.
+
+Footer layout should include:
+
+1. Brand / Subscription
+- BeAware logo / brand name
+- Short footer description
+- Email subscription input
+- Subscribe button
+- Newsletter can be enabled/disabled from Site Settings
+
+2. Quick Links
+- Explore
+- Services
+- Cyber Knowledge Hub
+- Cyber Library Hub
+- About
+- Contact
+
+3. Support / Legal
+- Privacy Policy
+- Terms of Use
+- Cookies
+- FAQ
+- Site Map
+
+4. Related Links
+- NCA
+- SAMA
+- SDAIA
+- Saudi Vision 2030
+- NCA Academy
+
+5. Contact
+- Email
+- Phone / WhatsApp
+- Social links:
+  - X
+  - LinkedIn
+  - YouTube
+  - WhatsApp
+
+Admin requirements:
+Create Footer Settings under:
+Admin Panel → Site Settings
+
+Allow admin to control:
+- Show / Hide Footer
+- Logo / Brand Name
+- Footer Description EN/AR
+- Newsletter enabled/disabled
+- Email
+- Phone
+- WhatsApp
+- Social links
+- Quick links
+- Related links
+- Legal links
+- Copyright text EN/AR
+
+For each footer link, support:
+- Title EN
+- Title AR
+- URL
+- Open in new tab
+- Visibility toggle
+- Order
+
+Behavior:
+- Footer must be dynamic, not hardcoded
+- Use existing Site Settings structure if available
+- Do not create a separate admin system
+- Support Arabic/English language switching
+- Support RTL properly
+- Footer links must route correctly:
+  - Explore → /#explore
+  - Services → /#services
+  - About → /about
+  - Contact → /contact
+  - Cyber Knowledge Hub → /knowledge-hub
+  - Cyber Library Hub → /library-hub
+
+Design requirements:
+- Match current BeAware design language
+- Clean, modern, professional
+- Responsive on desktop and mobile
+- Do not affect the header/navbar
+- Do not break existing pages
+
+Important:
+If a footer item is hidden from Site Settings, it should not render.
+If a footer link is missing or disabled, do not show an empty placeholder.
+
+Goal:
+Create a production-ready dynamic footer that can be fully managed from Site Settings.

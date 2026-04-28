@@ -13,6 +13,7 @@ import { ContentSection, CoursesSection, SurveysSection } from "@/components/adm
 import { HubSection, VideosSection, KnowledgeHubSection, LmsHubSection } from "@/components/admin-hub-section";
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
+import { FooterSettingsSection } from "@/components/admin-footer-section";
 import { StatsSection } from "@/components/admin-stats-section";
 import { LmsSection } from "@/components/admin-lms-section";
 import AdminRoadmapSection from "@/components/admin-roadmap-section";
@@ -1793,6 +1794,24 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <SettingsSection isAr={isAr} />
+                </div>
+
+                {/* Footer Settings */}
+                <div className="mt-8">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-600"><rect width="20" height="4" x="2" y="18" rx="1"/><path d="M2 14h20M2 10h20M2 6h20"/></svg>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-foreground">
+                        {isAr ? "إعدادات التذييل" : "Footer Settings"}
+                      </h2>
+                      <p className="text-sm text-slate-500">
+                        {isAr ? "تخصيص التذييل وروابطه ومعلومات التواصل" : "Manage footer content, links, and contact info"}
+                      </p>
+                    </div>
+                  </div>
+                  <FooterSettingsSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
