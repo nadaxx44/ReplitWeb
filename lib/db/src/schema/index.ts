@@ -42,3 +42,4 @@ export * from "./survey-submissions";
 export * from "./bookable-services";
 export * from "./availability-config";
 export * from "./footer-links";
+export * from "./newsletter-subscribers";

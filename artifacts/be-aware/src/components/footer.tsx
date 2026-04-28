@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Shield, Mail, Phone, ExternalLink, Twitter, Linkedin, Youtube, MessageCircle, Send, ChevronRight, ChevronLeft } from "lucide-react";
+import { Shield, Mail, Phone, ExternalLink, Twitter, Linkedin, Youtube, MessageCircle, Send, ChevronRight, ChevronLeft, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { api, SiteSetting, FooterLink } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n";
 
@@ -80,6 +80,40 @@ export function DynamicFooter() {
   const { language, isRtl } = useLanguage();
   const ar = language === "ar";
   const [email, setEmail] = useState("");
+  const [subStatus, setSubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [subMsg,    setSubMsg   ] = useState("");
+
+  async function handleSubscribe() {
+    if (!email.trim() || subStatus === "loading" || subStatus === "success") return;
+    setSubStatus("loading");
+    setSubMsg("");
+    try {
+      const res = await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), source: "footer" }),
+      });
+      const data = await res.json() as { message?: string; error?: string };
+      if (res.ok) {
+        setSubStatus("success");
+        setSubMsg(ar ? "تم الاشتراك بنجاح!" : "You're subscribed!");
+        setEmail("");
+      } else {
+        setSubStatus("error");
+        const errMsg = data.error ?? "Something went wrong";
+        if (res.status === 409) {
+          setSubMsg(ar ? "هذا البريد مشترك بالفعل" : "This email is already subscribed");
+        } else {
+          setSubMsg(ar ? "حدث خطأ، حاول مجدداً" : errMsg);
+        }
+        setTimeout(() => setSubStatus("idle"), 4000);
+      }
+    } catch {
+      setSubStatus("error");
+      setSubMsg(ar ? "تعذّر الاتصال، حاول مجدداً" : "Could not connect. Please try again.");
+      setTimeout(() => setSubStatus("idle"), 4000);
+    }
+  }
 
   const { data: settings = [] } = useQuery({
     queryKey: ["site-settings"],
@@ -151,21 +185,42 @@ export function DynamicFooter() {
                 <p className="text-xs font-semibold text-slate-300 uppercase tracking-wide">
                   {ar ? "اشترك في النشرة البريدية" : "Newsletter"}
                 </p>
-                <div className={`flex gap-2 ${isRtl ? "flex-row-reverse" : ""}`}>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder={ar ? "بريدك الإلكتروني" : "Your email"}
-                    className="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#0F4C81] transition-colors"
-                  />
-                  <button
-                    className="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-[#0F4C81] hover:bg-[#0a3a6b] transition-colors"
-                    onClick={() => setEmail("")}
-                  >
-                    <Send className="w-4 h-4" />
-                  </button>
-                </div>
+                {subStatus === "success" ? (
+                  <div className="flex items-center gap-2 text-emerald-400 text-sm py-1">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{subMsg}</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className={`flex gap-2 ${isRtl ? "flex-row-reverse" : ""}`}>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        onKeyDown={e => e.key === "Enter" && handleSubscribe()}
+                        placeholder={ar ? "بريدك الإلكتروني" : "Your email"}
+                        disabled={subStatus === "loading"}
+                        className="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#0F4C81] transition-colors disabled:opacity-60"
+                      />
+                      <button
+                        onClick={handleSubscribe}
+                        disabled={subStatus === "loading" || !email.trim()}
+                        className="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-[#0F4C81] hover:bg-[#0a3a6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {subStatus === "loading"
+                          ? <Loader2 className="w-4 h-4 animate-spin" />
+                          : <Send className="w-4 h-4" />
+                        }
+                      </button>
+                    </div>
+                    {subStatus === "error" && subMsg && (
+                      <div className="flex items-center gap-1.5 text-red-400 text-xs">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{subMsg}</span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
