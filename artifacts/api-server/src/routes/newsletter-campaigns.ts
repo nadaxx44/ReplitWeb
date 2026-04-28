@@ -7,11 +7,11 @@ import { Resend } from "resend";
 
 const router = Router();
 
-const resend     = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const FROM_NAME  = "BeAware Cybersecurity";
-const FROM_EMAIL = "noreply@beaware.sa";
-const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
-const BATCH_SIZE = 50;
+const resend        = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+const FROM_NAME     = "BeAware Cybersecurity";
+const FROM_EMAIL    = "noreply@beaware.sa";
+const FROM          = `${FROM_NAME} <${FROM_EMAIL}>`;
+const BATCH_SIZE    = 50;
 const BATCH_DELAY_MS = 600;
 
 function siteBase(): string {
@@ -19,12 +19,29 @@ function siteBase(): string {
   return domain ? `https://${domain}` : (process.env.SITE_URL ?? "https://beaware.sa");
 }
 
-function buildCampaignHtml(contentHtml: string, unsubToken: string): string {
+function buildCampaignHtml(contentHtml: string, unsubToken: string, preheaderText?: string | null): string {
   const unsubUrl = `${siteBase()}/api/newsletter/unsubscribe?token=${unsubToken}`;
+  const preheader = preheaderText?.trim()
+    ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;color:#f8fafc;line-height:1px">${preheaderText.trim()}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { margin:0; padding:0; background:#f1f5f9; font-family:Arial,Helvetica,sans-serif; }
+    p { margin:0 0 14px; line-height:1.7; color:#334155; }
+    h2 { font-size:20px; color:#0f172a; margin:0 0 12px; }
+    h3 { font-size:16px; color:#1e293b; margin:0 0 10px; }
+    ul, ol { margin:0 0 14px; padding-left:20px; color:#334155; line-height:1.7; }
+    a { color:#0F4C81; }
+    strong { font-weight:700; }
+  </style>
+</head>
+<body>
+  ${preheader}
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:40px 0">
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
@@ -39,7 +56,7 @@ function buildCampaignHtml(contentHtml: string, unsubToken: string): string {
 
         <!-- Body -->
         <tr>
-          <td style="background:#ffffff;padding:36px;border:1px solid #e2e8f0;border-top:none">
+          <td style="background:#ffffff;padding:36px;border:1px solid #e2e8f0;border-top:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#334155">
             ${contentHtml}
           </td>
         </tr>
@@ -67,7 +84,15 @@ function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// ── GET /newsletter/campaigns ──────────────────────────────────────────────
+// ── POST /newsletter/campaigns/preview  (public preview, no DB) ───────────────
+router.post("/newsletter/campaigns/preview", (req, res) => {
+  const { contentHtml = "", preheaderText = "" } = req.body as { contentHtml?: string; preheaderText?: string };
+  const fakeToken = "preview-token";
+  const html = buildCampaignHtml(contentHtml, fakeToken, preheaderText);
+  return res.send(html);
+});
+
+// ── GET /newsletter/campaigns ──────────────────────────────────────────────────
 router.get("/newsletter/campaigns", async (_req, res) => {
   try {
     const rows = await db
@@ -81,16 +106,23 @@ router.get("/newsletter/campaigns", async (_req, res) => {
   }
 });
 
-// ── POST /newsletter/campaigns  (create draft) ─────────────────────────────
+// ── POST /newsletter/campaigns  (create draft) ─────────────────────────────────
 router.post("/newsletter/campaigns", async (req, res) => {
   try {
-    const { subject, contentHtml } = req.body as { subject?: string; contentHtml?: string };
+    const { subject, contentHtml, preheaderText } = req.body as {
+      subject?: string; contentHtml?: string; preheaderText?: string;
+    };
     if (!subject?.trim())     return res.status(400).json({ error: "Subject is required" });
     if (!contentHtml?.trim()) return res.status(400).json({ error: "Content is required" });
 
     const [row] = await db
       .insert(newsletterCampaigns)
-      .values({ subject: subject.trim(), contentHtml: contentHtml.trim(), status: "draft" })
+      .values({
+        subject: subject.trim(),
+        contentHtml: contentHtml.trim(),
+        preheaderText: preheaderText?.trim() || null,
+        status: "draft",
+      })
       .returning();
 
     return res.status(201).json(row);
@@ -100,7 +132,7 @@ router.post("/newsletter/campaigns", async (req, res) => {
   }
 });
 
-// ── DELETE /newsletter/campaigns/:id  (delete draft) ──────────────────────
+// ── DELETE /newsletter/campaigns/:id ──────────────────────────────────────────
 router.delete("/newsletter/campaigns/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
@@ -112,7 +144,7 @@ router.delete("/newsletter/campaigns/:id", async (req, res) => {
       .where(eq(newsletterCampaigns.id, id))
       .limit(1);
 
-    if (rows.length === 0) return res.status(404).json({ error: "Campaign not found" });
+    if (rows.length === 0)     return res.status(404).json({ error: "Campaign not found" });
     if (rows[0].status === "sent") return res.status(409).json({ error: "Cannot delete a sent campaign" });
 
     await db.delete(newsletterCampaigns).where(eq(newsletterCampaigns.id, id));
@@ -123,7 +155,7 @@ router.delete("/newsletter/campaigns/:id", async (req, res) => {
   }
 });
 
-// ── POST /newsletter/campaigns/:id/test  (test email to one address) ───────
+// ── POST /newsletter/campaigns/:id/test ───────────────────────────────────────
 router.post("/newsletter/campaigns/:id/test", async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
@@ -143,12 +175,11 @@ router.post("/newsletter/campaigns/:id/test", async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ error: "Campaign not found" });
     const campaign = rows[0];
 
-    const fakeToken = randomUUID();
     await resend.emails.send({
       from: FROM,
       to: testEmail.trim(),
       subject: `[TEST] ${campaign.subject}`,
-      html: buildCampaignHtml(campaign.contentHtml, fakeToken),
+      html: buildCampaignHtml(campaign.contentHtml, randomUUID(), campaign.preheaderText),
     });
 
     return res.json({ message: `Test email sent to ${testEmail.trim()}` });
@@ -158,7 +189,7 @@ router.post("/newsletter/campaigns/:id/test", async (req, res) => {
   }
 });
 
-// ── POST /newsletter/campaigns/:id/send  (send to all active subscribers) ──
+// ── POST /newsletter/campaigns/:id/send ───────────────────────────────────────
 router.post("/newsletter/campaigns/:id/send", async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
@@ -172,7 +203,7 @@ router.post("/newsletter/campaigns/:id/send", async (req, res) => {
       .where(eq(newsletterCampaigns.id, id))
       .limit(1);
 
-    if (!campaign) return res.status(404).json({ error: "Campaign not found" });
+    if (!campaign)             return res.status(404).json({ error: "Campaign not found" });
     if (campaign.status === "sent") return res.status(409).json({ error: "Campaign already sent" });
 
     const subscribers = await db
@@ -184,11 +215,8 @@ router.post("/newsletter/campaigns/:id/send", async (req, res) => {
       return res.status(400).json({ error: "No active subscribers to send to" });
     }
 
-    // Fire-and-forget batched send (response returned immediately)
-    res.json({
-      message: "Campaign sending started",
-      totalRecipients: subscribers.length,
-    });
+    // Respond immediately; do the actual sending in background
+    res.json({ message: "Campaign sending started", totalRecipients: subscribers.length });
 
     let totalSent = 0;
 
@@ -198,14 +226,14 @@ router.post("/newsletter/campaigns/:id/send", async (req, res) => {
         from: FROM,
         to: sub.email,
         subject: campaign.subject,
-        html: buildCampaignHtml(campaign.contentHtml, sub.token ?? randomUUID()),
+        html: buildCampaignHtml(campaign.contentHtml, sub.token ?? randomUUID(), campaign.preheaderText),
       }));
 
       try {
         await resend.batch.send(emails);
         totalSent += batch.length;
       } catch (batchErr) {
-        console.error(`[campaigns] batch ${i / BATCH_SIZE + 1} failed:`, batchErr);
+        console.error(`[campaigns] batch ${Math.floor(i / BATCH_SIZE) + 1} failed:`, batchErr);
       }
 
       if (i + BATCH_SIZE < subscribers.length) {
@@ -218,7 +246,7 @@ router.post("/newsletter/campaigns/:id/send", async (req, res) => {
       .set({ status: "sent", sentAt: new Date(), sentCount: totalSent })
       .where(eq(newsletterCampaigns.id, id));
 
-    console.log(`[campaigns] campaign #${id} sent to ${totalSent}/${subscribers.length} subscribers`);
+    console.log(`[campaigns] campaign #${id} sent to ${totalSent}/${subscribers.length}`);
   } catch (err) {
     console.error("[campaigns] send error:", err);
   }

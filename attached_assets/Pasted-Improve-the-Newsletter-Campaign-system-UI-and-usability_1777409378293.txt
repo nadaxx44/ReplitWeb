@@ -1,0 +1,131 @@
+Improve the Newsletter Campaign system UI and usability while keeping it simple, clean, and production-ready.
+
+==================================================
+Goal
+==================================================
+
+Enhance the Campaign creation experience and ensure safe, professional email sending using best practices, without overbuilding the system.
+
+==================================================
+1) Replace HTML Textarea with Rich Text Editor
+==================================================
+
+Replace the raw HTML textarea with a simple WYSIWYG editor.
+
+Requirements:
+- Output must still be clean HTML for email sending
+- Support only:
+  - bold
+  - headings
+  - lists
+  - links
+- Keep UI minimal
+- Do NOT add drag-and-drop builder
+
+==================================================
+2) Auto Email Footer (Critical)
+==================================================
+
+Automatically append a standard footer to ALL emails:
+
+- "You are receiving this email because you subscribed to BeAware"
+- Unsubscribe link (use unsubscribe_token)
+- Optional: small branding
+
+IMPORTANT:
+- User should NOT manually add this
+- Always injected before sending
+
+==================================================
+3) Send Confirmation (Safety)
+==================================================
+
+Before sending campaign:
+
+Show confirmation modal:
+"Are you sure you want to send this campaign to X subscribers?"
+
+- Prevent accidental sends
+- Require explicit confirmation
+
+==================================================
+4) Dynamic Subscriber Count
+==================================================
+
+Replace static:
+"Send to 1 subscriber"
+
+With dynamic:
+"Send to {active_subscribers_count} subscribers"
+
+==================================================
+5) Campaign Preview (Real)
+==================================================
+
+Improve preview button:
+
+- Show real email preview in modal
+- Render full HTML (including footer)
+- Simulate email layout (centered container)
+
+==================================================
+6) Test Email Improvements
+==================================================
+
+Enhance test email:
+
+- Add prefix: [TEST]
+- Include full template (including footer)
+- Do NOT affect campaign status
+
+==================================================
+7) Basic Campaign Metadata
+==================================================
+
+Extend campaign model slightly:
+
+- add sent_count
+- add sent_at
+- add status (draft / sending / sent)
+
+Disable "Send" button if:
+- status = sent
+
+==================================================
+8) Sending Safety (Backend)
+==================================================
+
+Ensure:
+
+- Only send to active subscribers
+- Use batching (50–100 per batch)
+- Prevent duplicate sending
+- Log failures silently
+
+==================================================
+9) UX Improvements (Lightweight)
+==================================================
+
+- Add helper text under subject:
+  "Keep subject short and clear (40–60 characters recommended)"
+
+- Add optional field:
+  Preheader text (email preview snippet)
+
+==================================================
+10) Keep System Simple
+==================================================
+
+DO NOT implement:
+- segmentation
+- scheduling
+- analytics dashboard
+- automation workflows
+
+Keep it MVP but production-safe.
+
+==================================================
+Goal
+==================================================
+
+Deliver a clean, safe, and easy-to-use Campaign Sending UI that allows sending professional emails from the admin panel without unnecessary complexity.
