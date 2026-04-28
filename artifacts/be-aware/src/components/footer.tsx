@@ -135,7 +135,7 @@ export function DynamicFooter() {
   const brandAr            = s("footer_brand_ar", "كن نبيه");
   const descEn             = s("footer_desc_en", "Professional cybersecurity awareness for Saudi organisations.");
   const descAr             = s("footer_desc_ar", "توعية سيبرانية احترافية للمؤسسات السعودية.");
-  const contactEmail       = s("footer_email");
+  const contactEmail       = s("contact_email");
   const contactPhone       = s("footer_phone");
   const whatsappUrl        = s("footer_whatsapp");
   const socialX            = s("footer_social_x");

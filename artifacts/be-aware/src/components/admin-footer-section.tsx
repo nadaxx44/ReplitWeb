@@ -286,7 +286,7 @@ export function FooterSettingsSection({ isAr }: { isAr: boolean }) {
   }
 
   const BRAND_KEYS   = ["footer_brand_en", "footer_brand_ar", "footer_desc_en", "footer_desc_ar"];
-  const CONTACT_KEYS = ["footer_email", "footer_phone", "footer_whatsapp"];
+  const CONTACT_KEYS = ["contact_email", "footer_phone", "footer_whatsapp"];
   const SOCIAL_KEYS  = ["footer_social_x", "footer_social_linkedin", "footer_social_youtube"];
   const COPYRIGHT_KEYS = ["footer_copyright_en", "footer_copyright_ar"];
 
