@@ -357,7 +357,7 @@ function RichTextEditor({ onChange }: { onChange: (html: string) => void }) {
         </ToolbarButton>
         {editor.isActive("link") && (
           <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} title="Remove link">
-            <LinkOff className="w-3.5 h-3.5" />
+            <Unlink className="w-3.5 h-3.5" />
           </ToolbarButton>
         )}
       </div>
