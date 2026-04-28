@@ -38,6 +38,13 @@ const DEFAULT_SETTINGS = [
   { key: "footer_social_youtube",   value: "",          labelEn: "YouTube Channel URL",           labelAr: "رابط يوتيوب"                   },
   { key: "footer_copyright_en",     value: "",          labelEn: "Copyright Text (English)",      labelAr: "نص حقوق النشر (إنجليزي)"       },
   { key: "footer_copyright_ar",     value: "",          labelEn: "Copyright Text (Arabic)",       labelAr: "نص حقوق النشر (عربي)"          },
+  // Legal pages
+  { key: "privacy_en",           value: "", labelEn: "Privacy Policy (English)",           labelAr: "سياسة الخصوصية (إنجليزي)"   },
+  { key: "privacy_ar",           value: "", labelEn: "Privacy Policy (Arabic)",            labelAr: "سياسة الخصوصية (عربي)"      },
+  { key: "privacy_last_updated", value: "", labelEn: "Privacy Policy — Last Updated Date", labelAr: "تاريخ آخر تحديث لسياسة الخصوصية" },
+  { key: "terms_en",             value: "", labelEn: "Terms & Conditions (English)",       labelAr: "الشروط والأحكام (إنجليزي)"  },
+  { key: "terms_ar",             value: "", labelEn: "Terms & Conditions (Arabic)",        labelAr: "الشروط والأحكام (عربي)"     },
+  { key: "terms_last_updated",   value: "", labelEn: "Terms & Conditions — Last Updated Date", labelAr: "تاريخ آخر تحديث للشروط" },
 ];
 
 async function seedSettings() {

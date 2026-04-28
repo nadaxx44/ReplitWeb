@@ -1,0 +1,131 @@
+Implement bilingual (EN/AR) Privacy Policy and Terms & Conditions pages with full admin control.
+
+==================================================
+1) Routes / Pages
+==================================================
+
+Create two public pages:
+
+- /privacy
+- /terms
+
+Each page must support:
+- English
+- Arabic (RTL supported)
+
+Language should follow:
+- current site language selector
+- fallback to English if missing
+
+==================================================
+2) Content Source (Dynamic)
+==================================================
+
+DO NOT hardcode content.
+
+Store content in:
+Admin Panel → Site Settings → Legal Pages
+
+Add two editable rich-text fields:
+
+1. Privacy Policy
+   - privacy_en (rich text)
+   - privacy_ar (rich text)
+
+2. Terms & Conditions
+   - terms_en (rich text)
+   - terms_ar (rich text)
+
+Requirements:
+- Use rich text editor (supports headings, lists, links)
+- Persist changes (DB-backed via existing Site Settings)
+- Instant reflection on frontend after save
+
+==================================================
+3) Admin Panel UI
+==================================================
+
+Under:
+Admin Panel → Site Settings → Legal Pages
+
+Add sections:
+
+A) Privacy Policy
+- English editor
+- Arabic editor
+- Preview button (optional)
+
+B) Terms & Conditions
+- English editor
+- Arabic editor
+- Preview button (optional)
+
+Optional toggles:
+- showPrivacyPage (default: true)
+- showTermsPage (default: true)
+
+==================================================
+4) Frontend Rendering
+==================================================
+
+For /privacy and /terms:
+
+- Render content based on selected language:
+  if EN → show *_en
+  if AR → show *_ar
+
+- Apply:
+  - proper typography (readable line height, max width)
+  - spacing between sections
+  - heading hierarchy (h1, h2, h3)
+
+- Arabic:
+  - RTL layout
+  - right-aligned text
+
+- English:
+  - LTR layout
+  - left-aligned text
+
+==================================================
+5) Navigation & Footer Integration
+==================================================
+
+Ensure links point correctly:
+
+- Footer:
+  Privacy → /privacy
+  Terms → /terms
+
+- Any checkbox or forms:
+  "I agree to Privacy Policy"
+  "I agree to Terms & Conditions"
+
+Links must open correctly without breaking routing.
+
+==================================================
+6) Constraints
+==================================================
+
+- Do NOT create a new CMS
+- Use existing Site Settings structure
+- Do NOT break current UI
+- Do NOT change navbar or layout
+- Keep pages lightweight and fast
+
+==================================================
+7) UX Enhancements (Optional but recommended)
+==================================================
+
+- Add "Last updated" field (editable from admin)
+- Add anchor links (table of contents for long content)
+- Smooth scroll between sections
+
+==================================================
+Goal
+==================================================
+
+- Fully dynamic /privacy and /terms pages
+- Editable anytime from Admin Panel
+- Bilingual support (EN/AR)
+- Clean, professional legal pages aligned with BeAware platform

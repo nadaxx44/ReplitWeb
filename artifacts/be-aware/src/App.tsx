@@ -30,6 +30,8 @@ import MyLearningPage from "@/pages/my-learning";
 import FrameworkLearnPage from "@/pages/framework-learn";
 import LmsDashboardPage from "@/pages/lms-dashboard";
 import LmsAcceptInvitePage from "@/pages/lms-accept-invite";
+import PrivacyPage from "@/pages/privacy";
+import TermsPage from "@/pages/terms";
 
 const queryClient = new QueryClient();
 
@@ -180,6 +182,8 @@ function Router() {
       <Route path="/learn/:id">
         <ProtectedRoute><FrameworkLearnPage /></ProtectedRoute>
       </Route>
+      <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/terms" component={TermsPage} />
       <Route path="/payment/cancel">
         <PaymentSuccessPage cancelled={true} />
       </Route>

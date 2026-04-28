@@ -14,6 +14,7 @@ import { HubSection, VideosSection, KnowledgeHubSection, LmsHubSection } from "@
 import { SubmissionsSection } from "@/components/admin-submissions-section";
 import { SettingsSection } from "@/components/admin-settings-section";
 import { FooterSettingsSection } from "@/components/admin-footer-section";
+import { LegalPagesSection } from "@/components/admin-legal-section";
 import { StatsSection } from "@/components/admin-stats-section";
 import { LmsSection } from "@/components/admin-lms-section";
 import AdminRoadmapSection from "@/components/admin-roadmap-section";
@@ -1812,6 +1813,24 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <FooterSettingsSection isAr={isAr} />
+
+                  {/* Legal Pages */}
+                  <div className="mt-10 pt-10 border-t border-slate-200">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center">
+                        <span className="text-base">📋</span>
+                      </div>
+                      <div>
+                        <h2 className="text-base font-bold text-slate-800">
+                          {isAr ? "الصفحات القانونية" : "Legal Pages"}
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          {isAr ? "سياسة الخصوصية والشروط والأحكام" : "Privacy Policy & Terms and Conditions"}
+                        </p>
+                      </div>
+                    </div>
+                    <LegalPagesSection isAr={isAr} />
+                  </div>
                 </div>
               </motion.div>
             )}

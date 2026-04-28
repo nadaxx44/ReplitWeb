@@ -1,0 +1,75 @@
+Privacy Policy
+
+At BeAware Cybersecurity, we are committed to protecting your privacy and personal data in accordance with applicable laws and regulations, including the Saudi Personal Data Protection Law (PDPL).
+
+By using our website and services, you agree to the collection and use of information in accordance with this policy.
+
+1. Information We Collect
+
+We may collect the following types of information:
+
+Personal Information:
+- Name
+- Email address
+- Phone number
+- Organization details (if applicable)
+
+Technical / Usage Data:
+- IP address
+- Browser type
+- Device information
+- Usage behavior on the website
+
+Cookies:
+We use cookies and similar technologies to improve your experience and analyze usage patterns.
+
+2. How We Use Your Information
+
+We use your information to:
+- Provide and improve our services
+- Respond to inquiries and support requests
+- Process bookings or service requests
+- Send relevant updates (if subscribed)
+- Enhance user experience and platform performance
+- Ensure security and prevent misuse
+
+3. Data Sharing
+
+We do NOT sell your personal data.
+
+We may share data only when:
+- Required by law or regulatory authorities
+- Necessary with trusted service providers (hosting, analytics, communication)
+- You have given explicit consent
+
+4. Data Storage & Security
+
+- Your data is stored securely using industry best practices.
+- Where applicable, data may be hosted within Saudi Arabia or secure cloud environments.
+- We implement technical and organizational measures to prevent unauthorized access.
+
+5. Your Rights
+
+Under applicable data protection laws, you have the right to:
+- Access your personal data
+- Request correction of inaccurate data
+- Request deletion of your data (where legally applicable)
+- Withdraw consent
+
+To exercise your rights, contact us at:
+info@beaware.sa
+
+6. Cookies
+
+Cookies are used to:
+- Maintain session functionality
+- Improve performance
+- Analyze traffic
+
+You can disable cookies through your browser settings.
+
+7. Policy Updates
+
+We may update this Privacy Policy from time to time. Any changes will be reflected on this page.
+
+Last updated: [Add Date]
