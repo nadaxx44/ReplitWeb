@@ -31,6 +31,7 @@ import { AdminPaymentsSection } from "@/components/admin-payments-section";
 import { AdminAssessmentsSection } from "@/components/admin-assessments-section";
 import { AdminNotificationsSection } from "@/components/admin-notifications-section";
 import { AdminOrganizationsSection } from "@/components/admin-organizations-section";
+import { AdminNewsletterSection } from "@/components/admin-newsletter-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -39,7 +40,7 @@ import {
   Sparkles, CalendarDays, ArrowDown, GraduationCap, Film,
   Inbox, Sliders, LayoutDashboard, Map, ClipboardCheck, UserCog, Award, Briefcase, Tag, Building2,
   CalendarCheck, Calendar, Layers,
-  CreditCard, Bell, Menu,
+  CreditCard, Bell, Menu, Mail,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -158,9 +159,10 @@ const NAV_GROUPS = [
     labelEn: "Growth & Engagement", labelAr: "النمو والتفاعل",
     color: "text-purple-700", headerBg: "bg-purple-50",
     items: [
-      { id: "assessments", icon: Target,       en: "Assessments", ar: "التقييمات"      },
-      { id: "surveys",     icon: ClipboardList, en: "Surveys",    ar: "الاستطلاعات"   },
-      { id: "roadmap",     icon: Map,           en: "Roadmap",    ar: "خارطة الطريق"  },
+      { id: "assessments", icon: Target,        en: "Assessments", ar: "التقييمات"       },
+      { id: "surveys",     icon: ClipboardList,  en: "Surveys",     ar: "الاستطلاعات"    },
+      { id: "roadmap",     icon: Map,            en: "Roadmap",     ar: "خارطة الطريق"   },
+      { id: "newsletter",  icon: Mail,           en: "Newsletter",  ar: "النشرة البريدية" },
     ],
   },
 ];
@@ -1163,7 +1165,7 @@ export default function AdminPage() {
     },
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "lms-hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "organizations" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hub" | "lms-hub" | "videos" | "courses" | "surveys" | "analytics" | "submissions" | "settings" | "stats" | "lms" | "roadmap" | "approvals" | "users" | "organizations" | "services" | "coupons" | "bookings" | "sessions" | "booking_services" | "availability" | "booking_management" | "payments" | "assessments" | "notifications" | "newsletter">("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
@@ -1770,6 +1772,23 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminNotificationsSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "newsletter" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
+                    <Mail className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">{isAr ? "النشرة البريدية" : "Newsletter"}</h2>
+                    <p className="text-sm text-slate-500">{isAr ? "إدارة المشتركين وتصدير القوائم" : "Manage subscribers and export lists"}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminNewsletterSection isAr={isAr} />
                 </div>
               </motion.div>
             )}
