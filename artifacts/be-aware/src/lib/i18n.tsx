@@ -371,9 +371,9 @@ const translations = {
       a2Desc: "Building a digitally aware culture within organizations for safe digital transformation",
     },
     about: {
-      title: "BeAware",
-      companyName: "BeAware",
-      desc: "BeAware is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower individuals to make informed cybersecurity decisions aligned with local and international standards.",
+      title: "BeAware Cybersecurity",
+      companyName: "BeAware Cybersecurity",
+      desc: "BeAware Cybersecurity is a specialized firm delivering cybersecurity awareness and consulting services. We aim to elevate security awareness, promote best practices, and empower individuals to make informed cybersecurity decisions aligned with local and international standards.",
       model: "Our model integrates cybersecurity awareness and consulting services to create a sustainable impact across individuals.",
       vision: {
         label: "Vision",
@@ -905,9 +905,9 @@ const translations = {
       a2Desc: "بناء ثقافة رقمية واعية داخل المؤسسات لتحقيق تحول رقمي آمن",
     },
     about: {
-      title: "نبيه للأمن السيبراني",
-      companyName: "نبيه للأمن السيبراني",
-      desc: "نبيه للأمن السيبراني شركة متخصصة في تقديم خدمات التوعية والاستشارات السيبرانية، تهدف إلى رفع مستوى الوعي الأمني وتعزيز ممارسات الأمن السيبراني لدى الأفراد والمؤسسات وفق المعايير المحلية والعالمية.",
+      title: "كن نبيه للأمن السيبراني",
+      companyName: "كن نبيه للأمن السيبراني",
+      desc: "كن نبيه للأمن السيبراني شركة متخصصة في تقديم خدمات التوعية والاستشارات السيبرانية، تهدف إلى رفع مستوى الوعي الأمني وتعزيز ممارسات الأمن السيبراني لدى الأفراد والمؤسسات وفق المعايير المحلية والعالمية.",
       model: "نموذجنا يدمج التوعية بالأمن السيبراني مع الاستشارات المتخصصة لتحقيق أثر مستدام على المستويين الفردي والمؤسسي.",
       vision: {
         label: "الرؤية",
@@ -1068,7 +1068,7 @@ const translations = {
       newsletterSub: "اشتراك",
       linksTitle: "روابط سريعة",
       contactTitle: "تواصل معنا",
-      rights: "© 2025 نبيه للأمن السيبراني. جميع الحقوق محفوظة.",
+      rights: "© 2025 كن نبيه للأمن السيبراني. جميع الحقوق محفوظة.",
     },
   },
 };

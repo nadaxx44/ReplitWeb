@@ -45,8 +45,8 @@ function CertificatePrint({
   @media print { .no-print { display:none; } }
 </style></head><body>
 <div class="page">
-  <div class="logo">BeAware</div>
-  <div class="sub">كن نبيه • Cybersecurity Awareness Platform</div>
+  <div class="logo">BeAware Cybersecurity</div>
+  <div class="sub">كن نبيه للأمن السيبراني • Cybersecurity Awareness Platform</div>
   <div class="badge">Certificate of Completion</div>
   <p class="cert-title">This certifies that</p>
   <div class="recipient">${userName}</div>

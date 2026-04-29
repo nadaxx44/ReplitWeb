@@ -131,8 +131,8 @@ export function DynamicFooter() {
 
   const footerVisible      = s("footer_visible", "published") === "published";
   const newsletterEnabled  = s("footer_newsletter_enabled", "hidden") === "published";
-  const brandEn            = s("footer_brand_en", "BeAware");
-  const brandAr            = s("footer_brand_ar", "كن نبيه");
+  const brandEn            = s("footer_brand_en", "BeAware Cybersecurity");
+  const brandAr            = s("footer_brand_ar", "كن نبيه للأمن السيبراني");
   const descEn             = s("footer_desc_en", "Professional cybersecurity awareness for Saudi organisations.");
   const descAr             = s("footer_desc_ar", "توعية سيبرانية احترافية للمؤسسات السعودية.");
   const contactEmail       = s("contact_email");

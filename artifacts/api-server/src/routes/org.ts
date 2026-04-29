@@ -25,7 +25,7 @@ async function sendInviteEmail(to: string, token: string, orgName: string, role:
       subject: `You've been invited to join ${orgName} on BeAware`,
       html: `
         <p>Hello,</p>
-        <p>You've been invited to join <strong>${orgName}</strong> as a <strong>${role}</strong> on the BeAware cybersecurity learning platform.</p>
+        <p>You've been invited to join <strong>${orgName}</strong> as a <strong>${role}</strong> on the BeAware Cybersecurity learning platform.</p>
         <p>This invitation expires in ${INVITE_TTL_HOURS} hours. Click the link below to accept:</p>
         <p><a href="${acceptUrl}">${acceptUrl}</a></p>
         <p>If you did not expect this invitation, you can safely ignore this email.</p>

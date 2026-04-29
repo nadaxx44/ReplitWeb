@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { siteSettings } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router = Router();
@@ -26,8 +26,8 @@ const DEFAULT_SETTINGS = [
   // Footer
   { key: "footer_visible",          value: "published", labelEn: "Footer Visibility",             labelAr: "إظهار التذييل"                 },
   { key: "footer_newsletter_enabled", value: "hidden",  labelEn: "Newsletter Subscription Box",   labelAr: "صندوق الاشتراك بالنشرة البريدية" },
-  { key: "footer_brand_en",         value: "BeAware",   labelEn: "Brand Name (English)",          labelAr: "اسم العلامة (إنجليزي)"         },
-  { key: "footer_brand_ar",         value: "كن نبيه",   labelEn: "Brand Name (Arabic)",           labelAr: "اسم العلامة (عربي)"            },
+  { key: "footer_brand_en",         value: "BeAware Cybersecurity",       labelEn: "Brand Name (English)",          labelAr: "اسم العلامة (إنجليزي)"         },
+  { key: "footer_brand_ar",         value: "كن نبيه للأمن السيبراني",     labelEn: "Brand Name (Arabic)",           labelAr: "اسم العلامة (عربي)"            },
   { key: "footer_desc_en",          value: "Professional cybersecurity awareness for Saudi organisations.", labelEn: "Footer Description (English)", labelAr: "وصف التذييل (إنجليزي)" },
   { key: "footer_desc_ar",          value: "توعية سيبرانية احترافية للمؤسسات السعودية.", labelEn: "Footer Description (Arabic)", labelAr: "وصف التذييل (عربي)" },
   { key: "footer_email",            value: "",                            labelEn: "Contact Email (legacy)",  labelAr: "البريد الإلكتروني (قديم)"  },
@@ -56,10 +56,32 @@ async function seedSettings() {
   }
 }
 
+/**
+ * One-time, idempotent upgrade: brand-name defaults were changed from the
+ * short form ("BeAware" / "كن نبيه") to the full form ("BeAware Cybersecurity"
+ * / "كن نبيه للأمن السيبراني"). Only rows that still match the OLD seed
+ * default are upgraded — rows the admin has customised are left untouched.
+ */
+async function upgradeBrandDefaults() {
+  await db
+    .update(siteSettings)
+    .set({ value: "BeAware Cybersecurity", updatedAt: new Date() })
+    .where(and(eq(siteSettings.key, "footer_brand_en"), eq(siteSettings.value, "BeAware")));
+
+  await db
+    .update(siteSettings)
+    .set({ value: "كن نبيه للأمن السيبراني", updatedAt: new Date() })
+    .where(and(eq(siteSettings.key, "footer_brand_ar"), eq(siteSettings.value, "كن نبيه")));
+}
+
 let seeded = false;
 
 async function ensureSeeded() {
-  if (!seeded) { await seedSettings(); seeded = true; }
+  if (!seeded) {
+    await seedSettings();
+    await upgradeBrandDefaults();
+    seeded = true;
+  }
 }
 
 router.get("/settings", async (_req, res) => {
