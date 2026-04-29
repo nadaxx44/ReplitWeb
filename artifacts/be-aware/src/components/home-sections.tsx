@@ -134,6 +134,20 @@ function ThreatTicker() {
 export function Hero() {
   const { t, language } = useLanguage();
   const [, setLocation] = useLocation();
+  const isAr = language === "ar";
+
+  const { data: settings = [] } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => api.getSettings(),
+    staleTime: 60_000,
+  });
+  const sv = (key: string) =>
+    (settings as { key: string; value: string }[]).find(s => s.key === key)?.value?.trim() || "";
+
+  const headline   = isAr ? (sv("hero_headline_ar")   || t.hero.title)       : (sv("hero_headline_en")   || t.hero.title);
+  const subtext    = isAr ? (sv("hero_subtext_ar")    || t.hero.desc)        : (sv("hero_subtext_en")    || t.hero.desc);
+  const ctaPrimary = isAr ? (sv("hero_cta_primary_ar") || t.hero.ctaServices) : (sv("hero_cta_primary_en") || t.hero.ctaServices);
+  const ctaSecondary = isAr ? (sv("hero_cta_secondary_ar") || "احجز جلسة")     : (sv("hero_cta_secondary_en") || "Book a Session");
 
   return (
     <>
@@ -160,7 +174,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
             className="text-5xl lg:text-7xl font-bold font-display leading-[1.1] mb-6 text-transparent bg-clip-text bg-gradient-to-br from-[#0F4C81] via-[#2E86C1] to-indigo-600"
           >
-            {t.hero.title}
+            {headline}
           </motion.h1>
 
           {/* Description */}
@@ -168,7 +182,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            {t.hero.desc}
+            {subtext}
           </motion.p>
 
           {/* CTA Buttons */}
@@ -179,14 +193,14 @@ export function Hero() {
             <Button size="lg"
               onClick={() => { track("cta_click", { label: "explore_services" }); document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }); }}
               className="bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white rounded-full px-8 h-14 text-base font-bold shadow-lg shadow-[#0F4C81]/25 hover:shadow-xl hover:shadow-[#0F4C81]/30 hover:-translate-y-0.5 transition-all">
-              {t.hero.ctaServices}
+              {ctaPrimary}
               <ChevronRight className="w-4 h-4 ms-1" />
             </Button>
             <Button size="lg"
               onClick={() => { track("cta_click", { label: "book_session" }); setLocation("/book-a-session"); }}
               className="rounded-full px-8 h-14 text-base font-bold border-2 border-[#0F4C81] text-[#0F4C81] bg-white hover:bg-blue-50 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2">
               <CalendarCheck className="w-5 h-5" />
-              {language === "ar" ? "احجز جلسة" : "Book a Session"}
+              {ctaSecondary}
             </Button>
           </motion.div>
 

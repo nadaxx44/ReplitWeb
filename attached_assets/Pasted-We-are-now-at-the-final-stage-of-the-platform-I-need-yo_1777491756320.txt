@@ -1,0 +1,134 @@
+We are now at the final stage of the platform.
+
+I need you to perform a full end-to-end system audit covering frontend, backend, and admin panel.
+
+==================================================
+GOAL
+==================================================
+
+Validate that the entire platform works correctly from a user and admin perspective, fix any issues, and propose UI/UX improvements.
+
+==================================================
+1) FULL WORKFLOW TESTING
+==================================================
+
+Test all core flows end-to-end:
+
+Public side:
+- Browse Services
+- Navigate between pages (Explore / Services / About / Contact)
+- Cyber Knowledge Hub (filters, search, open content)
+- Cyber Library Hub (download, links, display)
+- LMS / Courses (view, enroll if applicable)
+- Newsletter subscription (submit + validation)
+
+Admin Panel:
+- Knowledge Hub (create, edit, publish, hide, delete)
+- Cyber Library content (upload, categorize, download)
+- LMS Content (link/unlink, visibility)
+- Courses (create, publish, archive, delete constraints)
+- Bulk actions (publish / archive / delete)
+- Newsletter (subscribe, list, campaign send test)
+- Site Settings (footer, links, visibility toggles)
+
+==================================================
+2) BUG DETECTION & FIXES
+==================================================
+
+Identify and fix:
+
+- Broken navigation links
+- Items appearing in frontend but not manageable in admin
+- Delete failures (handle dependencies correctly)
+- Cache issues (data not refreshing)
+- Incorrect status handling (published/hidden/archived)
+- Any API errors or silent failures
+- File download issues (filename, access, broken links)
+
+==================================================
+3) DATA CONSISTENCY
+==================================================
+
+Ensure:
+
+- Every frontend item has a backend/admin source
+- No hardcoded/demo content appears
+- Knowledge Hub vs LMS Content separation is clean
+- No duplicate rendering (especially hubs/services)
+
+==================================================
+4) BACKEND VALIDATION
+==================================================
+
+Verify:
+
+- All APIs return correct responses
+- Proper error handling (no generic “failed”)
+- Dependency checks (courses, sessions, bookings)
+- Security basics (no exposed secrets, correct validation)
+- Logging for failures
+
+==================================================
+5) ADMIN PANEL QUALITY
+==================================================
+
+Ensure admin panel is:
+
+- Clear and consistent
+- No broken actions
+- Proper feedback (success/error messages)
+- Safe actions (confirmations before delete)
+- Fully controlling what appears on frontend
+
+==================================================
+6) UI / UX IMPROVEMENT PROPOSALS
+==================================================
+
+Provide structured recommendations:
+
+- Navigation clarity
+- Content hierarchy
+- Card layouts consistency
+- Button actions and placement
+- Empty states and feedback
+- Visual polish (spacing, alignment, readability)
+
+Focus on:
+- Clean SaaS-style experience
+- Simplicity (no overdesign)
+
+==================================================
+7) PERFORMANCE CHECK (LIGHT)
+==================================================
+
+- Page load speed
+- Image handling
+- Avoid unnecessary re-renders
+- Basic optimization suggestions
+
+==================================================
+8) FINAL OUTPUT REQUIRED
+==================================================
+
+Provide:
+
+1. List of issues found (with severity)
+2. Fixes applied
+3. Remaining risks (if any)
+4. UI/UX improvement suggestions
+5. Final readiness status:
+   - Ready for production / Needs minor fixes / Needs major fixes
+
+==================================================
+CONSTRAINTS
+==================================================
+
+- Do NOT redesign the system completely
+- Do NOT add complex new features
+- Focus on stability, correctness, and polish
+
+==================================================
+GOAL
+==================================================
+
+Make the platform production-ready, clean, stable, and fully controllable from the admin panel.
