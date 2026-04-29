@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import {
@@ -23,6 +24,34 @@ export default function Home() {
     (settings as { key: string; value: string }[]).find(s => s.key === key)?.value ?? fallback;
 
   const showAwarenessVideos = sv("showAwarenessVideosSection", "hidden") === "published";
+
+  // Reliable hash-based scrolling: when navigating to /#section from another page,
+  // wait for sections to mount then scroll to the target. Retries briefly for slow renders.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash.replace("#", "");
+    if (!hash) return;
+    let attempts = 0;
+    let timerId: number | null = null;
+    let cancelled = false;
+    const maxAttempts = 20; // ~2s total
+    const tryScroll = () => {
+      if (cancelled) return;
+      const el = document.getElementById(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (++attempts < maxAttempts) {
+        timerId = window.setTimeout(tryScroll, 100);
+      }
+    };
+    timerId = window.setTimeout(tryScroll, 50);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
 
   return (
     <Layout>

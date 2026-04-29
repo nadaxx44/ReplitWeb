@@ -1,0 +1,105 @@
+Perform a focused UX/UI and flow refinement across the platform to improve clarity, navigation, and conversion — without adding complex features.
+
+==================================================
+GOAL
+==================================================
+
+Make the platform feel polished, intuitive, and production-ready by improving flows and UI consistency.
+
+==================================================
+1) Navigation & Routing
+==================================================
+
+- Ensure all top navigation links (Explore, Services, About, Contact) route correctly from ANY page (no hash misrouting like /question-bank#explore).
+- Add active state highlighting in navbar.
+- Add breadcrumb or clear back navigation where needed.
+
+==================================================
+2) Knowledge Hub & Library Hub
+==================================================
+
+- Ensure NO hardcoded content appears (everything must be admin-driven).
+- Add empty states (e.g., “No results found — try different filters”).
+- Ensure filters + search work together consistently.
+- Unify card design (image ratio, tags, spacing, CTA).
+
+==================================================
+3) LMS & Courses Flow
+==================================================
+
+- Clarify user journey:
+  View Course → Details → Enroll / Access → Sessions
+
+- If course is archived/hidden:
+  - Do not show it publicly
+  - Show clear status in admin
+
+- Improve feedback:
+  - Clear messages when action is blocked (delete/archive)
+
+==================================================
+4) Admin Panel UX
+==================================================
+
+- Standardize actions across all modules:
+  Publish / Hide / Archive / Delete
+
+- Add consistent feedback:
+  - Success toast
+  - Error toast with reason (not generic)
+
+- Ensure every frontend item is controllable from admin (no orphan/static items).
+
+==================================================
+5) Footer & Contact
+==================================================
+
+- Ensure all footer sections are dynamic from Site Settings
+- Hide empty sections cleanly
+- Ensure Contact page works end-to-end (form submission + feedback)
+
+==================================================
+6) Newsletter UX
+==================================================
+
+- Improve subscription feedback:
+  - Success state (e.g., “You’re subscribed”)
+  - Error handling (duplicate email)
+
+- Campaign UI:
+  - Keep simple but clear (subject, content, send, preview)
+
+==================================================
+7) Visual Polish
+==================================================
+
+- Fix spacing inconsistencies
+- Align buttons and cards
+- Ensure RTL (Arabic) works correctly:
+  - Icons direction
+  - Back buttons alignment
+
+==================================================
+8) Conversion Improvements (Light)
+==================================================
+
+- Add clear CTAs:
+  - “Explore Content”
+  - “Start Learning”
+  - “Book a Session”
+
+- Ensure buttons lead to meaningful pages
+
+==================================================
+CONSTRAINTS
+==================================================
+
+- Do NOT redesign the entire UI
+- Do NOT add complex features
+- Focus on polish, clarity, and usability
+
+==================================================
+GOAL
+==================================================
+
+Deliver a clean, smooth, and intuitive user experience with consistent flows and no confusion across the platform.

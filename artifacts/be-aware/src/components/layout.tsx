@@ -90,20 +90,49 @@ function Navbar() {
     { href: "/#contact", label: t.nav.contact },
   ];
 
+  // Tolerant home check (handles "/" and "/?..." variants)
+  const isHomePage = currentLocation === "/" || currentLocation.startsWith("/?");
+
   function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     e.preventDefault();
     const hash = href.replace("/#", "");
-    const scrollToSection = () => {
+    if (isHomePage) {
       const el = document.getElementById(hash);
       if (el) el.scrollIntoView({ behavior: "smooth" });
-    };
-    if (currentLocation === "/") {
-      scrollToSection();
+      // Update URL hash without triggering history navigation
+      if (window.location.hash !== `#${hash}`) {
+        window.history.replaceState(null, "", `#${hash}`);
+      }
     } else {
-      setLocation("/");
-      setTimeout(scrollToSection, 250);
+      // Navigate to home with the target hash; the home page reads it on mount
+      setLocation(`/#${hash}`);
     }
   }
+
+  // Track current section (only meaningful on home page) for active state highlighting
+  const [activeSection, setActiveSection] = useState<string>("");
+  useEffect(() => {
+    if (!isHomePage) {
+      setActiveSection("");
+      return;
+    }
+    const sectionIds = ["explore", "services", "about", "contact"];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Pick the entry closest to the top that's intersecting
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
+    );
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [currentLocation]);
 
   return (
     <nav className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${isScrolled ? "bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm" : "bg-white/80 backdrop-blur border-b border-transparent"}`}>
@@ -120,11 +149,25 @@ function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={(e) => handleNavClick(e, link.href)} className="text-sm text-slate-700 hover:text-slate-900 transition-colors">
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const sectionId = link.href.replace("/#", "");
+              const isActive = activeSection === sectionId;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  data-active={isActive ? "true" : undefined}
+                  className={`relative text-sm transition-colors py-1 ${
+                    isActive
+                      ? "text-[#0F4C81] font-semibold after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-[#0F4C81]"
+                      : "text-slate-700 hover:text-slate-900"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </div>
 
           <div className="hidden md:flex items-center gap-3">
