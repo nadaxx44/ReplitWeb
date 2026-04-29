@@ -17,6 +17,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
+import {
   Plus, Pencil, Trash2, X, Eye, EyeOff, Video,
   FileText, BookOpen, Link2, Star, StarOff, ChevronUp, ChevronDown,
   Search, Film, Layers, Filter, Award, Upload, FileUp, Loader2,
@@ -519,6 +522,13 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
   const [filterType, setFilterType] = useState("");
   const [filterCat, setFilterCat] = useState("");
   const [deletingItem, setDeletingItem] = useState<HubContent | null>(null);
+  const [blockingItem, setBlockingItem] = useState<HubContent | null>(null);
+
+  const { data: lmsInfo, isLoading: lmsInfoLoading } = useQuery({
+    queryKey: ["hub-lms-info", blockingItem?.id],
+    queryFn: () => api.getHubContentLmsInfo(blockingItem!.id),
+    enabled: !!blockingItem,
+  });
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ["admin-hub-content"],
@@ -974,13 +984,7 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                       <button
                         onClick={() => {
                           if (item.lmsEnabled) {
-                            toast({
-                              title: isAr ? "لا يمكن الحذف" : "Cannot delete",
-                              description: isAr
-                                ? "هذا المحتوى مرتبط بـ LMS ولا يمكن حذفه"
-                                : "This item is linked to LMS and cannot be deleted",
-                              variant: "destructive",
-                            });
+                            setBlockingItem(item);
                             return;
                           }
                           setDeletingItem(item);
@@ -1041,6 +1045,84 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* ── LMS blocking dialog ─────────────────────────────────────────────── */}
+      <Dialog open={!!blockingItem} onOpenChange={open => { if (!open) setBlockingItem(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-amber-600">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              {isAr ? "لا يمكن حذف هذا المحتوى" : "Cannot Delete — LMS Linked"}
+            </DialogTitle>
+            <DialogDescription asChild>
+              <div className="space-y-3 pt-1">
+                {lmsInfoLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {isAr ? "جاري التحميل..." : "Loading course details…"}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm text-slate-700">
+                      {isAr
+                        ? "هذا المحتوى مرتبط بدورة LMS نشطة. يجب فصله عن الدورة قبل الحذف."
+                        : "This content is linked to an active LMS course and cannot be deleted directly."}
+                    </p>
+                    <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm space-y-1">
+                      <div className="font-semibold text-slate-800">
+                        {isAr ? "الدورة المرتبطة:" : "Linked LMS course:"}
+                      </div>
+                      <div className="text-slate-700">
+                        {lmsInfo?.lmsCourse
+                          ? (isAr ? lmsInfo.lmsCourse.titleAr || lmsInfo.lmsCourse.titleEn : lmsInfo.lmsCourse.titleEn)
+                          : (isAr ? blockingItem?.titleAr || blockingItem?.titleEn : blockingItem?.titleEn || blockingItem?.titleAr)
+                        }
+                      </div>
+                      {lmsInfo && lmsInfo.learnerCount > 0 && (
+                        <div className="text-xs text-amber-700 mt-1">
+                          {isAr
+                            ? `${lmsInfo.learnerCount} متعلم مسجّل في هذه الدورة`
+                            : `${lmsInfo.learnerCount} learner${lmsInfo.learnerCount === 1 ? "" : "s"} enrolled in this course`}
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {isAr
+                        ? "لإزالة الارتباط، يمكنك تعطيل خيار LMS في إعدادات هذا المحتوى، أو حذف الدورة من قسم إدارة LMS أولاً."
+                        : "To unlink, disable the LMS option in this content's settings, or delete the course from the LMS section first."}
+                    </p>
+                  </>
+                )}
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setBlockingItem(null)}
+            >
+              {isAr ? "إغلاق" : "Close"}
+            </Button>
+            <Button
+              variant="default"
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+              onClick={() => {
+                if (!blockingItem) return;
+                updateMut.mutate(
+                  { id: blockingItem.id, data: { lmsEnabled: false } },
+                  { onSuccess: () => { setBlockingItem(null); } }
+                );
+              }}
+              disabled={updateMut.isPending || lmsInfoLoading}
+            >
+              {updateMut.isPending
+                ? <><Loader2 className="w-4 h-4 mr-1 animate-spin inline" />{isAr ? "جاري الفصل..." : "Unlinking…"}</>
+                : (isAr ? "فصل عن LMS" : "Unlink from LMS")
+              }
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

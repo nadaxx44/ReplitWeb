@@ -4,6 +4,7 @@ import {
   homepageVideosTable, type InsertHomepageVideo,
   hubContentTable, type InsertHubContent,
   lmsCoursesTable,
+  lmsUserProgressTable,
 } from "@workspace/db/schema";
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, ilike, and, or, sql } from "drizzle-orm";
@@ -1189,6 +1190,37 @@ router.put("/hub/admin/content/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("PUT /hub/admin/content/:id error", err);
     res.status(500).json({ error: "Failed to update hub content" });
+  }
+});
+
+// Returns the linked LMS course and learner count for a hub content item.
+// Used by the admin UI to show an informative blocking dialog before refusing deletion.
+router.get("/hub/admin/content/:id/lms-info", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const [lmsCourse] = await db
+      .select({
+        id:      lmsCoursesTable.id,
+        titleEn: lmsCoursesTable.titleEn,
+        titleAr: lmsCoursesTable.titleAr,
+      })
+      .from(lmsCoursesTable)
+      .where(eq(lmsCoursesTable.hubContentId, id))
+      .limit(1);
+
+    let learnerCount = 0;
+    if (lmsCourse) {
+      const [row] = await db
+        .select({ n: sql<number>`count(distinct ${lmsUserProgressTable.userId})` })
+        .from(lmsUserProgressTable)
+        .where(eq(lmsUserProgressTable.courseId, lmsCourse.id));
+      learnerCount = Number(row?.n ?? 0);
+    }
+
+    res.json({ lmsCourse: lmsCourse ?? null, learnerCount });
+  } catch (err) {
+    console.error("GET /hub/admin/content/:id/lms-info error", err);
+    res.status(500).json({ error: "Failed to fetch LMS info" });
   }
 });
 

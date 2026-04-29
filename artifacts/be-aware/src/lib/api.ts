@@ -870,6 +870,10 @@ export const api = {
         return r.json();
       }),
 
+  getHubContentLmsInfo: (id: number): Promise<{ lmsCourse: { id: number; titleEn: string; titleAr: string } | null; learnerCount: number }> =>
+    fetch(`${API_ROOT}/hub/admin/content/${id}/lms-info`, { credentials: "include" })
+      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+
   publishHubContent: (id: number, isPublished: boolean) =>
     fetch(`${API_ROOT}/hub/admin/content/${id}/publish`, {
       method: "PATCH", credentials: "include",
