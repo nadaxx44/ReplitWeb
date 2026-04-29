@@ -862,7 +862,13 @@ export const api = {
 
   deleteHubContent: (id: number) =>
     fetch(`${API_ROOT}/hub/admin/content/${id}`, { method: "DELETE", credentials: "include" })
-      .then(async r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),
+      .then(async r => {
+        if (!r.ok) {
+          const body = await r.json().catch(() => ({}));
+          throw new Error((body as { error?: string }).error || `Delete failed (${r.status})`);
+        }
+        return r.json();
+      }),
 
   publishHubContent: (id: number, isPublished: boolean) =>
     fetch(`${API_ROOT}/hub/admin/content/${id}/publish`, {

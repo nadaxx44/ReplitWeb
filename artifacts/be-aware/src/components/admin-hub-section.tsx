@@ -7,10 +7,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Plus, Pencil, Trash2, X, Eye, EyeOff, Video,
   FileText, BookOpen, Link2, Star, StarOff, ChevronUp, ChevronDown,
   Search, Film, Layers, Filter, Award, Upload, FileUp, Loader2,
-  FileSpreadsheet,
+  FileSpreadsheet, AlertTriangle,
 } from "lucide-react";
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -508,6 +518,7 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterCat, setFilterCat] = useState("");
+  const [deletingItem, setDeletingItem] = useState<HubContent | null>(null);
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ["admin-hub-content"],
@@ -533,8 +544,20 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
 
   const deleteMut = useMutation({
     mutationFn: api.deleteHubContent,
-    onSuccess: () => { invalidateHub(); toast({ title: isAr ? "تم الحذف" : "Content deleted" }); },
-    onError: (e: Error) => toast({ title: isAr ? "خطأ" : "Error", description: e.message, variant: "destructive" }),
+    onSuccess: () => {
+      invalidateHub();
+      setDeletingItem(null);
+      toast({ title: isAr ? "تم حذف المحتوى بنجاح" : "Content deleted successfully" });
+    },
+    onError: (e: Error) => {
+      setDeletingItem(null);
+      console.error("[delete hub content]", e);
+      toast({
+        title: isAr ? "فشل الحذف" : "Delete failed",
+        description: e.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const publishMut = useMutation({
@@ -948,7 +971,29 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
                         {item.isPublished ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                       </button>
                       <button onClick={() => openEdit(item)} className="p-1 rounded hover:bg-muted text-primary hover:text-primary/80 transition-colors"><Pencil className="w-4 h-4" /></button>
-                      <button onClick={() => { if (confirm(isAr ? "هل تريد حذف هذا المحتوى؟" : "Delete this content?")) deleteMut.mutate(item.id); }} className="p-1 rounded hover:bg-red-50 text-red-500 hover:text-red-700 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                      <button
+                        onClick={() => {
+                          if (item.lmsEnabled) {
+                            toast({
+                              title: isAr ? "لا يمكن الحذف" : "Cannot delete",
+                              description: isAr
+                                ? "هذا المحتوى مرتبط بـ LMS ولا يمكن حذفه"
+                                : "This item is linked to LMS and cannot be deleted",
+                              variant: "destructive",
+                            });
+                            return;
+                          }
+                          setDeletingItem(item);
+                        }}
+                        disabled={deleteMut.isPending}
+                        className="p-1 rounded hover:bg-red-50 text-red-500 hover:text-red-700 transition-colors disabled:opacity-40"
+                        title={isAr ? "حذف" : "Delete"}
+                      >
+                        {deleteMut.isPending && deletingItem?.id === item.id
+                          ? <Loader2 className="w-4 h-4 animate-spin" />
+                          : <Trash2 className="w-4 h-4" />
+                        }
+                      </button>
                     </div>
                   </CardContent>
                 </Card>
@@ -957,6 +1002,45 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
           })}
         </motion.div>
       )}
+
+      {/* ── Delete confirmation modal ─────────────────────────────────────── */}
+      <AlertDialog open={!!deletingItem} onOpenChange={open => { if (!open) setDeletingItem(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="w-5 h-5" />
+              {isAr ? "تأكيد الحذف" : "Confirm Delete"}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-slate-600 space-y-1">
+              <span className="block">
+                {isAr
+                  ? "هل أنت متأكد أنك تريد حذف هذا المحتوى؟ لا يمكن التراجع عن هذا الإجراء."
+                  : "Are you sure you want to delete this item? This action cannot be undone."}
+              </span>
+              {deletingItem && (
+                <span className="block font-semibold text-slate-800 mt-1">
+                  &ldquo;{deletingItem.titleEn || deletingItem.titleAr}&rdquo;
+                </span>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMut.isPending}>
+              {isAr ? "إلغاء" : "Cancel"}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { if (deletingItem) deleteMut.mutate(deletingItem.id); }}
+              disabled={deleteMut.isPending}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {deleteMut.isPending
+                ? <><Loader2 className="w-4 h-4 mr-2 animate-spin inline" />{isAr ? "جاري الحذف..." : "Deleting..."}</>
+                : (isAr ? "حذف" : "Delete")
+              }
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
