@@ -585,7 +585,7 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
   }
 
   const baseItems = lmsFilter === "hub"
-    ? items.filter(i => !i.lmsEnabled)
+    ? items.filter(i => !i.lmsEnabled || i.hubType === "knowledge")
     : lmsFilter === "lms"
       ? items.filter(i => i.lmsEnabled)
       : items;
@@ -630,10 +630,10 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
         <span><strong>{baseItems.length}</strong> {isAr ? "إجمالي" : "total"}</span>
         <span><strong>{baseItems.filter(i => i.isPublished).length}</strong> {isAr ? "منشور" : "published"}</span>
         <span><strong>{baseItems.filter(i => i.isFeatured).length}</strong> {isAr ? "مميز" : "featured"}</span>
-        {!lmsFilter && (
+        {(lmsFilter === "hub" || !lmsFilter) && baseItems.filter(i => i.lmsEnabled).length > 0 && (
           <span className="flex items-center gap-1">
             <Award className="w-3.5 h-3.5 text-amber-500" />
-            <strong>{baseItems.filter(i => i.lmsEnabled).length}</strong> {isAr ? "دورة LMS" : "LMS"}
+            <strong>{baseItems.filter(i => i.lmsEnabled).length}</strong> {isAr ? "أيضاً في LMS" : "also LMS"}
           </span>
         )}
         <span><strong>{filtered.length}</strong> {isAr ? "نتيجة" : "shown"}</span>
