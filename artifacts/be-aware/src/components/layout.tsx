@@ -109,6 +109,58 @@ function Navbar() {
     }
   }
 
+  // Mobile drawer nav items (a superset of the desktop hash links + key hub routes)
+  const mobileNavItems: { href: string; label: string; isRoute: boolean }[] = [
+    { href: "/#explore",       label: t.nav.explore,                                isRoute: false },
+    { href: "/#services",      label: t.nav.services,                               isRoute: false },
+    { href: "/knowledge-hub",  label: ar ? "مركز المعرفة" : "Knowledge Hub",        isRoute: true  },
+    { href: "/library-hub",    label: ar ? "مكتبة الموارد" : "Library",             isRoute: true  },
+    { href: "/#about",         label: t.nav.about,                                  isRoute: false },
+    { href: "/#contact",       label: t.nav.contact,                                isRoute: false },
+  ];
+
+  function handleMobileNavClick(item: { href: string; isRoute: boolean }) {
+    setMobileMenuOpen(false);
+    if (item.isRoute) {
+      setLocation(item.href);
+    } else {
+      const hash = item.href.replace("/#", "");
+      if (isHomePage) {
+        // Defer slightly so the close animation can start before scroll
+        window.setTimeout(() => {
+          const el = document.getElementById(hash);
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+          if (window.location.hash !== `#${hash}`) {
+            window.history.replaceState(null, "", `#${hash}`);
+          }
+        }, 200);
+      } else {
+        setLocation(`/#${hash}`);
+      }
+    }
+  }
+
+  // Lock body scroll while the drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = original; };
+  }, [mobileMenuOpen]);
+
+  // Close drawer on Escape
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+
+  // Auto-close drawer when navigating to a new route (also covers in-app links inside drawer)
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [currentLocation]);
+
   // Track current section (only meaningful on home page) for active state highlighting
   const [activeSection, setActiveSection] = useState<string>("");
   useEffect(() => {
@@ -135,6 +187,7 @@ function Navbar() {
   }, [currentLocation]);
 
   return (
+    <>
     <nav className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${isScrolled ? "bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm" : "bg-white/80 backdrop-blur border-b border-transparent"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 flex items-center justify-between gap-6">
@@ -194,12 +247,148 @@ function Navbar() {
             )}
           </div>
 
-          <button className="md:hidden" onClick={() => setMobileMenuOpen((v) => !v)} aria-label="Menu">
-            <Menu className="w-6 h-6" />
+          <button
+            className="md:hidden text-slate-700 hover:text-slate-900 transition-colors"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? (ar ? "إغلاق القائمة" : "Close menu") : (ar ? "فتح القائمة" : "Open menu")}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
+
     </nav>
+
+    {/* Mobile drawer: backdrop + side panel.
+        Rendered OUTSIDE the <nav> so it lives at the document's root
+        stacking context — otherwise the nav's z-40 would trap the
+        backdrop's z-index below other floating page elements. */}
+    <div className="md:hidden">
+      {/* Backdrop */}
+      <div
+        className={`fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300 ${
+          mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      {/* Side panel — slides in from the end (right in LTR, left in RTL) */}
+      <aside
+        id="mobile-nav-drawer"
+        dir={isRtl ? "rtl" : "ltr"}
+        className={`fixed top-0 ${isRtl ? "left-0" : "right-0"} bottom-0 z-[110] w-[85%] max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+          mobileMenuOpen
+            ? "translate-x-0"
+            : `${isRtl ? "-translate-x-full" : "translate-x-full"} pointer-events-none`
+        }`}
+        role="dialog"
+        aria-modal={mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
+        // @ts-expect-error — `inert` is a valid HTML attribute supported by all modern browsers
+        inert={!mobileMenuOpen ? "" : undefined}
+        aria-label={ar ? "قائمة التنقل" : "Navigation menu"}
+      >
+          {/* Drawer header */}
+          <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 shrink-0">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2"
+            >
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-600 to-indigo-500 flex items-center justify-center text-white">
+                <Shield className="w-5 h-5" />
+              </div>
+              <div className="leading-tight">
+                <div className="font-bold text-slate-900">BeAware</div>
+                <div className="text-[10px] tracking-[0.2em] text-slate-500 uppercase">Cybersecurity</div>
+              </div>
+            </Link>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label={ar ? "إغلاق" : "Close"}
+              className="p-2 -m-2 text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Drawer body — scrollable in case of small screens */}
+          <div className="flex-1 overflow-y-auto px-3 py-4">
+            <ul className="space-y-1">
+              {mobileNavItems.map((item) => {
+                let isActive = false;
+                if (item.isRoute) {
+                  isActive = currentLocation === item.href;
+                } else {
+                  const sectionId = item.href.replace("/#", "");
+                  isActive = isHomePage && activeSection === sectionId;
+                }
+                return (
+                  <li key={item.href}>
+                    <button
+                      type="button"
+                      onClick={() => handleMobileNavClick(item)}
+                      data-active={isActive ? "true" : undefined}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
+                        isActive
+                          ? "bg-blue-50 text-[#0F4C81]"
+                          : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isRtl ? (
+                        <ArrowLeft className={`w-4 h-4 transition-transform ${isActive ? "text-[#0F4C81]" : "text-slate-400"}`} />
+                      ) : (
+                        <ArrowRight className={`w-4 h-4 transition-transform ${isActive ? "text-[#0F4C81]" : "text-slate-400"}`} />
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Drawer footer — language toggle + auth actions */}
+          <div className="px-3 py-4 border-t border-slate-200 space-y-1 shrink-0">
+            <button
+              onClick={toggleLang}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            >
+              <Globe className="w-5 h-5 shrink-0" />
+              <span>{ar ? "English" : "العربية"}</span>
+            </button>
+            {isSignedIn ? (
+              <>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); setLocation("/profile"); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                >
+                  <User className="w-5 h-5 shrink-0" />
+                  <span>{user?.firstName || t.nav.profile}</span>
+                </button>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); signOut(); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                >
+                  <LogOut className="w-5 h-5 shrink-0" />
+                  <span>{t.nav.logout}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => { setMobileMenuOpen(false); setLocation("/sign-in"); }}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-white bg-gradient-to-r from-[#0F4C81] to-indigo-600 hover:opacity-95 transition-opacity"
+              >
+                <LogIn className="w-5 h-5 shrink-0" />
+                <span>{t.nav.signIn}</span>
+              </button>
+            )}
+          </div>
+      </aside>
+    </div>
+    </>
   );
 }
 
