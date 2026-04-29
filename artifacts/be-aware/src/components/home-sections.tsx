@@ -26,7 +26,7 @@ import {
   Image as ImageIcon, Newspaper, Video, CheckCircle, CheckCircle2, Shield, ArrowRight, ArrowLeft,
   Clock, X, Play, BookOpen, TrendingUp, AlertTriangle, Radio, ChevronRight, Zap,
   UserCog, GraduationCap, Layers, ShieldAlert, Eye, Heart, CalendarCheck,
-  Building2, User, Users, Map, Library
+  Building2, User, Users, Map, Library, Star
 } from "lucide-react";
 
 const FRAMEWORK_LINKS: Record<string, string> = {
@@ -188,7 +188,7 @@ export function Hero() {
           {/* CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-wrap gap-4 justify-center mb-16"
+            className="flex flex-wrap gap-4 justify-center mb-8"
           >
             <Button size="lg"
               onClick={() => { track("cta_click", { label: "explore_services" }); document.querySelector('#services')?.scrollIntoView({ behavior: 'smooth' }); }}
@@ -202,6 +202,27 @@ export function Hero() {
               <CalendarCheck className="w-5 h-5" />
               {ctaSecondary}
             </Button>
+          </motion.div>
+
+          {/* Trust strip — small inline credibility signals */}
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.5 }}
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-600 mb-16"
+          >
+            <span className="flex items-center gap-1.5">
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <span>{isAr ? "تقييم 4.9 من المتعلمين" : "4.9/5 learner rating"}</span>
+            </span>
+            <span className="hidden sm:inline w-px h-3.5 bg-slate-300" aria-hidden="true" />
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-500" />
+              <span>{isAr ? "متوافق مع NCA · SAMA · ISO 27001" : "NCA · SAMA · ISO 27001 aligned"}</span>
+            </span>
+            <span className="hidden sm:inline w-px h-3.5 bg-slate-300" aria-hidden="true" />
+            <span className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[#0F4C81]" />
+              <span>{isAr ? "أكثر من 500 محترف مدرَّب" : "500+ professionals trained"}</span>
+            </span>
           </motion.div>
 
         </div>
@@ -315,13 +336,13 @@ export function Stats() {
   ];
 
   return (
-    <section className="py-16 bg-white border-b border-slate-100">
+    <section className="py-20 bg-white border-b border-slate-100">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid sm:grid-cols-3 gap-6">
           {cards.map((c, i) => (
             <motion.div key={i}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: c.delay }}
-              className={`text-center p-8 rounded-3xl ${c.bg} border ${c.border}`}
+              className={`text-center p-8 rounded-3xl ${c.bg} border ${c.border} hover:shadow-md hover:-translate-y-0.5 transition-all duration-200`}
             >
               <div className={`text-5xl font-black font-display ${c.color} mb-2`}>
                 <AnimatedNumber end={c.value} suffix={c.suffix} />

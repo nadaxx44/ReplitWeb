@@ -592,6 +592,42 @@ export default function MyLearningPage() {
             </AnimatePresence>
           )}
         </div>
+
+        {/* End-of-page CTA strip — keep users moving forward */}
+        <div className="border-t border-slate-100 bg-gradient-to-br from-slate-50 to-blue-50/40">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-start">
+              <div>
+                <h3 className="text-lg md:text-xl font-bold font-display text-slate-900 mb-1">
+                  {isAr ? "ابحث عن دورتك التالية" : "Find your next course"}
+                </h3>
+                <p className="text-sm text-slate-600 max-w-md">
+                  {isAr
+                    ? "تصفح كتالوج الدورات المتاحة أو استكشف موارد المكتبة لتعميق معرفتك."
+                    : "Browse the full course catalog or explore library resources to keep growing."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 justify-center shrink-0">
+                <Button
+                  variant="outline"
+                  onClick={() => navigate("/library-hub")}
+                  className="rounded-full px-5 h-11 text-sm font-semibold border-slate-300 hover:border-slate-400 hover:bg-white hover:-translate-y-0.5 transition-all flex items-center gap-2"
+                >
+                  <Library className="w-4 h-4" />
+                  {isAr ? "المكتبة" : "Library"}
+                </Button>
+                <Button
+                  onClick={() => navigate("/lms")}
+                  className="rounded-full px-5 h-11 text-sm font-bold bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white hover:opacity-95 hover:-translate-y-0.5 shadow-md shadow-[#0F4C81]/20 transition-all flex items-center gap-2"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  {isAr ? "تصفح الدورات" : "Browse Courses"}
+                  <ChevronRight className={`w-4 h-4 ${isAr ? "rotate-180" : ""}`} />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </Layout>
   );

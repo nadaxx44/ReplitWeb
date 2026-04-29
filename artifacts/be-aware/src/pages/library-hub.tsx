@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import {
   FileText, FileSpreadsheet, ListChecks, ExternalLink,
   BookMarked, ArrowLeft, ArrowRight, Library, Search, Download,
-  ExternalLink as LinkIcon,
+  ExternalLink as LinkIcon, BookOpen, GraduationCap, ChevronRight,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { api, HubContent } from "@/lib/api";
 
 const fadeUp = {
@@ -99,7 +100,7 @@ function ResourceCard({ item, isAr }: { item: HubContent; isAr: boolean }) {
   return (
     <motion.div
       variants={fadeUp}
-      className="bg-white rounded-2xl border border-border shadow-sm hover:shadow-md transition-all duration-200 p-6 flex flex-col gap-4 cursor-pointer group"
+      className="bg-white rounded-2xl border border-border shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-emerald-200 transition-all duration-200 p-6 flex flex-col gap-4 cursor-pointer group"
       onClick={handleOpen}
     >
       <div className="flex items-start gap-3">
@@ -270,6 +271,45 @@ export default function LibraryHubPage() {
               </motion.div>
             )}
 
+          </div>
+        </section>
+
+        {/* End-of-page CTA — guide users to next step in the journey */}
+        <section className="py-20 bg-gradient-to-br from-emerald-50 via-white to-blue-50 border-t border-slate-100">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={fadeUp}
+            >
+              <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-3">
+                {ar ? "جاهز لتعميق معرفتك؟" : "Ready to go deeper?"}
+              </h2>
+              <p className="text-slate-600 max-w-xl mx-auto mb-8">
+                {ar
+                  ? "تصفح مركز المعرفة لقراءة المقالات والأدلة، أو ابدأ مسارًا تدريبيًا متكاملاً."
+                  : "Browse our Knowledge Hub for guides and articles, or start a structured course."}
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <Button
+                  size="lg"
+                  onClick={() => setLocation("/knowledge-hub")}
+                  className="rounded-full px-7 h-12 text-sm font-bold border-2 border-emerald-600 text-emerald-700 bg-white hover:bg-emerald-50 hover:-translate-y-0.5 shadow-sm transition-all flex items-center gap-2"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  {ar ? "استكشف المحتوى" : "Explore Content"}
+                </Button>
+                <Button
+                  size="lg"
+                  onClick={() => setLocation("/lms")}
+                  className="rounded-full px-7 h-12 text-sm font-bold bg-gradient-to-r from-emerald-600 to-emerald-700 text-white hover:opacity-95 hover:-translate-y-0.5 shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-2"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  {ar ? "ابدأ التعلم" : "Start Learning"}
+                  {isRtl
+                    ? <ChevronRight className="w-4 h-4 rotate-180" />
+                    : <ChevronRight className="w-4 h-4" />}
+                </Button>
+              </div>
+            </motion.div>
           </div>
         </section>
       </div>

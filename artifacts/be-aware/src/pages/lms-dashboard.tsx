@@ -485,8 +485,25 @@ export default function LmsDashboardPage() {
                   </div>
                 </div>
                 {learners.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-sm">
-                    {isAr ? "لا يوجد متعلمون في هذه المنظمة بعد" : "No learners in this organization yet"}
+                  <div className="py-16 px-6 flex flex-col items-center text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
+                      <Users className="w-7 h-7 text-[#0F4C81]" />
+                    </div>
+                    <h4 className="text-base font-bold text-slate-800 mb-1">
+                      {isAr ? "لا يوجد متعلمون بعد" : "No learners yet"}
+                    </h4>
+                    <p className="text-sm text-slate-500 max-w-sm mb-5">
+                      {isAr
+                        ? "قم بتعيين أول دورة لفريقك لتبدأ في تتبع التقدم والامتثال."
+                        : "Assign your team their first course to start tracking progress and compliance."}
+                    </p>
+                    <Button
+                      onClick={() => setActiveTab("assign")}
+                      className="rounded-full px-5 h-10 text-sm font-semibold bg-gradient-to-r from-[#0F4C81] to-indigo-600 text-white hover:opacity-95 hover:-translate-y-0.5 shadow-sm transition-all flex items-center gap-2"
+                    >
+                      <Send className="w-4 h-4" />
+                      {isAr ? "تعيين تدريب" : "Assign Training"}
+                    </Button>
                   </div>
                 ) : (
                   learners.map(l => <LearnerRow key={l.id} learner={l} isAr={isAr} />)
