@@ -71,6 +71,16 @@ function Navbar() {
   });
   const unreadCount = unreadData?.count ?? 0;
 
+  // Quick-access "My Learning" — count of active (not-yet-completed) courses
+  // Used to show a small indicator dot/count on the navbar icon.
+  const { data: myLearningData } = useQuery({
+    queryKey: ["my-learning-summary"],
+    queryFn: () => api.getMyLearning(),
+    staleTime: 60_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+  const activeCoursesCount = (myLearningData ?? []).filter(c => !c.completedAt).length;
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -230,6 +240,26 @@ function Navbar() {
             </button>
             {isLoaded && isSignedIn ? (
               <>
+                {/* Quick-access: My Learning — icon + tooltip + active-courses badge */}
+                <button
+                  onClick={() => setLocation("/my-learning")}
+                  title={ar ? "تعلمي" : "My Learning"}
+                  aria-label={ar ? "تعلمي" : "My Learning"}
+                  className="relative text-sm text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-slate-100"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  <span>{ar ? "تعلمي" : "My Learning"}</span>
+                  {activeCoursesCount > 0 && (
+                    <span
+                      aria-label={ar
+                        ? `${activeCoursesCount} دورة نشطة`
+                        : `${activeCoursesCount} active course${activeCoursesCount === 1 ? "" : "s"}`}
+                      className={`${isRtl ? "right-auto -left-1" : "left-auto -right-1"} absolute -top-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold leading-[18px] text-center shadow-sm`}
+                    >
+                      {activeCoursesCount > 9 ? "9+" : activeCoursesCount}
+                    </span>
+                  )}
+                </button>
                 <button onClick={() => setLocation("/profile")} className="text-sm text-slate-700 hover:text-slate-900 flex items-center gap-1">
                   <User className="w-4 h-4" />
                   {user?.firstName || t.nav.profile}
@@ -361,6 +391,23 @@ function Navbar() {
             </button>
             {isSignedIn ? (
               <>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); setLocation("/my-learning"); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                >
+                  <GraduationCap className="w-5 h-5 shrink-0" />
+                  <span className="flex-1 text-start">{ar ? "تعلمي" : "My Learning"}</span>
+                  {activeCoursesCount > 0 && (
+                    <span
+                      aria-label={ar
+                        ? `${activeCoursesCount} دورة نشطة`
+                        : `${activeCoursesCount} active course${activeCoursesCount === 1 ? "" : "s"}`}
+                      className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold leading-5 text-center"
+                    >
+                      {activeCoursesCount > 9 ? "9+" : activeCoursesCount}
+                    </span>
+                  )}
+                </button>
                 <button
                   onClick={() => { setMobileMenuOpen(false); setLocation("/profile"); }}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
