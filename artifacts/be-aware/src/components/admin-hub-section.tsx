@@ -526,8 +526,8 @@ function HubContentManager({ isAr, lmsFilter }: { isAr: boolean; lmsFilter?: "hu
   });
 
   function invalidateHub() {
-    qc.invalidateQueries({ queryKey: ["admin-hub-content"] });
-    qc.invalidateQueries({ queryKey: ["hub-content"] });
+    qc.invalidateQueries({ queryKey: ["admin-hub-content"], exact: false, refetchType: "all" });
+    qc.invalidateQueries({ queryKey: ["hub-content"], exact: false, refetchType: "all" });
   }
 
   const createMut = useMutation({

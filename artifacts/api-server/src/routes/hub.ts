@@ -955,9 +955,15 @@ REGULATORY ALIGNMENT NOTES
 ];
 
 // ── Seed helper ───────────────────────────────────────────────────────────────
+
+// In-memory flags: once seeded (or table already has rows), skip further DB checks.
+let _homepageVideosSeeded = false;
+let _hubContentSeeded = false;
+
 async function seedHomepageVideos() {
-  const existing = await db.select().from(homepageVideosTable);
-  if (existing.length > 0) return;
+  if (_homepageVideosSeeded) return;
+  const [row] = await db.select({ id: homepageVideosTable.id }).from(homepageVideosTable).limit(1);
+  if (row) { _homepageVideosSeeded = true; return; }
   for (let i = 0; i < SEED_HOMEPAGE_VIDEOS.length; i++) {
     await db.insert(homepageVideosTable).values({
       ...SEED_HOMEPAGE_VIDEOS[i],
@@ -965,19 +971,19 @@ async function seedHomepageVideos() {
       isPublished: true,
     });
   }
+  _homepageVideosSeeded = true;
 }
 
+// Only seeds when the table is completely empty (first install).
+// Never re-inserts items that an admin has deliberately deleted.
 async function seedHubContent() {
-  const existing = await db.select({ titleEn: hubContentTable.titleEn }).from(hubContentTable);
-  const existingTitles = new Set(existing.map(r => r.titleEn));
-  const startIdx = existing.length;
-  let insertIdx = startIdx;
-  for (const item of SEED_HUB_CONTENT) {
-    if (!existingTitles.has(item.titleEn)) {
-      await db.insert(hubContentTable).values({ ...item, sortOrder: insertIdx, isPublished: true });
-      insertIdx++;
-    }
+  if (_hubContentSeeded) return;
+  const [row] = await db.select({ id: hubContentTable.id }).from(hubContentTable).limit(1);
+  if (row) { _hubContentSeeded = true; return; }
+  for (let i = 0; i < SEED_HUB_CONTENT.length; i++) {
+    await db.insert(hubContentTable).values({ ...SEED_HUB_CONTENT[i], sortOrder: i, isPublished: true });
   }
+  _hubContentSeeded = true;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
