@@ -595,6 +595,33 @@ router.post("/content/admin/courses/bulk-action", requireAdmin, async (req, res)
   try {
     const numIds = ids.map(Number).filter(Boolean);
     if (action === "delete") {
+      // Pre-flight: check for sessions and bookings that would block deletion
+      const [sessionCounts, bookingCounts] = await Promise.all([
+        db.select({ courseId: courseSessionsTable.courseId, n: count() })
+          .from(courseSessionsTable)
+          .where(inArray(courseSessionsTable.courseId, numIds))
+          .groupBy(courseSessionsTable.courseId),
+        db.select({ courseId: courseBookingsTable.courseId, n: count() })
+          .from(courseBookingsTable)
+          .where(inArray(courseBookingsTable.courseId, numIds))
+          .groupBy(courseBookingsTable.courseId),
+      ]);
+
+      const blockedBySessions = new Set(sessionCounts.filter(r => Number(r.n) > 0).map(r => r.courseId));
+      const blockedByBookings = new Set(bookingCounts.filter(r => Number(r.n) > 0).map(r => r.courseId));
+      const allBlocked = new Set([...blockedBySessions, ...blockedByBookings]);
+
+      if (allBlocked.size > 0) {
+        const reasons: string[] = [];
+        if (blockedBySessions.size > 0) reasons.push(`${blockedBySessions.size} course(s) have active sessions`);
+        if (blockedByBookings.size > 0) reasons.push(`${blockedByBookings.size} course(s) have bookings`);
+        console.warn("Bulk delete blocked — FK dependencies:", { blockedBySessions: [...blockedBySessions], blockedByBookings: [...blockedByBookings] });
+        return res.status(409).json({
+          error: `Cannot delete: ${reasons.join(" and ")}. Please archive these courses instead.`,
+          blockedIds: [...allBlocked],
+        });
+      }
+
       await db.delete(coursesTable).where(inArray(coursesTable.id, numIds));
     } else if (action === "publish") {
       await db.update(coursesTable)

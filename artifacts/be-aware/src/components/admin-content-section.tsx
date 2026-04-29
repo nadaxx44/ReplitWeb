@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Plus, Pencil, Trash2, Copy, X, Check, BookOpen,
   ClipboardList, ChevronDown, ChevronUp, Star, Sparkles,
   Eye, EyeOff, Search, GraduationCap, Settings2, Info,
@@ -264,6 +268,7 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
   const [fwFilter, setFwFilter] = useState<string>("all");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
   const { data: courses = [], isLoading } = useQuery({ queryKey: ["admin-courses"], queryFn: api.getAdminCourses });
 
   const invalidate = () => {
@@ -325,20 +330,37 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
     else setSelected(new Set(filtered.map(c => c.id)));
   }
 
-  async function handleBulkAction(action: "publish" | "unpublish" | "archive" | "delete") {
+  async function executeBulkAction(action: "publish" | "unpublish" | "archive" | "delete") {
     const ids = [...selected];
-    if (action === "delete" && !window.confirm(lbl.deleteConfirm)) return;
     setBulkLoading(true);
     try {
       await api.bulkCourseAction(ids, action);
       invalidate();
       setSelected(new Set());
-      toast({ title: isAr ? "تمت العملية" : "Done", description: `${ids.length} courses updated` });
+      toast({ title: isAr ? "تمت العملية" : "Done", description: `${ids.length} ${isAr ? "دورات محدّثة" : "courses updated"}` });
     } catch (e: unknown) {
-      toast({ title: (e as Error).message, variant: "destructive" });
+      const msg = (e as Error).message ?? "";
+      const isBlocked = msg.toLowerCase().includes("cannot delete") || msg.toLowerCase().includes("archive");
+      toast({
+        title: isAr ? (isBlocked ? "لا يمكن الحذف" : "خطأ") : (isBlocked ? "Cannot Delete" : "Error"),
+        description: isBlocked
+          ? (isAr
+              ? "هذه الدورات تحتوي على جلسات أو حجوزات. يُرجى أرشفتها بدلاً من الحذف."
+              : msg)
+          : msg,
+        variant: "destructive",
+      });
     } finally {
       setBulkLoading(false);
     }
+  }
+
+  function handleBulkAction(action: "publish" | "unpublish" | "archive" | "delete") {
+    if (action === "delete") {
+      setBulkDeleteConfirmOpen(true);
+      return;
+    }
+    executeBulkAction(action);
   }
 
   return (
@@ -544,6 +566,31 @@ function CourseManager({ isAr, lbl, search, onSearchChange, onNew, onEdit }: {
         </motion.div>
       )}
       <p className="text-xs text-slate-400 text-end">{filtered.length} {isAr ? "دورة" : "courses"}</p>
+
+      {/* Bulk delete confirmation dialog */}
+      <AlertDialog open={bulkDeleteConfirmOpen} onOpenChange={setBulkDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {isAr ? "تأكيد الحذف" : "Confirm Deletion"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {isAr
+                ? `سيتم حذف ${selected.size} دورة نهائياً. هذه العملية لا يمكن التراجع عنها. إذا كانت الدورات تحتوي على جلسات أو حجوزات، سيُعرض عليك الأرشفة بدلاً من الحذف.`
+                : `${selected.size} course(s) will be permanently deleted. This action cannot be undone. If any course has sessions or bookings, you will be asked to archive instead.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{isAr ? "إلغاء" : "Cancel"}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { setBulkDeleteConfirmOpen(false); executeBulkAction("delete"); }}
+            >
+              {isAr ? "حذف" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
