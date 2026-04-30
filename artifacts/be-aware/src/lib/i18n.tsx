@@ -82,7 +82,7 @@ const translations = {
     },
     services: {
       title: "Our Services",
-      subtitle: "Comprehensive cybersecurity expertise for individuals",
+      subtitle: "Cybersecurity solutions, awareness, and training — all in one platform",
       learnMore: "Learn More",
       orgLabel: "For Organizations",
       indLabel: "For Cybersecurity Practitioners",
@@ -616,7 +616,7 @@ const translations = {
     },
     services: {
       title: "خدماتنا",
-      subtitle: "خبرة سيبرانية شاملة للأفراد",
+      subtitle: "حلول وتوعية وتدريب في الأمن السيبراني — كل ذلك في منصة واحدة",
       learnMore: "اعرف أكثر",
       orgLabel: "للمؤسسات",
       indLabel: "لموظفي الأمن السيبراني",
