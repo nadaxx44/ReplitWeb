@@ -82,6 +82,13 @@ const CERT_LINKS: Record<string, string> = {
   "GICSP": "https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/",
   "GRID": "https://www.giac.org/certifications/response-industrial-defense-grid/",
   "IEC 62443 Cybersecurity Expert": "https://www.isa.org/training-and-certification/isa-certification/isa99-iec-62443",
+  "CISMP": "https://www.bcs.org/qualifications-and-certifications/certifications-for-professionals/information-security-and-ccp-assured-service-certifications/bcs-foundation-certificate-in-information-security-management-principles/",
+  "CSX-P": "https://www.isaca.org/credentialing/csx-p",
+  "CRIA (CREST)": "https://www.crest-approved.org/professional-qualifications/",
+  "CCIM (CREST)": "https://www.crest-approved.org/professional-qualifications/",
+  "CASP+ / SecurityX": "https://www.comptia.org/certifications/securityx",
+  "CompTIA Network+": "https://www.comptia.org/certifications/network",
+  "RHCSS (Red Hat EX-415)": "https://www.redhat.com/en/services/training/ex415-red-hat-certified-specialist-security-linux-exam",
 };
 
 /* ── ROLE TOOLTIPS ─────────────────────────────────────────────────────────── */
