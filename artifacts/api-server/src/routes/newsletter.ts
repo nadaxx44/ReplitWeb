@@ -21,12 +21,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM_NAME  = "BeAware Cybersecurity";
-const FROM_EMAIL = "noreply@beaware.sa";
+const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
 
 function siteBase(): string {
+  if (process.env.SITE_URL) return process.env.SITE_URL;
   const domain = process.env.REPLIT_DOMAINS?.split(",")[0]?.trim();
-  return domain ? `https://${domain}` : (process.env.SITE_URL ?? "https://beaware.sa");
+  return domain ? `https://${domain}` : "https://example.com";
 }
 
 function unsubscribeUrl(token: string): string {
@@ -74,7 +75,7 @@ function welcomeHtml(unsubUrl: string): string {
 
             <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6">
               You're receiving this email because you subscribed at
-              <a href="https://beaware.sa" style="color:#0F4C81;text-decoration:none">beaware.sa</a>.
+              <a href="${siteBase()}" style="color:#0F4C81;text-decoration:none">our website</a>.
               If you no longer wish to receive these emails, you can
               <a href="${unsubUrl}" style="color:#0F4C81">unsubscribe here</a>.
             </p>
@@ -86,7 +87,7 @@ function welcomeHtml(unsubUrl: string): string {
           <td style="background:#f8fafc;padding:16px 36px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px">
             <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">
               © ${new Date().getFullYear()} BeAware Cybersecurity · Saudi Arabia ·
-              <a href="https://beaware.sa" style="color:#94a3b8">beaware.sa</a>
+              <a href="${siteBase()}" style="color:#94a3b8">BeAware</a>
             </p>
           </td>
         </tr>
@@ -147,7 +148,7 @@ function unsubscribeConfirmationHtml(email: string): string {
       <h2>You've been unsubscribed</h2>
       <p>The address <strong>${email}</strong> has been removed from the BeAware newsletter. You won't receive any further emails from us.</p>
       <p>Changed your mind? You can re-subscribe any time from the footer of our website.</p>
-      <a class="btn" href="https://beaware.sa">Back to BeAware</a>
+      <a class="btn" href="${siteBase()}">Back to BeAware</a>
     </div>
   </div>
 </body>
@@ -231,7 +232,7 @@ router.get("/newsletter/unsubscribe", async (req, res: Response) => {
         <html><body style="font-family:sans-serif;text-align:center;padding:60px;color:#334155">
           <h2>Link not found</h2>
           <p>This unsubscribe link is invalid or has already been used.</p>
-          <a href="https://beaware.sa" style="color:#0F4C81">Return to BeAware</a>
+          <a href="${siteBase()}" style="color:#0F4C81">Return to BeAware</a>
         </body></html>
       `);
     }

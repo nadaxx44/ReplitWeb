@@ -10,14 +10,15 @@ const router = Router();
 
 const resend        = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM_NAME     = "BeAware Cybersecurity";
-const FROM_EMAIL    = "noreply@beaware.sa";
+const FROM_EMAIL    = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 const FROM          = `${FROM_NAME} <${FROM_EMAIL}>`;
 const BATCH_SIZE    = 50;
 const BATCH_DELAY_MS = 600;
 
 function siteBase(): string {
+  if (process.env.SITE_URL) return process.env.SITE_URL;
   const domain = process.env.REPLIT_DOMAINS?.split(",")[0]?.trim();
-  return domain ? `https://${domain}` : (process.env.SITE_URL ?? "https://beaware.sa");
+  return domain ? `https://${domain}` : "https://example.com";
 }
 
 function buildCampaignHtml(contentHtml: string, unsubToken: string, preheaderText?: string | null): string {
@@ -69,7 +70,7 @@ function buildCampaignHtml(contentHtml: string, unsubToken: string, preheaderTex
               You are receiving this email because you subscribed to BeAware.<br>
               <a href="${unsubUrl}" style="color:#0F4C81">Unsubscribe</a> ·
               © ${new Date().getFullYear()} BeAware Cybersecurity · Saudi Arabia ·
-              <a href="https://beaware.sa" style="color:#94a3b8">beaware.sa</a>
+              <a href="${siteBase()}" style="color:#94a3b8">BeAware</a>
             </p>
           </td>
         </tr>

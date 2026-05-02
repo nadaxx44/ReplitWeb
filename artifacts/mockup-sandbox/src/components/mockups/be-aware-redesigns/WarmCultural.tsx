@@ -479,7 +479,7 @@ export function WarmCultural() {
                 </li>
                 <li className="flex items-center">
                   <Mail className="h-5 w-5 mr-3 text-[#C4622D] flex-shrink-0" />
-                  <span>info@beaware.sa</span>
+                  <span>info@example.com</span>
                 </li>
               </ul>
             </div>
