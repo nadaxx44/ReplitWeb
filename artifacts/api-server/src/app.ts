@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
+import helmet from "helmet";
 import path from "path";
 import fs from "fs";
 import { clerkMiddleware } from "@clerk/express";
@@ -12,15 +13,61 @@ fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const app: Express = express();
 
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
-app.use(cors({ credentials: true, origin: true }));
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
+
+function normaliseOrigin(raw: string): string | null {
+  try {
+    const url = new URL(raw.trim());
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return null;
+  }
+}
+
+const allowedOrigins = new Set<string>();
+function addOrigin(raw: string | undefined) {
+  if (!raw) return;
+  const o = normaliseOrigin(raw);
+  if (o) allowedOrigins.add(o);
+}
+addOrigin(process.env.SITE_URL);
+process.env.REPLIT_DOMAINS?.split(",").forEach((d) => addOrigin(`https://${d.trim()}`));
+process.env.ADMIN_ALLOWED_ORIGINS?.split(",").forEach((o) => addOrigin(o));
+if (process.env.NODE_ENV !== "production") {
+  if (process.env.REPLIT_DEV_DOMAIN) addOrigin(`https://${process.env.REPLIT_DEV_DOMAIN}`);
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+
+app.use(
+  cors({
+    credentials: true,
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      const normalised = normaliseOrigin(origin);
+      if (!normalised) return cb(new Error("Not allowed by CORS"));
+      if (allowedOrigins.has(normalised)) return cb(null, true);
+      if (!isProduction && allowedOrigins.size === 0) {
+        return cb(null, true);
+      }
+      return cb(new Error("Not allowed by CORS"));
+    },
+  }),
+);
 
 app.use("/uploads", express.static(UPLOADS_DIR));
 app.use("/api/uploads", express.static(UPLOADS_DIR));
 
-// Stripe webhook needs raw body for signature verification — must be before express.json()
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
 
 app.use(express.json());
@@ -28,24 +75,31 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(clerkMiddleware());
 
-// Catch malformed-JWT and other Clerk parser exceptions BEFORE they reach routes.
-// Without this, sending `Authorization: Bearer <garbage>` produces a 500 with a
-// stack trace exposing internal node_modules paths.
 app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
   if (!err) return next();
-  const message = err instanceof Error ? err.message : String(err);
-  const isJwtError =
-    /jwt|token|rfc4648|Unexpected end of data|decodeJwt|verifyJwt/i.test(message) ||
-    (err as { name?: string })?.name === "SyntaxError";
-  if (isJwtError) {
+  const e = err as Error & { type?: string; body?: unknown };
+  const message = e?.message ?? String(err);
+  const name = e?.name ?? "";
+  const stack = e?.stack ?? "";
+
+  if (e?.type === "entity.parse.failed" || (name === "SyntaxError" && "body" in (err as object))) {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
+
+  const isClerkError =
+    /@clerk\+?backend|decodeJwt|verifyJwt|verifyToken|authenticateRequest/.test(stack) ||
+    /\b(jwt|rfc4648|Invalid signature|Invalid token)\b/i.test(message) ||
+    name.startsWith("JWT");
+
+  if (isClerkError) {
     return res.status(401).json({ error: "Unauthorized" });
   }
+
   return next(err);
 });
 
 app.use("/api", router);
 
-// Final JSON error handler — never leak stack traces to clients.
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error("[api] unhandled error:", err);
   if (res.headersSent) return;

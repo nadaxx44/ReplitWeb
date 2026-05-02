@@ -1,4 +1,5 @@
 import { Router, type Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "crypto";
 import { db } from "@workspace/db";
 import { newsletterSubscribers } from "@workspace/db/schema";
@@ -7,6 +8,14 @@ import { Resend } from "resend";
 import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router = Router();
+
+const subscribeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many subscription attempts. Please try again later." },
+});
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -146,7 +155,7 @@ function unsubscribeConfirmationHtml(email: string): string {
 }
 
 // ── POST /newsletter/subscribe  (public) ────────────────────────────────────
-router.post("/newsletter/subscribe", async (req, res) => {
+router.post("/newsletter/subscribe", subscribeLimiter, async (req, res) => {
   try {
     const { email, source = "footer" } = req.body as { email?: string; source?: string };
 
@@ -159,6 +168,8 @@ router.post("/newsletter/subscribe", async (req, res) => {
     if (!EMAIL_RE.test(normalised)) {
       return res.status(400).json({ error: "Please enter a valid email address" });
     }
+
+    const SUCCESS_BODY = { message: "Thank you — please check your inbox to confirm." };
 
     const existing = await db
       .select({ id: newsletterSubscribers.id, status: newsletterSubscribers.status })
@@ -174,9 +185,8 @@ router.post("/newsletter/subscribe", async (req, res) => {
           .set({ status: "active", unsubscribedAt: null, subscribedAt: new Date(), unsubscribeToken: token })
           .where(eq(newsletterSubscribers.email, normalised));
         sendWelcomeEmail(normalised, token).catch(() => {});
-        return res.status(200).json({ message: "Successfully re-subscribed" });
       }
-      return res.status(409).json({ error: "This email is already subscribed" });
+      return res.status(200).json(SUCCESS_BODY);
     }
 
     const token = randomUUID();
@@ -189,7 +199,7 @@ router.post("/newsletter/subscribe", async (req, res) => {
 
     sendWelcomeEmail(normalised, token).catch(() => {});
 
-    return res.status(201).json({ message: "Successfully subscribed" });
+    return res.status(201).json(SUCCESS_BODY);
   } catch (err) {
     console.error("[newsletter] subscribe error:", err);
     return res.status(500).json({ error: "Subscription failed. Please try again." });
