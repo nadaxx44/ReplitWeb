@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Shield, Mail, Phone, ExternalLink, Twitter, Linkedin, Youtube, MessageCircle, Send, ChevronRight, ChevronLeft, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { api, SiteSetting, FooterLink } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 
 function useSetting(settings: SiteSetting[], key: string, fallback = "") {
   return settings.find(s => s.key === key)?.value ?? fallback;
@@ -87,6 +88,7 @@ export function DynamicFooter() {
     if (!email.trim() || subStatus === "loading" || subStatus === "success") return;
     setSubStatus("loading");
     setSubMsg("");
+    track("cta_click", { label: "newsletter_subscribe_attempt", source: "footer" });
     try {
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
@@ -96,16 +98,17 @@ export function DynamicFooter() {
       const data = await res.json() as { message?: string; error?: string };
       if (res.ok) {
         setSubStatus("success");
-        setSubMsg(ar ? "تم الاشتراك بنجاح!" : "You're subscribed!");
+        setSubMsg(ar ? "تم! يرجى التحقق من بريدك لتأكيد الاشتراك." : "Thank you — please check your inbox to confirm.");
         setEmail("");
+        track("cta_click", { label: "newsletter_subscribe_success", source: "footer" });
+      } else if (res.status === 429) {
+        setSubStatus("error");
+        setSubMsg(ar ? "محاولات كثيرة، حاول لاحقاً" : "Too many attempts. Please try again later.");
+        setTimeout(() => setSubStatus("idle"), 4000);
       } else {
         setSubStatus("error");
         const errMsg = data.error ?? "Something went wrong";
-        if (res.status === 409) {
-          setSubMsg(ar ? "هذا البريد مشترك بالفعل" : "This email is already subscribed");
-        } else {
-          setSubMsg(ar ? "حدث خطأ، حاول مجدداً" : errMsg);
-        }
+        setSubMsg(ar ? "حدث خطأ، حاول مجدداً" : errMsg);
         setTimeout(() => setSubStatus("idle"), 4000);
       }
     } catch {

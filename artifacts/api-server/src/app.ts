@@ -70,8 +70,8 @@ app.use("/api/uploads", express.static(UPLOADS_DIR));
 
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
 app.use(clerkMiddleware());
 
@@ -84,6 +84,10 @@ app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
 
   if (e?.type === "entity.parse.failed" || (name === "SyntaxError" && "body" in (err as object))) {
     return res.status(400).json({ error: "Invalid JSON body" });
+  }
+
+  if (e?.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request body too large" });
   }
 
   const isClerkError =

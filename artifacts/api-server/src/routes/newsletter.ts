@@ -157,13 +157,18 @@ function unsubscribeConfirmationHtml(email: string): string {
 // ── POST /newsletter/subscribe  (public) ────────────────────────────────────
 router.post("/newsletter/subscribe", subscribeLimiter, async (req, res) => {
   try {
-    const { email, source = "footer" } = req.body as { email?: string; source?: string };
+    const rawEmail  = (req.body as { email?: unknown })?.email;
+    const rawSource = (req.body as { source?: unknown })?.source;
 
-    if (!email || typeof email !== "string") {
+    if (typeof rawEmail !== "string") {
       return res.status(400).json({ error: "Email is required" });
     }
+    if (rawEmail.length > 254) {
+      return res.status(400).json({ error: "Please enter a valid email address" });
+    }
 
-    const normalised = email.trim().toLowerCase();
+    const source = (typeof rawSource === "string" ? rawSource : "footer").slice(0, 50);
+    const normalised = rawEmail.trim().toLowerCase();
 
     if (!EMAIL_RE.test(normalised)) {
       return res.status(400).json({ error: "Please enter a valid email address" });

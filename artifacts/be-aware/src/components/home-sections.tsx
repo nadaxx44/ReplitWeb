@@ -210,6 +210,37 @@ export function Hero() {
   );
 }
 
+export function TrustBadges() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const items = [
+    { en: "NCA ECC Aligned", ar: "متوافق مع ضوابط الهيئة الوطنية للأمن السيبراني" },
+    { en: "SAMA CSF Aware",  ar: "متوافق مع إطار البنك المركزي السعودي" },
+    { en: "ISO/IEC 27001",   ar: "ISO/IEC 27001" },
+    { en: "Saudi PDPL",      ar: "نظام حماية البيانات الشخصية" },
+  ];
+  return (
+    <section aria-label={ar ? "الأطر التنظيمية" : "Compliance frameworks"} className="py-10 bg-white border-y border-slate-100">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p className="text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-5">
+          {ar ? "متوافق مع الأطر التنظيمية الرئيسية في المملكة" : "Aligned with key Saudi regulatory frameworks"}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          {items.map((it, i) => (
+            <div
+              key={i}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#0F4C81]" />
+              <span>{ar ? it.ar : it.en}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function QuickFeatures() {
   const { t } = useLanguage();
   const features = [
@@ -1360,7 +1391,7 @@ const contactSchema = z.object({
   firstName: z.string().min(2),
   lastName: z.string().min(2),
   email: z.string().email(),
-  phone: z.string().min(5),
+  phone: z.string().trim().optional().or(z.literal("")),
   type: z.string().min(1),
   message: z.string().min(10)
 });
@@ -1643,9 +1674,11 @@ export function ContactSection() {
 
   const onSubmit = async (data: ContactFormValues) => {
     setSubmitError(null);
+    track("cta_click", { label: "contact_submit_attempt", type: data.type });
     try {
       await api.sendContactForm(data);
       setSubmitted(true);
+      track("cta_click", { label: "contact_submit_success", type: data.type });
       form.reset();
       toast({
         title: t.contact.successTitle,
@@ -1653,6 +1686,7 @@ export function ContactSection() {
         variant: "default",
       });
     } catch (err: any) {
+      track("cta_click", { label: "contact_submit_error" });
       const msg = err?.message || (language === "ar" ? "حدث خطأ. يرجى المحاولة مرة أخرى." : "Something went wrong. Please try again.");
       setSubmitError(msg);
     }
@@ -1687,7 +1721,12 @@ export function ContactSection() {
                     <Input type="email" {...form.register("email")} className="bg-muted/50 border-transparent focus:border-primary focus:ring-primary/20 h-12" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold">{t.contact.phone}</label>
+                    <label className="text-sm font-semibold">
+                      {t.contact.phone}{" "}
+                      <span className="text-xs font-normal text-slate-400">
+                        ({language === "ar" ? "اختياري" : "optional"})
+                      </span>
+                    </label>
                     <Input type="tel" {...form.register("phone")} className="bg-muted/50 border-transparent focus:border-primary focus:ring-primary/20 h-12" />
                   </div>
                 </div>

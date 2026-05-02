@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/lib/i18n";
 import { ClerkProvider, useClerk, useUser } from "@clerk/react";
 import { ProtectedRoute } from "@/components/protected-route";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { StickyBookCTA } from "@/components/sticky-cta";
 import { api } from "@/lib/api";
 import Home from "@/pages/home";
 
@@ -208,6 +210,7 @@ function AppWithClerk() {
         <TooltipProvider>
           <LanguageProvider>
             <Router />
+            <StickyBookCTA />
             <Toaster />
           </LanguageProvider>
         </TooltipProvider>
@@ -218,9 +221,11 @@ function AppWithClerk() {
 
 function App() {
   return (
-    <WouterRouter base={basePath}>
-      <AppWithClerk />
-    </WouterRouter>
+    <ErrorBoundary>
+      <WouterRouter base={basePath}>
+        <AppWithClerk />
+      </WouterRouter>
+    </ErrorBoundary>
   );
 }
 

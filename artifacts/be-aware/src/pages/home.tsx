@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import {
   Hero,
+  TrustBadges,
   Stats,
   Services,
   AwarenessVideos,
@@ -56,6 +57,7 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
+      <TrustBadges />
       <Stats />
       <Services />
       {showAwarenessVideos && <AwarenessVideos />}

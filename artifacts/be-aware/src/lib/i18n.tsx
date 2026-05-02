@@ -16,7 +16,7 @@ const translations = {
     hero: {
       title: "BeAware",
       subtitle: "Stronger awareness for a safer future",
-      desc: "A specialized platform for cybersecurity awareness and professional governance, risk, and compliance services with awareness content, quizzes, and interactive surveys.",
+      desc: "NCA-aligned cybersecurity awareness training, GRC advisory, and interactive learning — built for organizations and professionals across Saudi Arabia.",
       ctaServices: "Explore Services",
       ctaContent: "Cyber Knowledge Hub",
       threatTitle: "Cyber Threat Landscape",
@@ -550,7 +550,7 @@ const translations = {
     hero: {
       title: "كن نبيه للأمن السيبراني",
       subtitle: "وعي أقوى لمستقبل أكثر أمانًا",
-      desc: "منصة متخصصة في نشر الوعي بالأمن السيبراني وتقديم الخدمات والاستشارات الاحترافية في الحوكمة والمخاطر والامتثال مع محتوى توعوي واختبارات واستبيانات تفاعلية.",
+      desc: "تدريب توعوي للأمن السيبراني، استشارات الحوكمة والمخاطر والامتثال، وتعلّم تفاعلي — مصمَّم لمنظمات ومتخصصي المملكة العربية السعودية، وفق ضوابط الهيئة الوطنية للأمن السيبراني.",
       ctaServices: "استكشف الخدمات",
       ctaContent: "مركز المعرفة السيبراني",
       threatTitle: "مشهد التهديدات السيبرانية",

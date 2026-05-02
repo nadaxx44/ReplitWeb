@@ -34,6 +34,5 @@ channel = "stable-25_05"
 [userenv.shared]
 ADMIN_ALLOWLIST = "user_3BxEO1Dl7UMgCpSv3vWFTxIVogQ,mohmmadqahtani@gmail.com"
 ADMIN_REQUIRE_MFA = "false"
-ADMIN_ALLOWED_ORIGINS = "https://22a6d1d0-0705-4fe6-8c18-783371d167ad-00-ks8puucmteyb.worf.replit.dev"
-JWT_SECRET = "a843e010d48e93cb1bf57e42f1d3393a6b2352f27c410510e4382a1cac5c4a7fca200cd960c48fee2c35f7e21c680565"
-RESEND_API_KEY = "re_6igy6JjU_Jj34SXnP1oM7H9X9EtVy6BoD"
+ADMIN_ALLOWED_ORIGINS = "https://beaware.sa,https://www.beaware.sa,https://22a6d1d0-0705-4fe6-8c18-783371d167ad-00-ks8puucmteyb.worf.replit.dev"
+SITE_URL = "https://beaware.sa"

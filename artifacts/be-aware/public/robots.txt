@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Disallow authenticated / admin / API surfaces
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /profile
+Disallow: /payment/
+Disallow: /my-learning
+Disallow: /lms/dashboard
+Disallow: /lms/accept-invite
+Disallow: /org/invite/
+
+Sitemap: https://beaware.sa/sitemap.xml
