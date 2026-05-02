@@ -19,7 +19,7 @@ const BASE_URL =
   process.env.SITE_URL ||
   (process.env.REPLIT_DEV_DOMAIN
     ? `https://${process.env.REPLIT_DEV_DOMAIN}/be-aware`
-    : "https://beaware.sa");
+    : "https://beaware-cybersecurity.com");
 
 const router = Router();
 

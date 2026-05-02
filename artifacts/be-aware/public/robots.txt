@@ -14,4 +14,4 @@ Disallow: /lms/dashboard
 Disallow: /lms/accept-invite
 Disallow: /org/invite/
 
-Sitemap: https://beaware.sa/sitemap.xml
+# Sitemap will be added once the production domain is confirmed.
