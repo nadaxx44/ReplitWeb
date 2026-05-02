@@ -1,5 +1,7 @@
 # Overview
 
+> 📚 **For new maintainers:** comprehensive handover documentation lives in [`/docs`](./docs/README.md). Start there.
+
 This project is a pnpm workspace monorepo using TypeScript, designed for **BeAware Cybersecurity** ("كن نبيه"). It comprises a bilingual (Arabic/English) cybersecurity awareness website, a self-hosted JWT authentication system, and a PostgreSQL database for storing user records and managing a full suite of services.
 
 The platform provides various cybersecurity services including consulting, vCISO, penetration testing, awareness & training, assessments & surveys, a Cyber Knowledge Hub, and a Cybersecurity Roadmap. It features interactive quizzes, assessment hubs, booking functionalities, and maturity surveys, all integrated with a robust backend for data persistence.
