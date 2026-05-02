@@ -42,9 +42,7 @@ const CERT_LINKS: Record<string, string> = {
   "CRISC": "https://www.isaca.org/credentialing/crisc",
   "AWS Security Specialty": "https://aws.amazon.com/certification/certified-security-specialty/",
   "Azure Security Engineer Associate": "https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/",
-  "CCSP (Advanced)": "https://www.isc2.org/certifications/ccsp",
   "CCSP": "https://www.isc2.org/certifications/ccsp",
-  "CSSLP (Advanced)": "https://www.isc2.org/certifications/csslp",
   "CSSLP": "https://www.isc2.org/certifications/csslp",
   "Practical DevSecOps": "https://www.practical-devsecops.com/",
   "OWASP Testing Guide": "https://owasp.org/www-project-web-security-testing-guide/",
@@ -86,7 +84,7 @@ const CERT_LINKS: Record<string, string> = {
   "CSX-P": "https://www.isaca.org/credentialing/csx-p",
   "CRIA (CREST)": "https://www.crest-approved.org/professional-qualifications/",
   "CCIM (CREST)": "https://www.crest-approved.org/professional-qualifications/",
-  "CASP+ / SecurityX": "https://www.comptia.org/certifications/securityx",
+  "CompTIA SecurityX": "https://www.comptia.org/certifications/securityx",
   "CompTIA Network+": "https://www.comptia.org/certifications/network",
   "RHCSS (Red Hat EX-415)": "https://www.redhat.com/en/services/training/ex415-red-hat-certified-specialist-security-linux-exam",
 };
