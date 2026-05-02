@@ -1,0 +1,150 @@
+Perform a full end-to-end QA audit of the entire platform, focusing on all buttons, links, services, and user flows.
+
+==================================================
+GOAL
+==================================================
+
+Ensure that every clickable element in the platform works correctly and leads to the expected behavior, with no broken flows or dead actions.
+
+==================================================
+1) BUTTON & LINK TESTING (CRITICAL)
+==================================================
+
+Test ALL clickable elements across the platform:
+
+- Navigation bar (Explore, Services, About, Contact)
+- All CTA buttons (Book a Session, Explore Content, Start Learning)
+- Service cards (click → correct page)
+- Knowledge Hub items (open, filter, search)
+- Library Hub (download files, open links)
+- LMS:
+  - View course
+  - Enroll (if applicable)
+  - My Learning access
+- Newsletter submit button
+- Footer links
+- Social links
+- Admin panel buttons
+
+For each button:
+- Verify it is clickable
+- Verify correct routing
+- Verify no console errors
+- Verify no dead clicks
+
+==================================================
+2) SERVICE FLOW VALIDATION
+==================================================
+
+For each service:
+
+- Click → open correct page
+- Content loads correctly
+- CTA inside service works
+- No empty or broken sections
+
+==================================================
+3) USER FLOW TESTING
+==================================================
+
+Test real journeys:
+
+Flow 1:
+Home → Services → Book a Session
+
+Flow 2:
+Home → Knowledge Hub → Content → CTA
+
+Flow 3:
+Home → Library → Download
+
+Flow 4:
+Login → My Learning → Course access
+
+Ensure:
+- Smooth transitions
+- No broken steps
+- Clear next action
+
+==================================================
+4) FORM TESTING
+==================================================
+
+Test:
+- Newsletter:
+  - Valid email
+  - Duplicate email
+  - Invalid email
+
+- Contact / booking (if exists)
+
+Ensure:
+- Success messages
+- Error messages
+- No silent failures
+
+==================================================
+5) ERROR & EDGE CASES
+==================================================
+
+Check:
+- Missing pages (404)
+- Broken routes
+- Unauthorized access
+- Empty states
+
+==================================================
+6) ADMIN PANEL VALIDATION
+==================================================
+
+Test:
+- Add / Edit / Delete content
+- Publish / Hide / Archive
+- LMS content linking
+- Newsletter subscribers
+- Campaign sending
+
+Ensure:
+- Changes reflect on frontend
+- No caching issues
+
+==================================================
+7) PERFORMANCE & UX CHECK
+==================================================
+
+- Page load speed
+- Button responsiveness
+- Hover states
+- Mobile usability
+- RTL correctness
+
+==================================================
+8) OUTPUT REQUIRED
+==================================================
+
+Provide a report:
+
+1. Broken buttons/links
+2. Incorrect flows
+3. UI/UX issues
+4. Backend/API issues
+5. Recommendations
+
+Severity:
+- Critical (blocks user)
+- Medium
+- Minor
+
+==================================================
+CONSTRAINTS
+==================================================
+
+- Do NOT redesign
+- Do NOT add features
+- Focus only on testing, fixing, and stability
+
+==================================================
+GOAL
+==================================================
+
+Ensure the platform is fully functional, stable, and ready for production launch with zero broken interactions.
