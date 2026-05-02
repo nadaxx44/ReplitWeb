@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { newsletterCampaigns, newsletterSubscribers } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { Resend } from "resend";
+import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router = Router();
 
@@ -84,8 +85,8 @@ function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// ── POST /newsletter/campaigns/preview  (public preview, no DB) ───────────────
-router.post("/newsletter/campaigns/preview", (req, res) => {
+// ── POST /newsletter/campaigns/preview  (admin preview, no DB) ────────────────
+router.post("/newsletter/campaigns/preview", requireAdmin, (req, res) => {
   const { contentHtml = "", preheaderText = "" } = req.body as { contentHtml?: string; preheaderText?: string };
   const fakeToken = "preview-token";
   const html = buildCampaignHtml(contentHtml, fakeToken, preheaderText);
@@ -93,7 +94,7 @@ router.post("/newsletter/campaigns/preview", (req, res) => {
 });
 
 // ── GET /newsletter/campaigns ──────────────────────────────────────────────────
-router.get("/newsletter/campaigns", async (_req, res) => {
+router.get("/newsletter/campaigns", requireAdmin, async (_req, res) => {
   try {
     const rows = await db
       .select()
@@ -107,7 +108,7 @@ router.get("/newsletter/campaigns", async (_req, res) => {
 });
 
 // ── POST /newsletter/campaigns  (create draft) ─────────────────────────────────
-router.post("/newsletter/campaigns", async (req, res) => {
+router.post("/newsletter/campaigns", requireAdmin, async (req, res) => {
   try {
     const { subject, contentHtml, preheaderText } = req.body as {
       subject?: string; contentHtml?: string; preheaderText?: string;
@@ -133,7 +134,7 @@ router.post("/newsletter/campaigns", async (req, res) => {
 });
 
 // ── DELETE /newsletter/campaigns/:id ──────────────────────────────────────────
-router.delete("/newsletter/campaigns/:id", async (req, res) => {
+router.delete("/newsletter/campaigns/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
@@ -156,7 +157,7 @@ router.delete("/newsletter/campaigns/:id", async (req, res) => {
 });
 
 // ── POST /newsletter/campaigns/:id/test ───────────────────────────────────────
-router.post("/newsletter/campaigns/:id/test", async (req, res) => {
+router.post("/newsletter/campaigns/:id/test", requireAdmin, async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
 
@@ -190,7 +191,7 @@ router.post("/newsletter/campaigns/:id/test", async (req, res) => {
 });
 
 // ── POST /newsletter/campaigns/:id/send ───────────────────────────────────────
-router.post("/newsletter/campaigns/:id/send", async (req, res) => {
+router.post("/newsletter/campaigns/:id/send", requireAdmin, async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
 

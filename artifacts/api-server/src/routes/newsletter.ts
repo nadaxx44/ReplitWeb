@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { newsletterSubscribers } from "@workspace/db/schema";
 import { eq, ilike, desc } from "drizzle-orm";
 import { Resend } from "resend";
+import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router = Router();
 
@@ -237,7 +238,7 @@ router.get("/newsletter/unsubscribe", async (req, res: Response) => {
 });
 
 // ── GET /newsletter/subscribers?q=search  (admin) ───────────────────────────
-router.get("/newsletter/subscribers", async (req, res) => {
+router.get("/newsletter/subscribers", requireAdmin, async (req, res) => {
   try {
     const q = (req.query.q as string | undefined)?.trim();
     const rows = q
@@ -258,7 +259,7 @@ router.get("/newsletter/subscribers", async (req, res) => {
 });
 
 // ── PATCH /newsletter/subscribers/:id/unsubscribe  (admin) ──────────────────
-router.patch("/newsletter/subscribers/:id/unsubscribe", async (req, res) => {
+router.patch("/newsletter/subscribers/:id/unsubscribe", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
@@ -274,7 +275,7 @@ router.patch("/newsletter/subscribers/:id/unsubscribe", async (req, res) => {
 });
 
 // ── PATCH /newsletter/subscribers/:id/resubscribe  (admin) ──────────────────
-router.patch("/newsletter/subscribers/:id/resubscribe", async (req, res) => {
+router.patch("/newsletter/subscribers/:id/resubscribe", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
@@ -290,7 +291,7 @@ router.patch("/newsletter/subscribers/:id/resubscribe", async (req, res) => {
 });
 
 // ── DELETE /newsletter/subscribers/:id  (admin) ──────────────────────────────
-router.delete("/newsletter/subscribers/:id", async (req, res) => {
+router.delete("/newsletter/subscribers/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });

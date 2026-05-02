@@ -317,7 +317,7 @@ function Navbar() {
         aria-modal={mobileMenuOpen}
         aria-hidden={!mobileMenuOpen}
         // @ts-expect-error — `inert` is a valid HTML attribute supported by all modern browsers
-        inert={!mobileMenuOpen ? "" : undefined}
+        inert={!mobileMenuOpen ? true : undefined}
         aria-label={ar ? "قائمة التنقل" : "Navigation menu"}
       >
           {/* Drawer header */}
