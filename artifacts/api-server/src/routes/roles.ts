@@ -218,17 +218,35 @@ router.get("/roles/audit", requireAdmin, async (req, res) => {
 
 // ── GET /roles/my-role — get current user's role (auth required) ────────────
 router.get("/roles/my-role", async (req, res) => {
-  const auth = getAuth(req);
-  if (!auth?.userId) return res.status(401).json({ error: "Unauthorized" });
+  // Primary: cookie-based session (set by clerkMiddleware)
+  let userId = getAuth(req).userId ?? null;
+
+  // Fallback: Authorization Bearer token — bypasses azp/cookie issues on
+  // custom domains with dev Clerk keys (e.g. beawaresecurity.net).
+  // clerkClient.verifyToken() validates the JWT signature without azp checks.
+  if (!userId) {
+    const header = req.headers.authorization ?? "";
+    const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
+    if (bearer) {
+      try {
+        const payload = await clerkClient.verifyToken(bearer);
+        userId = payload.sub ?? null;
+      } catch (e) {
+        console.warn("[roles] Bearer token verification failed:", (e as Error).message);
+      }
+    }
+  }
+
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
   try {
     const [row] = await db
       .select({ role: userRolesTable.role, isActive: userRolesTable.isActive })
       .from(userRolesTable)
-      .where(eq(userRolesTable.userId, auth.userId));
+      .where(eq(userRolesTable.userId, userId));
 
     if (!row) {
-      const clerkUser = await clerkClient.users.getUser(auth.userId);
+      const clerkUser = await clerkClient.users.getUser(userId);
       const clerkRole = (clerkUser.publicMetadata as Record<string, unknown>)?.role;
       return res.json({ role: clerkRole === "admin" ? "admin" : "user", isActive: true });
     }

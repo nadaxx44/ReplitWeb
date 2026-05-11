@@ -14,6 +14,7 @@ const OWNER_USER_ID = "user_3BxEO1Dl7UMgCpSv3vWFTxIVogQ";
 const OWNER_EMAIL   = "mohmmadqahtani@gmail.com";
 
 export async function ensureOwnerAdminRole(): Promise<void> {
+  console.log("[ownerSeed] Running ensureOwnerAdminRole check...");
   try {
     const [existing] = await db
       .select({ role: userRolesTable.role })

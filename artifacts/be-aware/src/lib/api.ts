@@ -1259,12 +1259,14 @@ export const api = {
         return r.json() as Promise<RoleAuditEntry[]>;
       }),
 
-  getMyRole: () =>
-    fetch(`${API_ROOT}/roles/my-role`, { credentials: "include" })
-      .then(async r => {
-        if (!r.ok) return { role: "user" as const, isActive: true };
-        return r.json() as Promise<MyRole>;
-      }),
+  getMyRole: (token?: string) =>
+    fetch(`${API_ROOT}/roles/my-role`, {
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }).then(async r => {
+      if (!r.ok) return { role: "user" as const, isActive: true };
+      return r.json() as Promise<MyRole>;
+    }),
 
   // ── Notifications ──────────────────────────────────────────────────────────
   getNotifications: () =>

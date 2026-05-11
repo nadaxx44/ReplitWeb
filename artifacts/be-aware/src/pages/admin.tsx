@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { useUser } from "@clerk/react";
+import { useUser, useAuth } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -1108,6 +1108,7 @@ function AnalyticsSection({
 export default function AdminPage() {
   const [, setLocation] = useLocation();
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const { language, isRtl } = useLanguage();
   const isAr = language === "ar";
   const qc = useQueryClient();
@@ -1115,12 +1116,16 @@ export default function AdminPage() {
 
   const isSignedIn = !!user;
 
-  // Primary role check: verified server-side via Clerk Management API.
-  // This bypasses the production session-token publicMetadata gap caused by
-  // missing azp claim when Clerk dev keys are used on a custom domain.
+  // Primary role check: server-side via Clerk Management API.
+  // Sends a Bearer token alongside the cookie so the server can auth the
+  // request even when the session cookie is missing the azp claim (which
+  // happens with dev Clerk keys on a custom domain like beawaresecurity.net).
   const { data: myRoleData, isLoading: roleLoading } = useQuery({
     queryKey: ["my-role-admin-check"],
-    queryFn: () => api.getMyRole(),
+    queryFn: async () => {
+      const token = await getToken();
+      return api.getMyRole(token ?? undefined);
+    },
     enabled: isLoaded && isSignedIn,
     staleTime: 60_000,
     retry: 2,
