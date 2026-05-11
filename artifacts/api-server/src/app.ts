@@ -125,6 +125,21 @@ app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
 
 app.use("/api", router);
 
+// ── Production SPA fallback ──────────────────────────────────────────────────
+// With Replit's `router = "application"` deployment mode ALL HTTP requests are
+// directed to this Express process — including bare frontend routes like
+// /admin, /profile, etc.  Without this block those paths would 404/403 because
+// Express has no matching route.  We serve the compiled React bundle from the
+// be-aware artifact's dist directory and fall back to index.html so that
+// client-side routing handles the rest.
+if (process.env.NODE_ENV === "production") {
+  const frontendDist = path.resolve(process.cwd(), "artifacts/be-aware/dist/public");
+  app.use(express.static(frontendDist, { index: "index.html" }));
+  app.get("*", (_req: Request, res: Response) => {
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
+
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error("[api] unhandled error:", err);
   if (res.headersSent) return;
