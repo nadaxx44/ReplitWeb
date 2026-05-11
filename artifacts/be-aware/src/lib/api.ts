@@ -2441,6 +2441,61 @@ export interface OrgLearner extends OrgMember {
   lastActivity: string | null;
 }
 
+// ── Framework Analyses ─────────────────────────────────────────────────────────
+export interface FaAnalysis {
+  id: number; slug: string;
+  titleEn: string; titleAr: string;
+  frameworkANameEn: string; frameworkANameAr: string;
+  frameworkBNameEn: string; frameworkBNameAr: string;
+  badgeEn: string; badgeAr: string;
+  versionDate: string;
+  tocTitleEn: string; tocTitleAr: string;
+  backToTocEn: string; backToTocAr: string;
+  backToHubEn: string; backToHubAr: string;
+  footerTitleEn: string; footerTitleAr: string;
+  footerWarnEn: string; footerWarnAr: string;
+  isPublished: boolean;
+  createdAt: string; updatedAt: string;
+}
+export interface FaStat {
+  id: number; analysisId: number;
+  value: string; labelEn: string; labelAr: string;
+  tone: "blue" | "green" | "amber" | "rose";
+  groupKey: string; sortOrder: number;
+}
+export interface FaSection {
+  id: number; analysisId: number;
+  parentSectionId: number | null;
+  anchorId: string;
+  titleEn: string; titleAr: string;
+  tocLabelEn: string; tocLabelAr: string;
+  isTocSub: boolean;
+  introEn: string; introAr: string;
+  noteEn: string; noteAr: string;
+  conclusionEn: string; conclusionAr: string;
+  sectionType: "text" | "mapping_table" | "roadmap" | "wrapper" | "methodology";
+  colHeadersEn: string[]; colHeadersAr: string[];
+  isVisible: boolean; sortOrder: number;
+}
+export interface FaMappingRow {
+  id: number; sectionId: number;
+  rowType: "data" | "group" | "mini_heading" | "sub_heading";
+  col1En: string; col1Ar: string;
+  col2En: string; col2Ar: string;
+  col3En: string; col3Ar: string;
+  col4En: string; col4Ar: string;
+  coverage: string;
+  coverageLabelEn: string; coverageLabelAr: string;
+  isVisible: boolean; sortOrder: number;
+}
+export interface FaRoadmapStep {
+  id: number; sectionId: number;
+  stepNumEn: string; stepNumAr: string;
+  titleEn: string; titleAr: string;
+  bulletsEn: string[]; bulletsAr: string[];
+  isVisible: boolean; sortOrder: number;
+}
+
 // ── Admin Booking V2 ───────────────────────────────────────────────────────────
 export interface AdminBookingV2 {
   id: number;

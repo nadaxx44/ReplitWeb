@@ -8,7 +8,7 @@ const UPLOADS_DIR = path.resolve("/home/runner/workspace/uploads");
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const ALLOWED_IMAGES = new Set([".jpg", ".jpeg", ".png", ".webp"]);
-const ALLOWED_FILES  = new Set([".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx"]);
+const ALLOWED_FILES  = new Set([".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".csv"]);
 
 function makeStorage(prefix: string) {
   return multer.diskStorage({

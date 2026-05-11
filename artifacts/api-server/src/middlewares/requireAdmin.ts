@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from "express";
 
 const ADMIN_ALLOWLIST = (process.env.ADMIN_ALLOWLIST ?? "")
   .split(",")
-  .map((s) => s.trim())
+  .map((s) => s.trim().toLowerCase())
   .filter(Boolean);
 
 const ADMIN_REQUIRE_MFA = process.env.ADMIN_REQUIRE_MFA === "true";
@@ -104,17 +104,34 @@ export async function requireAdmin(
     const email = user.emailAddresses?.[0]?.emailAddress ?? null;
 
     if (role !== "admin") {
-      securityLog("ADMIN_ACCESS_DENIED", { reason: "role_mismatch", userId, role, ip, origin, method, path });
+      securityLog("ADMIN_ACCESS_DENIED", {
+        reason: "role_mismatch",
+        userId,
+        email,
+        role,
+        allowlistMatched: false,
+        ip, origin, method, path,
+      });
       res.status(403).json({ error: "Forbidden: admin role required" });
       return;
     }
 
     if (ADMIN_ALLOWLIST.length > 0) {
+      const normEmail = email?.toLowerCase().trim() ?? null;
+      const normId = userId.toLowerCase();
       const inList =
-        ADMIN_ALLOWLIST.includes(userId) ||
-        (email !== null && ADMIN_ALLOWLIST.includes(email));
+        ADMIN_ALLOWLIST.includes(normId) ||
+        (normEmail !== null && ADMIN_ALLOWLIST.includes(normEmail));
       if (!inList) {
-        securityLog("ADMIN_ACCESS_DENIED", { reason: "not_in_allowlist", userId, email, ip, origin, method, path });
+        securityLog("ADMIN_ACCESS_DENIED", {
+          reason: "not_in_allowlist",
+          userId,
+          email: normEmail,
+          role,
+          allowlistMatched: false,
+          allowlistSize: ADMIN_ALLOWLIST.length,
+          ip, origin, method, path,
+        });
         res.status(403).json({ error: "Forbidden: account not in admin allowlist" });
         return;
       }

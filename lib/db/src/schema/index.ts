@@ -44,3 +44,4 @@ export * from "./availability-config";
 export * from "./footer-links";
 export * from "./newsletter-subscribers";
 export * from "./newsletter-campaigns";
+export * from "./framework-analyses";

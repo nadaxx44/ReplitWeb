@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
+import { PAYMENTS_ENABLED } from "@/lib/config";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { api, ContentItem, AdminCourse } from "@/lib/api";
@@ -326,7 +327,8 @@ export default function FrameworkLearnPage() {
   }
 
   // ── Access gate ──────────────────────────────────────────────────────────────
-  const isPaid = course.isPaid && course.price > 0;
+  // When payments are disabled every course is free — skip the paywall entirely
+  const isPaid = PAYMENTS_ENABLED && course.isPaid && course.price > 0;
   const isRevoked = access?.revoked === true;
   const hasAccess = !isPaid || (access?.hasAccess === true && !isRevoked);
   const isCheckingAccess = isPaid && !!isSignedIn && accessLoading;

@@ -34,7 +34,7 @@ Simple gate: returns 401 if `getAuth(req).userId` is missing.
 Stacked checks (each runs only if all previous passed):
 1. **Authentication** — must be signed in.
 2. **Role check** — Clerk `publicMetadata.role === "admin"`.
-3. **Email allowlist** *(optional)* — `ADMIN_ALLOWLIST` env var, comma-separated. If set, the user's email must be in the list.
+3. **Email / userId allowlist** *(optional)* — `ADMIN_ALLOWLIST` env var, comma-separated list of Clerk userIds and/or emails. If set, the user must match at least one entry. Comparison is **case-insensitive and trimmed** to prevent casing mismatches.
 4. **MFA enforcement** *(optional)* — `ADMIN_REQUIRE_MFA=true` requires the user to have a second factor verified.
 5. **CSRF origin check** *(optional, write methods only)* — when `ADMIN_ALLOWED_ORIGINS` is set, POST/PUT/PATCH/DELETE requests must have an `Origin` header matching one of the allowed origins.
 

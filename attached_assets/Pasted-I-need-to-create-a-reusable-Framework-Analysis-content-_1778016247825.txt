@@ -1,0 +1,93 @@
+I need to create a reusable "Framework Analysis" content type in Cyber Knowledge Hub.
+
+This should NOT be built only for the current NCA vs ISO 27001 page.
+It must be reusable for future framework comparisons such as:
+- NCA vs ISO 27001
+- NIST CSF vs ISO 27001
+- SAMA CSF vs NCA ECC
+- PDPL vs ISO 27701
+- Any future cybersecurity/compliance framework mapping
+
+Purpose:
+Structured framework comparison and gap analysis pages with editable sections, statistics, mapping tables, roadmap, and linked files.
+
+Requirements:
+
+1) New Content Type
+- Add "Framework Analysis" to:
+  - Filters (All Types)
+  - Add Content flow
+  - Admin content list
+
+2) Structured Editor (NO rich text)
+Create a dedicated editor with:
+
+Basic:
+- Title AR / EN
+- Slug
+- Status
+- Framework A name (AR / EN)
+- Framework B name (AR / EN)
+- Version / prepared date
+
+Stats:
+- Number
+- Label AR / EN
+- Order
+
+Sections:
+- Section title AR / EN
+- Section intro AR / EN
+- Section type:
+  - Text
+  - Mapping Table
+  - Roadmap
+- Visibility
+- Order
+
+3) Mapping Table (core)
+Each row must be editable:
+- Control ID (Framework A)
+- Description AR / EN
+- Mapped control (Framework B)
+- Coverage (full / partial / gap / not_applicable)
+- Related Arabic file (from Cyber Library Hub)
+- Related English file (from Cyber Library Hub)
+- Visibility
+- Order
+
+Admin must be able to:
+- Add / edit / delete rows
+- Reorder rows
+- Link files from Cyber Library Hub (no uploads here)
+
+4) Roadmap
+- Step number
+- Title AR / EN
+- Description AR / EN
+- Bullets AR / EN
+- Visibility
+- Order
+
+5) File Linking Rules
+- Use files from Cyber Library Hub only
+- Arabic view → Arabic file only
+- English view → English file only
+- If no file exists → keep text without link
+
+6) Frontend Rendering
+- Keep current page design EXACTLY the same
+- Render dynamically from admin data
+- Follow global site language
+  - Arabic = RTL
+  - English = LTR
+- No language toggle inside the page
+
+7) Constraints
+- Do NOT use rich text editor
+- Do NOT allow HTML editing
+- Do NOT break existing content types (Articles, Videos, etc.)
+- Migrate the current NCA vs ISO page into this structure
+
+8) Goal
+Replace the current static implementation with a reusable, admin-driven framework analysis system.

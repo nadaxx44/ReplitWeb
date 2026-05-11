@@ -4,6 +4,7 @@ import { useLocation, useSearch } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useUser, useClerk } from "@clerk/react";
 import { useLanguage } from "@/lib/i18n";
+import { PAYMENTS_ENABLED } from "@/lib/config";
 import { api, AdminCourse, CourseSession } from "@/lib/api";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -352,7 +353,7 @@ function CourseCard({ course, isAr, fw, lbl, isEnrolled, onViewDetails, onEnroll
                     <Sparkles className="w-2.5 h-2.5" /> {lbl.recommended}
                   </span>
                 )}
-                {course.isPaid && course.price > 0 && (
+                {PAYMENTS_ENABLED && course.isPaid && course.price > 0 && (
                   <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
                     <CreditCard className="w-2.5 h-2.5" />
                     {new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)}
@@ -690,7 +691,8 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose,
 
   // Revocation overrides all access sources in the drawer too
   const isRevoked = course.isPaid && frameworkAccess?.revoked === true;
-  const hasPaid = !course.isPaid || (frameworkAccess?.hasAccess === true && !isRevoked);
+  // When payments are disabled every course is treated as free
+  const hasPaid = !PAYMENTS_ENABLED || !course.isPaid || (frameworkAccess?.hasAccess === true && !isRevoked);
   const priceDisplay = course.isPaid && course.price > 0
     ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)
     : null;
@@ -746,7 +748,7 @@ function CourseDetailDrawer({ course, isAr, isRtl, fw, lbl, isEnrolled, onClose,
                 <Sparkles className="w-3 h-3" /> {lbl.recommended}
               </span>
             )}
-            {course.isPaid && course.price > 0 && (
+            {PAYMENTS_ENABLED && course.isPaid && course.price > 0 && (
               <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200">
                 <CreditCard className="w-3 h-3" />
                 {new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 }).format(course.price / 100)}
@@ -1167,7 +1169,7 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
       const valid = isSignedIn && !showEditForm ? true : validateForm();
       if (!valid) return;
       setPaymentError(null);
-      if (course.isPaid && course.price > 0) {
+      if (PAYMENTS_ENABLED && course.isPaid && course.price > 0) {
         setPaymentRedirecting(true);
         paymentMutation.mutate();
       } else {
@@ -1179,7 +1181,8 @@ function EnrollmentModal({ course, isAr, isRtl, fw, lbl, onClose }: {
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   // Step indicator items: 1 step for signed-in, 2 for guests
-  const isPaidCourse = course.isPaid && course.price > 0;
+  // When payments are disabled treat all sessions as free (direct booking, no payment step)
+  const isPaidCourse = PAYMENTS_ENABLED && course.isPaid && course.price > 0;
   const fmt = (amount: number) => new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", {
     style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0,
   }).format(amount / 100);

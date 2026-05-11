@@ -4,7 +4,7 @@
 
 This project is a pnpm workspace monorepo using TypeScript, designed for **BeAware Cybersecurity** ("كن نبيه"). It comprises a bilingual (Arabic/English) cybersecurity awareness website, a self-hosted JWT authentication system, and a PostgreSQL database for storing user records and managing a full suite of services.
 
-The platform provides various cybersecurity services including consulting, vCISO, penetration testing, awareness & training, assessments & surveys, a Cyber Knowledge Hub, and a Cybersecurity Roadmap. It features interactive quizzes, assessment hubs, booking functionalities, and maturity surveys, all integrated with a robust backend for data persistence.
+The platform provides various cybersecurity services including consulting, vCISO, penetration testing, awareness & training, assessments & surveys, a Cyber Knowledge Hub, and a Cybersecurity Roadmap. It features interactive quizzes, assessmyent hubs, booking functionalities, and maturity surveys, all integrated with a robust backend for data persistence.
 
 A key business objective is to offer comprehensive cybersecurity education and services, catering to a diverse user base with a focus on ease of access and bilingual support. The project aims to empower users with knowledge and tools to enhance their cybersecurity posture.
 
@@ -51,11 +51,14 @@ The project is structured as a pnpm workspace monorepo, facilitating the managem
 - Design theme: Dark navy hero (#061520), primary #0F4C81, secondary #2E86C1, light content bg #F4F8FB. Fonts: Roboto Condensed, Cairo/Tajawal.
 
 **Knowledge Hub Content (`artifacts/be-aware/src/pages/knowledge-hub.tsx`, `artifacts/be-aware/src/components/admin-hub-section.tsx`):**
-- 8 content types: article, video, pdf, guide, checklist, awareness post, link, **excel** (new — `.xlsx/.xls/.csv` upload with FileSpreadsheet icon, emerald color).
+- 9 content types: article, video, pdf, **word** (`.doc/.docx` — FileText icon, blue color, "Download Document" CTA), guide, checklist, awareness post, link, **excel** (`.xlsx/.xls/.csv` — FileSpreadsheet icon, emerald color).
+- Word files served with correct MIME type (`application/msword` / `application/vnd.openxmlformats-officedocument.wordprocessingml.document`) and `Content-Disposition` header preserving filename.
 - Framework field is now multi-select (`frameworks: string[]` in DB as `jsonb`). Old `framework: text` column is kept for backward compat; API normalizes single-framework records to an array on read. Writes update both columns.
 - Admin form shows clickable framework chips (NCA ECC, SAMA CSF, ISO 27001, PDPL) with Arabic labels; badges displayed on admin item list.
 - Public filter bar uses chip-based multi-framework filter (comma-joined query param). Framework badges shown on content cards and in the detail dialog meta row.
 - API route (`/hub/content`): framework filter uses JSONB `@>` containment + old `framework` text eq for backward compat; accepts comma-separated multi-values.
+- In-app article pages: hub items whose `url` starts with `/` (and isn't a downloadable file extension) navigate to an internal route via wouter `setLocation` instead of opening the inline detail dialog. Pattern used for the "NCA vs ISO 27001:2022 Gap Analysis" article — full React page at `artifacts/be-aware/src/pages/articles/nca-iso27001.tsx`, registered at both `/knowledge-hub/articles/nca-vs-iso27001-gap-analysis` and `/cyber-knowledge-hub/articles/nca-vs-iso27001-gap-analysis`.
+- New hub-content rows that must appear in already-seeded installations are added via `EXTRA_HUB_ITEMS` + `ensureExtraHubContent()` in `artifacts/api-server/src/routes/hub.ts` (idempotent, keyed by `url`, sortOrder = MAX+1, runs alongside `seedHubContent`).
 
 **Database (`lib/db`):**
 - PostgreSQL database managed with Drizzle ORM.

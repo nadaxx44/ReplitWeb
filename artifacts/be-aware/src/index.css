@@ -125,3 +125,23 @@
 :root[dir="rtl"] .font-display {
   font-family: var(--font-arabic);
 }
+
+/* ── NCA control file download link ───────────────────────────────────────── */
+.control-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+.control-file-link:hover {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.control-file-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex-shrink: 0;
+  opacity: 0.55;
+}

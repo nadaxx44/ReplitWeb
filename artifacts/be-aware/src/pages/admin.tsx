@@ -32,6 +32,7 @@ import { AdminAssessmentsSection } from "@/components/admin-assessments-section"
 import { AdminNotificationsSection } from "@/components/admin-notifications-section";
 import { AdminOrganizationsSection } from "@/components/admin-organizations-section";
 import { AdminNewsletterSection } from "@/components/admin-newsletter-section";
+import { AdminFrameworkAnalysisSection } from "@/components/admin-framework-analysis-section";
 import {
   Settings, ClipboardList, ArrowLeft,
   Shield, BookOpen, Users, Clock, User,
@@ -163,6 +164,7 @@ const NAV_GROUPS = [
       { id: "surveys",     icon: ClipboardList,  en: "Surveys",     ar: "الاستطلاعات"    },
       { id: "roadmap",     icon: Map,            en: "Roadmap",     ar: "خارطة الطريق"   },
       { id: "newsletter",  icon: Mail,           en: "Newsletter",  ar: "النشرة البريدية" },
+      { id: "framework_analyses", icon: Layers,  en: "Framework Analyses", ar: "تحليلات الأطر" },
     ],
   },
 ];
@@ -1789,6 +1791,23 @@ export default function AdminPage() {
                 </div>
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                   <AdminNewsletterSection isAr={isAr} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "framework_analyses" && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
+                    <Layers className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">{isAr ? "تحليلات الأطر والمعايير" : "Framework Analyses"}</h2>
+                    <p className="text-sm text-slate-500">{isAr ? "إدارة تحليلات الفجوات والأطر الأمنية" : "Manage gap analyses and security framework comparisons"}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <AdminFrameworkAnalysisSection isAr={isAr} />
                 </div>
               </motion.div>
             )}

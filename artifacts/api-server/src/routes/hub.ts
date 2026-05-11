@@ -9,6 +9,10 @@ import {
 import { requireAdmin } from "../middlewares/requireAdmin";
 import { eq, asc, ilike, and, or, sql } from "drizzle-orm";
 import { saveVersion } from "./approvals";
+import path from "path";
+import fs from "fs";
+
+const UPLOADS_DIR = path.resolve("/home/runner/workspace/uploads");
 
 // Normalize a hub_content row so that `frameworks` is always a populated array.
 // Backward-compat: existing rows with framework text but empty frameworks array are lifted.
@@ -980,11 +984,296 @@ async function seedHomepageVideos() {
 async function seedHubContent() {
   if (_hubContentSeeded) return;
   const [row] = await db.select({ id: hubContentTable.id }).from(hubContentTable).limit(1);
-  if (row) { _hubContentSeeded = true; return; }
+  if (row) {
+    _hubContentSeeded = true;
+    await ensureExtraHubContent();
+    return;
+  }
   for (let i = 0; i < SEED_HUB_CONTENT.length; i++) {
     await db.insert(hubContentTable).values({ ...SEED_HUB_CONTENT[i], sortOrder: i, isPublished: true });
   }
   _hubContentSeeded = true;
+  await ensureExtraHubContent();
+}
+
+// ── Ensure-insert: items added after initial seeding ──────────────────────────
+// Idempotent — keyed by `url`. Inserts if missing, never duplicates, never
+// re-inserts items an admin has deleted intentionally (different url).
+let _extraHubContentEnsured = false;
+const EXTRA_HUB_ITEMS: SeedItem[] = [
+  {
+    titleEn: "NCA Requirements vs ISO 27001:2022 — Gap Analysis",
+    titleAr: "متطلبات الهيئة الوطنية للأمن السيبراني (NCA) مقابل ISO 27001:2022",
+    descEn: "Comprehensive bilingual gap analysis comparing 707+ NCA controls (ECC, CCC, DCC, CSCC, OTCC, TCC, OSMACC, NCNICC) against ISO 27001:2022 Annex A — with intersection mapping, additional NCA requirements, ISO-only controls, and a 12-month compliance roadmap.",
+    descAr: "تحليل شامل للفجوات بين أكثر من ٧٠٧ ضوابط NCA ومعيار ISO 27001:2022 Annex A — مع جداول التقاطع، الفجوات الإضافية، وخارطة طريق امتثال لمدة ١٢ شهراً.",
+    contentType: "article",
+    sourceType: "internal",
+    url: "/knowledge-hub/articles/nca-vs-iso27001-gap-analysis",
+    img: "article-1.png",
+    bodyEn: "",
+    bodyAr: "",
+    category: "compliance",
+    tags: ["NCA", "ISO 27001", "Gap Analysis", "Compliance"],
+    tagsAr: ["هيئة الأمن السيبراني", "ISO 27001", "تحليل الفجوات", "الامتثال"],
+    audience: "grc",
+    framework: "nca",
+    frameworks: ["nca", "iso27001"],
+    language: "both",
+    isFeatured: true,
+    readTime: "25",
+    duration: "",
+  },
+];
+
+async function ensureExtraHubContent() {
+  if (_extraHubContentEnsured) return;
+  for (const item of EXTRA_HUB_ITEMS) {
+    if (!item.url) continue;
+    const [existing] = await db
+      .select({ id: hubContentTable.id })
+      .from(hubContentTable)
+      .where(eq(hubContentTable.url, item.url))
+      .limit(1);
+    if (existing) continue;
+    const [maxRow] = await db
+      .select({ maxOrder: sql<number>`COALESCE(MAX(${hubContentTable.sortOrder}), -1)` })
+      .from(hubContentTable);
+    await db.insert(hubContentTable).values({
+      ...item,
+      sortOrder: Number(maxRow?.maxOrder ?? -1) + 1,
+      isPublished: true,
+    });
+  }
+  _extraHubContentEnsured = true;
+}
+
+// ── NCA Library Files: bulk seed ───────────────────────────────────────────────
+// Each entry maps one uploaded file to:
+//   - controlIds: NCA control IDs this document supports
+//   - lang: "ar" | "en" | "both"
+//   - dest: the filename already present in UPLOADS_DIR (nca-*.docx)
+type NcaFileEntry = {
+  dest: string;
+  lang: "ar" | "en" | "both";
+  controlIds: string[];
+  titleEn: string;
+  titleAr: string;
+  category: string;
+};
+
+const NCA_LIBRARY_FILES: NcaFileEntry[] = [
+  // ── Strategy
+  { dest: "nca-cybersecurity_strategy_and_roadmap_template_en-.docx", lang: "en", controlIds: ["1-1-1","1-1-2","1-1-3"], titleEn: "Cybersecurity Strategy and Roadmap Template", titleAr: "نموذج إستراتيجية وخارطة طريق الأمن السيبراني", category: "governance" },
+  // ── Organisation
+  { dest: "nca-cybersecurity_organizational_structure_template_ar_.docx", lang: "ar", controlIds: ["1-2-1","1-4-1","1-4-2"], titleEn: "Cybersecurity Organizational Structure Template (AR)", titleAr: "نموذج الهيكل التنظيمي للأمن السيبراني", category: "governance" },
+  { dest: "nca-cybersecurity_organizational_structure_template_en-.docx", lang: "en", controlIds: ["1-2-1","1-4-1","1-4-2"], titleEn: "Cybersecurity Organizational Structure Template", titleAr: "نموذج الهيكل التنظيمي للأمن السيبراني (EN)", category: "governance" },
+  { dest: "nca-cybersecurity_roles_and_responsibilities_template_ar_.docx", lang: "ar", controlIds: ["1-4-1","1-4-2"], titleEn: "Cybersecurity Roles and Responsibilities Template (AR)", titleAr: "نموذج الأدوار والمسؤوليات للأمن السيبراني", category: "governance" },
+  { dest: "nca-cybersecurity_steering_committee_regulating_document_template_ar_final.docx", lang: "ar", controlIds: ["1-2-3"], titleEn: "Cybersecurity Steering Committee Regulating Document (AR)", titleAr: "وثيقة تنظيم لجنة توجيه الأمن السيبراني", category: "governance" },
+  { dest: "nca-cybersecurity_steering_committee_regulating_document_template_en-.docx", lang: "en", controlIds: ["1-2-3"], titleEn: "Cybersecurity Steering Committee Regulating Document", titleAr: "وثيقة تنظيم لجنة توجيه الأمن السيبراني (EN)", category: "governance" },
+  // ── Corporate Policy
+  { dest: "nca-policy_corporate_cybersecurity_template_ar_final.docx", lang: "ar", controlIds: ["1-3-1","1-3-2","1-3-3","1-3-4"], titleEn: "Corporate Cybersecurity Policy Template (AR)", titleAr: "سياسة الأمن السيبراني المؤسسية", category: "governance" },
+  { dest: "nca-policy_corporate-cybersecurity-policy_template_en-.docx", lang: "en", controlIds: ["1-3-1","1-3-2","1-3-3","1-3-4"], titleEn: "Corporate Cybersecurity Policy Template", titleAr: "سياسة الأمن السيبراني المؤسسية (EN)", category: "governance" },
+  // ── HR
+  { dest: "nca-policy_human_resources_template_ar_final.docx", lang: "ar", controlIds: ["1-9-1","1-9-2","1-9-3","1-9-4"], titleEn: "Human Resources Cybersecurity Policy (AR)", titleAr: "سياسة الأمن السيبراني للموارد البشرية", category: "governance" },
+  { dest: "nca-policy_human_resources_template_en.docx", lang: "en", controlIds: ["1-9-1","1-9-2","1-9-3","1-9-4"], titleEn: "Human Resources Cybersecurity Policy", titleAr: "سياسة الأمن السيبراني للموارد البشرية (EN)", category: "governance" },
+  { dest: "nca-form_confidentiality-agreement_template_ar_v0.4.docx", lang: "ar", controlIds: ["1-9-2"], titleEn: "Confidentiality Agreement Template (AR)", titleAr: "نموذج اتفاقية عدم الإفصاح", category: "governance" },
+  { dest: "nca-form_confidentiality-agreement_template_en-.docx", lang: "en", controlIds: ["1-9-2"], titleEn: "Confidentiality Agreement Template", titleAr: "نموذج اتفاقية عدم الإفصاح (EN)", category: "governance" },
+  { dest: "nca-form_policy-undertaking_template_ar_v0.4.docx", lang: "ar", controlIds: ["1-9-2"], titleEn: "Policy Undertaking Form (AR)", titleAr: "نموذج التعهد بالسياسة", category: "governance" },
+  { dest: "nca-form_policy-undertaking_template.docx", lang: "both", controlIds: ["1-9-2"], titleEn: "Policy Undertaking Form", titleAr: "نموذج التعهد بالسياسة", category: "governance" },
+  // ── Risk
+  { dest: "nca-policy_cybersecurity_risk_management_template_ar_final_1.1.docx", lang: "ar", controlIds: ["1-5-1","1-5-2","1-5-3","1-5-4"], titleEn: "Cybersecurity Risk Management Policy (AR)", titleAr: "سياسة إدارة مخاطر الأمن السيبراني", category: "governance" },
+  { dest: "nca-policy_cybersecurity_risk_management_template_en---.docx", lang: "en", controlIds: ["1-5-1","1-5-2","1-5-3","1-5-4"], titleEn: "Cybersecurity Risk Management Policy", titleAr: "سياسة إدارة مخاطر الأمن السيبراني (EN)", category: "governance" },
+  // ── Project checklists
+  { dest: "nca-checklist_cybersecurity_requirements_in_it_projects_and_change_management_template_ar_v0.4.docx", lang: "ar", controlIds: ["1-6-1","1-6-2","1-6-3","1-6-4"], titleEn: "Cybersecurity Requirements in IT Projects Checklist (AR)", titleAr: "قائمة متطلبات الأمن السيبراني في مشاريع تقنية المعلومات", category: "governance" },
+  { dest: "nca-checklist_cybersecurity-requirements-in-it-projects-and-change-management_template_en.docx", lang: "en", controlIds: ["1-6-1","1-6-2","1-6-3","1-6-4"], titleEn: "Cybersecurity Requirements in IT Projects Checklist", titleAr: "قائمة متطلبات الأمن السيبراني في مشاريع تقنية المعلومات (EN)", category: "governance" },
+  { dest: "nca-checklist_cybersecurity_requirements_in_software_development_template_ar_v0.4.docx", lang: "ar", controlIds: ["1-6-3"], titleEn: "Cybersecurity Requirements in Software Development Checklist (AR)", titleAr: "قائمة متطلبات الأمن السيبراني في تطوير البرمجيات", category: "governance" },
+  { dest: "nca-checklist_cybersecurity-requirements-in-software-development_template_en.docx", lang: "en", controlIds: ["1-6-3"], titleEn: "Cybersecurity Requirements in Software Development Checklist", titleAr: "قائمة متطلبات الأمن السيبراني في تطوير البرمجيات (EN)", category: "governance" },
+  // ── Compliance / Audit
+  { dest: "nca-policy_compliance_with_cybersecurity_legislation_and_regulations_template_ar_final.docx", lang: "ar", controlIds: ["1-7-1"], titleEn: "Compliance with Cybersecurity Legislation Policy (AR)", titleAr: "سياسة الالتزام بالتشريعات والتنظيمات", category: "compliance" },
+  { dest: "nca-policy_compliance_with_cybersecurity_legislation_and_regulations_template_en-.docx", lang: "en", controlIds: ["1-7-1"], titleEn: "Compliance with Cybersecurity Legislation Policy", titleAr: "سياسة الالتزام بالتشريعات والتنظيمات (EN)", category: "compliance" },
+  { dest: "nca-policy_cybersecurity_review_and_audit_template_ar_final.docx", lang: "ar", controlIds: ["1-8-1","1-8-2","1-8-3"], titleEn: "Cybersecurity Review and Audit Policy (AR)", titleAr: "سياسة المراجعة والتدقيق للأمن السيبراني", category: "compliance" },
+  { dest: "nca-policy_cybersecurity_review_and_audit_template_en.docx", lang: "en", controlIds: ["1-8-1","1-8-2","1-8-3"], titleEn: "Cybersecurity Review and Audit Policy", titleAr: "سياسة المراجعة والتدقيق للأمن السيبراني (EN)", category: "compliance" },
+  // ── Asset Management
+  { dest: "nca-policy_asset_management_template_ar_v0.3_1_.docx", lang: "ar", controlIds: ["2-1-1","2-1-2","2-1-3"], titleEn: "Asset Management Policy (AR)", titleAr: "سياسة إدارة الأصول", category: "technical" },
+  { dest: "nca-policy_asset_management_template_en.docx", lang: "en", controlIds: ["2-1-1","2-1-2","2-1-3"], titleEn: "Asset Management Policy", titleAr: "سياسة إدارة الأصول (EN)", category: "technical" },
+  { dest: "nca-policy_asset_acceptable_use_template_ar_final.docx", lang: "ar", controlIds: ["2-1-2"], titleEn: "Asset Acceptable Use Policy (AR)", titleAr: "سياسة الاستخدام المقبول للأصول", category: "technical" },
+  { dest: "nca-policy_asset_acceptable_use_template_en-.docx", lang: "en", controlIds: ["2-1-2"], titleEn: "Asset Acceptable Use Policy", titleAr: "سياسة الاستخدام المقبول للأصول (EN)", category: "technical" },
+  // ── IAM
+  { dest: "nca-policy_identity_and_access_management_template_ar_final.docx", lang: "ar", controlIds: ["2-2-1","2-2-2","2-2-3","2-2-4","2-2-5"], titleEn: "Identity and Access Management Policy (AR)", titleAr: "سياسة إدارة الهويات والصلاحيات", category: "technical" },
+  { dest: "nca-policy_identity_and_access_management_template_en-.docx", lang: "en", controlIds: ["2-2-1","2-2-2","2-2-3","2-2-4","2-2-5"], titleEn: "Identity and Access Management Policy", titleAr: "سياسة إدارة الهويات والصلاحيات (EN)", category: "technical" },
+  { dest: "nca-standard_identity-and-access-management_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-2-1","2-2-2","2-2-3","2-2-4","2-2-5"], titleEn: "Identity and Access Management Standard (AR)", titleAr: "معيار إدارة الهويات والصلاحيات", category: "technical" },
+  { dest: "nca-standard_identity-and-access-management_template_en-.docx", lang: "en", controlIds: ["2-2-1","2-2-2","2-2-3","2-2-4","2-2-5"], titleEn: "Identity and Access Management Standard", titleAr: "معيار إدارة الهويات والصلاحيات (EN)", category: "technical" },
+  { dest: "nca-standard_privileged-access-workstation_template_en.docx", lang: "en", controlIds: ["2-2-3"], titleEn: "Privileged Access Workstation Standard", titleAr: "معيار محطة العمل ذات الصلاحيات المميزة (EN)", category: "technical" },
+  { dest: "nca-standard_privileged_access_workstation_template_ar_v0.4.docx.docx", lang: "ar", controlIds: ["2-2-3"], titleEn: "Privileged Access Workstation Standard (AR)", titleAr: "معيار محطة العمل ذات الصلاحيات المميزة", category: "technical" },
+  // ── Hardening / Config
+  { dest: "nca-policy_configuration_and_hardening_template_en-.docx", lang: "en", controlIds: ["2-3-1"], titleEn: "Configuration and Hardening Policy", titleAr: "سياسة التكوين والتحصين الأمني (EN)", category: "technical" },
+  { dest: "nca-standard_secure-configuration-and-hardening_template_ar.docx", lang: "ar", controlIds: ["2-3-1"], titleEn: "Secure Configuration and Hardening Standard (AR)", titleAr: "معيار التكوين الآمن والتحصين", category: "technical" },
+  { dest: "nca-standard_secure-configuration-and-hardening_template_en_v0.3-.docx", lang: "en", controlIds: ["2-3-1"], titleEn: "Secure Configuration and Hardening Standard", titleAr: "معيار التكوين الآمن والتحصين (EN)", category: "technical" },
+  { dest: "nca-standard_servers_security_template_ar_final.docx", lang: "ar", controlIds: ["2-3-1","2-3-2"], titleEn: "Servers Security Standard (AR)", titleAr: "معيار أمن الخوادم", category: "technical" },
+  { dest: "nca-standard_servers_security_template_en-.docx", lang: "en", controlIds: ["2-3-1","2-3-2"], titleEn: "Servers Security Standard", titleAr: "معيار أمن الخوادم (EN)", category: "technical" },
+  { dest: "nca-policy_servers_security_template_ar_final.docx", lang: "ar", controlIds: ["2-3-1","2-3-2"], titleEn: "Servers Security Policy (AR)", titleAr: "سياسة أمن الخوادم", category: "technical" },
+  { dest: "nca-policy_servers_security_template_en-.docx", lang: "en", controlIds: ["2-3-1","2-3-2"], titleEn: "Servers Security Policy", titleAr: "سياسة أمن الخوادم (EN)", category: "technical" },
+  { dest: "nca-standard_workstations_security_template_ar_final.docx", lang: "ar", controlIds: ["2-3-1","2-6-1"], titleEn: "Workstations Security Standard (AR)", titleAr: "معيار أمن محطات العمل", category: "technical" },
+  { dest: "nca-standard_workstations_security_template_en-.docx", lang: "en", controlIds: ["2-3-1","2-6-1"], titleEn: "Workstations Security Standard", titleAr: "معيار أمن محطات العمل (EN)", category: "technical" },
+  { dest: "nca-policy_workstations_and_mobile_devices_and_byod_security_template_ar_final_1_.docx", lang: "ar", controlIds: ["2-3-1","2-6-1"], titleEn: "Workstations, Mobile Devices and BYOD Security Policy (AR)", titleAr: "سياسة أمن محطات العمل والأجهزة المحمولة", category: "technical" },
+  { dest: "nca-policy_workstations_and_mobile_devices_and_byod_security_template_en-.docx", lang: "en", controlIds: ["2-3-1","2-6-1"], titleEn: "Workstations, Mobile Devices and BYOD Security Policy", titleAr: "سياسة أمن محطات العمل والأجهزة المحمولة (EN)", category: "technical" },
+  { dest: "nca-standard_virtualization_security_template_ar_v0.4.docx", lang: "ar", controlIds: ["2-3-1","2-3-4"], titleEn: "Virtualization Security Standard (AR)", titleAr: "معيار أمن الافتراضية", category: "technical" },
+  { dest: "nca-standard_virtualization_security_template_en_.docx", lang: "en", controlIds: ["2-3-1","2-3-4"], titleEn: "Virtualization Security Standard", titleAr: "معيار أمن الافتراضية (EN)", category: "technical" },
+  // ── Malware / EDR
+  { dest: "nca-policy_anti-malware_template_ar_final.docx", lang: "ar", controlIds: ["2-3-3"], titleEn: "Anti-Malware Protection Policy (AR)", titleAr: "سياسة الحماية من البرامج الضارة", category: "technical" },
+  { dest: "nca-policy_anti-malware_protection-_template_en-.docx", lang: "en", controlIds: ["2-3-3"], titleEn: "Anti-Malware Protection Policy (EN)", titleAr: "سياسة الحماية من البرامج الضارة (EN)", category: "technical" },
+  { dest: "nca-standard_malware_protection_template_ar_final.docx", lang: "ar", controlIds: ["2-3-3"], titleEn: "Malware Protection Standard (AR)", titleAr: "معيار الحماية من البرامج الضارة", category: "technical" },
+  { dest: "nca-standard_malware_protection_template_en-.docx", lang: "en", controlIds: ["2-3-3"], titleEn: "Malware Protection Standard", titleAr: "معيار الحماية من البرامج الضارة (EN)", category: "technical" },
+  { dest: "nca-standard_edr_template_ar_v0.5.docx", lang: "ar", controlIds: ["2-3-3"], titleEn: "EDR Standard (AR)", titleAr: "معيار الكشف والاستجابة لنقاط النهاية", category: "technical" },
+  { dest: "nca-standard_edr_template_en_-.docx", lang: "en", controlIds: ["2-3-3"], titleEn: "EDR Standard", titleAr: "معيار الكشف والاستجابة لنقاط النهاية (EN)", category: "technical" },
+  // ── Patch
+  { dest: "nca-policy_patch_management_template_en-.docx", lang: "en", controlIds: ["2-3-2","2-10-1"], titleEn: "Patch Management Policy", titleAr: "سياسة إدارة التحديثات (EN)", category: "technical" },
+  { dest: "nca-standard_patch_management_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-3-2","2-10-1"], titleEn: "Patch Management Standard (AR)", titleAr: "معيار إدارة التحديثات", category: "technical" },
+  { dest: "nca-standard_patch_management_template_en_-.docx", lang: "en", controlIds: ["2-3-2","2-10-1"], titleEn: "Patch Management Standard", titleAr: "معيار إدارة التحديثات (EN)", category: "technical" },
+  // ── Email
+  { dest: "nca-policy_email_security_template_ar_final.docx", lang: "ar", controlIds: ["2-4-1"], titleEn: "Email Security Policy (AR)", titleAr: "سياسة أمن البريد الإلكتروني", category: "technical" },
+  { dest: "nca-policy_email_security_template_en-.docx", lang: "en", controlIds: ["2-4-1"], titleEn: "Email Security Policy", titleAr: "سياسة أمن البريد الإلكتروني (EN)", category: "technical" },
+  { dest: "nca-standard_email_protection_template_ar_final.docx", lang: "ar", controlIds: ["2-4-1"], titleEn: "Email Protection Standard (AR)", titleAr: "معيار حماية البريد الإلكتروني", category: "technical" },
+  { dest: "nca-standard_email_protection_template_en-.docx", lang: "en", controlIds: ["2-4-1"], titleEn: "Email Protection Standard", titleAr: "معيار حماية البريد الإلكتروني (EN)", category: "technical" },
+  // ── Network
+  { dest: "nca-policy_network_security_template_en-.docx", lang: "en", controlIds: ["2-5-1","2-5-2","2-5-3"], titleEn: "Network Security Policy", titleAr: "سياسة أمن الشبكات (EN)", category: "technical" },
+  { dest: "nca-standard_network_security_template_ar_final.docx", lang: "ar", controlIds: ["2-5-1","2-5-2","2-5-3"], titleEn: "Network Security Standard (AR)", titleAr: "معيار أمن الشبكات", category: "technical" },
+  { dest: "nca-standard_network_security_template_en-.docx", lang: "en", controlIds: ["2-5-1","2-5-2","2-5-3"], titleEn: "Network Security Standard", titleAr: "معيار أمن الشبكات (EN)", category: "technical" },
+  { dest: "nca-standard_wireless_network_security_template_ar_final.docx", lang: "ar", controlIds: ["2-5-3"], titleEn: "Wireless Network Security Standard (AR)", titleAr: "معيار أمن الشبكات اللاسلكية", category: "technical" },
+  { dest: "nca-standard_wireless_network_security_template_en.docx", lang: "en", controlIds: ["2-5-3"], titleEn: "Wireless Network Security Standard", titleAr: "معيار أمن الشبكات اللاسلكية (EN)", category: "technical" },
+  { dest: "nca-standard_ndr_template_ar_v0.5.docx", lang: "ar", controlIds: ["2-5-2"], titleEn: "NDR Standard (AR)", titleAr: "معيار الكشف والاستجابة للشبكات", category: "technical" },
+  { dest: "nca-standard_ndr_template_en_v0.9-.docx", lang: "en", controlIds: ["2-5-2"], titleEn: "NDR Standard", titleAr: "معيار الكشف والاستجابة للشبكات (EN)", category: "technical" },
+  { dest: "nca-standard_proxy_template_ar_v0.4.docx", lang: "ar", controlIds: ["2-5-1"], titleEn: "Proxy Standard (AR)", titleAr: "معيار الخادم الوكيل", category: "technical" },
+  { dest: "nca-standard_proxy_template_en.docx", lang: "en", controlIds: ["2-5-1"], titleEn: "Proxy Standard", titleAr: "معيار الخادم الوكيل (EN)", category: "technical" },
+  { dest: "nca-standard_data-diode-standard_template_ar_v0.4.docx", lang: "ar", controlIds: ["2-5-1"], titleEn: "Data Diode Standard (AR)", titleAr: "معيار صمام البيانات", category: "technical" },
+  { dest: "nca-standard_data-diode-standard_template_en_.docx", lang: "en", controlIds: ["2-5-1"], titleEn: "Data Diode Standard", titleAr: "معيار صمام البيانات (EN)", category: "technical" },
+  // ── Mobile
+  { dest: "nca-standard_mobile_devices_security_template_ar_final.docx", lang: "ar", controlIds: ["2-6-1"], titleEn: "Mobile Devices Security Standard (AR)", titleAr: "معيار أمن الأجهزة المحمولة", category: "technical" },
+  { dest: "nca-standard_mobile_devices_security_template_en-.docx", lang: "en", controlIds: ["2-6-1"], titleEn: "Mobile Devices Security Standard", titleAr: "معيار أمن الأجهزة المحمولة (EN)", category: "technical" },
+  // ── Data
+  { dest: "nca-policy_data_cybersecurity_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-7-1","2-7-2","2-7-3"], titleEn: "Data Cybersecurity Policy (AR)", titleAr: "سياسة أمن البيانات", category: "technical" },
+  { dest: "nca-policy_data_cybersecurity_template_en.docx", lang: "en", controlIds: ["2-7-1","2-7-2","2-7-3"], titleEn: "Data Cybersecurity Policy", titleAr: "سياسة أمن البيانات (EN)", category: "technical" },
+  { dest: "nca-standard_data-protection_template_ar_v0.5.docx", lang: "ar", controlIds: ["2-7-1","2-7-2","2-7-3"], titleEn: "Data Protection Standard (AR)", titleAr: "معيار حماية البيانات", category: "technical" },
+  { dest: "nca-standard_data-protection_template_en_-.docx", lang: "en", controlIds: ["2-7-1","2-7-2","2-7-3"], titleEn: "Data Protection Standard", titleAr: "معيار حماية البيانات (EN)", category: "technical" },
+  { dest: "nca-policy_database_security_template_ar_final.docx", lang: "ar", controlIds: ["2-7-1"], titleEn: "Database Security Policy (AR)", titleAr: "سياسة أمن قواعد البيانات", category: "technical" },
+  { dest: "nca-policy_database_security_template_en-.docx", lang: "en", controlIds: ["2-7-1"], titleEn: "Database Security Policy", titleAr: "سياسة أمن قواعد البيانات (EN)", category: "technical" },
+  { dest: "nca-policy_storage_media_policy_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-7-3"], titleEn: "Storage Media Policy (AR)", titleAr: "سياسة وسائط التخزين", category: "technical" },
+  { dest: "nca-policy_storage_media_policy_template_en.docx", lang: "en", controlIds: ["2-7-3"], titleEn: "Storage Media Policy", titleAr: "سياسة وسائط التخزين (EN)", category: "technical" },
+  // ── Cryptography
+  { dest: "nca-policy_cryptography_template_ar_final.docx", lang: "ar", controlIds: ["2-8-1"], titleEn: "Cryptography Policy (AR)", titleAr: "سياسة التشفير", category: "technical" },
+  { dest: "nca-standard_key-management-standard_template_en--.docx", lang: "en", controlIds: ["2-8-1"], titleEn: "Key Management Standard", titleAr: "معيار إدارة المفاتيح (EN)", category: "technical" },
+  { dest: "nca-standard_key_management_template_ar_v0.4.docx", lang: "ar", controlIds: ["2-8-1"], titleEn: "Key Management Standard (AR)", titleAr: "معيار إدارة المفاتيح", category: "technical" },
+  // ── Backup
+  { dest: "nca-policy_backup_and_recovery_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-9-1"], titleEn: "Backup and Recovery Policy (AR)", titleAr: "سياسة النسخ الاحتياطي والاسترجاع", category: "technical" },
+  { dest: "nca-policy_backup_and_recovery_template_en.docx", lang: "en", controlIds: ["2-9-1"], titleEn: "Backup and Recovery Policy", titleAr: "سياسة النسخ الاحتياطي والاسترجاع (EN)", category: "technical" },
+  // ── Vulnerabilities
+  { dest: "nca-policy_vulnerabilities_management_template_ar_final.docx", lang: "ar", controlIds: ["2-10-1"], titleEn: "Vulnerabilities Management Policy (AR)", titleAr: "سياسة إدارة الثغرات", category: "technical" },
+  { dest: "nca-policy_vulnerabilities_management_template_en-.docx", lang: "en", controlIds: ["2-10-1"], titleEn: "Vulnerabilities Management Policy", titleAr: "سياسة إدارة الثغرات (EN)", category: "technical" },
+  { dest: "nca-standard_vulnerabilities_management_template_ar_v0.11.docx", lang: "ar", controlIds: ["2-10-1"], titleEn: "Vulnerabilities Management Standard (AR)", titleAr: "معيار إدارة الثغرات", category: "technical" },
+  { dest: "nca-standard_vulnerabilities_management_template_en-.docx", lang: "en", controlIds: ["2-10-1"], titleEn: "Vulnerabilities Management Standard", titleAr: "معيار إدارة الثغرات (EN)", category: "technical" },
+  // ── Penetration Testing
+  { dest: "nca-policy_penetration_testing_template_ar_final.docx", lang: "ar", controlIds: ["2-11-1"], titleEn: "Penetration Testing Policy (AR)", titleAr: "سياسة اختبار الاختراق", category: "technical" },
+  { dest: "nca-policy_penetration_testing_template_en-.docx", lang: "en", controlIds: ["2-11-1"], titleEn: "Penetration Testing Policy", titleAr: "سياسة اختبار الاختراق (EN)", category: "technical" },
+  { dest: "nca-standard_penetration_testing_template_ar_final.docx", lang: "ar", controlIds: ["2-11-1"], titleEn: "Penetration Testing Standard (AR)", titleAr: "معيار اختبار الاختراق", category: "technical" },
+  { dest: "nca-standard_penetration_testing_template_en.docx", lang: "en", controlIds: ["2-11-1"], titleEn: "Penetration Testing Standard", titleAr: "معيار اختبار الاختراق (EN)", category: "technical" },
+  // ── Logging / SOC
+  { dest: "nca-policy_cybersecurity_event_logs_and_monitoring_management_template_ar_final.docx", lang: "ar", controlIds: ["2-12-1","2-12-2","2-12-3"], titleEn: "Cybersecurity Event Logs and Monitoring Policy (AR)", titleAr: "سياسة سجلات الأحداث ومراقبة الأمن السيبراني", category: "technical" },
+  { dest: "nca-policy_cybersecurity_event_logs_and_monitoring_management_template_en.docx", lang: "en", controlIds: ["2-12-1","2-12-2","2-12-3"], titleEn: "Cybersecurity Event Logs and Monitoring Policy", titleAr: "سياسة سجلات الأحداث ومراقبة الأمن السيبراني (EN)", category: "technical" },
+  // ── Incidents
+  { dest: "nca-policy_cybersecurity_incident_and_threat_management_template_ar_final.docx", lang: "ar", controlIds: ["2-13-1","2-13-2","2-13-3"], titleEn: "Cybersecurity Incident and Threat Management Policy (AR)", titleAr: "سياسة إدارة حوادث وتهديدات الأمن السيبراني", category: "technical" },
+  { dest: "nca-policy_cybersecurity_incident_and_threat_management_template_en-.docx", lang: "en", controlIds: ["2-13-1","2-13-2","2-13-3"], titleEn: "Cybersecurity Incident and Threat Management Policy", titleAr: "سياسة إدارة حوادث وتهديدات الأمن السيبراني (EN)", category: "technical" },
+  // ── Physical
+  { dest: "nca-policy_physical_security_template_ar_final.docx", lang: "ar", controlIds: ["2-14-1"], titleEn: "Physical Security Policy (AR)", titleAr: "سياسة الأمن المادي", category: "technical" },
+  { dest: "nca-policy_physical_security_template_en-.docx", lang: "en", controlIds: ["2-14-1"], titleEn: "Physical Security Policy", titleAr: "سياسة الأمن المادي (EN)", category: "technical" },
+  { dest: "nca-standard_physical-security_template_ar_v0.3.docx", lang: "ar", controlIds: ["2-14-1"], titleEn: "Physical Security Standard (AR)", titleAr: "معيار الأمن المادي", category: "technical" },
+  { dest: "nca-standard_physical-security_template_en.docx", lang: "en", controlIds: ["2-14-1"], titleEn: "Physical Security Standard", titleAr: "معيار الأمن المادي (EN)", category: "technical" },
+  // ── Web Apps
+  { dest: "nca-policy_web_applications_protection_template_ar_final.docx", lang: "ar", controlIds: ["2-15-1"], titleEn: "Web Applications Protection Policy (AR)", titleAr: "سياسة حماية تطبيقات الويب", category: "technical" },
+  { dest: "nca-policy_web_applications_protection_template_en.docx", lang: "en", controlIds: ["2-15-1"], titleEn: "Web Applications Protection Policy", titleAr: "سياسة حماية تطبيقات الويب (EN)", category: "technical" },
+  { dest: "nca-standard_web_applications_protection_template_ar_final.docx", lang: "ar", controlIds: ["2-15-1"], titleEn: "Web Applications Protection Standard (AR)", titleAr: "معيار حماية تطبيقات الويب", category: "technical" },
+  { dest: "nca-standard_web_applications_protection_template_en.docx", lang: "en", controlIds: ["2-15-1"], titleEn: "Web Applications Protection Standard", titleAr: "معيار حماية تطبيقات الويب (EN)", category: "technical" },
+  // ── Business Continuity
+  { dest: "nca-policy_cybersecurity_business_continuity_template_ar_final-.docx", lang: "ar", controlIds: ["3-1-1","3-1-2"], titleEn: "Cybersecurity Business Continuity Policy (AR)", titleAr: "سياسة استمرارية الأعمال للأمن السيبراني", category: "technical" },
+  { dest: "nca-policy_cybersecurity_business_continuity_template_en-.docx", lang: "en", controlIds: ["3-1-1","3-1-2"], titleEn: "Cybersecurity Business Continuity Policy", titleAr: "سياسة استمرارية الأعمال للأمن السيبراني (EN)", category: "technical" },
+  // ── Third Party / Cloud
+  { dest: "nca-policy_third_party_cybersecurity_template_ar_final.docx", lang: "ar", controlIds: ["4-1-1","4-1-2","4-1-3"], titleEn: "Third-Party Cybersecurity Policy (AR)", titleAr: "سياسة الأمن السيبراني للأطراف الخارجية", category: "governance" },
+  { dest: "nca-policy_third_party_cybersecurity_template_en.docx", lang: "en", controlIds: ["4-1-1","4-1-2","4-1-3"], titleEn: "Third-Party Cybersecurity Policy", titleAr: "سياسة الأمن السيبراني للأطراف الخارجية (EN)", category: "governance" },
+  { dest: "nca-policy_cloud_computing_and_hosting_cybersecurity_template_ar_final.docx", lang: "ar", controlIds: ["4-2-1","4-2-2"], titleEn: "Cloud Computing and Hosting Cybersecurity Policy (AR)", titleAr: "سياسة أمن الحوسبة السحابية والاستضافة", category: "technical" },
+  { dest: "nca-policy_cloud_computing_and_hosting_cybersecurity_template_en-.docx", lang: "en", controlIds: ["4-2-1","4-2-2"], titleEn: "Cloud Computing and Hosting Cybersecurity Policy", titleAr: "سياسة أمن الحوسبة السحابية والاستضافة (EN)", category: "technical" },
+  // ── OT/ICS
+  { dest: "nca-policy_cybersecurity_industrial_controls_systems_template_ar_final.docx", lang: "ar", controlIds: ["OTCC"], titleEn: "Cybersecurity for Industrial Control Systems Policy (AR)", titleAr: "سياسة أمن أنظمة التحكم الصناعية", category: "technical" },
+  { dest: "nca-policy_cybersecurity_industrial_controls_systems_template_en-.docx", lang: "en", controlIds: ["OTCC"], titleEn: "Cybersecurity for Industrial Control Systems Policy", titleAr: "سياسة أمن أنظمة التحكم الصناعية (EN)", category: "technical" },
+  { dest: "nca-standard_ot_ics_security_template_ar_v0.4.docx", lang: "ar", controlIds: ["OTCC"], titleEn: "OT/ICS Security Standard (AR)", titleAr: "معيار أمن أنظمة OT/ICS", category: "technical" },
+  { dest: "nca-standard_ot-ics-security-standard_template_en--.docx", lang: "en", controlIds: ["OTCC"], titleEn: "OT/ICS Security Standard", titleAr: "معيار أمن أنظمة OT/ICS (EN)", category: "technical" },
+  // ── Secure Coding
+  { dest: "nca-standard_secure_coding_template_ar_final.docx", lang: "ar", controlIds: ["1-6-3"], titleEn: "Secure Coding Standard (AR)", titleAr: "معيار التطوير الآمن", category: "technical" },
+  { dest: "nca-standard_secure_coding_standrd-controls_template_en-.docx", lang: "en", controlIds: ["1-6-3"], titleEn: "Secure Coding Standard", titleAr: "معيار التطوير الآمن (EN)", category: "technical" },
+];
+
+let _ncaLibrarySeeded = false;
+
+async function ensureNcaLibraryFiles() {
+  if (_ncaLibrarySeeded) return;
+  _ncaLibrarySeeded = true;
+
+  const stats = { total: NCA_LIBRARY_FILES.length, inserted: 0, skipped: 0, missing: 0, duplicates: new Map<string, number>() };
+
+  for (const entry of NCA_LIBRARY_FILES) {
+    const filePath = path.join(UPLOADS_DIR, entry.dest);
+    if (!fs.existsSync(filePath)) {
+      stats.missing++;
+      continue;
+    }
+    const fileUrl = `/api/uploads/${entry.dest}`;
+
+    const [existing] = await db
+      .select({ id: hubContentTable.id })
+      .from(hubContentTable)
+      .where(eq(hubContentTable.url, fileUrl))
+      .limit(1);
+
+    if (existing) {
+      stats.skipped++;
+      continue;
+    }
+
+    const [maxRow] = await db
+      .select({ maxOrder: sql<number>`COALESCE(MAX(${hubContentTable.sortOrder}), 0)` })
+      .from(hubContentTable);
+
+    const tags = [...entry.controlIds, "NCA", "Template"];
+    const tagsAr = [...entry.controlIds, "هيئة الأمن السيبراني", "نموذج"];
+
+    await db.insert(hubContentTable).values({
+      titleEn: entry.titleEn,
+      titleAr: entry.titleAr,
+      descEn: `NCA official template/policy document supporting control(s): ${entry.controlIds.join(", ")}`,
+      descAr: `وثيقة نموذجية رسمية من هيئة الأمن السيبراني تدعم الضوابط: ${entry.controlIds.join("، ")}`,
+      contentType: "word",
+      sourceType: "upload",
+      url: fileUrl,
+      fileName: entry.dest,
+      img: "",
+      bodyEn: "",
+      bodyAr: "",
+      category: entry.category,
+      tags,
+      tagsAr,
+      audience: "grc",
+      framework: "nca",
+      frameworks: ["nca"],
+      language: entry.lang === "both" ? "both" : entry.lang === "ar" ? "ar" : "en",
+      isFeatured: false,
+      isPublished: true,
+      sortOrder: Number(maxRow?.maxOrder ?? 0) + 1,
+      readTime: "",
+      duration: "",
+      hubType: "library",
+    });
+    stats.inserted++;
+  }
+
+  console.log(`[NCA Library] Seeded: ${stats.inserted} inserted, ${stats.skipped} already exist, ${stats.missing} files missing on disk`);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1093,12 +1382,42 @@ router.patch("/hub/admin/videos/:id/publish", requireAdmin, async (req, res) => 
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
+// NCA Files — public endpoint returning controlId_lang → fileUrl map
+// ══════════════════════════════════════════════════════════════════════════════
+
+router.get("/hub/nca-files", async (_req, res) => {
+  try {
+    await ensureNcaLibraryFiles();
+    // Build map: "controlId_lang" -> { url, fileName }
+    // One entry per (controlId, lang) pair — prefer the most specific file
+    const map: Record<string, { url: string; fileName: string }> = {};
+    for (const entry of NCA_LIBRARY_FILES) {
+      const fileUrl = `/api/uploads/${entry.dest}`;
+      for (const controlId of entry.controlIds) {
+        const langs: Array<"ar" | "en"> = entry.lang === "both" ? ["ar", "en"] : [entry.lang];
+        for (const l of langs) {
+          const key = `${controlId}_${l}`;
+          if (!map[key]) {
+            map[key] = { url: fileUrl, fileName: entry.dest };
+          }
+        }
+      }
+    }
+    res.json(map);
+  } catch (err) {
+    console.error("GET /hub/nca-files error", err);
+    res.status(500).json({ error: "Failed to fetch NCA files" });
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
 // Knowledge Hub Content — Public (with filters)
 // ══════════════════════════════════════════════════════════════════════════════
 
 router.get("/hub/content", async (req, res) => {
   try {
     await seedHubContent();
+    await ensureNcaLibraryFiles();
     const { type, category, search, audience, framework, featured, hubType } = req.query as Record<string, string>;
 
     const conditions = [eq(hubContentTable.isPublished, true)];

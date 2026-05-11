@@ -1,0 +1,64 @@
+Add a new Cyber Knowledge Hub article option/page using the uploaded HTML content.
+
+Required location:
+- Cyber Knowledge Hub
+- Under the existing “Article” content type/options
+
+Article title:
+متطلبات الهيئة الوطنية للأمن السيبراني (NCA) مقابل ISO 27001:2022
+
+Required behavior:
+1. Add this as an Article item in Cyber Knowledge Hub.
+2. When the user clicks the article, open a dedicated in-app article page.
+3. Do not open it as an external file or download.
+4. Keep the same structure, sections, tables, statistics cards, roadmap, badges, and interactive navigation from the provided HTML content.
+5. Rebuild the design using the website’s current visual identity:
+   - same site colors
+   - same typography
+   - same card style
+   - same spacing and rounded corners
+   - same bilingual/RTL handling
+   - responsive layout for desktop and mobile
+6. Page title should be:
+   متطلبات الهيئة الوطنية للأمن السيبراني (NCA) مقابل ISO 27001:2022
+
+Content requirements:
+- Use the provided data exactly as the source content.
+- Preserve all main sections:
+  - Executive Summary
+  - Methodology
+  - NCA × ISO 27001 Intersection
+  - NCA Additional Gaps
+  - ISO Additional Gaps
+  - Compliance Roadmap
+  - Full Mapping Appendix
+- Preserve the tables and coverage levels:
+  - كامل
+  - جزئي
+  - فجوة
+- Preserve the roadmap steps and executive statistics.
+
+UX requirements:
+- Add a clean article hero/header.
+- Add a table of contents with smooth in-page navigation.
+- Add “Back to top” behavior.
+- Make tables horizontally scrollable on mobile.
+- Use badges/chips for coverage status.
+- Keep the article readable and professional.
+- Do not break existing Cyber Knowledge Hub behavior.
+
+Admin/content requirements:
+- Add it as a seeded/default Article if the site supports seeded hub content.
+- If Cyber Knowledge Hub is database-driven, insert it as an Article record with slug:
+  nca-vs-iso27001-gap-analysis
+- If long HTML content is not suitable in the database, create a dedicated React page/component and link the article card to that route.
+- Suggested route:
+  /cyber-knowledge-hub/articles/nca-vs-iso27001-gap-analysis
+
+Important:
+- Do not change unrelated Hub content.
+- Do not duplicate the article.
+- Do not modify Cyber Library Hub.
+- Keep this under Cyber Knowledge Hub only.
+- Ensure the article works after refresh/direct URL access.
+- Run typecheck/build after implementation.

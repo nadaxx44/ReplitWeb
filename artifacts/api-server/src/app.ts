@@ -65,8 +65,29 @@ app.use(
   }),
 );
 
-app.use("/uploads", express.static(UPLOADS_DIR));
-app.use("/api/uploads", express.static(UPLOADS_DIR));
+const DOWNLOAD_MIME: Record<string, string> = {
+  ".doc":  "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xls":  "application/vnd.ms-excel",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".ppt":  "application/vnd.ms-powerpoint",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".csv":  "text/csv",
+};
+
+function serveUploads(req: Request, res: Response, next: NextFunction) {
+  const ext = path.extname(req.path).toLowerCase();
+  const mime = DOWNLOAD_MIME[ext];
+  if (mime) {
+    res.setHeader("Content-Type", mime);
+    const basename = path.basename(req.path);
+    res.setHeader("Content-Disposition", `inline; filename="${basename}"`);
+  }
+  next();
+}
+
+app.use("/uploads", serveUploads, express.static(UPLOADS_DIR));
+app.use("/api/uploads", serveUploads, express.static(UPLOADS_DIR));
 
 app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
 

@@ -25,6 +25,7 @@ const stagger = {
 
 const CONTENT_TYPE_META: Record<string, { icon: typeof FileText; iconBg: string; iconColor: string; label: string; labelAr: string }> = {
   pdf:       { icon: FileText,       iconBg: "bg-blue-50",    iconColor: "text-blue-600",    label: "PDF",            labelAr: "PDF"           },
+  word:      { icon: FileText,       iconBg: "bg-sky-50",     iconColor: "text-sky-700",     label: "Word",           labelAr: "Word"          },
   excel:     { icon: FileSpreadsheet,iconBg: "bg-emerald-50", iconColor: "text-emerald-600", label: "Excel / CSV",    labelAr: "Excel / CSV"   },
   checklist: { icon: ListChecks,     iconBg: "bg-violet-50",  iconColor: "text-violet-600",  label: "Checklist",      labelAr: "قائمة تدقيق"  },
   link:      { icon: ExternalLink,   iconBg: "bg-amber-50",   iconColor: "text-amber-600",   label: "Link",           labelAr: "رابط"          },
@@ -35,6 +36,7 @@ const CONTENT_TYPE_META: Record<string, { icon: typeof FileText; iconBg: string;
 const TYPE_FILTERS = [
   { value: "",          labelEn: "All Types",   labelAr: "جميع الأنواع"  },
   { value: "pdf",       labelEn: "PDFs",        labelAr: "PDF"            },
+  { value: "word",      labelEn: "Word Docs",   labelAr: "مستندات Word"  },
   { value: "excel",     labelEn: "Excel / CSV", labelAr: "Excel / CSV"   },
   { value: "checklist", labelEn: "Checklists",  labelAr: "قوائم التدقيق" },
   { value: "link",      labelEn: "Links",       labelAr: "الروابط"        },
@@ -54,6 +56,7 @@ function getTypeMeta(type: string) {
 
 const DOWNLOAD_EXT: Record<string, string> = {
   pdf: ".pdf",
+  word: ".docx",
   excel: ".xlsx",
   document: ".docx",
   checklist: ".pdf",
@@ -61,12 +64,11 @@ const DOWNLOAD_EXT: Record<string, string> = {
 };
 
 function cleanDownloadName(item: HubContent): string {
-  const ext = DOWNLOAD_EXT[item.contentType] || "";
   if (item.fileName && item.fileName.trim()) {
-    const name = item.fileName.trim();
-    if (ext && !name.toLowerCase().endsWith(ext)) return `${name}${ext}`;
-    return name;
+    return item.fileName.trim();
   }
+  const urlExt = item.url ? item.url.match(/(\.[a-z0-9]+)$/i)?.[1] || "" : "";
+  const ext = urlExt || DOWNLOAD_EXT[item.contentType] || "";
   const base = (item.titleEn || "download").replace(/[^\w\s-]/g, "").replace(/\s+/g, " ").trim();
   return `${base}${ext}`;
 }
@@ -77,7 +79,7 @@ function ResourceCard({ item, isAr }: { item: HubContent; isAr: boolean }) {
   const title = isAr && item.titleAr ? item.titleAr : item.titleEn;
   const desc = isAr && item.descAr ? item.descAr : item.descEn;
 
-  const isDownloadable = ["pdf", "excel", "document", "checklist", "guide"].includes(item.contentType);
+  const isDownloadable = ["pdf", "word", "excel", "document", "checklist", "guide"].includes(item.contentType);
 
   function handleOpen() {
     if (!item.url) return;

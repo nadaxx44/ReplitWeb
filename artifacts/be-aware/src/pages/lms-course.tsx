@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
+import { PAYMENTS_ENABLED } from "@/lib/config";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -256,8 +257,9 @@ export default function LmsCoursePage() {
   }
 
   // ── Payment gate ────────────────────────────────────────────────────────────
-  const isPaidCourse = course.isPaid && course.price > 0;
-  const hasPaid = paymentStatus?.paid ?? false;
+  // When payments are disabled every course is treated as free
+  const isPaidCourse = PAYMENTS_ENABLED && course.isPaid && course.price > 0;
+  const hasPaid = !PAYMENTS_ENABLED || (paymentStatus?.paid ?? false);
   const priceDisplay = isPaidCourse
     ? new Intl.NumberFormat(isAr ? "ar-SA" : "en-SA", { style: "currency", currency: course.currency.toUpperCase(), minimumFractionDigits: 0 })
         .format(course.price / 100)

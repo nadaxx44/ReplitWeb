@@ -13,6 +13,10 @@ import { Resend } from "resend";
 import { clerkClient } from "@clerk/express";
 import { createNotification } from "./notifications";
 
+// ── Feature flag ──────────────────────────────────────────────────────────────
+// Set ENABLE_PAYMENTS=true in env (or change this line) to re-enable payments.
+const PAYMENTS_ENABLED = process.env.ENABLE_PAYMENTS === "true";
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM_EMAIL = process.env.FROM_EMAIL ?? "onboarding@resend.dev";
 const BASE_URL =
@@ -25,6 +29,10 @@ const router = Router();
 
 // ── GET /payments/publishable-key ─────────────────────────────────────────────
 router.get("/payments/publishable-key", requireAuth, async (_req, res) => {
+  if (!PAYMENTS_ENABLED) {
+    console.log("[payments] Payments are disabled temporarily");
+    return res.status(503).json({ error: "Payments are disabled temporarily" });
+  }
   try {
     const key = await getStripePublishableKey();
     res.json({ publishableKey: key });
@@ -82,6 +90,10 @@ router.get("/payments/status/:type/:referenceId", requireAuth, async (req, res) 
 
 // ── POST /payments/create-session ─────────────────────────────────────────────
 router.post("/payments/create-session", requireAuth, async (req, res) => {
+  if (!PAYMENTS_ENABLED) {
+    console.log("[payments] Payments are disabled temporarily — create-session blocked");
+    return res.status(503).json({ error: "Payments are disabled temporarily" });
+  }
   try {
     const userId = (req as any).userId as string;
     const {
@@ -234,6 +246,10 @@ router.post("/payments/create-session", requireAuth, async (req, res) => {
 // ── POST /payments/webhook ────────────────────────────────────────────────────
 // Raw body required — registered before express.json() in app.ts
 router.post("/payments/webhook", async (req, res) => {
+  if (!PAYMENTS_ENABLED) {
+    console.log("[payments] Payments disabled — webhook ignored");
+    return res.json({ received: true });
+  }
   let event: import("stripe").Stripe.Event;
 
   try {
@@ -590,6 +606,9 @@ router.post("/payments/admin/:id/refund", requireAdmin, async (req, res) => {
 // payment before the user is redirected to the course. This avoids the race
 // condition where the async Stripe webhook hasn't fired yet.
 router.post("/payments/confirm/:paymentId", requireAuth, async (req, res) => {
+  if (!PAYMENTS_ENABLED) {
+    return res.json({ success: true, alreadyCompleted: true });
+  }
   try {
     const userId    = (req as any).userId as string;
     const paymentId = parseInt(req.params.paymentId, 10);

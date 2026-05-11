@@ -32,6 +32,7 @@ const CONTENT_TYPE_META: Record<string, { icon: typeof Film; color: string; bg: 
   article:          { icon: BookOpen,         color: "text-blue-700",    bg: "bg-blue-50",     border: "border-blue-200",    label: "Article",        labelAr: "مقالة"        },
   video:            { icon: Film,             color: "text-teal-700",    bg: "bg-teal-50",     border: "border-teal-200",    label: "Video",          labelAr: "فيديو"        },
   pdf:              { icon: FileText,         color: "text-red-700",     bg: "bg-red-50",      border: "border-red-200",     label: "PDF",            labelAr: "PDF"          },
+  word:             { icon: FileText,         color: "text-blue-700",    bg: "bg-blue-50",     border: "border-blue-200",    label: "Word",           labelAr: "Word"         },
   guide:            { icon: Shield,           color: "text-indigo-700",  bg: "bg-indigo-50",   border: "border-indigo-200",  label: "Guide",          labelAr: "دليل"         },
   checklist:        { icon: CheckSquare,      color: "text-green-700",   bg: "bg-green-50",    border: "border-green-200",   label: "Checklist",      labelAr: "قائمة تدقيق"  },
   "awareness post": { icon: BookOpen,         color: "text-purple-700",  bg: "bg-purple-50",   border: "border-purple-200",  label: "Awareness Post", labelAr: "منشور توعوي"  },
@@ -44,6 +45,7 @@ const CONTENT_TYPE_FILTERS = [
   { value: "article",        labelEn: "Articles",        labelAr: "المقالات"         },
   { value: "video",          labelEn: "Videos",          labelAr: "فيديوهات"         },
   { value: "pdf",            labelEn: "PDFs",            labelAr: "ملفات PDF"        },
+  { value: "word",           labelEn: "Word Docs",       labelAr: "مستندات Word"     },
   { value: "guide",          labelEn: "Guides",          labelAr: "الأدلة"           },
   { value: "checklist",      labelEn: "Checklists",      labelAr: "قوائم التدقيق"   },
   { value: "awareness post", labelEn: "Awareness Posts", labelAr: "منشورات توعوية"  },
@@ -266,7 +268,15 @@ export default function KnowledgeHubPage() {
                     <motion.div key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                       <Card
                         className="overflow-hidden border-border hover:shadow-xl transition-all duration-300 group h-full cursor-pointer"
-                        onClick={() => setOpenItem(item)}
+                        onClick={() => {
+                          // If url is an internal app route (starts with "/"), navigate to it.
+                          // Otherwise open the inline detail dialog.
+                          if (item.url && item.url.startsWith("/") && !item.url.match(/\.(pdf|docx?|pptx?|xlsx?|csv|png|jpe?g|gif|webp|svg)$/i)) {
+                            setLocation(item.url);
+                          } else {
+                            setOpenItem(item);
+                          }
+                        }}
                       >
                         {imgSrc ? (
                           <div className="h-40 overflow-hidden relative">
@@ -326,6 +336,7 @@ export default function KnowledgeHubPage() {
                           )}
                           <span className={`text-xs font-bold ${meta.color} mt-auto`}>
                             {item.contentType === "pdf"   ? (isAr ? "عرض / تنزيل ←" : "View / Download →") :
+                             item.contentType === "word"   ? (isAr ? "تنزيل الملف ←" : "Download Document →") :
                              item.contentType === "excel"  ? (isAr ? "تنزيل الجدول ←" : "Download Spreadsheet →") :
                              item.contentType === "video"  ? (isAr ? "مشاهدة ←" : "Watch →") :
                              item.contentType === "link"   ? (isAr ? "زيارة الرابط ←" : "Visit Link →") :

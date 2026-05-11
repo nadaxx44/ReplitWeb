@@ -8,11 +8,12 @@ import { LanguageProvider } from "@/lib/i18n";
 import { ClerkProvider, useClerk, useUser } from "@clerk/react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { ErrorBoundary } from "@/components/error-boundary";
-import { StickyBookCTA } from "@/components/sticky-cta";
 import { api } from "@/lib/api";
 import Home from "@/pages/home";
 
 import KnowledgeHubPage from "@/pages/knowledge-hub";
+import NcaIsoArticle from "@/pages/articles/nca-iso27001";
+import FrameworkAnalysisPage from "@/pages/framework-analysis";
 import LibraryHubPage from "@/pages/library-hub";
 import QuestionBankPage from "@/pages/question-bank";
 import BookASessionPage from "@/pages/book-a-session";
@@ -144,6 +145,9 @@ function Router() {
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/knowledge-hub" component={KnowledgeHubPage} />
+      <Route path="/knowledge-hub/articles/nca-vs-iso27001-gap-analysis" component={NcaIsoArticle} />
+      <Route path="/cyber-knowledge-hub/articles/nca-vs-iso27001-gap-analysis" component={NcaIsoArticle} />
+      <Route path="/knowledge-hub/framework-analysis/:slug" component={FrameworkAnalysisPage} />
       <Route path="/library-hub" component={LibraryHubPage} />
 
       <Route path="/question-bank">
@@ -210,7 +214,6 @@ function AppWithClerk() {
         <TooltipProvider>
           <LanguageProvider>
             <Router />
-            <StickyBookCTA />
             <Toaster />
           </LanguageProvider>
         </TooltipProvider>

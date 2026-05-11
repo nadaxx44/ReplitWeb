@@ -29,7 +29,7 @@ import {
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const CONTENT_TYPES = ["article", "video", "pdf", "guide", "checklist", "awareness post", "link", "excel"] as const;
+const CONTENT_TYPES = ["article", "video", "pdf", "word", "guide", "checklist", "awareness post", "link", "excel"] as const;
 const SOURCE_TYPES = ["internal", "youtube", "upload", "external"] as const;
 const CATEGORIES = [
   "awareness", "phishing", "social engineering", "password security", "mfa",
@@ -49,6 +49,7 @@ const CONTENT_TYPE_META: Record<string, { icon: typeof Video; color: string; bg:
   article:          { icon: BookOpen,        color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",        label: "Article",       labelAr: "مقالة"       },
   video:            { icon: Film,            color: "text-teal-700",    bg: "bg-teal-50 border-teal-200",        label: "Video",         labelAr: "فيديو"       },
   pdf:              { icon: FileText,        color: "text-red-700",     bg: "bg-red-50 border-red-200",          label: "PDF",           labelAr: "PDF"         },
+  word:             { icon: FileText,        color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",        label: "Word",          labelAr: "Word"        },
   guide:            { icon: Layers,          color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200",    label: "Guide",         labelAr: "دليل"        },
   checklist:        { icon: Filter,          color: "text-green-700",   bg: "bg-green-50 border-green-200",      label: "Checklist",     labelAr: "قائمة تدقيق" },
   "awareness post": { icon: BookOpen,        color: "text-purple-700",  bg: "bg-purple-50 border-purple-200",    label: "Awareness Post",labelAr: "منشور توعوي" },

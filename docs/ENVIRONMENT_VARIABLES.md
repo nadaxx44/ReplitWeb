@@ -38,7 +38,7 @@ These are **placeholder-fallback** in the code so the project runs without them 
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `ADMIN_ALLOWLIST` | `requireAdmin` middleware | Comma-separated list of admin email addresses. When set, only these emails can pass admin checks (in addition to having the role in Clerk metadata). |
+| `ADMIN_ALLOWLIST` | `requireAdmin` middleware | Comma-separated list of admin Clerk userIds and/or email addresses. When set, only matching accounts can pass admin checks (in addition to having the admin role in Clerk metadata). Comparison is case-insensitive and trimmed. |
 | `ADMIN_REQUIRE_MFA` | `requireAdmin` middleware | When `"true"`, admin actions require the user to have a second factor verified in Clerk. |
 | `SECURITY_WEBHOOK_URL` | `requireAdmin` middleware | If set, security events (denied admin attempts, errors) are POSTed to this URL. |
 
