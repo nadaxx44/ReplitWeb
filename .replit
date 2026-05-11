@@ -37,6 +37,9 @@ ADMIN_ALLOWLIST = "user_3BxEO1Dl7UMgCpSv3vWFTxIVogQ,mohmmadqahtani@gmail.com,use
 ADMIN_REQUIRE_MFA = "false"
 ADMIN_ALLOWED_ORIGINS = "https://22a6d1d0-0705-4fe6-8c18-783371d167ad-00-ks8puucmteyb.worf.replit.dev"
 
+[userenv.production]
+VITE_CLERK_PROXY_URL = "https://beawaresecurity.net/api/__clerk"
+
 [[ports]]
 localPort = 8080
 externalPort = 8080

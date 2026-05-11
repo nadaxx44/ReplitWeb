@@ -1113,7 +1113,25 @@ export default function AdminPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
 
-  const isAdmin = isLoaded && (user?.publicMetadata as Record<string, unknown>)?.role === "admin";
+  const isSignedIn = !!user;
+
+  // Primary role check: verified server-side via Clerk Management API.
+  // This bypasses the production session-token publicMetadata gap caused by
+  // missing azp claim when Clerk dev keys are used on a custom domain.
+  const { data: myRoleData, isLoading: roleLoading } = useQuery({
+    queryKey: ["my-role-admin-check"],
+    queryFn: () => api.getMyRole(),
+    enabled: isLoaded && isSignedIn,
+    staleTime: 60_000,
+    retry: 2,
+  });
+
+  // Fallback: publicMetadata from Clerk client session (works when proxy is correctly configured)
+  const clerkMetaRole = (user?.publicMetadata as Record<string, unknown>)?.role;
+  const isAdmin =
+    isLoaded &&
+    isSignedIn &&
+    (myRoleData?.role === "admin" || clerkMetaRole === "admin");
 
   const { data: metrics, isLoading, isError } = useQuery({
     queryKey: ["site-metrics"],
@@ -1190,7 +1208,9 @@ export default function AdminPage() {
   const pendingApprovals = pendingCountData?.count ?? 0;
 
 
-  if (!isLoaded) return null;
+  // Wait for Clerk to load, and for the server-side role check to complete
+  // (prevents flashing "Access Denied" while the role query is in-flight)
+  if (!isLoaded || (isSignedIn && roleLoading)) return null;
   if (!isAdmin) return <AccessDenied />;
 
   return (
