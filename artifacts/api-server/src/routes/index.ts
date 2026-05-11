@@ -31,6 +31,7 @@ import footerRouter from "./footer";
 import newsletterRouter from "./newsletter";
 import newsletterCampaignsRouter from "./newsletter-campaigns";
 import frameworkAnalysesRouter, { ensureNcaIso27001Seed } from "./framework-analyses";
+import { ensureOwnerAdminRole } from "../seeds/ensureOwnerAdminRole";
 
 const router: IRouter = Router();
 
@@ -67,6 +68,7 @@ router.use(newsletterRouter);
 router.use(newsletterCampaignsRouter);
 router.use(frameworkAnalysesRouter);
 ensureNcaIso27001Seed();
+ensureOwnerAdminRole();
 // Spec-path aliases: mounts orgRouter at /lms prefix so
 // POST /api/lms/org/assign, POST /api/lms/org/invite/accept, etc. work as documented.
 router.use("/lms", orgRouter);
