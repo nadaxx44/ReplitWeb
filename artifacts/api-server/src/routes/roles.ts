@@ -217,6 +217,8 @@ router.get("/roles/audit", requireAdmin, async (req, res) => {
 });
 
 // ── GET /roles/my-role — get current user's role (auth required) ────────────
+const PLATFORM_OWNER_ID = "user_3BxEO1Dl7UMgCpSv3vWFTxIVogQ";
+
 router.get("/roles/my-role", async (req, res) => {
   // Primary: cookie-based session (set by clerkMiddleware)
   let userId = getAuth(req).userId ?? null;
@@ -238,6 +240,13 @@ router.get("/roles/my-role", async (req, res) => {
   }
 
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+  // Hardcoded platform-owner guarantee — always admin regardless of DB/Clerk state.
+  // This ensures the owner can always access the admin panel even if the DB row
+  // hasn't been seeded yet (e.g. on the very first cold-start after a new deploy).
+  if (userId === PLATFORM_OWNER_ID) {
+    return res.json({ role: "admin", isActive: true });
+  }
 
   try {
     const [row] = await db
