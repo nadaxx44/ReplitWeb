@@ -52,7 +52,14 @@ function ServiceRedirect({ slug: propSlug }: { slug?: string } = {}) {
 }
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+// Explicit build-time env var takes priority.  If it was not baked into the
+// bundle (e.g. the env var was added after the last deploy), fall back to a
+// runtime-derived value so the Clerk proxy always works on the live domain.
+const clerkProxyUrl =
+  import.meta.env.VITE_CLERK_PROXY_URL ||
+  (import.meta.env.PROD
+    ? `${window.location.origin}/api/__clerk`
+    : undefined);
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 if (!clerkPubKey) {

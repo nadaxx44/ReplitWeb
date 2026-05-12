@@ -39,6 +39,7 @@ ADMIN_ALLOWED_ORIGINS = "https://22a6d1d0-0705-4fe6-8c18-783371d167ad-00-ks8puuc
 
 [userenv.production]
 VITE_CLERK_PROXY_URL = "https://beawaresecurity.net/api/__clerk"
+SITE_URL = "https://beawaresecurity.net"
 
 [[ports]]
 localPort = 8080
