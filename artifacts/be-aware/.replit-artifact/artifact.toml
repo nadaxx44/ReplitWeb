@@ -23,3 +23,5 @@ BASE_PATH = "/"
 
 [services.production]
 build = ["pnpm", "--filter", "@workspace/be-aware", "run", "build"]
+serve = "static"
+publicDir = "dist"

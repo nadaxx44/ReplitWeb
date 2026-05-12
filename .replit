@@ -45,4 +45,4 @@ NODE_ENV = "production"
 
 [[ports]]
 localPort = 8080
-externalPort = 8080
+externalPort = 80

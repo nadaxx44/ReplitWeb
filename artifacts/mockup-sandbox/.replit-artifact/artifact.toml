@@ -19,4 +19,4 @@ run = "pnpm --filter @workspace/mockup-sandbox run dev"
 [services.production]
 build = "pnpm --filter @workspace/mockup-sandbox run build"
 serve = "static"
-publicDir = "dist"
+publicDir = "artifacts/mockup-sandbox/dist"
